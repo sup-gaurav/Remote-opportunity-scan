@@ -1,11 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { BootstrapPayload, PriorityToolKey, ScoredJobRecord } from './scanner/types';
 import type { LiveScanProgress } from './server/liveScanner';
-import { evaluateLiveJob } from './scanner/scoring';
+import { evaluateLiveJob, resolveDirectApplyUrl } from './scanner/scoring';
 import {
   STORAGE_KEYS,
+  jobFingerprint,
+  loadSkippedLog,
   loadTrackingMap,
+  saveSkippedLog,
   saveTrackingMap,
+  type SkippedJobEntry,
   type TrackingStatus,
 } from './utils/format';
 import { TopBar, type NavTab } from './components/TopBar';
@@ -34,6 +38,7 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [tracking, setTracking] = useState<Record<string, TrackingStatus>>(() => loadTrackingMap());
+  const [skippedLog, setSkippedLog] = useState<SkippedJobEntry[]>(() => loadSkippedLog());
   const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
   const [scanModalOpen, setScanModalOpen] = useState(false);
   const [scanProgress, setScanProgress] = useState<LiveScanProgress>(IDLE_PROGRESS);
@@ -105,22 +110,161 @@ export default function App() {
     return () => clearInterval(id);
   }, [scanProgress.running, fetchBootstrap]);
 
-  const handleTrackingChange = useCallback((jobId: string, nextStatus: TrackingStatus) => {
-    setTracking((prev) => {
-      const updated = { ...prev };
-      if (nextStatus === 'new') delete updated[jobId];
-      else updated[jobId] = nextStatus;
-      saveTrackingMap(updated);
-      return updated;
-    });
-  }, []);
+  // Derive effective tracking map so skipped jobs stay remembered by both ID and (company, title) fingerprint
+  const effectiveTracking = useMemo(() => {
+    const merged: Record<string, TrackingStatus> = { ...tracking };
+    const skippedIds = new Set(skippedLog.map((e) => e.id).filter(Boolean));
+    const skippedFps = new Set(skippedLog.map((e) => e.fingerprint).filter(Boolean));
+    for (const entry of skippedLog) {
+      if (entry.id && !merged[entry.id]) {
+        merged[entry.id] = 'skipped';
+      }
+    }
+    if (data) {
+      for (const job of data.jobs) {
+        const fp = jobFingerprint(job.company, job.title);
+        if ((skippedIds.has(job.id) || skippedFps.has(fp)) && merged[job.id] !== 'applied' && merged[job.id] !== 'saved') {
+          merged[job.id] = 'skipped';
+        }
+      }
+    }
+    return merged;
+  }, [tracking, skippedLog, data]);
 
-  const handleBulkTrackingChange = useCallback((jobIds: string[], nextStatus: TrackingStatus) => {
+  // Backfill any previously skipped jobs from tracking into skippedLog when data loads
+  useEffect(() => {
+    if (!data) return;
+    setSkippedLog((prev) => {
+      const existingIds = new Set(prev.map((e) => e.id).filter(Boolean));
+      const existingFps = new Set(prev.map((e) => e.fingerprint).filter(Boolean));
+      const additions: SkippedJobEntry[] = [];
+      const nowIso = new Date().toISOString();
+      for (const job of data.jobs) {
+        if (tracking[job.id] !== 'skipped') continue;
+        const fp = jobFingerprint(job.company, job.title);
+        if (existingIds.has(job.id) || existingFps.has(fp)) continue;
+        existingIds.add(job.id);
+        existingFps.add(fp);
+        additions.push({
+          id: job.id,
+          fingerprint: fp,
+          title: job.title,
+          company: job.company,
+          location: job.remote_label || job.location || '',
+          apply_url: resolveDirectApplyUrl(job),
+          skipped_at: nowIso,
+        });
+      }
+      if (additions.length === 0) return prev;
+      const next = [...additions, ...prev].slice(0, 500);
+      saveSkippedLog(next);
+      return next;
+    });
+  }, [data, tracking]);
+
+  const handleBulkTrackingChange = useCallback(
+    (jobIds: string[], nextStatus: TrackingStatus) => {
+      if (jobIds.length === 0) return;
+      const idSet = new Set(jobIds);
+      const jobById = new Map((data?.jobs || []).map((j) => [j.id, j]));
+      const touchedFps = new Set<string>();
+      for (const id of jobIds) {
+        const job = jobById.get(id);
+        if (job) touchedFps.add(jobFingerprint(job.company, job.title));
+      }
+
+      setTracking((prev) => {
+        const updated = { ...prev };
+        for (const id of jobIds) {
+          if (nextStatus === 'new') delete updated[id];
+          else updated[id] = nextStatus;
+        }
+        if (nextStatus !== 'skipped' && touchedFps.size > 0 && data) {
+          for (const job of data.jobs) {
+            if (touchedFps.has(jobFingerprint(job.company, job.title)) && updated[job.id] === 'skipped') {
+              if (nextStatus === 'new') delete updated[job.id];
+              else updated[job.id] = nextStatus;
+            }
+          }
+        }
+        saveTrackingMap(updated);
+        return updated;
+      });
+
+      setSkippedLog((prev) => {
+        let next: SkippedJobEntry[];
+        if (nextStatus === 'skipped') {
+          const nowIso = new Date().toISOString();
+          const newEntries: SkippedJobEntry[] = [];
+          for (const id of jobIds) {
+            const job = jobById.get(id);
+            if (!job) continue;
+            newEntries.push({
+              id: job.id,
+              fingerprint: jobFingerprint(job.company, job.title),
+              title: job.title,
+              company: job.company,
+              location: job.remote_label || job.location || '',
+              apply_url: resolveDirectApplyUrl(job),
+              skipped_at: nowIso,
+            });
+          }
+          const newFps = new Set(newEntries.map((e) => e.fingerprint));
+          const remaining = prev.filter((e) => !idSet.has(e.id) && !newFps.has(e.fingerprint));
+          next = [...newEntries, ...remaining].slice(0, 500);
+        } else {
+          next = prev.filter((e) => !idSet.has(e.id) && !touchedFps.has(e.fingerprint));
+        }
+        saveSkippedLog(next);
+        return next;
+      });
+    },
+    [data]
+  );
+
+  const handleTrackingChange = useCallback(
+    (jobId: string, nextStatus: TrackingStatus) => {
+      handleBulkTrackingChange([jobId], nextStatus);
+    },
+    [handleBulkTrackingChange]
+  );
+
+  const handleRestoreSkipped = useCallback(
+    (entry: SkippedJobEntry) => {
+      setSkippedLog((prev) => {
+        const next = prev.filter(
+          (e) => e.id !== entry.id && (!entry.fingerprint || e.fingerprint !== entry.fingerprint)
+        );
+        saveSkippedLog(next);
+        return next;
+      });
+      setTracking((prev) => {
+        const updated = { ...prev };
+        if (entry.id && updated[entry.id] === 'skipped') delete updated[entry.id];
+        if (entry.fingerprint && data) {
+          for (const job of data.jobs) {
+            if (
+              jobFingerprint(job.company, job.title) === entry.fingerprint &&
+              updated[job.id] === 'skipped'
+            ) {
+              delete updated[job.id];
+            }
+          }
+        }
+        saveTrackingMap(updated);
+        return updated;
+      });
+    },
+    [data]
+  );
+
+  const handleClearSkippedLog = useCallback(() => {
+    setSkippedLog([]);
+    saveSkippedLog([]);
     setTracking((prev) => {
       const updated = { ...prev };
-      for (const id of jobIds) {
-        if (nextStatus === 'new') delete updated[id];
-        else updated[id] = nextStatus;
+      for (const [id, st] of Object.entries(updated)) {
+        if (st === 'skipped') delete updated[id];
       }
       saveTrackingMap(updated);
       return updated;
@@ -239,8 +383,12 @@ export default function App() {
                 config={data.config}
                 status={data.status}
                 jobs={data.jobs}
-                tracking={tracking}
+                tracking={effectiveTracking}
+                skippedLog={skippedLog}
+                onTrackingChange={handleTrackingChange}
                 onBulkTrackingChange={handleBulkTrackingChange}
+                onRestoreSkipped={handleRestoreSkipped}
+                onClearSkippedLog={handleClearSkippedLog}
                 onSelectJob={(job) => setSelectedJobId(job.id)}
               />
             )}
@@ -274,7 +422,7 @@ export default function App() {
             ageHours={selectedLive?.age_hours ?? null}
             scoringConfig={data.config.scoring}
             verticals={data.config.verticals}
-            trackingStatus={selectedJob ? tracking[selectedJob.id] || 'new' : 'new'}
+            trackingStatus={selectedJob ? effectiveTracking[selectedJob.id] || 'new' : 'new'}
             onTrackingChange={handleTrackingChange}
             onClose={() => setSelectedJobId(null)}
           />

@@ -1,12 +1,48 @@
-import type { ScoredJobRecord, VerticalDefinition } from '../scanner/types';
-import { resolveDirectApplyUrl } from '../scanner/scoring';
+import type { ScoredJobRecord, VerticalDefinition, VerticalId } from '../scanner/types';
+import { normCompany, normTitle, resolveDirectApplyUrl } from '../scanner/scoring';
 
 export type TrackingStatus = 'new' | 'saved' | 'applied' | 'skipped';
+
+export interface ShortlistFilterPrefs {
+  windowFilter: '30' | '72' | '168' | 'all';
+  verticalFilter: VerticalId | 'all';
+  toolFilter: 'all' | 'SAS' | 'SQL' | 'Python' | 'Excel' | 'SAS+SQL';
+  tierFilter: string;
+  remoteScope: 'all' | 'remote_india' | 'remote_global';
+  hideHandled: boolean;
+  showExcluded: boolean;
+  sortBy: 'score' | 'age' | 'tools' | 'company';
+  showTop10: boolean;
+}
+
+export const DEFAULT_SHORTLIST_FILTERS: ShortlistFilterPrefs = {
+  windowFilter: '30',
+  verticalFilter: 'all',
+  toolFilter: 'all',
+  tierFilter: 'all',
+  remoteScope: 'all',
+  hideHandled: true,
+  showExcluded: false,
+  sortBy: 'score',
+  showTop10: true,
+};
+
+export interface SkippedJobEntry {
+  id: string;
+  fingerprint: string;
+  title: string;
+  company: string;
+  location: string;
+  apply_url: string | null;
+  skipped_at: string;
+}
 
 export const STORAGE_KEYS = {
   tracking: 'rcra_tracking_v1',
   manualChecks: 'rcra_manual_checks_v1',
   theme: 'rcra_theme_v1',
+  filters: 'rcra_shortlist_filters_v1',
+  skippedLog: 'rcra_skipped_log_v1',
 } as const;
 
 export function safeExternalUrl(raw: string | null | undefined): string | null {
@@ -96,6 +132,118 @@ export function loadManualChecks(): Record<string, string> {
 export function saveManualChecks(map: Record<string, string>): void {
   try {
     localStorage.setItem(STORAGE_KEYS.manualChecks, JSON.stringify(map));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+const VALID_WINDOWS = new Set(['30', '72', '168', 'all']);
+const VALID_TOOLS = new Set(['all', 'SAS', 'SQL', 'Python', 'Excel', 'SAS+SQL']);
+const VALID_SCOPES = new Set(['all', 'remote_india', 'remote_global']);
+const VALID_SORTS = new Set(['score', 'age', 'tools', 'company']);
+
+export function loadShortlistFilters(): ShortlistFilterPrefs {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.filters);
+    if (!raw) return { ...DEFAULT_SHORTLIST_FILTERS };
+    const parsed = JSON.parse(raw) as Partial<ShortlistFilterPrefs>;
+    if (!parsed || typeof parsed !== 'object') return { ...DEFAULT_SHORTLIST_FILTERS };
+    return {
+      windowFilter:
+        typeof parsed.windowFilter === 'string' && VALID_WINDOWS.has(parsed.windowFilter)
+          ? (parsed.windowFilter as ShortlistFilterPrefs['windowFilter'])
+          : DEFAULT_SHORTLIST_FILTERS.windowFilter,
+      verticalFilter:
+        typeof parsed.verticalFilter === 'string' && parsed.verticalFilter
+          ? (parsed.verticalFilter as ShortlistFilterPrefs['verticalFilter'])
+          : DEFAULT_SHORTLIST_FILTERS.verticalFilter,
+      toolFilter:
+        typeof parsed.toolFilter === 'string' && VALID_TOOLS.has(parsed.toolFilter)
+          ? (parsed.toolFilter as ShortlistFilterPrefs['toolFilter'])
+          : DEFAULT_SHORTLIST_FILTERS.toolFilter,
+      tierFilter:
+        typeof parsed.tierFilter === 'string' && parsed.tierFilter
+          ? parsed.tierFilter
+          : DEFAULT_SHORTLIST_FILTERS.tierFilter,
+      remoteScope:
+        typeof parsed.remoteScope === 'string' && VALID_SCOPES.has(parsed.remoteScope)
+          ? (parsed.remoteScope as ShortlistFilterPrefs['remoteScope'])
+          : DEFAULT_SHORTLIST_FILTERS.remoteScope,
+      hideHandled:
+        typeof parsed.hideHandled === 'boolean'
+          ? parsed.hideHandled
+          : DEFAULT_SHORTLIST_FILTERS.hideHandled,
+      showExcluded:
+        typeof parsed.showExcluded === 'boolean'
+          ? parsed.showExcluded
+          : DEFAULT_SHORTLIST_FILTERS.showExcluded,
+      sortBy:
+        typeof parsed.sortBy === 'string' && VALID_SORTS.has(parsed.sortBy)
+          ? (parsed.sortBy as ShortlistFilterPrefs['sortBy'])
+          : DEFAULT_SHORTLIST_FILTERS.sortBy,
+      showTop10:
+        typeof parsed.showTop10 === 'boolean'
+          ? parsed.showTop10
+          : DEFAULT_SHORTLIST_FILTERS.showTop10,
+    };
+  } catch {
+    return { ...DEFAULT_SHORTLIST_FILTERS };
+  }
+}
+
+export function saveShortlistFilters(prefs: ShortlistFilterPrefs): void {
+  try {
+    localStorage.setItem(STORAGE_KEYS.filters, JSON.stringify(prefs));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function jobFingerprint(company: string, title: string): string {
+  return `${normCompany(company)}|${normTitle(title)}`;
+}
+
+export function loadSkippedLog(): SkippedJobEntry[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.skippedLog);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    const seenIds = new Set<string>();
+    const seenFps = new Set<string>();
+    const clean: SkippedJobEntry[] = [];
+    for (const item of parsed) {
+      if (!item || typeof item !== 'object') continue;
+      const id = typeof item.id === 'string' ? item.id : '';
+      const company = typeof item.company === 'string' ? item.company : '';
+      const title = typeof item.title === 'string' ? item.title : '';
+      const fingerprint =
+        typeof item.fingerprint === 'string' && item.fingerprint
+          ? item.fingerprint
+          : jobFingerprint(company, title);
+      if (!id && !fingerprint) continue;
+      if ((id && seenIds.has(id)) || (fingerprint && seenFps.has(fingerprint))) continue;
+      if (id) seenIds.add(id);
+      if (fingerprint) seenFps.add(fingerprint);
+      clean.push({
+        id,
+        fingerprint,
+        title: title || 'Untitled role',
+        company: company || 'Unknown employer',
+        location: typeof item.location === 'string' ? item.location : '',
+        apply_url: typeof item.apply_url === 'string' ? item.apply_url : null,
+        skipped_at: typeof item.skipped_at === 'string' ? item.skipped_at : new Date().toISOString(),
+      });
+    }
+    return clean.slice(0, 500);
+  } catch {
+    return [];
+  }
+}
+
+export function saveSkippedLog(entries: SkippedJobEntry[]): void {
+  try {
+    localStorage.setItem(STORAGE_KEYS.skippedLog, JSON.stringify(entries.slice(0, 500)));
   } catch {
     // Ignore storage quota errors
   }
