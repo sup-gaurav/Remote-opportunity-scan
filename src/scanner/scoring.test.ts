@@ -101,6 +101,134 @@ describe('RemoteCreditRiskScorer — Strict Remote-Only Gating', () => {
     assert.equal(remoteGlobal.remote_type, 'remote_global');
     assert.equal(remoteGlobal.excluded, null);
   });
+
+  it('excludes hybrid and in-office roles in title or JD EVEN WHEN is_remote_flag is true', () => {
+    const cases: Array<{ label: string; overrides: Partial<RawJobInput> }> = [
+      {
+        label: 'hybrid in title',
+        overrides: { title: 'VP, Credit Risk Analytics (Hybrid)', location: 'Remote · London', is_remote_flag: true },
+      },
+      {
+        label: 'hybrid operating model in JD',
+        overrides: {
+          location: 'Remote · Athens',
+          is_remote_flag: true,
+          description: 'Credit risk analytics role with SAS, SQL, Python. Experience great flexibility under our hybrid operating model across our offices.',
+        },
+      },
+      {
+        label: 'hybrid work environment in JD',
+        overrides: {
+          location: 'Remote · Toronto, ON',
+          is_remote_flag: true,
+          description: 'Credit risk modeling using SAS and SQL. We are committed to cultivating an inclusive, hybrid work environment.',
+        },
+      },
+      {
+        label: '3 days in-office and 2 days remote',
+        overrides: {
+          location: 'Remote · London, UK',
+          is_remote_flag: true,
+          description: 'Credit risk analytics with SAS, SQL. Working Pattern: 3 days in-office (Tuesday-Thursday) and 2 days remote.',
+        },
+      },
+      {
+        label: 'three days a week in the office',
+        overrides: {
+          location: 'Remote · UK',
+          is_remote_flag: true,
+          description: 'Credit risk analytics with SAS, SQL. You will spend three days a week in the office.',
+        },
+      },
+      {
+        label: 'in-office work 2 days a week',
+        overrides: {
+          location: 'Remote, US',
+          is_remote_flag: true,
+          description: 'Credit risk analytics with SAS, SQL. This is a remote role in the US, however those local to HQ will require in-office work 2 days a week.',
+        },
+      },
+      {
+        label: 'not remote-only disclaimer',
+        overrides: {
+          location: 'Remote · United States',
+          is_remote_flag: true,
+          description: 'Credit risk analytics with SAS, SQL. We are a remote-first, but not remote-only company with mandatory quarterly working sessions.',
+        },
+      },
+      {
+        label: 'in-office and work from home',
+        overrides: {
+          location: 'Remote · Chicago, IL',
+          is_remote_flag: true,
+          description: 'Credit risk analytics with SAS, SQL. We combine the best of both worlds: in-office and work from home.',
+        },
+      },
+      {
+        label: 'in-office perks',
+        overrides: {
+          location: 'Remote · New York, NY',
+          is_remote_flag: true,
+          description: 'Credit risk analytics with SAS, SQL. Benefits include In-office perks: lunch, snacks, drinks, and more.',
+        },
+      },
+    ];
+
+    for (const tc of cases) {
+      const scored = scorer.score(makeJob(tc.overrides));
+      assert.equal(scored.is_remote, false, `Expected non-remote for case: ${tc.label}`);
+      assert.equal(scored.excluded, 'non_remote', `Expected excluded=non_remote for case: ${tc.label}`);
+      assert.equal(scored.band, null, `Expected null band for case: ${tc.label}`);
+    }
+  });
+
+  it('excludes negative remote disclaimers and unverified city-only roles', () => {
+    const notRemote = scorer.score(
+      makeJob({
+        location: 'Charlotte, NC',
+        is_remote_flag: false,
+        description: 'Credit risk analytics with SAS, SQL, Python. This is not a remote position. No remote work available.',
+      })
+    );
+    assert.equal(notRemote.is_remote, false);
+    assert.equal(notRemote.excluded, 'non_remote');
+
+    const cityOnly = scorer.score(
+      makeJob({
+        location: 'Mountain View, CA',
+        is_remote_flag: false,
+        description: 'Lead credit risk analytics for distributed systems and virtual cards using SAS, SQL, and Python.',
+      })
+    );
+    assert.equal(cityOnly.is_remote, false);
+    assert.equal(cityOnly.excluded, 'non_remote');
+  });
+
+  it('preserves genuine remote roles with harmless business phrases like in-person merchant network or hybrid PD model', () => {
+    const merchantNet = scorer.score(
+      makeJob({
+        location: 'Remote, US',
+        is_remote_flag: false,
+        description:
+          'Credit risk analytics role using SAS, SQL, Python for our nationwide, in-person merchant network of 30,000+ locations. This is a 100% remote position.',
+      })
+    );
+    assert.equal(merchantNet.is_remote, true);
+    assert.equal(merchantNet.excluded, null);
+
+    const hybridModel = scorer.score(
+      makeJob({
+        title: 'AVP, Credit Risk Analytics (Remote)',
+        location: 'India',
+        is_remote_flag: false,
+        description:
+          'Build a hybrid PD statistical model for retail credit risk portfolios using SAS, SQL, and Python. Work from home anywhere in India.',
+      })
+    );
+    assert.equal(hybridModel.is_remote, true);
+    assert.equal(hybridModel.remote_type, 'remote_india');
+    assert.equal(hybridModel.excluded, null);
+  });
 });
 
 describe('RemoteCreditRiskScorer — 5 Credit Risk Analytics Verticals', () => {

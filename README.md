@@ -45,11 +45,11 @@ After syncing this repository to GitHub, follow these 3 quick steps once:
 
 ## Core Methodology
 
-### 1. Strict Remote-Only Filtering
-- **LinkedIn Public Search** enforces LinkedIn's official Remote filter (`f_WT=2`) across vertical and employer queries.
-- **Public ATS Feeds** (Workday, Oracle HCM, Greenhouse, Lever, SmartRecruiters, Ashby) inspect remote flags, workplace type, location, and JD text.
-- **Established Remote Job Boards** (Remotive, Himalayas, Jobicy, Working Nomads, We Work Remotely, RemoteOK, Arbeitnow) filter strictly to remote listings matching Credit Risk / Risk Analytics / SAS / SQL / Python / Excel relevance.
-- Any posting verified as onsite or hybrid-only is automatically excluded (`non_remote`) rather than polluting the Shortlist (visible only if you enable *Show filtered out*).
+### 1. Strict Remote-Only Filtering (v3.0 Zero-Tolerance Gate)
+- **LinkedIn Public Search** combines `f_WT=2` with explicit `AND (remote OR "work from home" OR WFH)` search terms, never forges `"Remote · "` prefixes or `is_remote_flag: true`, fetches full job descriptions, and drops any posting that lacks explicit positive remote-work evidence or mentions hybrid/on-site/in-office arrangements.
+- **Public ATS Feeds** (Workday, Oracle HCM, Greenhouse, Lever, SmartRecruiters, Ashby) verify native workplace metadata (`workplaceType`, `remoteType`, `location.hybrid`) and full JD text — immediately rejecting `Hybrid`/`OnSite` even if a loose `isRemote` flag is set.
+- **Established Remote Job Boards** (Remotive, Himalayas, Jobicy, Working Nomads, We Work Remotely, RemoteOK, Arbeitnow) are re-verified against the full JD body so listings mentioning hybrid, in-office days, or `"not remote-only"` are disqualified.
+- **Central Scorer (`classifyRemote`)** never lets `is_remote_flag` override an explicit hybrid/onsite/in-office signal anywhere in the title, location, or full JD, strips negative remote disclaimers (`"not a remote role"`, `"no remote"`) before testing positive remote proof, and excludes any non-verified posting as `non_remote`.
 
 ### 2. JD Tool Priority Hierarchy (`SAS > SQL > Python > Excel`)
 Roles are scored out of 100 points with explicit priority weighting on tools detected in the job description:

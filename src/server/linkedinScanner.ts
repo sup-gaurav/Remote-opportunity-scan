@@ -6,6 +6,8 @@ import type {
   SkillQueryDef,
 } from '../scanner/types';
 import {
+  hasHybridOrOnsiteSignal,
+  hasPositiveRemoteSignal,
   isDirectJobUrl,
   normCompany,
   normTitle,
@@ -231,9 +233,15 @@ async function fetchLinkedinPaginatedQuery(
   let state = 'ok';
   let throttled = false;
 
+  // Enforce remote keywords in the query text itself because LinkedIn's
+  // logged-out guest API does not strictly enforce f_WT=2 alone.
+  const remoteKeywords = /\bremote\b|work from home|\bwfh\b/i.test(keywords)
+    ? keywords
+    : `(${keywords}) AND (remote OR "work from home" OR WFH)`;
+
   while (pages < maxPages) {
     const params = new URLSearchParams({
-      keywords,
+      keywords: remoteKeywords,
       location,
       f_WT: '2',
       f_TPR: `r${Math.round(hours * 3600)}`,
@@ -502,9 +510,17 @@ export async function scanLinkedinBatch(options: {
     await sleep(350);
   }
 
-  // 3. Filter relevant cards and fetch FULL Job Descriptions + external applyUrl
-  const relevantCards = Array.from(cardByJobId.values()).filter((c) => RELEVANT_TITLE_RE.test(c.title));
-  const detailCap = quickMode ? 25 : 80;
+  // 3. Drop obvious hybrid/onsite cards up front, prioritize explicitly-remote cards,
+  //    and fetch FULL Job Descriptions + external applyUrl
+  const relevantCards = Array.from(cardByJobId.values())
+    .filter((c) => RELEVANT_TITLE_RE.test(c.title))
+    .filter((c) => !hasHybridOrOnsiteSignal(c.title, c.location, ''))
+    .sort((a, b) => {
+      const aRem = hasPositiveRemoteSignal(a.title, a.location, '') ? 1 : 0;
+      const bRem = hasPositiveRemoteSignal(b.title, b.location, '') ? 1 : 0;
+      return bRem - aRem;
+    });
+  const detailCap = quickMode ? 30 : 110;
   const detailTargets = relevantCards.slice(0, detailCap);
   const detailByJobId = new Map<string, LinkedinDetail>();
 
@@ -554,6 +570,13 @@ export async function scanLinkedinBatch(options: {
     const detail = detailByJobId.get(card.jobId);
     if (detail?.closed) continue;
 
+    const rawDesc = detail?.description || '';
+    // Strictly reject any LinkedIn posting with hybrid/onsite/in-office evidence
+    if (hasHybridOrOnsiteSignal(card.title, card.location, rawDesc)) continue;
+    // Strictly require positive remote-work proof (title, raw location, or full JD).
+    // NEVER forge "Remote · " or hardcode is_remote_flag: true on LinkedIn cards.
+    if (!hasPositiveRemoteSignal(card.title, card.location, rawDesc)) continue;
+
     const postedText = detail?.posted_text || card.postedText || 'Recent';
     const rel = parseRelativeBounds(postedText);
     const postedIso = rel
@@ -564,19 +587,15 @@ export async function scanLinkedinBatch(options: {
 
     const externalApply = detail?.apply_url && isDirectJobUrl(detail.apply_url) ? detail.apply_url : undefined;
     const finalApplyUrl = externalApply || viewUrl;
-    const fullDesc = detail?.description || `${card.title} at ${card.company} (${card.location || 'Remote'}).`;
+    const fullDesc = rawDesc || `${card.title} at ${card.company} (${card.location || 'Unspecified'}).`;
     const id = stableId(normCompany(card.company), normTitle(card.title), 'remote');
 
     rows.push({
       id,
       title: card.title,
       company: card.company,
-      location: card.location
-        ? card.location.toLowerCase().includes('remote')
-          ? card.location
-          : `Remote · ${card.location}`
-        : 'Remote',
-      is_remote_flag: true,
+      location: card.location || 'Unspecified',
+      is_remote_flag: false,
       description: fullDesc.slice(0, 4000),
       excerpt: fullDesc.slice(0, 680),
       desc_chars: fullDesc.length,

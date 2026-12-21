@@ -18,6 +18,8 @@ import type {
 import { DEFAULT_SCORING_CONFIG, buildSiteConfig } from '../scanner/config';
 import {
   RemoteCreditRiskScorer,
+  hasHybridOrOnsiteSignal,
+  hasPositiveRemoteSignal,
   isDirectJobUrl,
   isSyntheticSeedJob,
   nextScheduledRunUtc,
@@ -123,7 +125,17 @@ async function safeFetch(
 
 const RELEVANT_TITLE_RE =
   /credit|risk|model|quant|ifrs|basel|\becl\b|cecl|ccar|scorecard|analytics|data scien|impairment|stress|portfolio|policy/i;
-const REMOTE_HINT_RE = /\bremote\b|work from home|\bwfh\b|anywhere|distributed|telecommut|virtual/i;
+const WORKPLACE_NON_REMOTE_RE = /hybrid|on[- ]?site|in[- ]?office|in[- ]?person/i;
+const ARCHIVE_SCHEMA = 3;
+const LEGACY_POLLUTED_PLATFORMS = new Set([
+  'linkedin',
+  'workday',
+  'oracle',
+  'greenhouse',
+  'lever',
+  'smartrecruiters',
+  'ashby',
+]);
 const REMOTE_BOARD_TITLE_HINT_RE = /\banalyst\b|\banalytics\b|\bdata scien|\bquant\b/i;
 const REMOTE_BOARD_DESC_CREDIT_RE =
   /credit risk|credit analytics|scorecard|ifrs ?9|basel|\bsas\b|loss forecast|underwriting|model validation|\bcecl\b|\becl\b/i;
@@ -226,15 +238,32 @@ export class ScannerRepository {
   constructor() {
     ensureDirs();
     const existing = readJson<ArchiveStore | null>(this.archivePath, null);
-    if (existing && existing.schema === 2 && existing.jobs) {
+    if (existing && (existing.schema === ARCHIVE_SCHEMA || existing.schema === 2) && existing.jobs) {
       this.store = existing;
+      if (
+        existing.schema < ARCHIVE_SCHEMA ||
+        existing.scoring?.version !== DEFAULT_SCORING_CONFIG.version
+      ) {
+        this.store.scoring = {
+          ...this.store.scoring,
+          version: DEFAULT_SCORING_CONFIG.version,
+          remote_only: true,
+          note: DEFAULT_SCORING_CONFIG.note,
+          remote: { ...DEFAULT_SCORING_CONFIG.remote },
+          exclusions: DEFAULT_SCORING_CONFIG.exclusions,
+        };
+        if (existing.schema < ARCHIVE_SCHEMA) {
+          this.migrateFromLegacyRemoteSchema();
+          this.store.schema = ARCHIVE_SCHEMA;
+        }
+      }
       this.purgeInvalidAndSeedJobs();
       this.store.status.next_auto_run = nextScheduledRunUtc().toISOString();
     } else {
       const cfg = buildSiteConfig(DEFAULT_SCORING_CONFIG, true);
       const seeded = buildSeedDataset(cfg);
       this.store = {
-        schema: 2,
+        schema: ARCHIVE_SCHEMA,
         scoring: cfg.scoring,
         auto_schedule_enabled: true,
         jobs: {},
@@ -254,10 +283,30 @@ export class ScannerRepository {
     }
   }
 
+  private migrateFromLegacyRemoteSchema(): number {
+    let removed = 0;
+    for (const [id, job] of Object.entries(this.store.jobs)) {
+      const fromPollutedSource = (job.platforms || []).some((p) => LEGACY_POLLUTED_PLATFORMS.has(p));
+      if (fromPollutedSource || hasHybridOrOnsiteSignal(job.title, job.location, job.description || '')) {
+        delete this.store.jobs[id];
+        removed += 1;
+      }
+    }
+    return removed;
+  }
+
   private purgeInvalidAndSeedJobs(): number {
     let removed = 0;
     for (const [id, job] of Object.entries(this.store.jobs)) {
       if (isSyntheticSeedJob(job)) {
+        delete this.store.jobs[id];
+        removed += 1;
+        continue;
+      }
+      if (
+        this.store.scoring.remote_only &&
+        hasHybridOrOnsiteSignal(job.title, job.location, job.description || '')
+      ) {
         delete this.store.jobs[id];
         removed += 1;
         continue;
@@ -441,10 +490,16 @@ export class ScannerRepository {
       return { rows: [], state: lastError ? 'error' : 'unexpected_response', error: lastError };
     }
 
+    pending.sort((a, b) => {
+      const aRem = /\bremote\b/i.test(`${a.title} ${a.loc}`) ? 1 : 0;
+      const bRem = /\bremote\b/i.test(`${b.title} ${b.loc}`) ? 1 : 0;
+      return bRem - aRem;
+    });
+
     const rows: RawJobInput[] = [];
     const nowMs = Date.now();
     const nowIso = new Date(nowMs).toISOString();
-    const detailLimit = quickMode ? 2 : 5;
+    const detailLimit = quickMode ? 3 : 8;
 
     for (let i = 0; i < pending.length; i += 1) {
       const item = pending[i];
@@ -490,16 +545,20 @@ export class ScannerRepository {
       const finalApplyUrl = isDirectJobUrl(url) ? url : isDirectJobUrl(directWdUrl) ? directWdUrl : null;
       if (!finalApplyUrl) continue;
 
-      const isRemote =
-        /remote/i.test(remoteType) ||
-        REMOTE_HINT_RE.test(`${item.title} ${loc} ${desc.slice(0, 700)}`);
+      const wdNonRemote =
+        WORKPLACE_NON_REMOTE_RE.test(remoteType) ||
+        hasHybridOrOnsiteSignal(item.title, loc, desc);
+      const wdPositiveRemote =
+        /\bremote\b/i.test(remoteType) ||
+        hasPositiveRemoteSignal(item.title, loc, desc);
+      const isRemote = wdPositiveRemote && !wdNonRemote;
       const finalDesc = desc || `${item.title} at ${emp.name}. Location: ${loc || 'Unspecified'}.`;
       const id = stableId(emp.id, normTitle(item.title), isRemote ? 'remote' : loc);
       rows.push({
         id,
         title: item.title,
         company: emp.name,
-        location: isRemote && !loc.toLowerCase().includes('remote') ? `Remote · ${loc || 'Global'}` : loc || (isRemote ? 'Remote' : 'Unspecified'),
+        location: isRemote && !/\bremote\b/i.test(loc) ? `Remote · ${loc || 'Global'}` : loc || 'Unspecified',
         is_remote_flag: isRemote,
         description: finalDesc.slice(0, 4000),
         excerpt: finalDesc.slice(0, 680),
@@ -576,9 +635,13 @@ export class ScannerRepository {
         const loc = String(req.PrimaryLocation || '');
         const workplace = String(req.WorkplaceType || req.WorkplaceTypeCode || '');
         const shortDesc = cleanHtmlText(String(req.ShortDescriptionStr || ''));
-        const isRemote =
-          /remote/i.test(workplace) ||
-          REMOTE_HINT_RE.test(`${title} ${loc} ${shortDesc.slice(0, 500)}`);
+        const oraNonRemote =
+          WORKPLACE_NON_REMOTE_RE.test(workplace) ||
+          hasHybridOrOnsiteSignal(title, loc, shortDesc);
+        const oraPositiveRemote =
+          /\bremote\b/i.test(workplace) ||
+          hasPositiveRemoteSignal(title, loc, shortDesc);
+        const isRemote = oraPositiveRemote && !oraNonRemote;
         const postedIso = parseIsoSafe(req.PostedDate, nowIso);
         const url = `${baseHost}/hcmUI/CandidateExperience/en/sites/${encodeURIComponent(site)}/job/${encodeURIComponent(rid)}`;
         if (!isDirectJobUrl(url)) continue;
@@ -588,7 +651,7 @@ export class ScannerRepository {
           id,
           title,
           company: emp.name,
-          location: isRemote && !loc.toLowerCase().includes('remote') ? `Remote · ${loc || 'Global'}` : loc || (isRemote ? 'Remote' : 'Unspecified'),
+          location: isRemote && !/\bremote\b/i.test(loc) ? `Remote · ${loc || 'Global'}` : loc || 'Unspecified',
           is_remote_flag: isRemote,
           description: finalDesc.slice(0, 4000),
           excerpt: finalDesc.slice(0, 680),
@@ -630,7 +693,9 @@ export class ScannerRepository {
       const loc = String((job.location as { name?: string } | undefined)?.name || '');
       const content = cleanHtmlText(String(job.content || ''));
       if (!RELEVANT_TITLE_RE.test(title)) continue;
-      const isRemote = REMOTE_HINT_RE.test(`${title} ${loc} ${content.slice(0, 600)}`);
+      const isRemote =
+        hasPositiveRemoteSignal(title, loc, content) &&
+        !hasHybridOrOnsiteSignal(title, loc, content);
       const postedIso = typeof job.first_published === 'string' ? job.first_published : typeof job.updated_at === 'string' ? job.updated_at : nowIso;
       const url = typeof job.absolute_url === 'string' ? job.absolute_url : '';
       if (!isDirectJobUrl(url)) continue;
@@ -678,7 +743,13 @@ export class ScannerRepository {
       const loc = String(cats.location || '');
       const workplace = String(job.workplaceType || '');
       const desc = cleanHtmlText(`${job.descriptionPlain || ''} ${job.additionalPlain || ''}`);
-      const isRemote = workplace.toLowerCase() === 'remote' || REMOTE_HINT_RE.test(`${title} ${loc} ${desc.slice(0, 500)}`);
+      const lvNonRemote =
+        WORKPLACE_NON_REMOTE_RE.test(workplace) ||
+        hasHybridOrOnsiteSignal(title, loc, desc);
+      const lvPositiveRemote =
+        workplace.toLowerCase() === 'remote' ||
+        hasPositiveRemoteSignal(title, loc, desc);
+      const isRemote = lvPositiveRemote && !lvNonRemote;
       const created = typeof job.createdAt === 'number' ? new Date(job.createdAt).toISOString() : nowIso;
       const hostedUrl = typeof job.hostedUrl === 'string' && isDirectJobUrl(job.hostedUrl) ? job.hostedUrl : '';
       const applyUrl = typeof job.applyUrl === 'string' && isDirectJobUrl(job.applyUrl) ? job.applyUrl : '';
@@ -689,7 +760,7 @@ export class ScannerRepository {
         id,
         title,
         company: emp.name,
-        location: isRemote && !loc.toLowerCase().includes('remote') ? `Remote · ${loc || 'Global'}` : loc || 'Remote',
+        location: isRemote && !/\bremote\b/i.test(loc) ? `Remote · ${loc || 'Global'}` : loc || 'Unspecified',
         is_remote_flag: isRemote,
         description: desc.slice(0, 4000),
         excerpt: desc.slice(0, 680),
@@ -751,7 +822,8 @@ export class ScannerRepository {
     for (let i = 0; i < pending.length; i += 1) {
       const job = pending[i];
       const title = String(job.name || '');
-      const locObj = (job.location as { city?: string; country?: string; remote?: boolean } | undefined) || {};
+      const locObj =
+        (job.location as { city?: string; country?: string; remote?: boolean; hybrid?: boolean } | undefined) || {};
       const place = [locObj.city, locObj.country].filter(Boolean).join(', ');
       let desc = '';
 
@@ -777,19 +849,25 @@ export class ScannerRepository {
         }
       }
 
-      const isRemote = Boolean(locObj.remote) || REMOTE_HINT_RE.test(`${title} ${place} ${desc.slice(0, 600)}`);
+      const srNonRemote =
+        Boolean(locObj.hybrid) ||
+        hasHybridOrOnsiteSignal(title, place, desc);
+      const srPositiveRemote =
+        Boolean(locObj.remote) ||
+        hasPositiveRemoteSignal(title, place, desc);
+      const isRemote = srPositiveRemote && !srNonRemote;
       const postedIso = typeof job.releasedDate === 'string' ? job.releasedDate : nowIso;
       const jidStr = String(job.id || '');
       if (!jidStr) continue;
       const url = `https://jobs.smartrecruiters.com/${company}/${jidStr}`;
       if (!isDirectJobUrl(url)) continue;
-      const finalDesc = desc || `${title} at ${emp.name}. Location: ${place || 'Remote'}.`;
+      const finalDesc = desc || `${title} at ${emp.name}. Location: ${place || 'Unspecified'}.`;
       const id = stableId(emp.id, normTitle(title), isRemote ? 'remote' : place);
       rows.push({
         id,
         title,
         company: emp.name,
-        location: isRemote ? `Remote · ${place || 'Global'}` : place || 'Unspecified',
+        location: isRemote && !/\bremote\b/i.test(place) ? `Remote · ${place || 'Global'}` : place || 'Unspecified',
         is_remote_flag: isRemote,
         description: finalDesc.slice(0, 4000),
         excerpt: finalDesc.slice(0, 680),
@@ -825,8 +903,16 @@ export class ScannerRepository {
       const title = String(job.title || '');
       if (!RELEVANT_TITLE_RE.test(title)) continue;
       const loc = String(job.location || '');
+      const workplaceType = String(job.workplaceType || '');
       const desc = cleanHtmlText(String(job.descriptionPlain || job.descriptionHtml || ''));
-      const isRemote = Boolean(job.isRemote) || REMOTE_HINT_RE.test(`${title} ${loc} ${desc.slice(0, 500)}`);
+      const ashbyNonRemote =
+        WORKPLACE_NON_REMOTE_RE.test(workplaceType) ||
+        hasHybridOrOnsiteSignal(title, loc, desc);
+      const ashbyPositiveRemote =
+        /^remote$/i.test(workplaceType) ||
+        (!workplaceType && Boolean(job.isRemote)) ||
+        hasPositiveRemoteSignal(title, loc, desc);
+      const isRemote = ashbyPositiveRemote && !ashbyNonRemote;
       const postedIso = typeof job.publishedAt === 'string' ? job.publishedAt : nowIso;
       const jobUrl = typeof job.jobUrl === 'string' && isDirectJobUrl(job.jobUrl) ? job.jobUrl : '';
       const applyUrl = typeof job.applyUrl === 'string' && isDirectJobUrl(job.applyUrl) ? job.applyUrl : '';
@@ -837,7 +923,7 @@ export class ScannerRepository {
         id,
         title,
         company: emp.name,
-        location: isRemote ? `Remote · ${loc || 'Global'}` : loc || 'Unspecified',
+        location: isRemote && !/\bremote\b/i.test(loc) ? `Remote · ${loc || 'Global'}` : loc || 'Unspecified',
         is_remote_flag: isRemote,
         description: desc.slice(0, 4000),
         excerpt: desc.slice(0, 680),
@@ -901,17 +987,18 @@ export class ScannerRepository {
           const desc = cleanHtmlText(String(job.description || ''));
           if (!isRelevantRemoteBoardJob(title, desc)) continue;
           const company = String(job.company_name || 'Unknown');
-          const loc = String(job.candidate_required_location || 'Remote · Global');
+          const loc = String(job.candidate_required_location || 'Global');
           const url = typeof job.url === 'string' ? job.url : '';
           if (!isDirectJobUrl(url)) continue;
+          const hybridOrOnsite = hasHybridOrOnsiteSignal(title, loc, desc);
           const postedIso = parseIsoSafe(job.publication_date, nowIso);
           const id = stableId(normCompany(company), normTitle(title), 'remote');
           rows.push({
             id,
             title,
             company,
-            location: loc.toLowerCase().includes('remote') ? loc : `Remote · ${loc}`,
-            is_remote_flag: true,
+            location: hybridOrOnsite ? loc : /\bremote\b/i.test(loc) ? loc : `Remote · ${loc || 'Global'}`,
+            is_remote_flag: !hybridOrOnsite,
             description: desc.slice(0, 4000),
             excerpt: desc.slice(0, 680),
             desc_chars: desc.length,
@@ -961,17 +1048,18 @@ export class ScannerRepository {
           const desc = cleanHtmlText(String(job.jobDescription || job.jobExcerpt || ''));
           if (!isRelevantRemoteBoardJob(title, desc)) continue;
           const company = String(job.companyName || 'Unknown');
-          const loc = String(job.jobGeo || 'Remote · Global');
+          const loc = String(job.jobGeo || 'Global');
           const url = typeof job.url === 'string' ? job.url : '';
           if (!isDirectJobUrl(url)) continue;
+          const hybridOrOnsite = hasHybridOrOnsiteSignal(title, loc, desc);
           const postedIso = parseIsoSafe(job.pubDate, nowIso);
           const id = stableId(normCompany(company), normTitle(title), 'remote');
           rows.push({
             id,
             title,
             company,
-            location: loc.toLowerCase().includes('remote') ? loc : `Remote · ${loc}`,
-            is_remote_flag: true,
+            location: hybridOrOnsite ? loc : /\bremote\b/i.test(loc) ? loc : `Remote · ${loc || 'Global'}`,
+            is_remote_flag: !hybridOrOnsite,
             description: desc.slice(0, 4000),
             excerpt: desc.slice(0, 680),
             desc_chars: desc.length,
@@ -1029,14 +1117,15 @@ export class ScannerRepository {
               ? job.guid
               : '';
           if (!url) continue;
+          const hybridOrOnsite = hasHybridOrOnsiteSignal(title, loc, desc);
           const postedIso = parseIsoSafe(job.pubDate, nowIso);
           const id = stableId(normCompany(company), normTitle(title), 'remote');
           rows.push({
             id,
             title,
             company,
-            location: loc.toLowerCase().includes('remote') ? loc : `Remote · ${loc}`,
-            is_remote_flag: true,
+            location: hybridOrOnsite ? loc : /\bremote\b/i.test(loc) ? loc : `Remote · ${loc || 'Global'}`,
+            is_remote_flag: !hybridOrOnsite,
             description: desc.slice(0, 4000),
             excerpt: desc.slice(0, 680),
             desc_chars: desc.length,
@@ -1072,17 +1161,18 @@ export class ScannerRepository {
       const desc = cleanHtmlText(String(job.description || ''));
       if (!isRelevantRemoteBoardJob(title, desc)) continue;
       const company = String(job.company_name || 'Unknown');
-      const loc = String(job.location || 'Remote · Global');
+      const loc = String(job.location || 'Global');
       const url = typeof job.url === 'string' ? job.url : '';
       if (!isDirectJobUrl(url)) continue;
+      const hybridOrOnsite = hasHybridOrOnsiteSignal(title, loc, desc);
       const postedIso = parseIsoSafe(job.pub_date, nowIso);
       const id = stableId(normCompany(company), normTitle(title), 'remote');
       rows.push({
         id,
         title,
         company,
-        location: loc.toLowerCase().includes('remote') ? loc : `Remote · ${loc}`,
-        is_remote_flag: true,
+        location: hybridOrOnsite ? loc : /\bremote\b/i.test(loc) ? loc : `Remote · ${loc || 'Global'}`,
+        is_remote_flag: !hybridOrOnsite,
         description: desc.slice(0, 4000),
         excerpt: desc.slice(0, 680),
         desc_chars: desc.length,
@@ -1117,21 +1207,22 @@ export class ScannerRepository {
       const desc = cleanHtmlText(`${String(job.description || '')} ${tags}`);
       if (!isRelevantRemoteBoardJob(title, desc)) continue;
       const company = String(job.company || 'Unknown');
-      const loc = String(job.location || 'Remote · Global');
+      const loc = String(job.location || 'Global');
       const url = typeof job.apply_url === 'string' && isDirectJobUrl(job.apply_url)
         ? job.apply_url
         : typeof job.url === 'string' && isDirectJobUrl(job.url)
           ? job.url
           : '';
       if (!url) continue;
+      const hybridOrOnsite = hasHybridOrOnsiteSignal(title, loc, desc);
       const postedIso = parseIsoSafe(job.date ?? job.epoch, nowIso);
       const id = stableId(normCompany(company), normTitle(title), 'remote');
       rows.push({
         id,
         title,
         company,
-        location: loc.toLowerCase().includes('remote') ? loc : `Remote · ${loc}`,
-        is_remote_flag: true,
+        location: hybridOrOnsite ? loc : /\bremote\b/i.test(loc) ? loc : `Remote · ${loc || 'Global'}`,
+        is_remote_flag: !hybridOrOnsite,
         description: desc.slice(0, 4000),
         excerpt: desc.slice(0, 680),
         desc_chars: desc.length,
@@ -1171,6 +1262,7 @@ export class ScannerRepository {
       const region = $(el).find('region').first().text().trim() || 'Global';
       const link = $(el).find('link').first().text().trim();
       if (!isDirectJobUrl(link)) return;
+      const hybridOrOnsite = hasHybridOrOnsiteSignal(title, region, desc);
       const pubDate = $(el).find('pubDate').first().text().trim();
       const postedIso = parseIsoSafe(pubDate, nowIso);
       const id = stableId(normCompany(company), normTitle(title), 'remote');
@@ -1178,8 +1270,8 @@ export class ScannerRepository {
         id,
         title,
         company,
-        location: region.toLowerCase().includes('remote') ? region : `Remote · ${region}`,
-        is_remote_flag: true,
+        location: hybridOrOnsite ? region : /\bremote\b/i.test(region) ? region : `Remote · ${region || 'Global'}`,
+        is_remote_flag: !hybridOrOnsite,
         description: desc.slice(0, 4000),
         excerpt: desc.slice(0, 680),
         desc_chars: desc.length,
@@ -1213,17 +1305,18 @@ export class ScannerRepository {
       const desc = cleanHtmlText(String(job.description || ''));
       if (!isRelevantRemoteBoardJob(title, desc)) continue;
       const company = String(job.company_name || 'Unknown');
-      const loc = String(job.location || 'Remote · Europe / Global');
+      const loc = String(job.location || 'Europe / Global');
       const url = typeof job.url === 'string' ? job.url : '';
       if (!isDirectJobUrl(url)) continue;
+      const hybridOrOnsite = hasHybridOrOnsiteSignal(title, loc, desc);
       const postedIso = parseIsoSafe(job.created_at, nowIso);
       const id = stableId(normCompany(company), normTitle(title), 'remote');
       rows.push({
         id,
         title,
         company,
-        location: loc.toLowerCase().includes('remote') ? loc : `Remote · ${loc}`,
-        is_remote_flag: true,
+        location: hybridOrOnsite ? loc : /\bremote\b/i.test(loc) ? loc : `Remote · ${loc || 'Global'}`,
+        is_remote_flag: !hybridOrOnsite,
         description: desc.slice(0, 4000),
         excerpt: desc.slice(0, 680),
         desc_chars: desc.length,
@@ -1334,7 +1427,7 @@ export class ScannerRepository {
         batch,
         state: item.res.state,
         returned: item.res.rows.length,
-        remote_matched: item.res.rows.length,
+        remote_matched: item.res.rows.filter((r) => r.is_remote_flag).length,
         seconds: item.sec,
         error: item.res.error,
       };
@@ -1437,6 +1530,8 @@ export class ScannerRepository {
       } else {
         existing.last_seen = nowIso;
         existing.in_latest_scan = true;
+        existing.location = obs.location;
+        existing.is_remote_flag = obs.is_remote_flag;
         if ((obs.description?.length ?? 0) > (existing.description?.length ?? 0)) {
           existing.description = obs.description;
           existing.excerpt = obs.excerpt;

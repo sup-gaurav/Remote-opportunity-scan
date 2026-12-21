@@ -9,7 +9,7 @@ import type {
   VerticalDefinition,
   VerticalId,
 } from './types';
-import { EMPLOYERS, VERTICALS } from './config';
+import { DEFAULT_SCORING_CONFIG, EMPLOYERS, VERTICALS } from './config';
 
 export function norm(text: string | null | undefined): string {
   return (text || '')
@@ -280,6 +280,49 @@ function rx(pattern: string): RegExp {
   return new RegExp(pattern, 'i');
 }
 
+const HEAD_NON_REMOTE_RE =
+  /\bhybrid\b|\bon[- ]?site\b|\bin[- ]?office\b|\bin[- ]?person\b|\bwfo\b|\boffice[- ]based\b|\bon[- ]?premise\b/i;
+
+const NEGATIVE_REMOTE_RE =
+  /\b(?:not\s+(?:a\s+)?remote(?:-only)?|no\s+remote|non[- ]?remote|remote\s+(?:work\s+)?(?:is\s+)?not\s+(?:available|offered|eligible|permitted|an\s+option))\b/gi;
+
+const HEAD_REMOTE_RE =
+  /\bremote\b|\bwork(?:ing)?\s+from\s+home\b|\bwfh\b|\bwork(?:ing)?\s+from\s+anywhere\b|\bwfa\b|\btelecommut(?:e|ing)?\b/i;
+
+const DEFAULT_ONSITE_RE = rx(DEFAULT_SCORING_CONFIG.remote.onsite_only_pattern);
+const DEFAULT_REMOTE_RE = rx(DEFAULT_SCORING_CONFIG.remote.remote_pattern);
+
+/**
+ * Returns true if the job title, location, or full description contains any
+ * hybrid, on-site, in-office, or in-person work-arrangement disqualifier.
+ */
+export function hasHybridOrOnsiteSignal(
+  title: string,
+  location: string,
+  description: string,
+  onsiteRe: RegExp = DEFAULT_ONSITE_RE
+): boolean {
+  const head = `${title || ''} ${location || ''}`;
+  if (HEAD_NON_REMOTE_RE.test(head)) return true;
+  return onsiteRe.test(`${head}\n${description || ''}`);
+}
+
+/**
+ * Returns true if the job title, location, or description contains a genuine
+ * positive remote-work signal after stripping negative remote disclaimers.
+ */
+export function hasPositiveRemoteSignal(
+  title: string,
+  location: string,
+  description: string,
+  remoteRe: RegExp = DEFAULT_REMOTE_RE
+): boolean {
+  const cleanHead = `${title || ''} ${location || ''}`.replace(NEGATIVE_REMOTE_RE, ' ');
+  if (HEAD_REMOTE_RE.test(cleanHead)) return true;
+  const cleanFull = `${cleanHead}\n${description || ''}`.replace(NEGATIVE_REMOTE_RE, ' ');
+  return remoteRe.test(cleanFull);
+}
+
 export class RemoteCreditRiskScorer {
   private cfg: ScoringConfig;
   private verticals: VerticalDefinition[];
@@ -395,12 +438,24 @@ export class RemoteCreditRiskScorer {
     isRemoteFlag = false
   ): { remote_type: RemoteType; remote_label: string; is_remote: boolean; points: number } {
     const loc = location || '';
-    const head = `${title} ${loc}`;
-    const combined = `${head} ${(description || '').slice(0, 1200)}`;
-    const hasRemoteSignal = isRemoteFlag || this.remoteRe.test(head) || this.remoteRe.test((description || '').slice(0, 800));
-    const explicitlyOnsite = this.onsiteRe.test(head) && !this.remoteRe.test(head) && !isRemoteFlag;
+    const desc = description || '';
+    const combined = `${title} ${loc} ${desc.slice(0, 1200)}`;
 
-    if (!hasRemoteSignal || explicitlyOnsite) {
+    // 1. Ironclad disqualifier: ANY hybrid/onsite/in-office signal in title, location,
+    //    or full JD body immediately disqualifies the role (isRemoteFlag NEVER overrides it).
+    if (hasHybridOrOnsiteSignal(title, loc, desc, this.onsiteRe)) {
+      return {
+        remote_type: 'onsite_or_hybrid',
+        remote_label: loc.trim() || 'Onsite / Hybrid',
+        is_remote: false,
+        points: 0,
+      };
+    }
+
+    // 2. Positive proof: require either a verified native remote flag or an explicit
+    //    positive remote-work signal after stripping negative remote disclaimers.
+    const hasRemoteSignal = Boolean(isRemoteFlag) || hasPositiveRemoteSignal(title, loc, desc, this.remoteRe);
+    if (!hasRemoteSignal) {
       return {
         remote_type: 'onsite_or_hybrid',
         remote_label: loc.trim() || 'Onsite / Hybrid',
@@ -429,7 +484,7 @@ export class RemoteCreditRiskScorer {
 
     return {
       remote_type: 'remote_regional',
-      remote_label: loc.toLowerCase().includes('remote') ? loc : `Remote · ${loc || 'Regional'}`,
+      remote_label: /\bremote\b/i.test(loc) ? loc : `Remote · ${loc || 'Regional'}`,
       is_remote: true,
       points: this.cfg.remote.remote_regional_points,
     };
