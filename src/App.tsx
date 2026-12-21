@@ -59,8 +59,17 @@ export default function App() {
   const fetchBootstrap = useCallback(async () => {
     try {
       const resp = await fetch('/api/bootstrap');
-      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-      const payload = (await resp.json()) as BootstrapPayload;
+      const contentType = resp.headers.get('content-type') || '';
+      if (resp.ok && contentType.includes('application/json')) {
+        const payload = (await resp.json()) as BootstrapPayload;
+        setData(payload);
+        setError(null);
+        return;
+      }
+      // Static GitHub Pages fallback
+      const staticResp = await fetch('./data/bootstrap.json');
+      if (!staticResp.ok) throw new Error(`HTTP ${staticResp.status}`);
+      const payload = (await staticResp.json()) as BootstrapPayload;
       setData(payload);
       setError(null);
     } catch (err) {

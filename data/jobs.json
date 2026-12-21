@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-21T08:12:39.951Z",
+  "generated_at": "2026-12-21T08:23:51.688Z",
   "jobs": [
     {
       "id": "257cf284076b",
@@ -2993,6 +2993,166 @@
       "band": "Tier 3"
     },
     {
+      "id": "ac131682e8a4",
+      "title": "Risk Operations Specialist, Onboarding",
+      "company": "Ramp",
+      "location": "Remote · New York, NY (HQ)",
+      "is_remote_flag": true,
+      "description": "ABOUT RAMP Ramp is building the smart infrastructure for finance teams, embedded in the transaction flow of every dollar a business spends. We automate how over $275B in annualized spend flows in and out of 85,000+ companies: authorizing payments, flagging risk, categorizing spend, and closing books. The problems are high-stakes, data-dense, and unforgiving. We hire people with high agency and high urgency. We look for slope over intercept. We care less about where you trained and more about what you’ve built. At Ramp, everyone is a builder who owns problems end to end and makes consequential decisions that shape the outcome. The median Ramp customer saves 7.5% and grows revenue 16% in their first year – far in excess of businesses operating without Ramp. We believe every ambitious company deserves the same. If you want to build systems that directly shape how companies move and manage billions, Ramp is the place to do it. ABOUT THE ROLE As a member of Ramp's Risk Strategy & Operations, you will drive operational initiatives related to underwriting, customer risk management, and fraud. This role requires an understanding of underwriting processes, fluency with data, and the ability to analyze risk vectors such as credit and fraud risks. We take our responsibility to serve our customers’ commitment to their financial health seriously, and our approach is anchored in data-driven and systematic decisions to delight our customers. Please note: This role follows a Sunday–Thursday workweek. WHAT YOU'LL DO - Develop and execute Ramp’s risk underwriting policy used to onboard new business to the Ramp platform across corporate credit card and bill pay products - Build and maintain monitoring dashboards for underwriting outcomes, processes and losses - Partner with product and engineering to build best in class risk tooling to increase operations efficiency - Research emerging underwriting and fraud trends to innovate on Ramp's decisioning systems and policies - Provide best in class customer experience, while managing credit and fraud risk, by effectively managing customer support requests on their application over phone and email - Have the ability to grow, develop and learn in a fast-paced, start-up environment - Identify emerging risks and use AI and automation to improve decision quality and efficiency WHAT YOU NEED - Minimum 1-2 years of experience in Underwriting, Credit Risk Management or Fraud Risk Management - Experience within consumer/ corporate/ small business cards, payments, invoices, lending, or related industries - Excellent written and verbal communication skills - Strong background in customer support via email - Investigative and critical thinking skills - BA/BS from an accredited university - Ability to work weekends from Sunday - Thursday - Experience integrating AI into your daily work NICE-TO-HAVES - Experience in high growth startups - Experience building complex financial products - Knowledge of SQL or Python - Strong background in customer support via phone BENEFITS AVAILABLE TO ALL FULL-TIME RAMP EMPLOYEES (GLOBAL) - Flexible PTO - Centralized home-office equipment ordering - Health and wellness stipend - Budget for intra-office travel - Weekly coffee stipend UNITED STATES - 100% medical, dental & vision insurance coverage for you, with partial coverage for dependents - One Medical annual membership - 401(k), including employer match on contributions made while employed by Ramp - Fertility HRA (up to $10,000 per year) - Parental leave: up to 16 weeks (birthing + bonding) or 8 weeks (bonding only) at 100% pay - Pet insurance - In-office perks: lunch, snacks, drinks, and more - Relocation expense coverage to NYC or SF (if needed) CANADA - Group medical, dental, and vision coverage through Sun Life - Life, AD&D, and disability coverage - Fertility drug coverage (up to $4,000 lifetime) - Group Retirement Plan with employer match (RRSP + DPSP) - Parental leave: up to 16 weeks (birthing + bonding) or 8 weeks (bondi",
+      "excerpt": "ABOUT RAMP Ramp is building the smart infrastructure for finance teams, embedded in the transaction flow of every dollar a business spends. We automate how over $275B in annualized spend flows in and out of 85,000+ companies: authorizing payments, flagging risk, categorizing spend, and closing books. The problems are high-stakes, data-dense, and unforgiving. We hire people with high agency and high urgency. We look for slope over intercept. We care less about where you trained and more about what you’ve built. At Ramp, everyone is a builder who owns problems end to end and makes consequential decisions that shape the outcome. The median Ramp customer saves 7.5% and grows ",
+      "desc_chars": 5005,
+      "posted_at": "2026-11-12T01:19:57.296+00:00",
+      "precision": "hour",
+      "posted_source": "ashby",
+      "posted_text": "ATS live feed",
+      "first_seen": "2026-12-21T08:23:50.296Z",
+      "last_seen": "2026-12-21T08:23:50.296Z",
+      "in_latest_scan": true,
+      "platforms": [
+        "ashby"
+      ],
+      "ats_only": true,
+      "new_to_source": true,
+      "sources": [
+        {
+          "platform": "ashby",
+          "job_id": "55bd9ab4-8edc-4493-b577-4277ad2f9ae6",
+          "url": "https://jobs.ashbyhq.com/ramp/55bd9ab4-8edc-4493-b577-4277ad2f9ae6",
+          "via": [
+            "ats:ramp"
+          ],
+          "posted_at": "2026-11-12T01:19:57.296+00:00"
+        }
+      ],
+      "apply_url": "https://jobs.ashbyhq.com/ramp/55bd9ab4-8edc-4493-b577-4277ad2f9ae6/application",
+      "employer_id": "ramp",
+      "category": "G",
+      "tier": "G2",
+      "remote_type": "remote_regional",
+      "remote_label": "Remote · New York, NY (HQ)",
+      "is_remote": true,
+      "primary_vertical": "retail_consumer",
+      "verticals": [
+        "retail_consumer"
+      ],
+      "score": {
+        "total": 63,
+        "base": 63,
+        "cap": 88,
+        "role": 24,
+        "tools": 12,
+        "domain": 6,
+        "employer": 10,
+        "seniority": 7,
+        "remote": 4,
+        "fresh": 0,
+        "role_class": "Adjacent Analytics / Data Science title (credit analytics in JD)",
+        "seniority_label": "Manager / Senior Consultant",
+        "title_only": false,
+        "tool_points": {
+          "SAS": 0,
+          "SQL": 7,
+          "Python": 5,
+          "Excel": 0
+        }
+      },
+      "matched": {
+        "priority_tools": [
+          "SQL",
+          "Python"
+        ],
+        "secondary_tools": [],
+        "core": [
+          "Credit risk",
+          "Retail credit",
+          "Wholesale credit"
+        ],
+        "techniques": []
+      },
+      "excluded": null,
+      "band": "Tier 3"
+    },
+    {
+      "id": "cc12d4876560",
+      "title": "Python Counterparty Credit Risk Senior Developer - VP",
+      "company": "Citi",
+      "location": "Remote · Warsaw, Mazowieckie, Poland",
+      "is_remote_flag": true,
+      "description": "Python Counterparty Credit Risk Senior Developer - VP at Citi (Warsaw, Mazowieckie, Poland). Discovered via LinkedIn Remote (f_WT=2) query V2-02.",
+      "excerpt": "Python Counterparty Credit Risk Senior Developer - VP at Citi (Warsaw, Mazowieckie, Poland).",
+      "desc_chars": 90,
+      "posted_at": "2026-12-20T19:23:42.881Z",
+      "precision": "hour",
+      "posted_source": "linkedin",
+      "posted_text": "13 hours ago",
+      "first_seen": "2026-12-21T08:23:42.881Z",
+      "last_seen": "2026-12-21T08:23:42.881Z",
+      "in_latest_scan": true,
+      "platforms": [
+        "linkedin"
+      ],
+      "ats_only": false,
+      "new_to_source": true,
+      "sources": [
+        {
+          "platform": "linkedin",
+          "job_id": "4486916599",
+          "url": "https://www.linkedin.com/jobs/view/4486916599",
+          "posted_text": "13 hours ago",
+          "posted_at": "2026-12-20T19:23:42.881Z",
+          "via": [
+            "V2-02"
+          ],
+          "window_hours": 30
+        }
+      ],
+      "apply_url": "https://www.linkedin.com/jobs/view/4486916599",
+      "employer_id": "citi",
+      "category": "A",
+      "tier": "A1",
+      "remote_type": "remote_regional",
+      "remote_label": "Remote · Warsaw, Mazowieckie, Poland",
+      "is_remote": true,
+      "primary_vertical": "wholesale_corporate",
+      "verticals": [
+        "wholesale_corporate"
+      ],
+      "score": {
+        "total": 62,
+        "base": 59,
+        "cap": 100,
+        "role": 26,
+        "tools": 5,
+        "domain": 4,
+        "employer": 12,
+        "seniority": 8,
+        "remote": 4,
+        "fresh": 3,
+        "role_class": "Credit Risk / Risk Analytics title",
+        "seniority_label": "VP / AVP / Director",
+        "title_only": false,
+        "tool_points": {
+          "SAS": 0,
+          "SQL": 0,
+          "Python": 5,
+          "Excel": 0
+        }
+      },
+      "matched": {
+        "priority_tools": [
+          "Python"
+        ],
+        "secondary_tools": [],
+        "core": [
+          "Credit risk",
+          "Wholesale credit"
+        ],
+        "techniques": []
+      },
+      "excluded": null,
+      "band": "Tier 3"
+    },
+    {
       "id": "4b632310b02e",
       "title": "Capital Management & Stress Testing Manager",
       "company": "Upstart",
@@ -3006,7 +3166,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:38.702Z",
-      "last_seen": "2026-12-21T08:12:38.702Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -3351,6 +3511,85 @@
       "band": null
     },
     {
+      "id": "de681b73b77b",
+      "title": "Risk Strategy Intern",
+      "company": "Ramp",
+      "location": "Remote · New York, NY (HQ)",
+      "is_remote_flag": true,
+      "description": "ABOUT RAMP Ramp is building the smart infrastructure for finance teams, embedded in the transaction flow of every dollar a business spends. We automate how over $275B in annualized spend flows in and out of 85,000+ companies: authorizing payments, flagging risk, categorizing spend, and closing books. The problems are high-stakes, data-dense, and unforgiving. We hire people with high agency and high urgency. We look for slope over intercept. We care less about where you trained and more about what you’ve built. At Ramp, everyone is a builder who owns problems end to end and makes consequential decisions that shape the outcome. The median Ramp customer saves 7.5% and grows revenue 16% in their first year – far in excess of businesses operating without Ramp. We believe every ambitious company deserves the same. If you want to build systems that directly shape how companies move and manage billions, Ramp is the place to do it. ABOUT THE ROLE As a Risk Strategy Intern at Ramp, you’ll use data, analytics, and AI to help develop strategies that protect Ramp and our customers while enabling business growth. You’ll have the opportunity to join our Fraud Strategy, Onboarding Risk, or Portfolio Risk teams, gaining hands-on experience solving real business problems. You’ll collaborate with cross-functional partners, analyze data, and help build scalable solutions that improve how Ramp manages risk. This is a 12-week summer internship based in New York City. WHAT YOU’LL DO - Analyze data to identify trends, uncover insights, and recommend improvements to risk strategies - Use SQL and AI tools to investigate business problems and support data-driven decision-making - Help develop and optimize risk policies across fraud prevention, customer onboarding, and portfolio management - Partner with cross-functional teams, including Product, Engineering, and Data Science, to implement solutions - Research emerging risk trends and explore opportunities to improve processes through AI and automation - Present findings and recommendations to stakeholders WHAT YOU NEED - Currently pursuing a B.S. or higher in Computer Science or a related technical field, graduating December 2027 or later, with coursework or project experience in data science, business analytics, machine learning, or AI. - Experience with SQL for data analysis and querying - Hands-on experience using AI/LLMs to solve problems through coursework, internships, or personal projects - Strong analytical and problem-solving skills, with an interest in using data to solve business challenges - Excellent written and verbal communication skills - Curiosity, willingness to learn, and ability to thrive in a fast-paced environment NICE TO HAVES - Experience with Python or other data analysis tools - Previous internship or project experience involving data analysis, modeling, or business strategy - Interest in fintech, fraud prevention, or credit risk management BENEFITS AVAILABLE TO ALL FULL-TIME RAMP EMPLOYEES (GLOBAL) - Flexible PTO - Centralized home-office equipment ordering - Health and wellness stipend - Budget for intra-office travel - Weekly coffee stipend UNITED STATES - 100% medical, dental & vision insurance coverage for you, with partial coverage for dependents - One Medical annual membership - 401(k), including employer match on contributions made while employed by Ramp - Fertility HRA (up to $10,000 per year) - Parental leave: up to 16 weeks (birthing + bonding) or 8 weeks (bonding only) at 100% pay - Pet insurance - In-office perks: lunch, snacks, drinks, and more - Relocation expense coverage to NYC or SF (if needed) CANADA - Group medical, dental, and vision coverage through Sun Life - Life, AD&D, and disability coverage - Fertility drug coverage (up to $4,000 lifetime) - Group Retirement Plan with employer match (RRSP + DPSP) - Parental leave: up to 16 weeks (birthing + bonding) or 8 weeks (bonding only) at 100% pay, with additional time available at reduced pay - Employee Assista",
+      "excerpt": "ABOUT RAMP Ramp is building the smart infrastructure for finance teams, embedded in the transaction flow of every dollar a business spends. We automate how over $275B in annualized spend flows in and out of 85,000+ companies: authorizing payments, flagging risk, categorizing spend, and closing books. The problems are high-stakes, data-dense, and unforgiving. We hire people with high agency and high urgency. We look for slope over intercept. We care less about where you trained and more about what you’ve built. At Ramp, everyone is a builder who owns problems end to end and makes consequential decisions that shape the outcome. The median Ramp customer saves 7.5% and grows ",
+      "desc_chars": 4919,
+      "posted_at": "2026-11-13T17:31:05.947+00:00",
+      "precision": "hour",
+      "posted_source": "ashby",
+      "posted_text": "ATS live feed",
+      "first_seen": "2026-12-21T08:23:50.296Z",
+      "last_seen": "2026-12-21T08:23:50.296Z",
+      "in_latest_scan": true,
+      "platforms": [
+        "ashby"
+      ],
+      "ats_only": true,
+      "new_to_source": true,
+      "sources": [
+        {
+          "platform": "ashby",
+          "job_id": "b87e898f-8d8b-447d-b3d5-9073ccf7d109",
+          "url": "https://jobs.ashbyhq.com/ramp/b87e898f-8d8b-447d-b3d5-9073ccf7d109",
+          "via": [
+            "ats:ramp"
+          ],
+          "posted_at": "2026-11-13T17:31:05.947+00:00"
+        }
+      ],
+      "apply_url": "https://jobs.ashbyhq.com/ramp/b87e898f-8d8b-447d-b3d5-9073ccf7d109/application",
+      "employer_id": "ramp",
+      "category": "G",
+      "tier": "G2",
+      "remote_type": "remote_regional",
+      "remote_label": "Remote · New York, NY (HQ)",
+      "is_remote": true,
+      "primary_vertical": "portfolio_strategy",
+      "verticals": [
+        "portfolio_strategy"
+      ],
+      "score": {
+        "total": 61,
+        "base": 61,
+        "cap": 90,
+        "role": 26,
+        "tools": 12,
+        "domain": 4,
+        "employer": 10,
+        "seniority": 5,
+        "remote": 4,
+        "fresh": 0,
+        "role_class": "Credit Risk / Risk Analytics title",
+        "seniority_label": "Mid / Senior",
+        "title_only": false,
+        "tool_points": {
+          "SAS": 0,
+          "SQL": 7,
+          "Python": 5,
+          "Excel": 0
+        }
+      },
+      "matched": {
+        "priority_tools": [
+          "SQL",
+          "Python"
+        ],
+        "secondary_tools": [],
+        "core": [
+          "Credit risk",
+          "Portfolio monitoring"
+        ],
+        "techniques": []
+      },
+      "excluded": "junior",
+      "band": null
+    },
+    {
       "id": "b49d21a1e6c6",
       "title": "Director, Agentic AI Credit Risk Analytics",
       "company": "Experian",
@@ -3364,7 +3603,7 @@
       "posted_source": "smartrecruiters",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:38.810Z",
-      "last_seen": "2026-12-21T08:12:38.810Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "smartrecruiters"
@@ -3439,7 +3678,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:38.702Z",
-      "last_seen": "2026-12-21T08:12:38.702Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -3519,7 +3758,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:39.136Z",
-      "last_seen": "2026-12-21T08:12:39.835Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -3624,7 +3863,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:39.136Z",
-      "last_seen": "2026-12-21T08:12:39.136Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -3700,7 +3939,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:38.553Z",
-      "last_seen": "2026-12-21T08:12:38.553Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -3783,7 +4022,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:38.553Z",
-      "last_seen": "2026-12-21T08:12:38.553Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -3867,7 +4106,7 @@
       "posted_source": "linkedin",
       "posted_text": "17 hours ago",
       "first_seen": "2026-12-21T08:12:36.570Z",
-      "last_seen": "2026-12-21T08:12:36.570Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "linkedin"
@@ -3944,7 +4183,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:39.136Z",
-      "last_seen": "2026-12-21T08:12:39.136Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -4021,7 +4260,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:39.136Z",
-      "last_seen": "2026-12-21T08:12:39.835Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -4108,7 +4347,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:39.136Z",
-      "last_seen": "2026-12-21T08:12:39.835Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -4196,7 +4435,7 @@
       "posted_source": "linkedin",
       "posted_text": "16 hours ago",
       "first_seen": "2026-12-21T08:12:36.570Z",
-      "last_seen": "2026-12-21T08:12:36.570Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "linkedin"
@@ -4275,7 +4514,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:39.422Z",
-      "last_seen": "2026-12-21T08:12:39.422Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -4356,7 +4595,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:39.422Z",
-      "last_seen": "2026-12-21T08:12:39.422Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -4424,6 +4663,237 @@
       "band": null
     },
     {
+      "id": "6780485e497a",
+      "title": "Senior Credit Risk Modelling Specialist高级信用风险模型专家 ID223885",
+      "company": "北京天兵科技有限公司",
+      "location": "Remote · Beijing, Beijing, China",
+      "is_remote_flag": true,
+      "description": "Senior Credit Risk Modelling Specialist高级信用风险模型专家 ID223885 at 北京天兵科技有限公司 (Beijing, Beijing, China). Discovered via LinkedIn Remote (f_WT=2) query V2-02.",
+      "excerpt": "Senior Credit Risk Modelling Specialist高级信用风险模型专家 ID223885 at 北京天兵科技有限公司 (Beijing, Beijing, China).",
+      "desc_chars": 90,
+      "posted_at": "2026-12-21T03:23:42.881Z",
+      "precision": "hour",
+      "posted_source": "linkedin",
+      "posted_text": "5 hours ago",
+      "first_seen": "2026-12-21T08:23:42.881Z",
+      "last_seen": "2026-12-21T08:23:42.881Z",
+      "in_latest_scan": true,
+      "platforms": [
+        "linkedin"
+      ],
+      "ats_only": false,
+      "new_to_source": true,
+      "sources": [
+        {
+          "platform": "linkedin",
+          "job_id": "4502842597",
+          "url": "https://www.linkedin.com/jobs/view/4502842597",
+          "posted_text": "5 hours ago",
+          "posted_at": "2026-12-21T03:23:42.881Z",
+          "via": [
+            "V2-02"
+          ],
+          "window_hours": 30
+        }
+      ],
+      "apply_url": "https://www.linkedin.com/jobs/view/4502842597",
+      "employer_id": null,
+      "category": null,
+      "tier": null,
+      "remote_type": "remote_regional",
+      "remote_label": "Remote · Beijing, Beijing, China",
+      "is_remote": true,
+      "primary_vertical": "portfolio_strategy",
+      "verticals": [
+        "portfolio_strategy"
+      ],
+      "score": {
+        "total": 51,
+        "base": 47,
+        "cap": 96,
+        "role": 30,
+        "tools": 0,
+        "domain": 2,
+        "employer": 4,
+        "seniority": 7,
+        "remote": 4,
+        "fresh": 4,
+        "role_class": "Core Credit Risk Analytics title",
+        "seniority_label": "Manager / Senior Consultant",
+        "title_only": false,
+        "tool_points": {
+          "SAS": 0,
+          "SQL": 0,
+          "Python": 0,
+          "Excel": 0
+        }
+      },
+      "matched": {
+        "priority_tools": [],
+        "secondary_tools": [],
+        "core": [
+          "Credit risk"
+        ],
+        "techniques": []
+      },
+      "excluded": "below_threshold",
+      "band": null
+    },
+    {
+      "id": "a69e5af1828b",
+      "title": "Credit Model Validation Manager\nCardiff, London or Remote (UK)",
+      "company": "Monzo9",
+      "location": "Remote · Cardiff, Wales, United Kingdom",
+      "is_remote_flag": true,
+      "description": "Credit Model Validation Manager\nCardiff, London or Remote (UK) at Monzo9 (Cardiff, Wales, United Kingdom). Discovered via LinkedIn Remote (f_WT=2) query V5-02.",
+      "excerpt": "Credit Model Validation Manager\nCardiff, London or Remote (UK) at Monzo9 (Cardiff, Wales, United Kingdom).",
+      "desc_chars": 90,
+      "posted_at": "2026-12-21T04:23:48.752Z",
+      "precision": "hour",
+      "posted_source": "linkedin",
+      "posted_text": "4 hours ago",
+      "first_seen": "2026-12-21T08:23:48.752Z",
+      "last_seen": "2026-12-21T08:23:48.752Z",
+      "in_latest_scan": true,
+      "platforms": [
+        "linkedin"
+      ],
+      "ats_only": false,
+      "new_to_source": true,
+      "sources": [
+        {
+          "platform": "linkedin",
+          "job_id": "4503623989",
+          "url": "https://www.linkedin.com/jobs/view/4503623989",
+          "posted_text": "4 hours ago",
+          "posted_at": "2026-12-21T04:23:48.752Z",
+          "via": [
+            "V5-02"
+          ],
+          "window_hours": 30
+        }
+      ],
+      "apply_url": "https://www.linkedin.com/jobs/view/4503623989",
+      "employer_id": null,
+      "category": null,
+      "tier": null,
+      "remote_type": "remote_regional",
+      "remote_label": "Remote · Cardiff, Wales, United Kingdom",
+      "is_remote": true,
+      "primary_vertical": "model_risk_validation",
+      "verticals": [
+        "model_risk_validation"
+      ],
+      "score": {
+        "total": 51,
+        "base": 47,
+        "cap": 96,
+        "role": 30,
+        "tools": 0,
+        "domain": 2,
+        "employer": 4,
+        "seniority": 7,
+        "remote": 4,
+        "fresh": 4,
+        "role_class": "Core Credit Risk Analytics title",
+        "seniority_label": "Manager / Senior Consultant",
+        "title_only": false,
+        "tool_points": {
+          "SAS": 0,
+          "SQL": 0,
+          "Python": 0,
+          "Excel": 0
+        }
+      },
+      "matched": {
+        "priority_tools": [],
+        "secondary_tools": [],
+        "core": [
+          "Model validation"
+        ],
+        "techniques": []
+      },
+      "excluded": "below_threshold",
+      "band": null
+    },
+    {
+      "id": "558b59d8feca",
+      "title": "Credit Model Validation Manager (Machine Learning & NPV Models)\nCardiff, London or Remote (UK)",
+      "company": "Monzo9",
+      "location": "Remote · Cardiff, Wales, United Kingdom",
+      "is_remote_flag": true,
+      "description": "Credit Model Validation Manager (Machine Learning & NPV Models)\nCardiff, London or Remote (UK) at Monzo9 (Cardiff, Wales, United Kingdom). Discovered via LinkedIn Remote (f_WT=2) query V5-02.",
+      "excerpt": "Credit Model Validation Manager (Machine Learning & NPV Models)\nCardiff, London or Remote (UK) at Monzo9 (Cardiff, Wales, United Kingdom).",
+      "desc_chars": 90,
+      "posted_at": "2026-12-21T04:23:48.752Z",
+      "precision": "hour",
+      "posted_source": "linkedin",
+      "posted_text": "4 hours ago",
+      "first_seen": "2026-12-21T08:23:48.752Z",
+      "last_seen": "2026-12-21T08:23:48.752Z",
+      "in_latest_scan": true,
+      "platforms": [
+        "linkedin"
+      ],
+      "ats_only": false,
+      "new_to_source": true,
+      "sources": [
+        {
+          "platform": "linkedin",
+          "job_id": "4503640240",
+          "url": "https://www.linkedin.com/jobs/view/4503640240",
+          "posted_text": "4 hours ago",
+          "posted_at": "2026-12-21T04:23:48.752Z",
+          "via": [
+            "V5-02"
+          ],
+          "window_hours": 30
+        }
+      ],
+      "apply_url": "https://www.linkedin.com/jobs/view/4503640240",
+      "employer_id": null,
+      "category": null,
+      "tier": null,
+      "remote_type": "remote_regional",
+      "remote_label": "Remote · Cardiff, Wales, United Kingdom",
+      "is_remote": true,
+      "primary_vertical": "model_risk_validation",
+      "verticals": [
+        "model_risk_validation"
+      ],
+      "score": {
+        "total": 51,
+        "base": 47,
+        "cap": 96,
+        "role": 30,
+        "tools": 0,
+        "domain": 2,
+        "employer": 4,
+        "seniority": 7,
+        "remote": 4,
+        "fresh": 4,
+        "role_class": "Core Credit Risk Analytics title",
+        "seniority_label": "Manager / Senior Consultant",
+        "title_only": false,
+        "tool_points": {
+          "SAS": 0,
+          "SQL": 0,
+          "Python": 0,
+          "Excel": 0
+        }
+      },
+      "matched": {
+        "priority_tools": [],
+        "secondary_tools": [],
+        "core": [
+          "Model validation"
+        ],
+        "techniques": []
+      },
+      "excluded": "below_threshold",
+      "band": null
+    },
+    {
       "id": "efdf7d86289d",
       "title": "Sr Data Scientist",
       "company": "PayPal",
@@ -4437,7 +4907,7 @@
       "posted_source": "linkedin",
       "posted_text": "2 hours ago",
       "first_seen": "2026-12-21T08:12:35.540Z",
-      "last_seen": "2026-12-21T08:12:39.835Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "linkedin"
@@ -4512,7 +4982,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:39.422Z",
-      "last_seen": "2026-12-21T08:12:39.422Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -4579,6 +5049,83 @@
       "band": null
     },
     {
+      "id": "9674d9bccf08",
+      "title": "Quant Model Risk Analyst",
+      "company": "JPMorganChase",
+      "location": "Remote · Mumbai, Maharashtra, India",
+      "is_remote_flag": true,
+      "description": "Quant Model Risk Analyst at JPMorganChase (Mumbai, Maharashtra, India). Discovered via LinkedIn Remote (f_WT=2) query V5-01.",
+      "excerpt": "Quant Model Risk Analyst at JPMorganChase (Mumbai, Maharashtra, India).",
+      "desc_chars": 90,
+      "posted_at": "2026-12-20T10:23:47.654Z",
+      "precision": "hour",
+      "posted_source": "linkedin",
+      "posted_text": "22 hours ago",
+      "first_seen": "2026-12-21T08:23:47.654Z",
+      "last_seen": "2026-12-21T08:23:47.654Z",
+      "in_latest_scan": true,
+      "platforms": [
+        "linkedin"
+      ],
+      "ats_only": false,
+      "new_to_source": true,
+      "sources": [
+        {
+          "platform": "linkedin",
+          "job_id": "4432452093",
+          "url": "https://www.linkedin.com/jobs/view/4432452093",
+          "posted_text": "22 hours ago",
+          "posted_at": "2026-12-20T10:23:47.654Z",
+          "via": [
+            "V5-01"
+          ],
+          "window_hours": 30
+        }
+      ],
+      "apply_url": "https://www.linkedin.com/jobs/view/4432452093",
+      "employer_id": null,
+      "category": null,
+      "tier": null,
+      "remote_type": "remote_india",
+      "remote_label": "Remote · India",
+      "is_remote": true,
+      "primary_vertical": "model_risk_validation",
+      "verticals": [
+        "model_risk_validation"
+      ],
+      "score": {
+        "total": 50,
+        "base": 47,
+        "cap": 92,
+        "role": 30,
+        "tools": 0,
+        "domain": 2,
+        "employer": 4,
+        "seniority": 6,
+        "remote": 5,
+        "fresh": 3,
+        "role_class": "Core Credit Risk Analytics title",
+        "seniority_label": "Senior Analyst / Consultant",
+        "title_only": false,
+        "tool_points": {
+          "SAS": 0,
+          "SQL": 0,
+          "Python": 0,
+          "Excel": 0
+        }
+      },
+      "matched": {
+        "priority_tools": [],
+        "secondary_tools": [],
+        "core": [
+          "Model risk"
+        ],
+        "techniques": []
+      },
+      "excluded": "below_threshold",
+      "band": null
+    },
+    {
       "id": "25a92340d2f8",
       "title": "Credit Risk Modelling Senior Associate",
       "company": "PwC Canada",
@@ -4592,7 +5139,7 @@
       "posted_source": "linkedin",
       "posted_text": "16 hours ago",
       "first_seen": "2026-12-21T08:12:36.570Z",
-      "last_seen": "2026-12-21T08:12:36.570Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "linkedin"
@@ -4669,7 +5216,7 @@
       "posted_source": "linkedin",
       "posted_text": "8 hours ago",
       "first_seen": "2026-12-21T08:12:36.570Z",
-      "last_seen": "2026-12-21T08:12:36.570Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "linkedin"
@@ -4746,7 +5293,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:38.883Z",
-      "last_seen": "2026-12-21T08:12:38.883Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -4825,7 +5372,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:38.883Z",
-      "last_seen": "2026-12-21T08:12:38.883Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -4891,6 +5438,156 @@
       "band": null
     },
     {
+      "id": "448d484f1d76",
+      "title": "Senior Specialist, Risk Modeling",
+      "company": "BNY",
+      "location": "Remote · Pune/Pimpri-Chinchwad Area",
+      "is_remote_flag": true,
+      "description": "Senior Specialist, Risk Modeling at BNY (Pune/Pimpri-Chinchwad Area). Discovered via LinkedIn Remote (f_WT=2) query V5-01.",
+      "excerpt": "Senior Specialist, Risk Modeling at BNY (Pune/Pimpri-Chinchwad Area).",
+      "desc_chars": 90,
+      "posted_at": "2026-12-20T16:23:47.654Z",
+      "precision": "hour",
+      "posted_source": "linkedin",
+      "posted_text": "16 hours ago",
+      "first_seen": "2026-12-21T08:23:47.654Z",
+      "last_seen": "2026-12-21T08:23:47.654Z",
+      "in_latest_scan": true,
+      "platforms": [
+        "linkedin"
+      ],
+      "ats_only": false,
+      "new_to_source": true,
+      "sources": [
+        {
+          "platform": "linkedin",
+          "job_id": "4471861543",
+          "url": "https://www.linkedin.com/jobs/view/4471861543",
+          "posted_text": "16 hours ago",
+          "posted_at": "2026-12-20T16:23:47.654Z",
+          "via": [
+            "V5-01"
+          ],
+          "window_hours": 30
+        }
+      ],
+      "apply_url": "https://www.linkedin.com/jobs/view/4471861543",
+      "employer_id": null,
+      "category": null,
+      "tier": null,
+      "remote_type": "remote_india",
+      "remote_label": "Remote · India",
+      "is_remote": true,
+      "primary_vertical": "portfolio_strategy",
+      "verticals": [
+        "portfolio_strategy"
+      ],
+      "score": {
+        "total": 49,
+        "base": 46,
+        "cap": 96,
+        "role": 30,
+        "tools": 0,
+        "domain": 0,
+        "employer": 4,
+        "seniority": 7,
+        "remote": 5,
+        "fresh": 3,
+        "role_class": "Core Credit Risk Analytics title",
+        "seniority_label": "Manager / Senior Consultant",
+        "title_only": false,
+        "tool_points": {
+          "SAS": 0,
+          "SQL": 0,
+          "Python": 0,
+          "Excel": 0
+        }
+      },
+      "matched": {
+        "priority_tools": [],
+        "secondary_tools": [],
+        "core": [],
+        "techniques": []
+      },
+      "excluded": "below_threshold",
+      "band": null
+    },
+    {
+      "id": "10c02b7111bf",
+      "title": "Assurance - Risk Modeling Services - Origami Risk - Manager",
+      "company": "PwC Acceleration Center India",
+      "location": "Remote · Bengaluru East, Karnataka, India",
+      "is_remote_flag": true,
+      "description": "Assurance - Risk Modeling Services - Origami Risk - Manager at PwC Acceleration Center India (Bengaluru East, Karnataka, India). Discovered via LinkedIn Remote (f_WT=2) query V5-01.",
+      "excerpt": "Assurance - Risk Modeling Services - Origami Risk - Manager at PwC Acceleration Center India (Bengaluru East, Karnataka, India).",
+      "desc_chars": 90,
+      "posted_at": "2026-12-20T15:23:47.654Z",
+      "precision": "hour",
+      "posted_source": "linkedin",
+      "posted_text": "17 hours ago",
+      "first_seen": "2026-12-21T08:23:47.654Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
+      "in_latest_scan": true,
+      "platforms": [
+        "linkedin"
+      ],
+      "ats_only": false,
+      "new_to_source": true,
+      "sources": [
+        {
+          "platform": "linkedin",
+          "job_id": "4469771107",
+          "url": "https://www.linkedin.com/jobs/view/4469771107",
+          "posted_text": "17 hours ago",
+          "posted_at": "2026-12-20T15:23:47.654Z",
+          "via": [
+            "V5-01"
+          ],
+          "window_hours": 30
+        }
+      ],
+      "apply_url": "https://www.linkedin.com/jobs/view/4469771107",
+      "employer_id": null,
+      "category": null,
+      "tier": null,
+      "remote_type": "remote_india",
+      "remote_label": "Remote · India",
+      "is_remote": true,
+      "primary_vertical": "portfolio_strategy",
+      "verticals": [
+        "portfolio_strategy"
+      ],
+      "score": {
+        "total": 49,
+        "base": 46,
+        "cap": 96,
+        "role": 30,
+        "tools": 0,
+        "domain": 0,
+        "employer": 4,
+        "seniority": 7,
+        "remote": 5,
+        "fresh": 3,
+        "role_class": "Core Credit Risk Analytics title",
+        "seniority_label": "Manager / Senior Consultant",
+        "title_only": false,
+        "tool_points": {
+          "SAS": 0,
+          "SQL": 0,
+          "Python": 0,
+          "Excel": 0
+        }
+      },
+      "matched": {
+        "priority_tools": [],
+        "secondary_tools": [],
+        "core": [],
+        "techniques": []
+      },
+      "excluded": "below_threshold",
+      "band": null
+    },
+    {
       "id": "e202c5496e15",
       "title": "Program Manager, Risk Ops Enablement",
       "company": "Stripe",
@@ -4904,7 +5601,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:39.422Z",
-      "last_seen": "2026-12-21T08:12:39.422Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -4979,7 +5676,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:39.422Z",
-      "last_seen": "2026-12-21T08:12:39.422Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -5056,7 +5753,7 @@
       "posted_source": "linkedin",
       "posted_text": "2 hours ago",
       "first_seen": "2026-12-21T08:12:37.951Z",
-      "last_seen": "2026-12-21T08:12:37.951Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "linkedin"
@@ -5133,7 +5830,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:39.136Z",
-      "last_seen": "2026-12-21T08:12:39.835Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -5207,6 +5904,83 @@
       "band": null
     },
     {
+      "id": "9b5f7b2dce45",
+      "title": "Senior Manager Credit Risk",
+      "company": "Zanders",
+      "location": "Remote · Utrecht, Utrecht, Netherlands",
+      "is_remote_flag": true,
+      "description": "Senior Manager Credit Risk at Zanders (Utrecht, Utrecht, Netherlands). Discovered via LinkedIn Remote (f_WT=2) query V2-02.",
+      "excerpt": "Senior Manager Credit Risk at Zanders (Utrecht, Utrecht, Netherlands).",
+      "desc_chars": 90,
+      "posted_at": "2026-12-20T18:23:42.881Z",
+      "precision": "hour",
+      "posted_source": "linkedin",
+      "posted_text": "14 hours ago",
+      "first_seen": "2026-12-21T08:23:42.881Z",
+      "last_seen": "2026-12-21T08:23:42.881Z",
+      "in_latest_scan": true,
+      "platforms": [
+        "linkedin"
+      ],
+      "ats_only": false,
+      "new_to_source": true,
+      "sources": [
+        {
+          "platform": "linkedin",
+          "job_id": "4470300363",
+          "url": "https://www.linkedin.com/jobs/view/4470300363",
+          "posted_text": "14 hours ago",
+          "posted_at": "2026-12-20T18:23:42.881Z",
+          "via": [
+            "V2-02"
+          ],
+          "window_hours": 30
+        }
+      ],
+      "apply_url": "https://www.linkedin.com/jobs/view/4470300363",
+      "employer_id": null,
+      "category": null,
+      "tier": null,
+      "remote_type": "remote_regional",
+      "remote_label": "Remote · Utrecht, Utrecht, Netherlands",
+      "is_remote": true,
+      "primary_vertical": "portfolio_strategy",
+      "verticals": [
+        "portfolio_strategy"
+      ],
+      "score": {
+        "total": 47,
+        "base": 44,
+        "cap": 100,
+        "role": 26,
+        "tools": 0,
+        "domain": 2,
+        "employer": 4,
+        "seniority": 8,
+        "remote": 4,
+        "fresh": 3,
+        "role_class": "Credit Risk / Risk Analytics title",
+        "seniority_label": "Senior Manager / Lead",
+        "title_only": false,
+        "tool_points": {
+          "SAS": 0,
+          "SQL": 0,
+          "Python": 0,
+          "Excel": 0
+        }
+      },
+      "matched": {
+        "priority_tools": [],
+        "secondary_tools": [],
+        "core": [
+          "Credit risk"
+        ],
+        "techniques": []
+      },
+      "excluded": "below_threshold",
+      "band": null
+    },
+    {
       "id": "eec63802f862",
       "title": "Security Risk Management Lead",
       "company": "Affirm",
@@ -5220,7 +5994,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:39.136Z",
-      "last_seen": "2026-12-21T08:12:39.835Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -5306,7 +6080,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:39.422Z",
-      "last_seen": "2026-12-21T08:12:39.422Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -5381,7 +6155,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:39.422Z",
-      "last_seen": "2026-12-21T08:12:39.422Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -5460,7 +6234,7 @@
       "posted_source": "linkedin",
       "posted_text": "22 hours ago",
       "first_seen": "2026-12-21T08:12:36.570Z",
-      "last_seen": "2026-12-21T08:12:36.570Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "linkedin"
@@ -5537,7 +6311,7 @@
       "posted_source": "smartrecruiters",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:38.810Z",
-      "last_seen": "2026-12-21T08:12:38.810Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "smartrecruiters"
@@ -5610,7 +6384,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:39.422Z",
-      "last_seen": "2026-12-21T08:12:39.422Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -5685,7 +6459,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:38.553Z",
-      "last_seen": "2026-12-21T08:12:38.553Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -5748,6 +6522,83 @@
       "band": null
     },
     {
+      "id": "995043629bd0",
+      "title": "ANALYSTE CREDIT RISK PROVISIONNEMENT SENIOR",
+      "company": "Goodrecruiter",
+      "location": "Remote · Roissy-en-France, Île-de-France, France",
+      "is_remote_flag": true,
+      "description": "ANALYSTE CREDIT RISK PROVISIONNEMENT SENIOR at Goodrecruiter (Roissy-en-France, Île-de-France, France). Discovered via LinkedIn Remote (f_WT=2) query V4-02.",
+      "excerpt": "ANALYSTE CREDIT RISK PROVISIONNEMENT SENIOR at Goodrecruiter (Roissy-en-France, Île-de-France, France).",
+      "desc_chars": 90,
+      "posted_at": "2026-12-20T22:23:46.570Z",
+      "precision": "hour",
+      "posted_source": "linkedin",
+      "posted_text": "10 hours ago",
+      "first_seen": "2026-12-21T08:23:46.570Z",
+      "last_seen": "2026-12-21T08:23:46.570Z",
+      "in_latest_scan": true,
+      "platforms": [
+        "linkedin"
+      ],
+      "ats_only": false,
+      "new_to_source": true,
+      "sources": [
+        {
+          "platform": "linkedin",
+          "job_id": "4504541265",
+          "url": "https://www.linkedin.com/jobs/view/4504541265",
+          "posted_text": "10 hours ago",
+          "posted_at": "2026-12-20T22:23:46.570Z",
+          "via": [
+            "V4-02"
+          ],
+          "window_hours": 30
+        }
+      ],
+      "apply_url": "https://www.linkedin.com/jobs/view/4504541265",
+      "employer_id": null,
+      "category": null,
+      "tier": null,
+      "remote_type": "remote_regional",
+      "remote_label": "Remote · Roissy-en-France, Île-de-France, France",
+      "is_remote": true,
+      "primary_vertical": "portfolio_strategy",
+      "verticals": [
+        "portfolio_strategy"
+      ],
+      "score": {
+        "total": 45,
+        "base": 41,
+        "cap": 90,
+        "role": 26,
+        "tools": 0,
+        "domain": 2,
+        "employer": 4,
+        "seniority": 5,
+        "remote": 4,
+        "fresh": 4,
+        "role_class": "Credit Risk / Risk Analytics title",
+        "seniority_label": "Mid / Senior",
+        "title_only": false,
+        "tool_points": {
+          "SAS": 0,
+          "SQL": 0,
+          "Python": 0,
+          "Excel": 0
+        }
+      },
+      "matched": {
+        "priority_tools": [],
+        "secondary_tools": [],
+        "core": [
+          "Credit risk"
+        ],
+        "techniques": []
+      },
+      "excluded": "below_threshold",
+      "band": null
+    },
+    {
       "id": "b05e2ab05bd6",
       "title": "Sr. Consultant - Advanced Analytics",
       "company": "Deloitte",
@@ -5761,7 +6612,7 @@
       "posted_source": "linkedin",
       "posted_text": "22 hours ago",
       "first_seen": "2026-12-21T08:12:35.540Z",
-      "last_seen": "2026-12-21T08:12:35.540Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "linkedin"
@@ -5836,7 +6687,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:39.422Z",
-      "last_seen": "2026-12-21T08:12:39.422Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -5911,7 +6762,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:39.422Z",
-      "last_seen": "2026-12-21T08:12:39.422Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -5986,7 +6837,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:38.702Z",
-      "last_seen": "2026-12-21T08:12:38.702Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -6051,6 +6902,81 @@
       "band": null
     },
     {
+      "id": "de7de805c654",
+      "title": "Data Scientist",
+      "company": "Aditya Birla Capital",
+      "location": "Remote · Maharashtra, India",
+      "is_remote_flag": true,
+      "description": "Data Scientist at Aditya Birla Capital (Maharashtra, India). Discovered via LinkedIn Remote (f_WT=2) query TP-01.",
+      "excerpt": "Data Scientist at Aditya Birla Capital (Maharashtra, India).",
+      "desc_chars": 90,
+      "posted_at": "2026-12-20T18:23:49.744Z",
+      "precision": "hour",
+      "posted_source": "linkedin",
+      "posted_text": "14 hours ago",
+      "first_seen": "2026-12-21T08:23:49.744Z",
+      "last_seen": "2026-12-21T08:23:49.744Z",
+      "in_latest_scan": true,
+      "platforms": [
+        "linkedin"
+      ],
+      "ats_only": false,
+      "new_to_source": true,
+      "sources": [
+        {
+          "platform": "linkedin",
+          "job_id": "4463357550",
+          "url": "https://www.linkedin.com/jobs/view/4463357550",
+          "posted_text": "14 hours ago",
+          "posted_at": "2026-12-20T18:23:49.744Z",
+          "via": [
+            "TP-01"
+          ],
+          "window_hours": 30
+        }
+      ],
+      "apply_url": "https://www.linkedin.com/jobs/view/4463357550",
+      "employer_id": null,
+      "category": null,
+      "tier": null,
+      "remote_type": "remote_india",
+      "remote_label": "Remote · India",
+      "is_remote": true,
+      "primary_vertical": "portfolio_strategy",
+      "verticals": [
+        "portfolio_strategy"
+      ],
+      "score": {
+        "total": 44,
+        "base": 41,
+        "cap": 72,
+        "role": 18,
+        "tools": 0,
+        "domain": 5,
+        "employer": 7,
+        "seniority": 6,
+        "remote": 5,
+        "fresh": 3,
+        "role_class": "Adjacent Analytics / Data Science title",
+        "seniority_label": "Senior Analyst / Consultant",
+        "title_only": true,
+        "tool_points": {
+          "SAS": 0,
+          "SQL": 0,
+          "Python": 0,
+          "Excel": 0
+        }
+      },
+      "matched": {
+        "priority_tools": [],
+        "secondary_tools": [],
+        "core": [],
+        "techniques": []
+      },
+      "excluded": "below_threshold",
+      "band": null
+    },
+    {
       "id": "7e4fe5038caf",
       "title": "Credit Risk Analyst",
       "company": "Propel Holdings",
@@ -6064,7 +6990,7 @@
       "posted_source": "linkedin",
       "posted_text": "22 hours ago",
       "first_seen": "2026-12-21T08:12:36.570Z",
-      "last_seen": "2026-12-21T08:12:36.570Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "linkedin"
@@ -6141,7 +7067,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:39.422Z",
-      "last_seen": "2026-12-21T08:12:39.422Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -6216,7 +7142,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:39.422Z",
-      "last_seen": "2026-12-21T08:12:39.422Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -6291,7 +7217,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:38.883Z",
-      "last_seen": "2026-12-21T08:12:38.883Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -6364,7 +7290,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:38.883Z",
-      "last_seen": "2026-12-21T08:12:38.883Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -6437,7 +7363,7 @@
       "posted_source": "linkedin",
       "posted_text": "2 hours ago",
       "first_seen": "2026-12-21T08:12:35.540Z",
-      "last_seen": "2026-12-21T08:12:35.540Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "linkedin"
@@ -6512,7 +7438,7 @@
       "posted_source": "linkedin",
       "posted_text": "16 hours ago",
       "first_seen": "2026-12-21T08:12:35.540Z",
-      "last_seen": "2026-12-21T08:12:35.540Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "linkedin"
@@ -6587,7 +7513,7 @@
       "posted_source": "smartrecruiters",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:38.810Z",
-      "last_seen": "2026-12-21T08:12:38.810Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "smartrecruiters"
@@ -6660,7 +7586,7 @@
       "posted_source": "smartrecruiters",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:38.810Z",
-      "last_seen": "2026-12-21T08:12:38.810Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "smartrecruiters"
@@ -6733,7 +7659,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:38.883Z",
-      "last_seen": "2026-12-21T08:12:38.883Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -6808,7 +7734,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:38.883Z",
-      "last_seen": "2026-12-21T08:12:38.883Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -6883,7 +7809,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:38.883Z",
-      "last_seen": "2026-12-21T08:12:38.883Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -6958,7 +7884,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:38.883Z",
-      "last_seen": "2026-12-21T08:12:38.883Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -7033,7 +7959,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:38.883Z",
-      "last_seen": "2026-12-21T08:12:38.883Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -7108,7 +8034,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:39.136Z",
-      "last_seen": "2026-12-21T08:12:39.136Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -7183,7 +8109,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:39.422Z",
-      "last_seen": "2026-12-21T08:12:39.422Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -7256,7 +8182,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:39.422Z",
-      "last_seen": "2026-12-21T08:12:39.422Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -7329,7 +8255,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:38.702Z",
-      "last_seen": "2026-12-21T08:12:38.702Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -7404,7 +8330,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:38.702Z",
-      "last_seen": "2026-12-21T08:12:38.702Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -7479,7 +8405,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:38.702Z",
-      "last_seen": "2026-12-21T08:12:38.702Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -7554,7 +8480,7 @@
       "posted_source": "linkedin",
       "posted_text": "14 hours ago",
       "first_seen": "2026-12-21T08:12:35.540Z",
-      "last_seen": "2026-12-21T08:12:39.835Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "linkedin"
@@ -7629,7 +8555,7 @@
       "posted_source": "linkedin",
       "posted_text": "16 hours ago",
       "first_seen": "2026-12-21T08:12:35.540Z",
-      "last_seen": "2026-12-21T08:12:35.540Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "linkedin"
@@ -7704,7 +8630,7 @@
       "posted_source": "linkedin",
       "posted_text": "2 hours ago",
       "first_seen": "2026-12-21T08:12:35.540Z",
-      "last_seen": "2026-12-21T08:12:35.540Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "linkedin"
@@ -7781,7 +8707,7 @@
       "posted_source": "linkedin",
       "posted_text": "18 hours ago",
       "first_seen": "2026-12-21T08:12:35.540Z",
-      "last_seen": "2026-12-21T08:12:35.540Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "linkedin"
@@ -7856,7 +8782,7 @@
       "posted_source": "linkedin",
       "posted_text": "22 hours ago",
       "first_seen": "2026-12-21T08:12:36.570Z",
-      "last_seen": "2026-12-21T08:12:36.570Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "linkedin"
@@ -7931,7 +8857,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:39.422Z",
-      "last_seen": "2026-12-21T08:12:39.422Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -8004,7 +8930,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:39.422Z",
-      "last_seen": "2026-12-21T08:12:39.422Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -8079,7 +9005,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:39.422Z",
-      "last_seen": "2026-12-21T08:12:39.422Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -8152,7 +9078,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:39.422Z",
-      "last_seen": "2026-12-21T08:12:39.422Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -8212,6 +9138,81 @@
       "band": null
     },
     {
+      "id": "3a23feb565d1",
+      "title": "Manager, TRIAD and Risk Operations",
+      "company": "Scotiabank",
+      "location": "Remote · Toronto, Ontario, Canada",
+      "is_remote_flag": true,
+      "description": "Manager, TRIAD and Risk Operations at Scotiabank (Toronto, Ontario, Canada). Discovered via LinkedIn Remote (f_WT=2) query V4-02.",
+      "excerpt": "Manager, TRIAD and Risk Operations at Scotiabank (Toronto, Ontario, Canada).",
+      "desc_chars": 90,
+      "posted_at": "2026-12-20T13:23:46.570Z",
+      "precision": "hour",
+      "posted_source": "linkedin",
+      "posted_text": "19 hours ago",
+      "first_seen": "2026-12-21T08:23:46.570Z",
+      "last_seen": "2026-12-21T08:23:46.570Z",
+      "in_latest_scan": true,
+      "platforms": [
+        "linkedin"
+      ],
+      "ats_only": false,
+      "new_to_source": true,
+      "sources": [
+        {
+          "platform": "linkedin",
+          "job_id": "4470028536",
+          "url": "https://www.linkedin.com/jobs/view/4470028536",
+          "posted_text": "19 hours ago",
+          "posted_at": "2026-12-20T13:23:46.570Z",
+          "via": [
+            "V4-02"
+          ],
+          "window_hours": 30
+        }
+      ],
+      "apply_url": "https://www.linkedin.com/jobs/view/4470028536",
+      "employer_id": null,
+      "category": null,
+      "tier": null,
+      "remote_type": "remote_regional",
+      "remote_label": "Remote · Toronto, Ontario, Canada",
+      "is_remote": true,
+      "primary_vertical": "portfolio_strategy",
+      "verticals": [
+        "portfolio_strategy"
+      ],
+      "score": {
+        "total": 39,
+        "base": 36,
+        "cap": 72,
+        "role": 18,
+        "tools": 0,
+        "domain": 0,
+        "employer": 7,
+        "seniority": 7,
+        "remote": 4,
+        "fresh": 3,
+        "role_class": "Adjacent Analytics / Data Science title",
+        "seniority_label": "Manager / Senior Consultant",
+        "title_only": false,
+        "tool_points": {
+          "SAS": 0,
+          "SQL": 0,
+          "Python": 0,
+          "Excel": 0
+        }
+      },
+      "matched": {
+        "priority_tools": [],
+        "secondary_tools": [],
+        "core": [],
+        "techniques": []
+      },
+      "excluded": "below_threshold",
+      "band": null
+    },
+    {
       "id": "fc8d1bed9fa4",
       "title": "International People Risk & Compliance Lead",
       "company": "Stripe",
@@ -8225,7 +9226,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:39.422Z",
-      "last_seen": "2026-12-21T08:12:39.422Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -8298,7 +9299,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:39.136Z",
-      "last_seen": "2026-12-21T08:12:39.835Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -8396,7 +9397,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:39.422Z",
-      "last_seen": "2026-12-21T08:12:39.422Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -8469,7 +9470,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:39.422Z",
-      "last_seen": "2026-12-21T08:12:39.422Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -8544,7 +9545,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:39.422Z",
-      "last_seen": "2026-12-21T08:12:39.422Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -8619,7 +9620,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:39.422Z",
-      "last_seen": "2026-12-21T08:12:39.422Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -8692,7 +9693,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:39.422Z",
-      "last_seen": "2026-12-21T08:12:39.422Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -8765,7 +9766,7 @@
       "posted_source": "linkedin",
       "posted_text": "8 hours ago",
       "first_seen": "2026-12-21T08:12:36.570Z",
-      "last_seen": "2026-12-21T08:12:36.570Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "linkedin"
@@ -8840,7 +9841,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:39.422Z",
-      "last_seen": "2026-12-21T08:12:39.422Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -8913,7 +9914,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:39.422Z",
-      "last_seen": "2026-12-21T08:12:39.422Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -8986,7 +9987,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:39.422Z",
-      "last_seen": "2026-12-21T08:12:39.422Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -9059,7 +10060,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:39.422Z",
-      "last_seen": "2026-12-21T08:12:39.422Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -9132,7 +10133,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:39.422Z",
-      "last_seen": "2026-12-21T08:12:39.422Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -9205,7 +10206,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:39.422Z",
-      "last_seen": "2026-12-21T08:12:39.422Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -9278,7 +10279,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:39.422Z",
-      "last_seen": "2026-12-21T08:12:39.422Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -9351,7 +10352,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:39.422Z",
-      "last_seen": "2026-12-21T08:12:39.422Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -9424,7 +10425,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:39.422Z",
-      "last_seen": "2026-12-21T08:12:39.422Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -9497,7 +10498,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:39.422Z",
-      "last_seen": "2026-12-21T08:12:39.422Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -9570,7 +10571,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:38.553Z",
-      "last_seen": "2026-12-21T08:12:38.553Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -9645,7 +10646,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:38.883Z",
-      "last_seen": "2026-12-21T08:12:38.883Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -9718,7 +10719,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:38.883Z",
-      "last_seen": "2026-12-21T08:12:38.883Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -9791,7 +10792,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:38.883Z",
-      "last_seen": "2026-12-21T08:12:38.883Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -9851,6 +10852,79 @@
       "band": null
     },
     {
+      "id": "6a1950a95f68",
+      "title": "Manager, Risk Management",
+      "company": "Razorpay",
+      "location": "Malaysia",
+      "is_remote_flag": false,
+      "description": "<div class=\"content-intro\"><p>Razorpay is one of India’s leading full-stack financial technology companies, powering the way businesses move, manage, and grow money. Founded in 2014 by Harshil Mathur and Shashank Kumar with a simple vision - to simplify payments for Indian businesses - we’ve since grown into a fintech powerhouse driving India’s digital payment revolution.</p> <p>Razorpay powers millions of businesses with a smarter, scalable stack that goes beyond transactions to help them truly build and grow.</p> <p>From building AI-native agentic payments, to AI-assisted fraud detection and real-time risk intelligence to automated reconciliation, smart payouts, and predictive financial insights, we are embedding intelligence across our stack to make money movement faster, safer, and more efficient. In close collaboration with ecosystem partners - including banks, networks, regulators - we are pioneering industry-first solutions that are shaping the next era of fintech</p> <p>Across India, Singapore and Malaysia, our products span everything from seamless checkouts to payroll automation - powering a fintech ecosystem that’s redefining how money moves across Asia.</p> <p>Today, that ecosystem supports everyone from early-stage startups to some of India’s largest enterprises, enabling them to accept, process, and disburse payments at scale while expanding into new ways of managing money more efficiently.</p> <p>Our scale speaks volumes: Razorpay processes $180+ billion in annualized transactions, powering leading businesses like Airbnb, Facebook, WhatsApp, Airtel, CRED, BookmyShow, Zomato, Swiggy, Lenskart, Mirae Asset Capital markets, Indian Oil, National Pension Scheme - and over 100 of India’s unicorns. With strong roots in India and growing operations in Southeast Asia, we are shaping the next chapter of financial technology across the region.</p> <p>We are backed by global investors including GIC, Peak XV Partners (formerly Sequoia Capital India &amp; SEA), Tiger Global, Ribbit Capital, Matrix Partners, MasterCard, and Salesforce Ventures, having raised over $740 million to date. Strategic acquisitions - including Ezetap (POS and offline payments), Curlec (Malaysia expansion), BillMe (digital invoicing), and POP (rewards-first UPI) - along with earlier moves in fraud prevention, payroll, and lending, have further strengthened our platform and widened our footprint across Asia.</p> <p>But what truly sets Razorpay apart is our culture. At Razorpay, ownership is our oxygen - you own what you build, with no micromanagement or red tape, just the runway to make your ideas fly. Learning is a lifestyle - if you’re curious, you’ll feel at home here. People &gt; Pedigree - we hire for attitude, hustle, and hunger more than degrees. Transparency thrives over titles - this is where interns question CXOs and CXOs say “thank you.” Guided by our values of Customer First, Autonomy &amp; Ownership, Agility with Integrity, Transparency, Challenging the status quo and a strong belief that Razorpay grows with Razors,&nbsp; you’ll be part of a 3000+ strong team building not just products, but the financial infrastructure of the future.</p></div><h2><span style=\"font-family: 'times new roman', times, serif; font-size: 10pt;\"><strong>About the Role</strong></span></h2> <p><span style=\"font-family: 'times new roman', times, serif; font-size: 10pt;\">We are seeking an experienced <strong>Risk Manager</strong> to lead and enhance our AML, transaction monitoring, and merchant risk oversight functions. The ideal candidate has deep analytical skills, strong investigative instincts, and a solid understanding of financial crime risk within payments, fintech, or financial services sectors in Malaysia.</span></p> <p><span style=\"font-family: 'times new roman', times, serif; font-size: 10pt;\">You will be responsible for managing end-to-end financial crime risk processes, including AML monitoring, enhanced due diligence and Risk investigations This role req",
+      "excerpt": "<div class=\"content-intro\"><p>Razorpay is one of India’s leading full-stack financial technology companies, powering the way businesses move, manage, and grow money. Founded in 2014 by Harshil Mathur and Shashank Kumar with a simple vision - to simplify payments for Indian businesses - we’ve since grown into a fintech powerhouse driving India’s digital payment revolution.</p> <p>Razorpay powers millions of businesses with a smarter, scalable stack that goes beyond transactions to help them truly build and grow.</p> <p>From building AI-native agentic payments, to AI-assisted fraud detection and real-time risk intelligence to automated reconciliation, smart payouts, and pre",
+      "desc_chars": 12678,
+      "posted_at": "2026-11-13T05:55:47-05:00",
+      "precision": "hour",
+      "posted_source": "greenhouse",
+      "posted_text": "ATS live feed",
+      "first_seen": "2026-12-21T08:23:50.324Z",
+      "last_seen": "2026-12-21T08:23:50.324Z",
+      "in_latest_scan": true,
+      "platforms": [
+        "greenhouse"
+      ],
+      "ats_only": true,
+      "new_to_source": true,
+      "sources": [
+        {
+          "platform": "greenhouse",
+          "job_id": "4753870005",
+          "url": "https://job-boards.greenhouse.io/razorpaysoftwareprivatelimited/jobs/4753870005",
+          "via": [
+            "ats:razorpay"
+          ],
+          "posted_at": "2026-11-13T05:55:47-05:00"
+        }
+      ],
+      "apply_url": "https://job-boards.greenhouse.io/razorpaysoftwareprivatelimited/jobs/4753870005",
+      "employer_id": "razorpay",
+      "category": "G",
+      "tier": "G1",
+      "remote_type": "onsite_or_hybrid",
+      "remote_label": "Malaysia",
+      "is_remote": false,
+      "primary_vertical": "portfolio_strategy",
+      "verticals": [
+        "portfolio_strategy"
+      ],
+      "score": {
+        "total": 36,
+        "base": 36,
+        "cap": 72,
+        "role": 18,
+        "tools": 0,
+        "domain": 0,
+        "employer": 11,
+        "seniority": 7,
+        "remote": 0,
+        "fresh": 0,
+        "role_class": "Adjacent Analytics / Data Science title",
+        "seniority_label": "Manager / Senior Consultant",
+        "title_only": false,
+        "tool_points": {
+          "SAS": 0,
+          "SQL": 0,
+          "Python": 0,
+          "Excel": 0
+        }
+      },
+      "matched": {
+        "priority_tools": [],
+        "secondary_tools": [],
+        "core": [],
+        "techniques": []
+      },
+      "excluded": "non_remote",
+      "band": null
+    },
+    {
       "id": "baaea8b3da19",
       "title": "Staff Software Engineer, Risk Data Engineering",
       "company": "Stripe",
@@ -9864,7 +10938,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:39.422Z",
-      "last_seen": "2026-12-21T08:12:39.422Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -9926,6 +11000,156 @@
       "band": null
     },
     {
+      "id": "04ed76de6a68",
+      "title": "Associate - Fullstack Developer - Risk Tech",
+      "company": "Jefferies",
+      "location": "Remote · Pune Division, Maharashtra, India",
+      "is_remote_flag": true,
+      "description": "Associate - Fullstack Developer - Risk Tech at Jefferies (Pune Division, Maharashtra, India). Discovered via LinkedIn Remote (f_WT=2) query V3-01.",
+      "excerpt": "Associate - Fullstack Developer - Risk Tech at Jefferies (Pune Division, Maharashtra, India).",
+      "desc_chars": 90,
+      "posted_at": "2026-12-21T07:23:44.290Z",
+      "precision": "hour",
+      "posted_source": "linkedin",
+      "posted_text": "1 hour ago",
+      "first_seen": "2026-12-21T08:23:44.290Z",
+      "last_seen": "2026-12-21T08:23:44.290Z",
+      "in_latest_scan": true,
+      "platforms": [
+        "linkedin"
+      ],
+      "ats_only": false,
+      "new_to_source": true,
+      "sources": [
+        {
+          "platform": "linkedin",
+          "job_id": "4504569277",
+          "url": "https://www.linkedin.com/jobs/view/4504569277",
+          "posted_text": "1 hour ago",
+          "posted_at": "2026-12-21T07:23:44.290Z",
+          "via": [
+            "V3-01"
+          ],
+          "window_hours": 30
+        }
+      ],
+      "apply_url": "https://www.linkedin.com/jobs/view/4504569277",
+      "employer_id": null,
+      "category": null,
+      "tier": null,
+      "remote_type": "remote_india",
+      "remote_label": "Remote · India",
+      "is_remote": true,
+      "primary_vertical": "portfolio_strategy",
+      "verticals": [
+        "portfolio_strategy"
+      ],
+      "score": {
+        "total": 35,
+        "base": 31,
+        "cap": 72,
+        "role": 18,
+        "tools": 0,
+        "domain": 0,
+        "employer": 4,
+        "seniority": 4,
+        "remote": 5,
+        "fresh": 4,
+        "role_class": "Adjacent Analytics / Data Science title",
+        "seniority_label": "Analyst / Associate",
+        "title_only": false,
+        "tool_points": {
+          "SAS": 0,
+          "SQL": 0,
+          "Python": 0,
+          "Excel": 0
+        }
+      },
+      "matched": {
+        "priority_tools": [],
+        "secondary_tools": [],
+        "core": [],
+        "techniques": []
+      },
+      "excluded": "engineering",
+      "band": null
+    },
+    {
+      "id": "4e9bad79cf20",
+      "title": "Euronext Clearing- Senior Associate, Financial Risk LOD2",
+      "company": "Euronext",
+      "location": "Remote · Rome, Latium, Italy",
+      "is_remote_flag": true,
+      "description": "Euronext Clearing- Senior Associate, Financial Risk LOD2 at Euronext (Rome, Latium, Italy). Discovered via LinkedIn Remote (f_WT=2) query V5-02.",
+      "excerpt": "Euronext Clearing- Senior Associate, Financial Risk LOD2 at Euronext (Rome, Latium, Italy).",
+      "desc_chars": 90,
+      "posted_at": "2026-12-20T18:23:48.752Z",
+      "precision": "hour",
+      "posted_source": "linkedin",
+      "posted_text": "14 hours ago",
+      "first_seen": "2026-12-21T08:23:48.752Z",
+      "last_seen": "2026-12-21T08:23:48.752Z",
+      "in_latest_scan": true,
+      "platforms": [
+        "linkedin"
+      ],
+      "ats_only": false,
+      "new_to_source": true,
+      "sources": [
+        {
+          "platform": "linkedin",
+          "job_id": "4416671256",
+          "url": "https://www.linkedin.com/jobs/view/4416671256",
+          "posted_text": "14 hours ago",
+          "posted_at": "2026-12-20T18:23:48.752Z",
+          "via": [
+            "V5-02"
+          ],
+          "window_hours": 30
+        }
+      ],
+      "apply_url": "https://www.linkedin.com/jobs/view/4416671256",
+      "employer_id": null,
+      "category": null,
+      "tier": null,
+      "remote_type": "remote_regional",
+      "remote_label": "Remote · Rome, Latium, Italy",
+      "is_remote": true,
+      "primary_vertical": "portfolio_strategy",
+      "verticals": [
+        "portfolio_strategy"
+      ],
+      "score": {
+        "total": 35,
+        "base": 32,
+        "cap": 72,
+        "role": 18,
+        "tools": 0,
+        "domain": 0,
+        "employer": 4,
+        "seniority": 6,
+        "remote": 4,
+        "fresh": 3,
+        "role_class": "Adjacent Analytics / Data Science title",
+        "seniority_label": "Senior Analyst / Consultant",
+        "title_only": false,
+        "tool_points": {
+          "SAS": 0,
+          "SQL": 0,
+          "Python": 0,
+          "Excel": 0
+        }
+      },
+      "matched": {
+        "priority_tools": [],
+        "secondary_tools": [],
+        "core": [],
+        "techniques": []
+      },
+      "excluded": "below_threshold",
+      "band": null
+    },
+    {
       "id": "2a3b8b441b61",
       "title": "Account Executive, Fraud & Risk",
       "company": "Stripe",
@@ -9939,7 +11163,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:39.422Z",
-      "last_seen": "2026-12-21T08:12:39.422Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -10012,7 +11236,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:39.422Z",
-      "last_seen": "2026-12-21T08:12:39.422Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -10085,7 +11309,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:39.422Z",
-      "last_seen": "2026-12-21T08:12:39.422Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -10158,7 +11382,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:39.422Z",
-      "last_seen": "2026-12-21T08:12:39.422Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -10231,7 +11455,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:39.422Z",
-      "last_seen": "2026-12-21T08:12:39.422Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -10304,7 +11528,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:39.422Z",
-      "last_seen": "2026-12-21T08:12:39.422Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -10364,6 +11588,81 @@
       "band": null
     },
     {
+      "id": "687f044d224a",
+      "title": "Commercial Risk Analyst",
+      "company": "Experian Asia Pacific",
+      "location": "Remote · Cyberjaya, Selangor, Malaysia",
+      "is_remote_flag": true,
+      "description": "Commercial Risk Analyst at Experian Asia Pacific (Cyberjaya, Selangor, Malaysia). Discovered via LinkedIn Remote (f_WT=2) query V2-02.",
+      "excerpt": "Commercial Risk Analyst at Experian Asia Pacific (Cyberjaya, Selangor, Malaysia).",
+      "desc_chars": 90,
+      "posted_at": "2026-12-21T05:23:42.881Z",
+      "precision": "hour",
+      "posted_source": "linkedin",
+      "posted_text": "3 hours ago",
+      "first_seen": "2026-12-21T08:23:42.881Z",
+      "last_seen": "2026-12-21T08:23:42.881Z",
+      "in_latest_scan": true,
+      "platforms": [
+        "linkedin"
+      ],
+      "ats_only": false,
+      "new_to_source": true,
+      "sources": [
+        {
+          "platform": "linkedin",
+          "job_id": "4504559232",
+          "url": "https://www.linkedin.com/jobs/view/4504559232",
+          "posted_text": "3 hours ago",
+          "posted_at": "2026-12-21T05:23:42.881Z",
+          "via": [
+            "V2-02"
+          ],
+          "window_hours": 30
+        }
+      ],
+      "apply_url": "https://www.linkedin.com/jobs/view/4504559232",
+      "employer_id": null,
+      "category": null,
+      "tier": null,
+      "remote_type": "remote_regional",
+      "remote_label": "Remote · Cyberjaya, Selangor, Malaysia",
+      "is_remote": true,
+      "primary_vertical": "wholesale_corporate",
+      "verticals": [
+        "wholesale_corporate"
+      ],
+      "score": {
+        "total": 34,
+        "base": 30,
+        "cap": 72,
+        "role": 18,
+        "tools": 0,
+        "domain": 0,
+        "employer": 4,
+        "seniority": 4,
+        "remote": 4,
+        "fresh": 4,
+        "role_class": "Adjacent Analytics / Data Science title",
+        "seniority_label": "Analyst / Associate",
+        "title_only": false,
+        "tool_points": {
+          "SAS": 0,
+          "SQL": 0,
+          "Python": 0,
+          "Excel": 0
+        }
+      },
+      "matched": {
+        "priority_tools": [],
+        "secondary_tools": [],
+        "core": [],
+        "techniques": []
+      },
+      "excluded": "below_threshold",
+      "band": null
+    },
+    {
       "id": "96889a16344f",
       "title": "Risk Operations Associate, Bridge UPO",
       "company": "Stripe",
@@ -10377,7 +11676,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:39.422Z",
-      "last_seen": "2026-12-21T08:12:39.422Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -10450,7 +11749,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:38.553Z",
-      "last_seen": "2026-12-21T08:12:38.553Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -10530,7 +11829,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:38.883Z",
-      "last_seen": "2026-12-21T08:12:38.883Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -10603,7 +11902,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:38.883Z",
-      "last_seen": "2026-12-21T08:12:38.883Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -10676,7 +11975,7 @@
       "posted_source": "linkedin",
       "posted_text": "1 hour ago",
       "first_seen": "2026-12-21T08:12:37.951Z",
-      "last_seen": "2026-12-21T08:12:37.951Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "linkedin"
@@ -10751,7 +12050,7 @@
       "posted_source": "linkedin",
       "posted_text": "14 hours ago",
       "first_seen": "2026-12-21T08:12:37.951Z",
-      "last_seen": "2026-12-21T08:12:37.951Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "linkedin"
@@ -10826,7 +12125,7 @@
       "posted_source": "linkedin",
       "posted_text": "15 hours ago",
       "first_seen": "2026-12-21T08:12:37.951Z",
-      "last_seen": "2026-12-21T08:12:37.951Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "linkedin"
@@ -10888,6 +12187,231 @@
       "band": null
     },
     {
+      "id": "b213d86623c1",
+      "title": "Credit Manager",
+      "company": "AMU",
+      "location": "Remote · Gurgaon, Haryana, India",
+      "is_remote_flag": true,
+      "description": "Credit Manager at AMU (Gurgaon, Haryana, India). Discovered via LinkedIn Remote (f_WT=2) query V1-03.",
+      "excerpt": "Credit Manager at AMU (Gurgaon, Haryana, India).",
+      "desc_chars": 90,
+      "posted_at": "2026-12-21T08:18:40.876Z",
+      "precision": "hour",
+      "posted_source": "linkedin",
+      "posted_text": "5 minutes ago",
+      "first_seen": "2026-12-21T08:23:40.876Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
+      "in_latest_scan": true,
+      "platforms": [
+        "linkedin"
+      ],
+      "ats_only": false,
+      "new_to_source": true,
+      "sources": [
+        {
+          "platform": "linkedin",
+          "job_id": "4503651694",
+          "url": "https://www.linkedin.com/jobs/view/4503651694",
+          "posted_text": "5 minutes ago",
+          "posted_at": "2026-12-21T08:18:40.876Z",
+          "via": [
+            "V1-03"
+          ],
+          "window_hours": 30
+        }
+      ],
+      "apply_url": "https://www.linkedin.com/jobs/view/4503651694",
+      "employer_id": null,
+      "category": null,
+      "tier": null,
+      "remote_type": "remote_india",
+      "remote_label": "Remote · India",
+      "is_remote": true,
+      "primary_vertical": "portfolio_strategy",
+      "verticals": [
+        "portfolio_strategy"
+      ],
+      "score": {
+        "total": 30,
+        "base": 26,
+        "cap": 68,
+        "role": 8,
+        "tools": 0,
+        "domain": 2,
+        "employer": 4,
+        "seniority": 7,
+        "remote": 5,
+        "fresh": 4,
+        "role_class": "Loosely related lending title",
+        "seniority_label": "Manager / Senior Consultant",
+        "title_only": true,
+        "tool_points": {
+          "SAS": 0,
+          "SQL": 0,
+          "Python": 0,
+          "Excel": 0
+        }
+      },
+      "matched": {
+        "priority_tools": [],
+        "secondary_tools": [],
+        "core": [],
+        "techniques": []
+      },
+      "excluded": "below_threshold",
+      "band": null
+    },
+    {
+      "id": "d3cd0763d47c",
+      "title": "ABHFL - Regional Credit Manager - Affordable - Indore",
+      "company": "ABC - Aditya Birla Housing Finance Limited",
+      "location": "Remote · Madhya Pradesh, India",
+      "is_remote_flag": true,
+      "description": "ABHFL - Regional Credit Manager - Affordable - Indore at ABC - Aditya Birla Housing Finance Limited (Madhya Pradesh, India). Discovered via LinkedIn Remote (f_WT=2) query V4-01.",
+      "excerpt": "ABHFL - Regional Credit Manager - Affordable - Indore at ABC - Aditya Birla Housing Finance Limited (Madhya Pradesh, India).",
+      "desc_chars": 90,
+      "posted_at": "2026-12-20T17:23:45.652Z",
+      "precision": "hour",
+      "posted_source": "linkedin",
+      "posted_text": "15 hours ago",
+      "first_seen": "2026-12-21T08:23:45.652Z",
+      "last_seen": "2026-12-21T08:23:45.652Z",
+      "in_latest_scan": true,
+      "platforms": [
+        "linkedin"
+      ],
+      "ats_only": false,
+      "new_to_source": true,
+      "sources": [
+        {
+          "platform": "linkedin",
+          "job_id": "4463364434",
+          "url": "https://www.linkedin.com/jobs/view/4463364434",
+          "posted_text": "15 hours ago",
+          "posted_at": "2026-12-20T17:23:45.652Z",
+          "via": [
+            "V4-01"
+          ],
+          "window_hours": 30
+        }
+      ],
+      "apply_url": "https://www.linkedin.com/jobs/view/4463364434",
+      "employer_id": null,
+      "category": null,
+      "tier": null,
+      "remote_type": "remote_india",
+      "remote_label": "Remote · India",
+      "is_remote": true,
+      "primary_vertical": "portfolio_strategy",
+      "verticals": [
+        "portfolio_strategy"
+      ],
+      "score": {
+        "total": 30,
+        "base": 27,
+        "cap": 68,
+        "role": 8,
+        "tools": 0,
+        "domain": 0,
+        "employer": 7,
+        "seniority": 7,
+        "remote": 5,
+        "fresh": 3,
+        "role_class": "Loosely related lending title",
+        "seniority_label": "Manager / Senior Consultant",
+        "title_only": false,
+        "tool_points": {
+          "SAS": 0,
+          "SQL": 0,
+          "Python": 0,
+          "Excel": 0
+        }
+      },
+      "matched": {
+        "priority_tools": [],
+        "secondary_tools": [],
+        "core": [],
+        "techniques": []
+      },
+      "excluded": "below_threshold",
+      "band": null
+    },
+    {
+      "id": "9fc1e14bc826",
+      "title": "ABHFL - Credit Manager - Affordable - Harda",
+      "company": "ABC - Aditya Birla Housing Finance Limited",
+      "location": "Remote · Madhya Pradesh, India",
+      "is_remote_flag": true,
+      "description": "ABHFL - Credit Manager - Affordable - Harda at ABC - Aditya Birla Housing Finance Limited (Madhya Pradesh, India). Discovered via LinkedIn Remote (f_WT=2) query V4-01.",
+      "excerpt": "ABHFL - Credit Manager - Affordable - Harda at ABC - Aditya Birla Housing Finance Limited (Madhya Pradesh, India).",
+      "desc_chars": 90,
+      "posted_at": "2026-12-20T16:23:45.652Z",
+      "precision": "hour",
+      "posted_source": "linkedin",
+      "posted_text": "16 hours ago",
+      "first_seen": "2026-12-21T08:23:45.652Z",
+      "last_seen": "2026-12-21T08:23:45.652Z",
+      "in_latest_scan": true,
+      "platforms": [
+        "linkedin"
+      ],
+      "ats_only": false,
+      "new_to_source": true,
+      "sources": [
+        {
+          "platform": "linkedin",
+          "job_id": "4463351901",
+          "url": "https://www.linkedin.com/jobs/view/4463351901",
+          "posted_text": "16 hours ago",
+          "posted_at": "2026-12-20T16:23:45.652Z",
+          "via": [
+            "V4-01"
+          ],
+          "window_hours": 30
+        }
+      ],
+      "apply_url": "https://www.linkedin.com/jobs/view/4463351901",
+      "employer_id": null,
+      "category": null,
+      "tier": null,
+      "remote_type": "remote_india",
+      "remote_label": "Remote · India",
+      "is_remote": true,
+      "primary_vertical": "portfolio_strategy",
+      "verticals": [
+        "portfolio_strategy"
+      ],
+      "score": {
+        "total": 30,
+        "base": 27,
+        "cap": 68,
+        "role": 8,
+        "tools": 0,
+        "domain": 0,
+        "employer": 7,
+        "seniority": 7,
+        "remote": 5,
+        "fresh": 3,
+        "role_class": "Loosely related lending title",
+        "seniority_label": "Manager / Senior Consultant",
+        "title_only": false,
+        "tool_points": {
+          "SAS": 0,
+          "SQL": 0,
+          "Python": 0,
+          "Excel": 0
+        }
+      },
+      "matched": {
+        "priority_tools": [],
+        "secondary_tools": [],
+        "core": [],
+        "techniques": []
+      },
+      "excluded": "below_threshold",
+      "band": null
+    },
+    {
       "id": "3b6c757d5396",
       "title": "Senior Product Manager, Credit & Pricing",
       "company": "Affirm",
@@ -10901,7 +12425,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:39.136Z",
-      "last_seen": "2026-12-21T08:12:39.835Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -10983,7 +12507,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:38.553Z",
-      "last_seen": "2026-12-21T08:12:38.553Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -11059,7 +12583,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:39.422Z",
-      "last_seen": "2026-12-21T08:12:39.422Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -11135,7 +12659,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:38.883Z",
-      "last_seen": "2026-12-21T08:12:38.883Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -11208,7 +12732,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:38.883Z",
-      "last_seen": "2026-12-21T08:12:38.883Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -11281,7 +12805,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:38.883Z",
-      "last_seen": "2026-12-21T08:12:38.883Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -11354,7 +12878,7 @@
       "posted_source": "linkedin",
       "posted_text": "22 hours ago",
       "first_seen": "2026-12-21T08:12:36.570Z",
-      "last_seen": "2026-12-21T08:12:36.570Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "linkedin"
@@ -11409,7 +12933,7 @@
       "posted_source": "smartrecruiters",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:38.810Z",
-      "last_seen": "2026-12-21T08:12:38.810Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "smartrecruiters"
@@ -11462,7 +12986,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:39.136Z",
-      "last_seen": "2026-12-21T08:12:39.136Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -11517,7 +13041,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:39.136Z",
-      "last_seen": "2026-12-21T08:12:39.136Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -11572,7 +13096,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:39.136Z",
-      "last_seen": "2026-12-21T08:12:39.136Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -11633,7 +13157,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:39.422Z",
-      "last_seen": "2026-12-21T08:12:39.422Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -11686,7 +13210,7 @@
       "posted_source": "greenhouse",
       "posted_text": "ATS live feed",
       "first_seen": "2026-12-21T08:12:38.553Z",
-      "last_seen": "2026-12-21T08:12:38.553Z",
+      "last_seen": "2026-12-21T08:23:51.577Z",
       "in_latest_scan": true,
       "platforms": [
         "greenhouse"
@@ -11711,6 +13235,173 @@
       "remote_type": "onsite_or_hybrid",
       "remote_label": "DC",
       "is_remote": false,
+      "primary_vertical": "portfolio_strategy",
+      "verticals": [
+        "portfolio_strategy"
+      ],
+      "score": null,
+      "matched": {
+        "priority_tools": [],
+        "secondary_tools": [],
+        "core": [],
+        "techniques": []
+      },
+      "excluded": "irrelevant",
+      "band": null
+    },
+    {
+      "id": "0e9c95e495ef",
+      "title": "Portfolio Management & Securitisation Expert | Mumbai",
+      "company": "Capgemini",
+      "location": "Remote · Mumbai, Maharashtra, India",
+      "is_remote_flag": true,
+      "description": "Portfolio Management & Securitisation Expert | Mumbai at Capgemini (Mumbai, Maharashtra, India). Discovered via LinkedIn Remote (f_WT=2) query V4-01.",
+      "excerpt": "Portfolio Management & Securitisation Expert | Mumbai at Capgemini (Mumbai, Maharashtra, India).",
+      "desc_chars": 90,
+      "posted_at": "2026-12-21T06:23:45.652Z",
+      "precision": "hour",
+      "posted_source": "linkedin",
+      "posted_text": "2 hours ago",
+      "first_seen": "2026-12-21T08:23:45.652Z",
+      "last_seen": "2026-12-21T08:23:45.652Z",
+      "in_latest_scan": true,
+      "platforms": [
+        "linkedin"
+      ],
+      "ats_only": false,
+      "new_to_source": true,
+      "sources": [
+        {
+          "platform": "linkedin",
+          "job_id": "4504573133",
+          "url": "https://www.linkedin.com/jobs/view/4504573133",
+          "posted_text": "2 hours ago",
+          "posted_at": "2026-12-21T06:23:45.652Z",
+          "via": [
+            "V4-01"
+          ],
+          "window_hours": 30
+        }
+      ],
+      "apply_url": "https://www.linkedin.com/jobs/view/4504573133",
+      "employer_id": null,
+      "category": null,
+      "tier": null,
+      "remote_type": "remote_india",
+      "remote_label": "Remote · India",
+      "is_remote": true,
+      "primary_vertical": "portfolio_strategy",
+      "verticals": [
+        "portfolio_strategy"
+      ],
+      "score": null,
+      "matched": {
+        "priority_tools": [],
+        "secondary_tools": [],
+        "core": [
+          "Portfolio monitoring"
+        ],
+        "techniques": []
+      },
+      "excluded": "irrelevant",
+      "band": null
+    },
+    {
+      "id": "ef9b5bb026ed",
+      "title": "Responsable Validation des Modèles Quantitatifs H/F",
+      "company": "LCL",
+      "location": "Remote · Villejuif, Île-de-France, France",
+      "is_remote_flag": true,
+      "description": "Responsable Validation des Modèles Quantitatifs H/F at LCL (Villejuif, Île-de-France, France). Discovered via LinkedIn Remote (f_WT=2) query V5-02.",
+      "excerpt": "Responsable Validation des Modèles Quantitatifs H/F at LCL (Villejuif, Île-de-France, France).",
+      "desc_chars": 90,
+      "posted_at": "2026-12-20T15:23:48.752Z",
+      "precision": "hour",
+      "posted_source": "linkedin",
+      "posted_text": "17 hours ago",
+      "first_seen": "2026-12-21T08:23:48.752Z",
+      "last_seen": "2026-12-21T08:23:48.752Z",
+      "in_latest_scan": true,
+      "platforms": [
+        "linkedin"
+      ],
+      "ats_only": false,
+      "new_to_source": true,
+      "sources": [
+        {
+          "platform": "linkedin",
+          "job_id": "4444953726",
+          "url": "https://www.linkedin.com/jobs/view/4444953726",
+          "posted_text": "17 hours ago",
+          "posted_at": "2026-12-20T15:23:48.752Z",
+          "via": [
+            "V5-02"
+          ],
+          "window_hours": 30
+        }
+      ],
+      "apply_url": "https://www.linkedin.com/jobs/view/4444953726",
+      "employer_id": null,
+      "category": null,
+      "tier": null,
+      "remote_type": "remote_regional",
+      "remote_label": "Remote · Villejuif, Île-de-France, France",
+      "is_remote": true,
+      "primary_vertical": "portfolio_strategy",
+      "verticals": [
+        "portfolio_strategy"
+      ],
+      "score": null,
+      "matched": {
+        "priority_tools": [],
+        "secondary_tools": [],
+        "core": [],
+        "techniques": []
+      },
+      "excluded": "irrelevant",
+      "band": null
+    },
+    {
+      "id": "79fc89464780",
+      "title": "AI Model Validator",
+      "company": "BNP Paribas",
+      "location": "Remote · Montreal, Quebec, Canada",
+      "is_remote_flag": true,
+      "description": "AI Model Validator at BNP Paribas (Montreal, Quebec, Canada). Discovered via LinkedIn Remote (f_WT=2) query V5-02.",
+      "excerpt": "AI Model Validator at BNP Paribas (Montreal, Quebec, Canada).",
+      "desc_chars": 90,
+      "posted_at": "2026-12-20T14:23:48.752Z",
+      "precision": "hour",
+      "posted_source": "linkedin",
+      "posted_text": "18 hours ago",
+      "first_seen": "2026-12-21T08:23:48.752Z",
+      "last_seen": "2026-12-21T08:23:48.752Z",
+      "in_latest_scan": true,
+      "platforms": [
+        "linkedin"
+      ],
+      "ats_only": false,
+      "new_to_source": true,
+      "sources": [
+        {
+          "platform": "linkedin",
+          "job_id": "4422210269",
+          "url": "https://www.linkedin.com/jobs/view/4422210269",
+          "posted_text": "18 hours ago",
+          "posted_at": "2026-12-20T14:23:48.752Z",
+          "via": [
+            "V5-02"
+          ],
+          "window_hours": 30
+        }
+      ],
+      "apply_url": "https://www.linkedin.com/jobs/view/4422210269",
+      "employer_id": null,
+      "category": null,
+      "tier": null,
+      "remote_type": "remote_regional",
+      "remote_label": "Remote · Montreal, Quebec, Canada",
+      "is_remote": true,
       "primary_vertical": "portfolio_strategy",
       "verticals": [
         "portfolio_strategy"

@@ -208,10 +208,22 @@ export class ScannerRepository {
   }
 
   private persist(scoredJobs: ScoredJobRecord[], config: SiteConfig): void {
+    const generatedAt = new Date().toISOString();
     writeJson(this.archivePath, this.store);
-    writeJson(this.jobsPath, { generated_at: new Date().toISOString(), jobs: scoredJobs });
+    writeJson(this.jobsPath, { generated_at: generatedAt, jobs: scoredJobs });
     writeJson(this.statusPath, this.store.status);
     writeJson(this.configPath, config);
+
+    // Also emit static bootstrap bundle for GitHub Pages hosting
+    const publicDataDir = path.resolve(ROOT_DIR, 'public', 'data');
+    fs.mkdirSync(publicDataDir, { recursive: true });
+    writeJson(safePath(publicDataDir, 'bootstrap.json'), {
+      config,
+      status: this.store.status,
+      jobs: scoredJobs,
+      generated_at: generatedAt,
+      digest_markdown: this.store.digest,
+    });
   }
 
   setAutoSchedule(enabled: boolean): ScanStatus {

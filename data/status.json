@@ -1,10 +1,10 @@
 {
   "schema": 2,
   "state": "complete",
-  "started": "2026-12-21T08:12:34.624Z",
-  "finished": "2026-12-21T08:12:39.836Z",
-  "duration_seconds": 5,
-  "trigger": "cli_quick",
+  "started": "2026-12-21T08:23:38.238Z",
+  "finished": "2026-12-21T08:23:51.579Z",
+  "duration_seconds": 13,
+  "trigger": "cli_full",
   "secondary_window_used": false,
   "auto_schedule_enabled": true,
   "next_auto_run": "2026-12-21T12:30:00.000Z",
@@ -13,11 +13,11 @@
       "id": 1,
       "name": "LinkedIn Remote Vertical & Tool Queries (f_WT=2)",
       "state": "partial",
-      "started": "2026-12-21T08:12:34.627Z",
-      "seconds": 3.7,
-      "queries": 4,
-      "completed": 3,
-      "attempted": 4,
+      "started": "2026-12-21T08:23:38.240Z",
+      "seconds": 11.9,
+      "queries": 12,
+      "completed": 11,
+      "attempted": 12,
       "window_hours": 30,
       "note": "1 query hit rate-limit/authwall (recorded honestly as gap)"
     },
@@ -31,19 +31,19 @@
     {
       "id": 4,
       "name": "Public Career-Portal (ATS) Remote Feeds",
-      "state": "ok",
-      "started": "2026-12-21T08:12:38.304Z",
+      "state": "partial",
+      "started": "2026-12-21T08:23:50.099Z",
       "seconds": 1.5,
-      "portals": 6,
-      "responded": 6
+      "portals": 10,
+      "responded": 9
     },
     {
       "id": 5,
       "name": "Deduplication, JD Tool Parsing & Vertical Tagging",
       "state": "ok",
       "seconds": 0.3,
-      "unique_roles": 143,
-      "note": "113 new roles merged from 126 live observations"
+      "unique_roles": 166,
+      "note": "23 new roles merged from 190 live observations"
     },
     {
       "id": 6,
@@ -55,7 +55,7 @@
   "sources": {
     "linkedin": {
       "queries": 36,
-      "ok": 33,
+      "ok": 34,
       "capped": 1,
       "throttle_events": 1,
       "aborted": false,
@@ -74,33 +74,33 @@
     },
     "ats": {
       "configured": 37,
-      "ok": 35,
+      "ok": 34,
       "state": "partial"
     }
   },
   "funnel": {
-    "observations": 272,
-    "roles_in_archive": 143,
-    "published": 143,
-    "dropped_low_relevance": 11,
-    "excluded_non_remote": 64,
-    "qualified_total": 28,
-    "qualified_primary": 15,
-    "qualified_secondary": 22,
+    "observations": 462,
+    "roles_in_archive": 166,
+    "published": 166,
+    "dropped_low_relevance": 14,
+    "excluded_non_remote": 65,
+    "qualified_total": 30,
+    "qualified_primary": 16,
+    "qualified_secondary": 23,
     "tier1_primary": 15,
     "tier2_primary": 0,
-    "tier3_primary": 0,
+    "tier3_primary": 1,
     "vertical_counts": {
-      "retail_consumer": 5,
-      "wholesale_corporate": 5,
+      "retail_consumer": 6,
+      "wholesale_corporate": 6,
       "regulatory_ifrs9": 6,
       "portfolio_strategy": 8,
       "model_risk_validation": 4
     },
     "tool_counts": {
       "SAS": 22,
-      "SQL": 27,
-      "Python": 24,
+      "SQL": 28,
+      "Python": 26,
       "Excel": 27
     }
   },
@@ -144,8 +144,8 @@
       "keywords": "(\"unsecured credit\" OR \"personal loan\" OR \"BNPL\" OR \"mortgage risk\") AND (\"credit analytics\" OR \"credit risk\") AND (SQL OR Python OR Excel)",
       "location": "India",
       "window_hours": 30,
-      "state": "throttled",
-      "returned": 0,
+      "state": "ok",
+      "returned": 5,
       "pages": 1,
       "capped": false,
       "remote_filter": true
@@ -175,8 +175,8 @@
       "location": "Worldwide",
       "window_hours": 30,
       "state": "ok",
-      "returned": 12,
-      "pages": 2,
+      "returned": 10,
+      "pages": 1,
       "capped": false,
       "remote_filter": true
     },
@@ -190,8 +190,8 @@
       "location": "India",
       "window_hours": 30,
       "state": "ok",
-      "returned": 8,
-      "pages": 2,
+      "returned": 3,
+      "pages": 1,
       "capped": false,
       "remote_filter": true
     },
@@ -204,9 +204,9 @@
       "keywords": "(\"Basel III\" OR \"Basel IV\" OR \"PD LGD\" OR \"stress testing\" OR CCAR) AND \"credit risk\" AND (SAS OR SQL)",
       "location": "Worldwide",
       "window_hours": 30,
-      "state": "ok",
-      "returned": 7,
-      "pages": 2,
+      "state": "throttled",
+      "returned": 0,
+      "pages": 1,
       "capped": false,
       "remote_filter": true
     },
@@ -220,8 +220,8 @@
       "location": "India",
       "window_hours": 30,
       "state": "ok",
-      "returned": 13,
-      "pages": 2,
+      "returned": 8,
+      "pages": 1,
       "capped": false,
       "remote_filter": true
     },
@@ -235,8 +235,8 @@
       "location": "Worldwide",
       "window_hours": 30,
       "state": "ok",
-      "returned": 9,
-      "pages": 2,
+      "returned": 7,
+      "pages": 1,
       "capped": false,
       "remote_filter": true
     },
@@ -250,8 +250,8 @@
       "location": "India",
       "window_hours": 30,
       "state": "ok",
-      "returned": 12,
-      "pages": 2,
+      "returned": 9,
+      "pages": 1,
       "capped": false,
       "remote_filter": true
     },
@@ -264,10 +264,10 @@
       "keywords": "(\"model monitoring\" OR \"model governance\" OR \"backtesting\") AND \"credit risk\" AND (SAS OR SQL OR Excel)",
       "location": "Worldwide",
       "window_hours": 30,
-      "state": "capped",
-      "returned": 7,
-      "pages": 5,
-      "capped": true,
+      "state": "ok",
+      "returned": 10,
+      "pages": 1,
+      "capped": false,
       "remote_filter": true
     },
     {
@@ -280,8 +280,8 @@
       "location": "India",
       "window_hours": 30,
       "state": "ok",
-      "returned": 12,
-      "pages": 2,
+      "returned": 9,
+      "pages": 1,
       "capped": false,
       "remote_filter": true
     },
@@ -825,7 +825,7 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.5,
+      "seconds": 0.4,
       "requests": 1,
       "previously_verified": true
     },
@@ -957,7 +957,7 @@
       "remote_matched": 23,
       "qualified_primary": 23,
       "qualified_secondary": 23,
-      "seconds": 1,
+      "seconds": 0.7,
       "requests": 1,
       "previously_verified": true
     },
@@ -981,7 +981,7 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.4,
+      "seconds": 1,
       "requests": 1,
       "previously_verified": true
     },
@@ -993,7 +993,7 @@
       "remote_matched": 6,
       "qualified_primary": 6,
       "qualified_secondary": 6,
-      "seconds": 0.5,
+      "seconds": 0.4,
       "requests": 1,
       "previously_verified": true
     },
@@ -1005,7 +1005,7 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.8,
+      "seconds": 0.9,
       "requests": 1,
       "previously_verified": true
     },
@@ -1013,36 +1013,37 @@
       "name": "Ramp",
       "type": "ashby",
       "state": "ok",
-      "returned": 3,
-      "remote_matched": 1,
-      "qualified_primary": 0,
-      "qualified_secondary": 0,
-      "seconds": 1.5,
-      "requests": 3,
+      "returned": 2,
+      "remote_matched": 2,
+      "qualified_primary": 2,
+      "qualified_secondary": 2,
+      "seconds": 0.2,
+      "requests": 1,
       "previously_verified": true
     },
     "plaid": {
       "name": "Plaid",
       "type": "lever",
-      "state": "ok",
-      "returned": 2,
+      "state": "http_404",
+      "returned": 0,
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 1.9,
-      "requests": 3,
-      "previously_verified": true
+      "seconds": 0.7,
+      "requests": 1,
+      "previously_verified": true,
+      "error": "HTTP 404"
     },
     "razorpay": {
       "name": "Razorpay",
       "type": "greenhouse",
       "state": "ok",
-      "returned": 3,
-      "remote_matched": 1,
+      "returned": 1,
+      "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 2.3,
-      "requests": 3,
+      "seconds": 0.3,
+      "requests": 1,
       "previously_verified": true
     },
     "tata-capital": {
@@ -1061,12 +1062,12 @@
       "name": "Visa",
       "type": "smartrecruiters",
       "state": "ok",
-      "returned": 2,
+      "returned": 0,
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 2.3,
-      "requests": 3,
+      "seconds": 0.4,
+      "requests": 1,
       "previously_verified": true
     },
     "blackrock": {
@@ -1160,6 +1161,17 @@
       "linkedin_queries": 36,
       "ats_ok": 35,
       "observations": 126
+    },
+    {
+      "started": "2026-12-21T08:23:38.238Z",
+      "duration_seconds": 13,
+      "trigger": "cli_full",
+      "qualified_primary": 16,
+      "qualified_secondary": 23,
+      "linkedin_ok": 34,
+      "linkedin_queries": 36,
+      "ats_ok": 34,
+      "observations": 190
     }
   ],
   "coverage_note": "Counts reflect public remote-filtered (f_WT=2 / ATS remote) sources returned to this runner. Any throttled, capped, or blocked source is explicitly reported as a gap, never zero vacancies."
