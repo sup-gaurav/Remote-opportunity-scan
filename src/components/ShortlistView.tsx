@@ -1,0 +1,934 @@
+import { useMemo, useState } from 'react';
+import {
+  ArrowDownUp,
+  Check,
+  Download,
+  ExternalLink,
+  Search,
+  SlidersHorizontal,
+  X,
+} from 'lucide-react';
+import type {
+  PriorityToolKey,
+  ScanStatus,
+  ScoredJobRecord,
+  SiteConfig,
+  VerticalId,
+} from '../scanner/types';
+import { evaluateLiveJob } from '../scanner/scoring';
+import {
+  exportJobsToCsv,
+  formatAgeHours,
+  formatCountdown,
+  safeExternalUrl,
+  type TrackingStatus,
+} from '../utils/format';
+
+interface ShortlistViewProps {
+  config: SiteConfig;
+  status: ScanStatus;
+  jobs: ScoredJobRecord[];
+  tracking: Record<string, TrackingStatus>;
+  onBulkTrackingChange: (jobIds: string[], nextStatus: TrackingStatus) => void;
+  onSelectJob: (job: ScoredJobRecord) => void;
+}
+
+type WindowFilter = '30' | '72' | '168' | 'all';
+type ToolFilter = 'all' | 'SAS' | 'SQL' | 'Python' | 'Excel' | 'SAS+SQL';
+type SortKey = 'score' | 'age' | 'tools' | 'company';
+
+const PRIORITY_TOOLS: PriorityToolKey[] = ['SAS', 'SQL', 'Python', 'Excel'];
+
+export function ShortlistView({
+  config,
+  status,
+  jobs,
+  tracking,
+  onBulkTrackingChange,
+  onSelectJob,
+}: ShortlistViewProps) {
+  const [windowFilter, setWindowFilter] = useState<WindowFilter>('all');
+  const [verticalFilter, setVerticalFilter] = useState<VerticalId | 'all'>('all');
+  const [toolFilter, setToolFilter] = useState<ToolFilter>('all');
+  const [tierFilter, setTierFilter] = useState<string>('all');
+  const [remoteScope, setRemoteScope] = useState<'all' | 'remote_india' | 'remote_global'>('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [hideHandled, setHideHandled] = useState(false);
+  const [showExcluded, setShowExcluded] = useState(false);
+  const [sortBy, setSortBy] = useState<SortKey>('score');
+  const [visibleLimit, setVisibleLimit] = useState(20);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [showTop10, setShowTop10] = useState(true);
+
+  const nowMs = Date.now();
+  const verticalMap = useMemo(
+    () => new Map(config.verticals.map((v) => [v.id, v])),
+    [config.verticals]
+  );
+
+  // Evaluate live freshness decay for every job
+  const evaluated = useMemo(() => {
+    return jobs.map((job) => {
+      const live = evaluateLiveJob(job, config.scoring, nowMs);
+      return {
+        job,
+        ageHours: live.age_hours,
+        liveFresh: live.live_fresh,
+        liveTotal: live.live_total,
+        liveBand: live.live_band,
+        liveExcluded: live.live_excluded,
+      };
+    });
+  }, [jobs, config.scoring, nowMs]);
+
+  const qualifiedAll = useMemo(
+    () => evaluated.filter((item) => !item.liveExcluded && !item.job.closed && item.job.score),
+    [evaluated]
+  );
+
+  const verticalSummary = useMemo(() => {
+    return config.verticals.map((v) => {
+      const inVert = qualifiedAll.filter((e) => e.job.primary_vertical === v.id);
+      const withSas = inVert.filter((e) => e.job.matched.priority_tools.includes('SAS')).length;
+      const withSql = inVert.filter((e) => e.job.matched.priority_tools.includes('SQL')).length;
+      return { vertical: v, count: inVert.length, withSas, withSql };
+    });
+  }, [config.verticals, qualifiedAll]);
+
+  const toolSummary = useMemo(() => {
+    const counts: Record<PriorityToolKey, number> = { SAS: 0, SQL: 0, Python: 0, Excel: 0 };
+    for (const item of qualifiedAll) {
+      for (const t of item.job.matched.priority_tools) {
+        counts[t] += 1;
+      }
+    }
+    return counts;
+  }, [qualifiedAll]);
+
+  const filtered = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return evaluated
+      .filter((item) => {
+        if (!showExcluded && (item.liveExcluded || item.job.closed)) return false;
+        if (windowFilter !== 'all') {
+          const maxH = Number(windowFilter);
+          if (item.ageHours === null || item.ageHours > maxH) return false;
+        }
+        if (verticalFilter !== 'all' && !item.job.verticals.includes(verticalFilter)) {
+          return false;
+        }
+        if (tierFilter !== 'all' && item.liveBand !== tierFilter) {
+          return false;
+        }
+        if (remoteScope === 'remote_india' && item.job.remote_type !== 'remote_india') {
+          return false;
+        }
+        if (remoteScope === 'remote_global' && item.job.remote_type !== 'remote_global') {
+          return false;
+        }
+        if (toolFilter === 'SAS+SQL') {
+          const pt = item.job.matched.priority_tools;
+          if (!pt.includes('SAS') || !pt.includes('SQL')) return false;
+        } else if (toolFilter !== 'all') {
+          if (!item.job.matched.priority_tools.includes(toolFilter)) return false;
+        }
+        if (hideHandled) {
+          const st = tracking[item.job.id] || 'new';
+          if (st === 'applied' || st === 'skipped') return false;
+        }
+        if (q) {
+          const hay = `${item.job.title} ${item.job.company} ${item.job.location} ${item.job.excerpt || ''} ${item.job.matched.priority_tools.join(' ')} ${item.job.matched.core.join(' ')}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      })
+      .sort((a, b) => {
+        if (Boolean(a.liveExcluded) !== Boolean(b.liveExcluded)) {
+          return a.liveExcluded ? 1 : -1;
+        }
+        if (sortBy === 'age') {
+          return (a.ageHours ?? 9999) - (b.ageHours ?? 9999);
+        }
+        if (sortBy === 'tools') {
+          return (b.job.score?.tools ?? 0) - (a.job.score?.tools ?? 0) || b.liveTotal - a.liveTotal;
+        }
+        if (sortBy === 'company') {
+          return a.job.company.localeCompare(b.job.company);
+        }
+        return b.liveTotal - a.liveTotal || (a.ageHours ?? 9999) - (b.ageHours ?? 9999);
+      });
+  }, [
+    evaluated,
+    showExcluded,
+    windowFilter,
+    verticalFilter,
+    tierFilter,
+    remoteScope,
+    toolFilter,
+    hideHandled,
+    tracking,
+    searchQuery,
+    sortBy,
+  ]);
+
+  const top10 = useMemo(() => {
+    return [...qualifiedAll]
+      .filter((item) => {
+        const st = tracking[item.job.id] || 'new';
+        return st !== 'skipped';
+      })
+      .filter((item) => (verticalFilter === 'all' ? true : item.job.verticals.includes(verticalFilter)))
+      .sort((a, b) => b.liveTotal - a.liveTotal || (a.ageHours ?? 999) - (b.ageHours ?? 999))
+      .slice(0, 10);
+  }, [qualifiedAll, tracking, verticalFilter]);
+
+  const visibleRows = filtered.slice(0, visibleLimit);
+  const allVisibleSelected =
+    visibleRows.length > 0 && visibleRows.every((r) => selectedIds.has(r.job.id));
+
+  const toggleOne = (id: string) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const toggleAllVisible = () => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (allVisibleSelected) {
+        for (const r of visibleRows) next.delete(r.job.id);
+      } else {
+        for (const r of visibleRows) next.add(r.job.id);
+      }
+      return next;
+    });
+  };
+
+  const selectAllMatching = () => {
+    setSelectedIds(new Set(filtered.map((r) => r.job.id)));
+  };
+
+  const applyBulk = (nextStatus: TrackingStatus) => {
+    const ids = Array.from(selectedIds);
+    if (ids.length === 0) return;
+    onBulkTrackingChange(ids, nextStatus);
+    setSelectedIds(new Set());
+  };
+
+  const resetFilters = () => {
+    setWindowFilter('all');
+    setVerticalFilter('all');
+    setToolFilter('all');
+    setTierFilter('all');
+    setRemoteScope('all');
+    setSearchQuery('');
+    setHideHandled(false);
+    setShowExcluded(false);
+  };
+
+  const hasActiveFilters =
+    windowFilter !== 'all' ||
+    verticalFilter !== 'all' ||
+    toolFilter !== 'all' ||
+    tierFilter !== 'all' ||
+    remoteScope !== 'all' ||
+    searchQuery.trim() !== '' ||
+    hideHandled ||
+    showExcluded;
+
+  const q30Count = qualifiedAll.filter((e) => e.ageHours !== null && e.ageHours <= 30).length;
+  const q72Count = qualifiedAll.filter((e) => e.ageHours !== null && e.ageHours <= 72).length;
+  const tier1Count = qualifiedAll.filter((e) => e.liveBand === 'Tier 1').length;
+
+  return (
+    <div className="space-y-6">
+      {/* KPI Strip — Single-elevation bordered ledger */}
+      <section
+        aria-label="Key metrics"
+        className="grid grid-cols-2 lg:grid-cols-4 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-lg divide-y lg:divide-y-0 lg:divide-x divide-slate-200 dark:divide-slate-800"
+      >
+        <div className="p-4">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            Qualified Remote Roles
+          </div>
+          <div className="mt-1 flex items-baseline gap-2">
+            <span className="font-mono tabular text-2xl font-bold text-slate-950 dark:text-white">
+              {qualifiedAll.length}
+            </span>
+            <span className="text-xs text-emerald-700 dark:text-emerald-400 font-mono tabular font-medium">
+              {q30Count} in 30h · {q72Count} in 72h
+            </span>
+          </div>
+          <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+            {status.funnel.excluded_non_remote} onsite/hybrid excluded by Remote-Only gate
+          </div>
+        </div>
+
+        <div className="p-4">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            Tier 1 Apply-First
+          </div>
+          <div className="mt-1 flex items-baseline gap-2">
+            <span className="font-mono tabular text-2xl font-bold text-emerald-700 dark:text-emerald-400">
+              {tier1Count}
+            </span>
+            <span className="text-xs text-slate-500 dark:text-slate-400 font-mono tabular">
+              score 85–100
+            </span>
+          </div>
+          <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+            High SAS/SQL priority + verified remote credit analytics
+          </div>
+        </div>
+
+        <div className="p-4">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            JD Tool Priority Hits
+          </div>
+          <div className="mt-1.5 grid grid-cols-4 gap-1 font-mono tabular text-xs">
+            {PRIORITY_TOOLS.map((tool, i) => (
+              <div key={tool}>
+                <div className="text-[10px] text-slate-400">P{i + 1} {tool}</div>
+                <div className="font-bold text-slate-900 dark:text-white text-sm">{toolSummary[tool]}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="p-4">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            12-Hour Auto Schedule
+          </div>
+          <div className="mt-1 flex items-baseline gap-2">
+            <span className="font-mono tabular text-lg font-bold text-slate-950 dark:text-white">
+              {status.auto_schedule_enabled ? formatCountdown(status.next_auto_run, nowMs) : 'Paused'}
+            </span>
+            <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
+              {config.search.schedule.cron_utc}
+            </span>
+          </div>
+          <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+            Runs every 12h (06:00 &amp; 18:00 IST) · LinkedIn f_WT=2
+          </div>
+        </div>
+      </section>
+
+      {/* 5 Credit Risk Analytics Verticals Strip */}
+      <section aria-label="Credit Risk Analytics Verticals">
+        <div className="flex items-center justify-between mb-2">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            Credit Risk Analytics Verticals
+          </h2>
+          {verticalFilter !== 'all' && (
+            <button
+              type="button"
+              onClick={() => setVerticalFilter('all')}
+              className="text-xs font-medium text-emerald-700 dark:text-emerald-400 hover:underline"
+            >
+              Show all 5 verticals
+            </button>
+          )}
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+          {verticalSummary.map(({ vertical, count, withSas, withSql }) => {
+            const active = verticalFilter === vertical.id;
+            return (
+              <button
+                key={vertical.id}
+                type="button"
+                onClick={() => setVerticalFilter(active ? 'all' : vertical.id)}
+                className={`text-left p-3 rounded-lg border transition-colors ${
+                  active
+                    ? 'border-emerald-600 dark:border-emerald-500 bg-emerald-50/60 dark:bg-emerald-950/30'
+                    : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                    {vertical.shortName}
+                  </span>
+                  <span className="font-mono tabular text-sm font-bold text-emerald-700 dark:text-emerald-400">
+                    {count}
+                  </span>
+                </div>
+                <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400 font-mono tabular">
+                  SAS {withSas} · SQL {withSql}
+                </div>
+                <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                  {vertical.keyFocus.slice(0, 2).join(' · ')}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Top 10 Ranked Action List */}
+      <section className="border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-lg overflow-hidden">
+        <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+          <div>
+            <h2 className="text-sm font-bold text-slate-950 dark:text-white">
+              Top {top10.length} Remote Roles to Apply
+              {verticalFilter !== 'all' && ` · ${verticalMap.get(verticalFilter)?.shortName}`}
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Ranked by composite score prioritizing Remote + Credit Risk Analytics + SAS &gt; SQL &gt; Python &gt; Excel
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowTop10((v) => !v)}
+            className="text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white shrink-0"
+          >
+            {showTop10 ? 'Collapse' : 'Expand'}
+          </button>
+        </div>
+
+        {showTop10 && (
+          <div className="divide-y divide-slate-100 dark:divide-slate-800/80">
+            {top10.length === 0 ? (
+              <div className="p-6 text-center text-xs text-slate-500 dark:text-slate-400">
+                No qualified remote roles match this vertical filter yet.
+              </div>
+            ) : (
+              top10.map((item, idx) => {
+                const { job, liveTotal, liveBand, ageHours } = item;
+                const href = safeExternalUrl(job.apply_url) || safeExternalUrl(job.sources[0]?.url);
+                const st = tracking[job.id] || 'new';
+                return (
+                  <div
+                    key={job.id}
+                    className="px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors"
+                  >
+                    <div className="flex items-start gap-3 min-w-0">
+                      <span className="font-mono tabular text-xs text-slate-400 w-5 pt-0.5 shrink-0">
+                        {String(idx + 1).padStart(2, '0')}
+                      </span>
+                      <span
+                        className={`font-mono tabular text-sm font-bold w-8 pt-0.5 shrink-0 ${
+                          liveBand === 'Tier 1'
+                            ? 'text-emerald-700 dark:text-emerald-400'
+                            : liveBand === 'Tier 2'
+                              ? 'text-sky-700 dark:text-sky-400'
+                              : 'text-amber-700 dark:text-amber-400'
+                        }`}
+                      >
+                        {liveTotal}
+                      </span>
+                      <div className="min-w-0">
+                        <button
+                          type="button"
+                          onClick={() => onSelectJob(job)}
+                          className="text-left text-sm font-semibold text-slate-900 dark:text-slate-100 hover:text-emerald-700 dark:hover:text-emerald-400 truncate block max-w-full"
+                        >
+                          {job.title}
+                        </button>
+                        <div className="text-xs text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                          <span className="font-medium text-slate-700 dark:text-slate-300">{job.company}</span>
+                          <span>·</span>
+                          <span>{verticalMap.get(job.primary_vertical)?.shortName}</span>
+                          <span>·</span>
+                          <span className="text-emerald-700 dark:text-emerald-400">{job.remote_label}</span>
+                          <span>·</span>
+                          <span className="font-mono tabular">{formatAgeHours(ageHours)}</span>
+                          {st !== 'new' && (
+                            <>
+                              <span>·</span>
+                              <span className="uppercase text-[10px] font-bold text-slate-600 dark:text-slate-300">
+                                {st}
+                              </span>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between sm:justify-end gap-4 pl-8 sm:pl-0 shrink-0">
+                      <div className="flex items-center gap-2 font-mono text-[11px]">
+                        {PRIORITY_TOOLS.map((tool) => {
+                          const hit = job.matched.priority_tools.includes(tool);
+                          return (
+                            <span
+                              key={tool}
+                              className={
+                                hit
+                                  ? 'font-bold text-slate-900 dark:text-white underline decoration-emerald-600 decoration-2 underline-offset-4'
+                                  : 'text-slate-300 dark:text-slate-700'
+                              }
+                            >
+                              {tool}
+                            </span>
+                          );
+                        })}
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => onSelectJob(job)}
+                          className="text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white"
+                        >
+                          Inspect
+                        </button>
+                        {href && (
+                          <a
+                            href={href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline"
+                          >
+                            Apply
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        )}
+      </section>
+
+      {/* Filter Bar + Full Data Grid */}
+      <section className="border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-lg overflow-hidden">
+        {/* Controls */}
+        <div className="p-4 border-b border-slate-200 dark:border-slate-800 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2">
+              {/* Time Window Segmented Controls */}
+              <div className="inline-flex rounded-md border border-slate-200 dark:border-slate-700 overflow-hidden">
+                {(
+                  [
+                    ['30', '30h'],
+                    ['72', '72h'],
+                    ['168', '7d'],
+                    ['all', 'All'],
+                  ] as const
+                ).map(([val, label]) => (
+                  <button
+                    key={val}
+                    type="button"
+                    onClick={() => setWindowFilter(val)}
+                    className={`h-8 px-2.5 text-xs font-semibold transition-colors ${
+                      windowFilter === val
+                        ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-950'
+                        : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+
+              {/* Tool Priority Segmented Filter */}
+              <div className="inline-flex rounded-md border border-slate-200 dark:border-slate-700 overflow-hidden">
+                {(
+                  [
+                    ['all', 'Any Tool'],
+                    ['SAS', 'P1: SAS'],
+                    ['SQL', 'P2: SQL'],
+                    ['Python', 'P3: Python'],
+                    ['Excel', 'P4: Excel'],
+                    ['SAS+SQL', 'SAS + SQL'],
+                  ] as const
+                ).map(([val, label]) => (
+                  <button
+                    key={val}
+                    type="button"
+                    onClick={() => setToolFilter(val)}
+                    className={`h-8 px-2.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+                      toolFilter === val
+                        ? 'bg-emerald-700 text-white dark:bg-emerald-600'
+                        : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => exportJobsToCsv(filtered, config.verticals, tracking)}
+                className="h-8 px-3 rounded-md border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 inline-flex items-center gap-1.5"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Export CSV</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Row 2 of filters */}
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="relative flex-1 min-w-[200px]">
+              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search role, employer, SAS, IFRS 9, scorecard…"
+                aria-label="Search roles"
+                className="w-full h-8 pl-8 pr-3 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-emerald-600"
+              />
+            </div>
+
+            <select
+              aria-label="Filter by vertical"
+              value={verticalFilter}
+              onChange={(e) => setVerticalFilter(e.target.value as VerticalId | 'all')}
+              className="h-8 px-2.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-700 dark:text-slate-200"
+            >
+              <option value="all">All 5 Verticals</option>
+              {config.verticals.map((v) => (
+                <option key={v.id} value={v.id}>
+                  {v.name}
+                </option>
+              ))}
+            </select>
+
+            <select
+              aria-label="Filter by tier"
+              value={tierFilter}
+              onChange={(e) => setTierFilter(e.target.value)}
+              className="h-8 px-2.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-700 dark:text-slate-200"
+            >
+              <option value="all">All Tiers</option>
+              <option value="Tier 1">Tier 1 (85–100)</option>
+              <option value="Tier 2">Tier 2 (70–84)</option>
+              <option value="Tier 3">Tier 3 (55–69)</option>
+            </select>
+
+            <select
+              aria-label="Filter by remote scope"
+              value={remoteScope}
+              onChange={(e) => setRemoteScope(e.target.value as 'all' | 'remote_india' | 'remote_global')}
+              className="h-8 px-2.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-700 dark:text-slate-200"
+            >
+              <option value="all">All Remote Regions</option>
+              <option value="remote_india">Remote · India</option>
+              <option value="remote_global">Remote · Global / Anywhere</option>
+            </select>
+
+            <div className="inline-flex items-center gap-1.5">
+              <ArrowDownUp className="w-3.5 h-3.5 text-slate-400" />
+              <select
+                aria-label="Sort roles"
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as SortKey)}
+                className="h-8 px-2.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-700 dark:text-slate-200"
+              >
+                <option value="score">Sort: Composite Score</option>
+                <option value="tools">Sort: Tool Priority Points</option>
+                <option value="age">Sort: Most Recent</option>
+                <option value="company">Sort: Employer A–Z</option>
+              </select>
+            </div>
+          </div>
+
+          {/* Toggle checkboxes */}
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs text-slate-600 dark:text-slate-300">
+            <div className="flex flex-wrap items-center gap-4">
+              <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={hideHandled}
+                  onChange={(e) => setHideHandled(e.target.checked)}
+                  className="rounded border-slate-300 text-emerald-700 focus:ring-emerald-600"
+                />
+                <span>Hide applied &amp; skipped</span>
+              </label>
+              <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={showExcluded}
+                  onChange={(e) => setShowExcluded(e.target.checked)}
+                  className="rounded border-slate-300 text-emerald-700 focus:ring-emerald-600"
+                />
+                <span>Show filtered out (incl. non-remote)</span>
+              </label>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <span className="font-mono tabular text-slate-500 dark:text-slate-400">
+                Showing {visibleRows.length} of {filtered.length} matching
+              </span>
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-semibold hover:underline"
+                >
+                  <X className="w-3 h-3" />
+                  Reset
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Bulk Tracking Action Bar */}
+        {selectedIds.size > 0 && (
+          <div className="px-4 py-2.5 bg-emerald-50/70 dark:bg-emerald-950/40 border-b border-emerald-200 dark:border-emerald-900 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="flex items-center gap-3">
+              <span className="font-semibold text-emerald-900 dark:text-emerald-200 font-mono tabular">
+                {selectedIds.size} selected
+              </span>
+              {selectedIds.size < filtered.length && (
+                <button
+                  type="button"
+                  onClick={selectAllMatching}
+                  className="text-emerald-700 dark:text-emerald-400 font-semibold hover:underline"
+                >
+                  Select all {filtered.length} matching
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setSelectedIds(new Set())}
+                className="text-slate-600 dark:text-slate-400 hover:underline"
+              >
+                Clear
+              </button>
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => applyBulk('applied')}
+                className="h-7 px-2.5 rounded bg-emerald-700 hover:bg-emerald-800 text-white font-semibold inline-flex items-center gap-1"
+              >
+                <Check className="w-3 h-3" />
+                Mark Applied
+              </button>
+              <button
+                type="button"
+                onClick={() => applyBulk('saved')}
+                className="h-7 px-2.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 font-semibold hover:bg-slate-50"
+              >
+                Save
+              </button>
+              <button
+                type="button"
+                onClick={() => applyBulk('skipped')}
+                className="h-7 px-2.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 font-semibold hover:bg-slate-50"
+              >
+                Skip
+              </button>
+              <button
+                type="button"
+                onClick={() => applyBulk('new')}
+                className="h-7 px-2.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 font-medium hover:bg-slate-50"
+              >
+                Reset to New
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* High-Density Data Table */}
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="border-b border-slate-200 dark:border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 bg-slate-50/70 dark:bg-slate-950/40">
+                <th className="py-2.5 pl-4 pr-2 w-8">
+                  <input
+                    type="checkbox"
+                    checked={allVisibleSelected}
+                    onChange={toggleAllVisible}
+                    aria-label="Select all visible roles"
+                    className="rounded border-slate-300 text-emerald-700 focus:ring-emerald-600"
+                  />
+                </th>
+                <th className="py-2.5 px-2 w-16 text-right">Score</th>
+                <th className="py-2.5 px-3">Role &amp; Employer</th>
+                <th className="py-2.5 px-3">Vertical</th>
+                <th className="py-2.5 px-3">JD Tool Priority</th>
+                <th className="py-2.5 px-3">Remote Scope</th>
+                <th className="py-2.5 px-3 text-right">Posted</th>
+                <th className="py-2.5 pl-2 pr-4 text-right">Track / Link</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 text-xs">
+              {visibleRows.length === 0 ? (
+                <tr>
+                  <td colSpan={8} className="py-12 px-4 text-center">
+                    <SlidersHorizontal className="w-6 h-6 text-slate-300 dark:text-slate-700 mx-auto mb-2" />
+                    <div className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                      No remote credit risk analytics roles match these filters
+                    </div>
+                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                      Try clearing a tool filter or expanding the posting time window.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={resetFilters}
+                      className="mt-3 h-8 px-3.5 rounded-md bg-emerald-700 text-white text-xs font-semibold hover:bg-emerald-800"
+                    >
+                      Reset all filters
+                    </button>
+                  </td>
+                </tr>
+              ) : (
+                visibleRows.map(({ job, liveTotal, liveBand, liveExcluded, ageHours }) => {
+                  const selected = selectedIds.has(job.id);
+                  const st = tracking[job.id] || 'new';
+                  const href = safeExternalUrl(job.apply_url) || safeExternalUrl(job.sources[0]?.url);
+                  return (
+                    <tr
+                      key={job.id}
+                      className={`hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors ${
+                        liveExcluded ? 'opacity-60' : ''
+                      } ${selected ? 'bg-emerald-50/40 dark:bg-emerald-950/20' : ''}`}
+                    >
+                      <td className="py-2.5 pl-4 pr-2 align-top">
+                        <input
+                          type="checkbox"
+                          checked={selected}
+                          onChange={() => toggleOne(job.id)}
+                          aria-label={`Select ${job.title}`}
+                          className="mt-0.5 rounded border-slate-300 text-emerald-700 focus:ring-emerald-600"
+                        />
+                      </td>
+                      <td className="py-2.5 px-2 text-right align-top">
+                        <div
+                          className={`font-mono tabular text-sm font-bold ${
+                            liveExcluded
+                              ? 'text-rose-600 dark:text-rose-400'
+                              : liveBand === 'Tier 1'
+                                ? 'text-emerald-700 dark:text-emerald-400'
+                                : liveBand === 'Tier 2'
+                                  ? 'text-sky-700 dark:text-sky-400'
+                                  : 'text-amber-700 dark:text-amber-400'
+                          }`}
+                        >
+                          {liveTotal}
+                        </div>
+                        <div className="text-[10px] text-slate-400 font-mono">
+                          {liveExcluded ? liveExcluded.replace(/_/g, ' ') : liveBand || '—'}
+                        </div>
+                      </td>
+                      <td className="py-2.5 px-3 align-top max-w-md">
+                        <button
+                          type="button"
+                          onClick={() => onSelectJob(job)}
+                          className="text-left text-xs sm:text-[13px] font-semibold text-slate-900 dark:text-slate-100 hover:text-emerald-700 dark:hover:text-emerald-400 leading-snug"
+                        >
+                          {job.title}
+                        </button>
+                        <div className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-x-1.5">
+                          <span className="font-medium text-slate-700 dark:text-slate-300">{job.company}</span>
+                          {job.tier && (
+                            <>
+                              <span>·</span>
+                              <span className="font-mono">Tier {job.tier}</span>
+                            </>
+                          )}
+                          <span>·</span>
+                          <span>{job.platforms.join(' + ')}</span>
+                        </div>
+                      </td>
+                      <td className="py-2.5 px-3 align-top whitespace-nowrap">
+                        <div className="font-medium text-slate-800 dark:text-slate-200">
+                          {verticalMap.get(job.primary_vertical)?.shortName || job.primary_vertical}
+                        </div>
+                        {job.verticals.length > 1 && (
+                          <div className="text-[10px] text-slate-400">
+                            +{job.verticals.length - 1} cross-vertical
+                          </div>
+                        )}
+                      </td>
+                      <td className="py-2.5 px-3 align-top whitespace-nowrap">
+                        <div className="flex items-center gap-1.5 font-mono text-[11px]">
+                          {PRIORITY_TOOLS.map((tool) => {
+                            const hit = job.matched.priority_tools.includes(tool);
+                            return (
+                              <span
+                                key={tool}
+                                className={
+                                  hit
+                                    ? 'font-bold text-slate-900 dark:text-white underline decoration-emerald-600 decoration-2 underline-offset-4'
+                                    : 'text-slate-300 dark:text-slate-700'
+                                }
+                              >
+                                {tool}
+                              </span>
+                            );
+                          })}
+                        </div>
+                        <div className="mt-0.5 text-[10px] font-mono tabular text-slate-400">
+                          {job.score?.tools ?? 0}/{config.scoring.weights.tools} tool pts
+                        </div>
+                      </td>
+                      <td className="py-2.5 px-3 align-top whitespace-nowrap">
+                        <span
+                          className={
+                            job.is_remote
+                              ? 'text-emerald-700 dark:text-emerald-400 font-medium'
+                              : 'text-rose-600 dark:text-rose-400 font-medium'
+                          }
+                        >
+                          {job.remote_label}
+                        </span>
+                      </td>
+                      <td className="py-2.5 px-3 align-top text-right whitespace-nowrap font-mono tabular text-slate-600 dark:text-slate-300">
+                        <div>{formatAgeHours(ageHours)}</div>
+                        {job.applicants_n !== null && job.applicants_n !== undefined && (
+                          <div className="text-[10px] text-slate-400">{job.applicants_n} appl.</div>
+                        )}
+                      </td>
+                      <td className="py-2.5 pl-2 pr-4 align-top text-right whitespace-nowrap">
+                        <div className="inline-flex items-center gap-2">
+                          <span
+                            className={`text-[10px] uppercase font-bold ${
+                              st === 'applied'
+                                ? 'text-emerald-700 dark:text-emerald-400'
+                                : st === 'saved'
+                                  ? 'text-sky-700 dark:text-sky-400'
+                                  : st === 'skipped'
+                                    ? 'text-slate-400'
+                                    : 'text-slate-400'
+                            }`}
+                          >
+                            {st}
+                          </span>
+                          {href && (
+                            <a
+                              href={href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              aria-label={`Apply to ${job.title}`}
+                              className="text-slate-500 hover:text-emerald-700 dark:hover:text-emerald-400"
+                            >
+                              <ExternalLink className="w-3.5 h-3.5" />
+                            </a>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {filtered.length > visibleLimit && (
+          <div className="p-3 border-t border-slate-200 dark:border-slate-800 text-center">
+            <button
+              type="button"
+              onClick={() => setVisibleLimit((n) => n + 25)}
+              className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline"
+            >
+              Show more ({filtered.length - visibleLimit} remaining)
+            </button>
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}

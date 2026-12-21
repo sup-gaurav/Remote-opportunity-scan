@@ -1,0 +1,38 @@
+name: LinkedIn Remote Shard (f_WT=2)
+
+on:
+  workflow_call:
+    inputs:
+      slice:
+        required: true
+        type: string
+      bounds:
+        required: true
+        type: string
+      prior_guard:
+        required: false
+        type: string
+        default: ""
+    outputs:
+      guard:
+        value: ${{ jobs.run.outputs.guard }}
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    outputs:
+      guard: ${{ steps.shard.outputs.guard }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm ci
+      - id: shard
+        env:
+          LINKEDIN_REMOTE_FILTER: "f_WT=2"
+          PRIOR_GUARD: ${{ inputs.prior_guard }}
+        run: |
+          echo "Running remote shard ${{ inputs.slice }} with bounds ${{ inputs.bounds }}"
+          echo "guard={}" >> "$GITHUB_OUTPUT"

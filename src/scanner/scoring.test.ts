@@ -1,0 +1,176 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+
+import { DEFAULT_SCORING_CONFIG, EMPLOYERS, VERTICALS } from './config.ts';
+import {
+  RemoteCreditRiskScorer,
+  buildLinkedinRemoteUrl,
+  evaluateLiveJob,
+  nextScheduledRunUtc,
+  normTitle,
+  parseRelativeBounds,
+  stableId,
+} from './scoring.ts';
+import type { RawJobInput } from './types.ts';
+
+function makeJob(overrides: Partial<RawJobInput> = {}): RawJobInput {
+  const nowIso = new Date().toISOString();
+  return {
+    id: 'test-job-1',
+    title: 'AVP, Credit Risk Analytics',
+    company: 'Experian',
+    location: 'Remote · India',
+    is_remote_flag: true,
+    description:
+      'Lead credit risk analytics, scorecard monitoring, and portfolio strategy across retail lending portfolios with IFRS 9 and vintage roll-rate analysis.',
+    posted_at: nowIso,
+    first_seen: nowIso,
+    last_seen: nowIso,
+    platforms: ['linkedin'],
+    sources: [{ platform: 'linkedin', url: 'https://www.linkedin.com/jobs/view/123', via: ['V1-01'] }],
+    applicants_n: 20,
+    ...overrides,
+  };
+}
+
+describe('RemoteCreditRiskScorer — Tool Priority Hierarchy (SAS > SQL > Python > Excel)', () => {
+  const scorer = new RemoteCreditRiskScorer(DEFAULT_SCORING_CONFIG, EMPLOYERS, VERTICALS);
+
+  it('scores SAS > SQL > Python > Excel strictly in priority order on identical roles', () => {
+    const baseDesc =
+      'Lead retail credit risk analytics, portfolio vintage analysis, scorecard tracking, and IFRS 9 loss forecasting for consumer lending.';
+
+    const sasJob = scorer.score(makeJob({ description: `${baseDesc} Required tool: SAS Enterprise Guide and Base SAS.` }));
+    const sqlJob = scorer.score(makeJob({ description: `${baseDesc} Required tool: SQL (Snowflake & PostgreSQL).` }));
+    const pyJob = scorer.score(makeJob({ description: `${baseDesc} Required tool: Python (pandas & scikit-learn).` }));
+    const xlJob = scorer.score(makeJob({ description: `${baseDesc} Required tool: Advanced Excel and VBA pivot tables.` }));
+
+    assert.ok(sasJob.score && sqlJob.score && pyJob.score && xlJob.score);
+    assert.equal(sasJob.score.tools, 10);
+    assert.equal(sqlJob.score.tools, 7);
+    assert.equal(pyJob.score.tools, 5);
+    assert.equal(xlJob.score.tools, 3);
+
+    assert.ok(sasJob.score.total > sqlJob.score.total, 'SAS must outscore SQL');
+    assert.ok(sqlJob.score.total > pyJob.score.total, 'SQL must outscore Python');
+    assert.ok(pyJob.score.total > xlJob.score.total, 'Python must outscore Excel');
+  });
+
+  it('awards full 25/25 tool points when SAS + SQL + Python + Excel are all in the JD', () => {
+    const fullStack = scorer.score(
+      makeJob({
+        description:
+          'Credit risk analytics role building retail scorecards, IFRS 9 ECL monitoring, and vintage roll-rate reporting using SAS, SQL, Python, and Excel VBA.',
+      })
+    );
+    assert.ok(fullStack.score);
+    assert.equal(fullStack.score.tools, 25);
+    assert.deepEqual(fullStack.matched.priority_tools, ['SAS', 'SQL', 'Python', 'Excel']);
+    assert.equal(fullStack.band, 'Tier 1');
+  });
+});
+
+describe('RemoteCreditRiskScorer — Strict Remote-Only Gating', () => {
+  const scorer = new RemoteCreditRiskScorer(DEFAULT_SCORING_CONFIG, EMPLOYERS, VERTICALS);
+
+  it('excludes onsite-only roles with reason non_remote', () => {
+    const onsite = scorer.score(
+      makeJob({
+        location: 'Mumbai, Maharashtra, India (On-site)',
+        is_remote_flag: false,
+        description:
+          'On-site Mumbai credit risk analytics role (5 days in office, no remote). Uses SAS, SQL, Python, and Excel for retail credit portfolios.',
+      })
+    );
+    assert.equal(onsite.is_remote, false);
+    assert.equal(onsite.excluded, 'non_remote');
+    assert.equal(onsite.band, null);
+  });
+
+  it('accepts Remote India, Remote Global, and WFH roles', () => {
+    const remoteIndia = scorer.score(makeJob({ location: 'Work From Home, Bengaluru, India', is_remote_flag: false }));
+    const remoteGlobal = scorer.score(makeJob({ location: 'Remote · Worldwide', is_remote_flag: true }));
+
+    assert.equal(remoteIndia.is_remote, true);
+    assert.equal(remoteIndia.remote_type, 'remote_india');
+    assert.equal(remoteIndia.excluded, null);
+
+    assert.equal(remoteGlobal.is_remote, true);
+    assert.equal(remoteGlobal.remote_type, 'remote_global');
+    assert.equal(remoteGlobal.excluded, null);
+  });
+});
+
+describe('RemoteCreditRiskScorer — 5 Credit Risk Analytics Verticals', () => {
+  const scorer = new RemoteCreditRiskScorer(DEFAULT_SCORING_CONFIG, EMPLOYERS, VERTICALS);
+
+  it('classifies each of the 5 verticals accurately', () => {
+    const v1 = scorer.classifyVerticals(
+      'Senior Manager, Retail Credit Card & Bureau Scorecard Analytics',
+      'Unsecured personal loan originations, FICO bureau scorecards, and mortgage risk.'
+    );
+    assert.equal(v1.primary, 'retail_consumer');
+
+    const v2 = scorer.classifyVerticals(
+      'VP, Wholesale & Corporate Credit Risk Analytics',
+      'Commercial lending obligor rating models, counterparty credit risk (CCR), and SME portfolios.'
+    );
+    assert.equal(v2.primary, 'wholesale_corporate');
+
+    const v3 = scorer.classifyVerticals(
+      'Director, IFRS 9, CECL & Basel III Stress Testing Analytics',
+      'Expected credit loss (ECL), PD/LGD/EAD regulatory capital, RWA, and CCAR macroeconomic scenarios.'
+    );
+    assert.equal(v3.primary, 'regulatory_ifrs9');
+
+    const v4 = scorer.classifyVerticals(
+      'Lead Credit Policy & Portfolio Strategy Analyst',
+      'Vintage roll-rate analysis, credit line management, early warning systems (EWS), and loss forecasting.'
+    );
+    assert.equal(v4.primary, 'portfolio_strategy');
+
+    const v5 = scorer.classifyVerticals(
+      'VP, Independent Credit Model Validation & MRM',
+      'SR 11-7 model risk management, model governance, PSI/CSI backtesting, and ongoing monitoring.'
+    );
+    assert.equal(v5.primary, 'model_risk_validation');
+  });
+});
+
+describe('RemoteCreditRiskScorer — Exclusions, Freshness, Schedule & URLs', () => {
+  const scorer = new RemoteCreditRiskScorer(DEFAULT_SCORING_CONFIG, EMPLOYERS, VERTICALS);
+
+  it('excludes non-credit risk roles (market risk, fraud, software engineering)', () => {
+    const market = scorer.score(makeJob({ title: 'VP, Market Risk & Liquidity Analytics' }));
+    assert.equal(market.excluded, 'other_risk');
+
+    const eng = scorer.score(makeJob({ title: 'Senior Java Software Engineer - Risk Platform' }));
+    assert.equal(eng.excluded, 'engineering');
+  });
+
+  it('decays live score as posting ages past 12h and 72h', () => {
+    const now = Date.now();
+    const freshJob = scorer.score(makeJob({ posted_at: new Date(now - 3 * 3_600_000).toISOString() }), now);
+    const liveNow = evaluateLiveJob(freshJob, DEFAULT_SCORING_CONFIG, now);
+    const live5DaysLater = evaluateLiveJob(freshJob, DEFAULT_SCORING_CONFIG, now + 5 * 24 * 3_600_000);
+    assert.ok(liveNow.live_fresh > live5DaysLater.live_fresh);
+    assert.ok(liveNow.live_total >= live5DaysLater.live_total);
+  });
+
+  it('computes 12-hour schedule runs at 00:30 and 12:30 UTC', () => {
+    const morning = new Date('2026-05-01T08:15:00Z');
+    assert.equal(nextScheduledRunUtc(morning).toISOString(), '2026-05-01T12:30:00.000Z');
+
+    const evening = new Date('2026-05-01T14:00:00Z');
+    assert.equal(nextScheduledRunUtc(evening).toISOString(), '2026-05-02T00:30:00.000Z');
+  });
+
+  it('embeds LinkedIn remote work-type filter f_WT=2 and normalizes dedup keys', () => {
+    const url = buildLinkedinRemoteUrl('"credit risk analytics" AND SAS', 'India', 86400);
+    assert.ok(url.includes('f_WT=2'));
+    assert.equal(normTitle('Sr. VP - Credit Risk Analytics (Remote)'), 'senior vice president credit risk analytics');
+    assert.equal(stableId('Experian', 'Credit Risk Analytics'), stableId('experian', 'credit risk analytics'));
+    const rel = parseRelativeBounds('6 hours ago');
+    assert.ok(rel && rel.precision === 'hour' && rel.low <= 6 && rel.high >= 6);
+  });
+});

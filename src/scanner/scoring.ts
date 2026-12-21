@@ -1,0 +1,606 @@
+import type {
+  EmployerRecord,
+  JobMatchedTerms,
+  PriorityToolKey,
+  RawJobInput,
+  RemoteType,
+  ScoredJobRecord,
+  ScoringConfig,
+  VerticalDefinition,
+  VerticalId,
+} from './types';
+import { EMPLOYERS, VERTICALS } from './config';
+
+export function norm(text: string | null | undefined): string {
+  return (text || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+const COMPANY_SUFFIX_RE =
+  /\b(private|pvt|limited|ltd|inc|llc|llp|plc|corp|corporation|india|services|solutions|technologies|global|group|bank|holdings|financial)\b/g;
+
+export function normCompany(name: string | null | undefined): string {
+  const cleaned = norm(name).replace(COMPANY_SUFFIX_RE, ' ').replace(/\s+/g, ' ').trim();
+  return cleaned || norm(name);
+}
+
+export function normTitle(title: string | null | undefined): string {
+  return norm(title)
+    .replace(/\b(sr|snr)\b/g, 'senior')
+    .replace(/\b(jr|jnr)\b/g, 'junior')
+    .replace(/\b(vp)\b/g, 'vice president')
+    .replace(/\b(avp)\b/g, 'assistant vice president')
+    .replace(/\b(remote|wfh|work from home|india|global|pan india)\b/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export function stableId(...parts: string[]): string {
+  const raw = parts.map((p) => norm(p)).join('|');
+  // Deterministic 12-char FNV-1a hex hash (pure JS, works identically in browser & Node)
+  let h1 = 0x811c9dc5;
+  let h2 = 0x9e3779b9;
+  for (let i = 0; i < raw.length; i++) {
+    const ch = raw.charCodeAt(i);
+    h1 ^= ch;
+    h1 = Math.imul(h1, 0x01000193);
+    h2 ^= ch + ((h1 >>> 0) & 0xff);
+    h2 = Math.imul(h2, 0x85ebca6b);
+  }
+  return ((h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0')).slice(0, 12);
+}
+
+export function ageHours(isoStamp: string | null | undefined, nowMs: number = Date.now()): number | null {
+  if (!isoStamp) return null;
+  const parsed = Date.parse(isoStamp);
+  if (Number.isNaN(parsed)) return null;
+  return Math.max(0, (nowMs - parsed) / 3_600_000);
+}
+
+/**
+ * Computes the next scheduled 12-hour run in UTC for cron "30 * /12 * * *" (00:30 and 12:30 UTC).
+ */
+export function nextScheduledRunUtc(now: Date = new Date()): Date {
+  const year = now.getUTCFullYear();
+  const month = now.getUTCMonth();
+  const day = now.getUTCDate();
+  const candidates = [
+    new Date(Date.UTC(year, month, day, 0, 30, 0)),
+    new Date(Date.UTC(year, month, day, 12, 30, 0)),
+    new Date(Date.UTC(year, month, day + 1, 0, 30, 0)),
+  ];
+  for (const dt of candidates) {
+    if (dt.getTime() > now.getTime()) {
+      return dt;
+    }
+  }
+  return candidates[2];
+}
+
+export function parseRelativeBounds(text: string | null | undefined): { low: number; high: number; precision: 'hour' | 'day' | 'coarse' } | null {
+  const raw = (text || '').toLowerCase().trim();
+  if (!raw) return null;
+  if (raw.includes('just now') || raw.includes('today') || raw.includes('moments ago')) {
+    return { low: 0, high: 6, precision: 'hour' };
+  }
+  if (raw.includes('yesterday')) {
+    return { low: 18, high: 36, precision: 'day' };
+  }
+  const match = raw.match(/(\d+)\s*\+?\s*(min|minute|hr|hour|day|week|month)/i);
+  if (!match) return null;
+  const n = Number(match[1]);
+  const unit = match[2].toLowerCase();
+  if (unit.startsWith('min')) return { low: Math.max(0, (n - 5) / 60), high: (n + 5) / 60, precision: 'hour' };
+  if (unit.startsWith('hr') || unit.startsWith('hour')) return { low: Math.max(0, n - 0.5), high: n + 0.5, precision: 'hour' };
+  if (unit.startsWith('day')) return { low: Math.max(0, (n - 0.5) * 24), high: (n + 0.5) * 24, precision: 'day' };
+  if (unit.startsWith('week')) return { low: n * 168 - 24, high: n * 168 + 72, precision: 'coarse' };
+  if (unit.startsWith('month')) return { low: n * 720, high: n * 720 + 240, precision: 'coarse' };
+  return null;
+}
+
+export function buildLinkedinRemoteUrl(keywords: string, location = 'India', seconds = 86400, companyIds?: string[]): string {
+  const params = new URLSearchParams({
+    keywords,
+    location,
+    f_WT: '2', // LinkedIn Remote work-type filter
+    f_TPR: `r${seconds}`,
+    sortBy: 'DD',
+  });
+  if (companyIds && companyIds.length > 0) {
+    params.set('f_C', companyIds.join(','));
+  }
+  return `https://www.linkedin.com/jobs/search/?${params.toString()}`;
+}
+
+export function buildNaukriRemoteUrl(keyword: string, experience?: number): string {
+  const slug = keyword
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+  const params = new URLSearchParams({ k: keyword, wfhType: '2', jobAge: '3' });
+  if (experience) params.set('experience', String(experience));
+  return `https://www.naukri.com/${slug}-jobs?${params.toString()}`;
+}
+
+function rx(pattern: string): RegExp {
+  return new RegExp(pattern, 'i');
+}
+
+export class RemoteCreditRiskScorer {
+  private cfg: ScoringConfig;
+  private verticals: VerticalDefinition[];
+  private singleEmp: Map<string, EmployerRecord> = new Map();
+  private multiEmp: { re: RegExp; emp: EmployerRecord }[] = [];
+  private roleClasses: { name: 'core' | 'strong' | 'adjacent' | 'weak'; patterns: RegExp[] }[];
+  private priorityToolMatchers: { key: PriorityToolKey; points: number; re: RegExp }[];
+  private secondaryToolMatchers: { label: string; re: RegExp }[];
+  private domainCoreMatchers: { label: string; re: RegExp }[];
+  private domainTechMatchers: { label: string; re: RegExp }[];
+  private verticalMatchers: { id: VerticalId; patterns: RegExp[] }[];
+  private levelMatchers: { level: ScoringConfig['seniority']['levels'][number]; re: RegExp }[];
+  private overrideMatchers: { re: RegExp; levelIndex: number }[];
+  private exclusionMatchers: { rule: ScoringConfig['exclusions'][number]; titleRe: RegExp; unlessRe: RegExp | null }[];
+  private remoteRe: RegExp;
+  private onsiteRe: RegExp;
+  private indiaRe: RegExp;
+  private globalRe: RegExp;
+  private finRe: RegExp;
+  private topTierIds: Set<string>;
+  private tier1Tiers: Set<string>;
+
+  constructor(cfg: ScoringConfig, employers: EmployerRecord[] = EMPLOYERS, verticals: VerticalDefinition[] = VERTICALS) {
+    this.cfg = cfg;
+    this.verticals = verticals;
+
+    for (const emp of employers) {
+      for (const alias of emp.aliases) {
+        const key = norm(alias);
+        if (!key) continue;
+        if (key.includes(' ')) {
+          const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          this.multiEmp.push({ re: new RegExp(`\\b${escaped}\\b`, 'i'), emp });
+        } else {
+          this.singleEmp.set(key, emp);
+        }
+      }
+    }
+
+    this.roleClasses = (['core', 'strong', 'adjacent', 'weak'] as const).map((name) => ({
+      name,
+      patterns: cfg.role[name].patterns.map(rx),
+    }));
+
+    this.priorityToolMatchers = cfg.tool_priority.map((t) => ({
+      key: t.key,
+      points: t.points,
+      re: rx(t.pattern),
+    }));
+
+    this.secondaryToolMatchers = Object.entries(cfg.secondary_tools.terms).map(([label, pat]) => ({
+      label,
+      re: rx(pat),
+    }));
+
+    this.domainCoreMatchers = Object.entries(cfg.domain.core.terms).map(([label, pat]) => ({
+      label,
+      re: rx(pat),
+    }));
+
+    this.domainTechMatchers = Object.entries(cfg.domain.techniques.terms).map(([label, pat]) => ({
+      label,
+      re: rx(pat),
+    }));
+
+    this.verticalMatchers = verticals.map((v) => ({
+      id: v.id,
+      patterns: v.patterns.map(rx),
+    }));
+
+    this.levelMatchers = cfg.seniority.levels.map((level) => ({
+      level,
+      re: rx(level.pattern),
+    }));
+
+    this.overrideMatchers = cfg.seniority.overrides.map((o) => ({
+      re: rx(o.pattern),
+      levelIndex: o.level,
+    }));
+
+    this.exclusionMatchers = cfg.exclusions
+      .filter((x) => Boolean(x.title))
+      .map((rule) => ({
+        rule,
+        titleRe: rx(rule.title!),
+        unlessRe: rule.unless_title ? rx(rule.unless_title) : null,
+      }));
+
+    this.remoteRe = rx(cfg.remote.remote_pattern);
+    this.onsiteRe = rx(cfg.remote.onsite_only_pattern);
+    this.indiaRe = rx(cfg.remote.india_pattern);
+    this.globalRe = rx(cfg.remote.global_pattern);
+    this.finRe = rx(cfg.employer.financial_hint);
+    this.topTierIds = new Set(cfg.employer.top_tier_ids);
+    this.tier1Tiers = new Set(cfg.employer.tier1_firm_tiers);
+  }
+
+  matchEmployer(company: string): EmployerRecord | null {
+    const full = norm(company);
+    if (!full) return null;
+    const direct = this.singleEmp.get(full) || this.singleEmp.get(normCompany(company));
+    if (direct) return direct;
+    for (const item of this.multiEmp) {
+      if (item.re.test(full)) return item.emp;
+    }
+    return null;
+  }
+
+  classifyRemote(
+    location: string,
+    title: string,
+    description: string,
+    isRemoteFlag = false
+  ): { remote_type: RemoteType; remote_label: string; is_remote: boolean; points: number } {
+    const loc = location || '';
+    const head = `${title} ${loc}`;
+    const combined = `${head} ${(description || '').slice(0, 1200)}`;
+    const hasRemoteSignal = isRemoteFlag || this.remoteRe.test(head) || this.remoteRe.test((description || '').slice(0, 800));
+    const explicitlyOnsite = this.onsiteRe.test(head) && !this.remoteRe.test(head) && !isRemoteFlag;
+
+    if (!hasRemoteSignal || explicitlyOnsite) {
+      return {
+        remote_type: 'onsite_or_hybrid',
+        remote_label: loc.trim() || 'Onsite / Hybrid',
+        is_remote: false,
+        points: 0,
+      };
+    }
+
+    if (this.indiaRe.test(combined)) {
+      return {
+        remote_type: 'remote_india',
+        remote_label: 'Remote · India',
+        is_remote: true,
+        points: this.cfg.remote.remote_india_points,
+      };
+    }
+
+    if (this.globalRe.test(combined) || loc.trim().toLowerCase() === 'remote') {
+      return {
+        remote_type: 'remote_global',
+        remote_label: 'Remote · Global',
+        is_remote: true,
+        points: this.cfg.remote.remote_global_points,
+      };
+    }
+
+    return {
+      remote_type: 'remote_regional',
+      remote_label: loc.toLowerCase().includes('remote') ? loc : `Remote · ${loc || 'Regional'}`,
+      is_remote: true,
+      points: this.cfg.remote.remote_regional_points,
+    };
+  }
+
+  classifyVerticals(title: string, description: string): { primary: VerticalId; verticals: VerticalId[] } {
+    const scored: { id: VerticalId; weight: number }[] = [];
+    const titleLow = title || '';
+    const descLow = description || '';
+
+    for (const vm of this.verticalMatchers) {
+      let score = 0;
+      for (const pat of vm.patterns) {
+        if (pat.test(titleLow)) score += 3;
+        if (pat.test(descLow)) score += 1;
+      }
+      if (score > 0) {
+        scored.push({ id: vm.id, weight: score });
+      }
+    }
+
+    scored.sort((a, b) => b.weight - a.weight);
+    if (scored.length === 0) {
+      return { primary: 'portfolio_strategy', verticals: ['portfolio_strategy'] };
+    }
+    const primary = scored[0].id;
+    const secondary = scored.filter((s) => s.weight >= Math.max(2, scored[0].weight * 0.45)).map((s) => s.id);
+    return {
+      primary,
+      verticals: secondary.length > 0 ? secondary : [primary],
+    };
+  }
+
+  roleFit(title: string): { cls: 'core' | 'strong' | 'adjacent' | 'weak' | null } {
+    const raw = (title || '').toLowerCase();
+    const cleaned = norm(title);
+    for (const rc of this.roleClasses) {
+      if (rc.patterns.some((p) => p.test(raw) || p.test(cleaned))) {
+        return { cls: rc.name };
+      }
+    }
+    return { cls: null };
+  }
+
+  extractToolsAndDomain(text: string): {
+    toolPoints: number;
+    toolPointsByKey: Record<PriorityToolKey, number>;
+    domainPoints: number;
+    matched: JobMatchedTerms;
+  } {
+    const toolPointsByKey: Record<PriorityToolKey, number> = {
+      SAS: 0,
+      SQL: 0,
+      Python: 0,
+      Excel: 0,
+    };
+    const priorityTools: PriorityToolKey[] = [];
+    let primarySum = 0;
+
+    for (const tm of this.priorityToolMatchers) {
+      if (tm.re.test(text)) {
+        priorityTools.push(tm.key);
+        toolPointsByKey[tm.key] = tm.points;
+        primarySum += tm.points;
+      }
+    }
+
+    const secondaryTools = this.secondaryToolMatchers.filter((st) => st.re.test(text)).map((st) => st.label);
+    const secondaryPts = Math.min(this.cfg.secondary_tools.cap, secondaryTools.length * this.cfg.secondary_tools.each);
+
+    // Primary tools always take strict priority; secondary tools fill up remaining room up to tools weight cap
+    const toolPoints = Math.min(this.cfg.weights.tools, primarySum + Math.min(secondaryPts, Math.max(0, this.cfg.weights.tools - primarySum)));
+
+    const coreHits = this.domainCoreMatchers.filter((dc) => dc.re.test(text)).map((dc) => dc.label);
+    const techHits = this.domainTechMatchers.filter((dt) => dt.re.test(text)).map((dt) => dt.label);
+
+    const corePts = Math.min(this.cfg.domain.core.cap, coreHits.length * this.cfg.domain.core.each);
+    const techPts = Math.min(this.cfg.domain.techniques.cap, Math.round(techHits.length * this.cfg.domain.techniques.each));
+    const domainPoints = Math.min(this.cfg.weights.domain, corePts + techPts);
+
+    return {
+      toolPoints,
+      toolPointsByKey,
+      domainPoints,
+      matched: {
+        priority_tools: priorityTools,
+        secondary_tools: secondaryTools,
+        core: coreHits,
+        techniques: techHits,
+      },
+    };
+  }
+
+  classifySeniority(title: string) {
+    const low = (title || '').toLowerCase();
+    for (const ov of this.overrideMatchers) {
+      if (ov.re.test(low)) {
+        return this.cfg.seniority.levels[ov.levelIndex];
+      }
+    }
+    for (const item of this.levelMatchers) {
+      if (item.re.test(low)) {
+        return item.level;
+      }
+    }
+    return null;
+  }
+
+  freshnessPoints(ageHrs: number | null, applicants: number | null | undefined): number {
+    const f = this.cfg.freshness;
+    let pts = f.unknown_age_points;
+    if (ageHrs !== null) {
+      const bucket = f.age_points.find((b) => ageHrs <= b.max_hours);
+      pts = bucket ? bucket.points : 0;
+    }
+    let bonus = f.unknown_applicant_points;
+    if (typeof applicants === 'number') {
+      const ab = f.applicant_points.find((b) => applicants <= b.max);
+      bonus = ab ? ab.points : 0;
+    }
+    return Math.min(this.cfg.weights.freshness, pts + bonus);
+  }
+
+  titleExclusion(title: string, emp: EmployerRecord | null): string | null {
+    const low = (title || '').toLowerCase();
+    for (const item of this.exclusionMatchers) {
+      if (!item.titleRe.test(low)) continue;
+      if (item.unlessRe && item.unlessRe.test(low)) {
+        if (item.rule.unless_top_tier_only && !(emp && this.topTierIds.has(emp.id))) {
+          return item.rule.id;
+        }
+        continue;
+      }
+      return item.rule.id;
+    }
+    return null;
+  }
+
+  band(total: number): 'Tier 1' | 'Tier 2' | 'Tier 3' | null {
+    for (const b of this.cfg.bands) {
+      if (total >= b.min) return b.label;
+    }
+    return null;
+  }
+
+  score(job: RawJobInput, nowMs: number = Date.now()): ScoredJobRecord {
+    const emp = this.matchEmployer(job.company);
+    const title = job.title || '';
+    const desc = job.description || job.excerpt || '';
+    const remoteInfo = this.classifyRemote(job.location, title, desc, Boolean(job.is_remote_flag));
+    const verticalInfo = this.classifyVerticals(title, desc);
+    const { cls } = this.roleFit(title);
+
+    const combinedText = `${title}\n${desc}`;
+    const extracted = this.extractToolsAndDomain(combinedText);
+    const coreHits = extracted.matched.core.length;
+    const read = desc.length >= 120;
+
+    if (!cls) {
+      return {
+        ...job,
+        employer_id: emp?.id ?? null,
+        category: emp?.category ?? null,
+        tier: emp?.tier ?? null,
+        remote_type: remoteInfo.remote_type,
+        remote_label: remoteInfo.remote_label,
+        is_remote: remoteInfo.is_remote,
+        primary_vertical: verticalInfo.primary,
+        verticals: verticalInfo.verticals,
+        score: null,
+        matched: extracted.matched,
+        excluded: 'irrelevant',
+        band: null,
+      };
+    }
+
+    const roleCfg = this.cfg.role[cls];
+    let rolePts = roleCfg.points;
+    let cap = roleCfg.cap;
+
+    if (cls === 'adjacent' && coreHits >= this.cfg.role.adjacent.boost_core_hits) {
+      rolePts = this.cfg.role.adjacent.boost_points;
+      cap = this.cfg.role.adjacent.boost_cap;
+    }
+
+    const titleOnly = !read;
+    let domainPts = extracted.domainPoints;
+    if (titleOnly) {
+      domainPts = Math.round(
+        this.cfg.weights.domain * this.cfg.domain.title_only_scale * (rolePts / this.cfg.weights.role)
+      );
+    }
+
+    let empPts: number;
+    if (emp) {
+      empPts = emp.points ?? this.cfg.employer.tier_points[emp.tier] ?? 9;
+    } else {
+      empPts = this.finRe.test(`${job.company} ${job.industries || ''}`)
+        ? this.cfg.employer.non_target_financial
+        : this.cfg.employer.non_target_other;
+    }
+
+    const level = this.classifySeniority(title);
+    const isTopTier = Boolean(emp && this.topTierIds.has(emp.id));
+    const isTier1Firm = Boolean(emp && (this.tier1Tiers.has(emp.tier) || isTopTier));
+    let senPts = this.cfg.seniority.unknown_points;
+    let senLabel = 'Mid / Senior';
+    let senCap = this.cfg.seniority.unknown_cap;
+
+    if (level) {
+      senPts = level.points;
+      senLabel = level.label;
+      senCap = level.cap;
+      if (isTier1Firm && level.tier1_points !== undefined) {
+        senPts = level.tier1_points;
+        senCap = level.tier1_cap ?? senCap;
+      }
+      if (isTopTier && level.top_tier_points !== undefined) {
+        senPts = level.top_tier_points;
+      }
+    }
+
+    cap = Math.min(cap, senCap);
+    if (/\bjunior\b|\bjr\b/i.test(title)) {
+      cap = Math.min(cap, this.cfg.junior_title_cap);
+    }
+
+    const age = ageHours(job.posted_at, nowMs);
+    const freshPts = this.freshnessPoints(age, job.applicants_n);
+    const base = rolePts + extracted.toolPoints + domainPts + empPts + senPts + remoteInfo.points;
+    const total = Math.min(cap, Math.round(base + freshPts));
+
+    let excluded: string | null = null;
+    if (this.cfg.remote_only && !remoteInfo.is_remote) {
+      excluded = 'non_remote';
+    }
+    if (!excluded) {
+      excluded = this.titleExclusion(title, emp);
+    }
+    if (
+      !excluded &&
+      cls === 'adjacent' &&
+      read &&
+      coreHits < this.cfg.role.adjacent.context_core_hits &&
+      !rx(this.cfg.role.adjacent.context_title).test(title)
+    ) {
+      excluded = 'no_credit_context';
+    }
+    if (!excluded && total < this.cfg.threshold) {
+      excluded = 'below_threshold';
+    }
+
+    return {
+      ...job,
+      employer_id: emp?.id ?? null,
+      category: emp?.category ?? null,
+      tier: emp?.tier ?? null,
+      remote_type: remoteInfo.remote_type,
+      remote_label: remoteInfo.remote_label,
+      is_remote: remoteInfo.is_remote,
+      primary_vertical: verticalInfo.primary,
+      verticals: verticalInfo.verticals,
+      score: {
+        total,
+        base: Math.round(base),
+        cap,
+        role: rolePts,
+        tools: extracted.toolPoints,
+        domain: domainPts,
+        employer: empPts,
+        seniority: senPts,
+        remote: remoteInfo.points,
+        fresh: freshPts,
+        role_class:
+          roleCfg.label + (cls === 'adjacent' && rolePts > roleCfg.points ? ' (credit analytics in JD)' : ''),
+        seniority_label: senLabel,
+        title_only: titleOnly,
+        tool_points: extracted.toolPointsByKey,
+      },
+      matched: extracted.matched,
+      excluded,
+      band: excluded ? null : this.band(total),
+    };
+  }
+}
+
+export function evaluateLiveJob(
+  job: ScoredJobRecord,
+  cfg: ScoringConfig,
+  nowMs: number = Date.now()
+): { age_hours: number | null; live_fresh: number; live_total: number; live_band: 'Tier 1' | 'Tier 2' | 'Tier 3' | null; live_excluded: string | null } {
+  const age = ageHours(job.posted_at, nowMs);
+  if (!job.score) {
+    return { age_hours: age, live_fresh: 0, live_total: 0, live_band: null, live_excluded: job.excluded };
+  }
+  const f = cfg.freshness;
+  let agePts = f.unknown_age_points;
+  if (age !== null) {
+    const b = f.age_points.find((x) => age <= x.max_hours);
+    agePts = b ? b.points : 0;
+  }
+  let appPts = f.unknown_applicant_points;
+  if (typeof job.applicants_n === 'number') {
+    const ab = f.applicant_points.find((x) => job.applicants_n! <= x.max);
+    appPts = ab ? ab.points : 0;
+  }
+  const liveFresh = Math.min(cfg.weights.freshness, agePts + appPts);
+  const liveTotal = Math.min(job.score.cap, job.score.base + liveFresh);
+  let liveExcluded = job.excluded;
+  if (liveExcluded === 'below_threshold' && liveTotal >= cfg.threshold) {
+    liveExcluded = null;
+  } else if (!liveExcluded && liveTotal < cfg.threshold) {
+    liveExcluded = 'below_threshold';
+  }
+  const liveBand = liveExcluded
+    ? null
+    : cfg.bands.find((b) => liveTotal >= b.min)?.label ?? null;
+
+  return {
+    age_hours: age,
+    live_fresh: liveFresh,
+    live_total: liveTotal,
+    live_band: liveBand,
+    live_excluded: liveExcluded,
+  };
+}

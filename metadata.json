@@ -1,0 +1,8 @@
+{
+  "name": "Remote Credit Risk Analytics Radar",
+  "description": "Automated 12-hour remote job scanner and scoring workspace for Credit Risk Analytics roles, prioritizing SAS, SQL, Python, and Excel across five specialized credit risk verticals.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
