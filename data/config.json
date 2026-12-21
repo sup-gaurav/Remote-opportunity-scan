@@ -10278,6 +10278,48 @@
           ]
         },
         {
+          "id": "V1-05",
+          "vertical": "retail_consumer",
+          "set": "Retail & Consumer Credit",
+          "label": "Retail Credit & Lending Risk (United States Remote)",
+          "keywords": "(\"retail credit\" OR \"consumer credit\" OR \"credit card risk\") AND (SAS OR SQL OR Python)",
+          "location": "United States",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ]
+        },
+        {
+          "id": "V1-06",
+          "vertical": "retail_consumer",
+          "set": "Retail & Consumer Credit",
+          "label": "Retail Credit Risk & Scorecards (United Kingdom Remote)",
+          "keywords": "(\"retail credit\" OR \"credit scorecard\" OR \"consumer lending\") AND (SAS OR SQL OR Python)",
+          "location": "United Kingdom",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ]
+        },
+        {
+          "id": "V1-07",
+          "vertical": "retail_consumer",
+          "set": "Retail & Consumer Credit",
+          "label": "Auto, Mortgage & Personal Loan Credit Analytics (Worldwide)",
+          "keywords": "(\"mortgage credit\" OR \"auto loan\" OR \"personal loan\" OR \"credit bureau\") AND risk AND (SQL OR Python OR Excel)",
+          "location": "Worldwide",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL",
+            "Python",
+            "Excel"
+          ]
+        },
+        {
           "id": "V2-01",
           "vertical": "wholesale_corporate",
           "set": "Wholesale & Corporate Credit",
@@ -10334,6 +10376,48 @@
           ]
         },
         {
+          "id": "V2-05",
+          "vertical": "wholesale_corporate",
+          "set": "Wholesale & Corporate Credit",
+          "label": "Wholesale & Commercial Credit Risk (United States Remote)",
+          "keywords": "(\"wholesale credit\" OR \"commercial credit\" OR \"corporate credit\") AND risk AND (SAS OR SQL OR Python)",
+          "location": "United States",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ]
+        },
+        {
+          "id": "V2-06",
+          "vertical": "wholesale_corporate",
+          "set": "Wholesale & Corporate Credit",
+          "label": "Corporate Credit & Rating Models (United Kingdom Remote)",
+          "keywords": "(\"corporate credit\" OR \"counterparty credit\" OR \"rating model\") AND (SAS OR SQL OR Python)",
+          "location": "United Kingdom",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ]
+        },
+        {
+          "id": "V2-07",
+          "vertical": "wholesale_corporate",
+          "set": "Wholesale & Corporate Credit",
+          "label": "CIB, Leveraged Finance & SME Credit Risk (Worldwide)",
+          "keywords": "(\"institutional credit\" OR \"SME lending\" OR \"credit exposure\") AND analytics AND (SQL OR Excel OR Python)",
+          "location": "Worldwide",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL",
+            "Excel",
+            "Python"
+          ]
+        },
+        {
           "id": "V3-01",
           "vertical": "regulatory_ifrs9",
           "set": "Regulatory, IFRS 9 & Stress Testing",
@@ -10386,6 +10470,48 @@
             "SAS",
             "SQL",
             "Excel"
+          ]
+        },
+        {
+          "id": "V3-05",
+          "vertical": "regulatory_ifrs9",
+          "set": "Regulatory, IFRS 9 & Stress Testing",
+          "label": "CECL, CCAR & DFAST Credit Stress Testing (US Remote)",
+          "keywords": "(CECL OR CCAR OR DFAST OR \"stress testing\") AND \"credit risk\" AND (SAS OR SQL OR Python)",
+          "location": "United States",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ]
+        },
+        {
+          "id": "V3-06",
+          "vertical": "regulatory_ifrs9",
+          "set": "Regulatory, IFRS 9 & Stress Testing",
+          "label": "IFRS 9, Basel IRB & ICAAP Credit Risk (UK Remote)",
+          "keywords": "(\"IFRS 9\" OR IRB OR ICAAP OR \"regulatory capital\") AND \"credit risk\"",
+          "location": "United Kingdom",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ]
+        },
+        {
+          "id": "V3-07",
+          "vertical": "regulatory_ifrs9",
+          "set": "Regulatory, IFRS 9 & Stress Testing",
+          "label": "PD / LGD / EAD Credit Parameter Modeling (Worldwide)",
+          "keywords": "(\"PD\" OR \"LGD\" OR \"EAD\" OR \"expected credit loss\") AND \"credit risk\" AND (SAS OR Python OR SQL)",
+          "location": "Worldwide",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "Python",
+            "SQL"
           ]
         },
         {
@@ -10446,6 +10572,48 @@
           ]
         },
         {
+          "id": "V4-05",
+          "vertical": "portfolio_strategy",
+          "set": "Portfolio Strategy & Credit Policy",
+          "label": "Credit Policy & Portfolio Strategy (United States Remote)",
+          "keywords": "(\"credit policy\" OR \"credit strategy\" OR \"portfolio risk\") AND (SAS OR SQL OR Python)",
+          "location": "United States",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ]
+        },
+        {
+          "id": "V4-06",
+          "vertical": "portfolio_strategy",
+          "set": "Portfolio Strategy & Credit Policy",
+          "label": "Credit Portfolio & Strategy Analytics (United Kingdom Remote)",
+          "keywords": "(\"credit strategy\" OR \"credit policy\" OR \"portfolio analytics\") AND credit",
+          "location": "United Kingdom",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Excel"
+          ]
+        },
+        {
+          "id": "V4-07",
+          "vertical": "portfolio_strategy",
+          "set": "Portfolio Strategy & Credit Policy",
+          "label": "Collections, Recovery & Risk Pricing Analytics (Worldwide)",
+          "keywords": "(\"collections analytics\" OR \"risk-based pricing\" OR \"credit line\" OR \"loss forecast\") AND (SQL OR Python OR Excel)",
+          "location": "Worldwide",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL",
+            "Python",
+            "Excel"
+          ]
+        },
+        {
           "id": "V5-01",
           "vertical": "model_risk_validation",
           "set": "Model Risk & Validation",
@@ -10502,6 +10670,48 @@
           ]
         },
         {
+          "id": "V5-05",
+          "vertical": "model_risk_validation",
+          "set": "Model Risk & Validation",
+          "label": "SR 11-7 Model Risk & Validation (United States Remote)",
+          "keywords": "(\"model validation\" OR \"model risk\" OR \"SR 11-7\") AND credit",
+          "location": "United States",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "Python",
+            "SQL"
+          ]
+        },
+        {
+          "id": "V5-06",
+          "vertical": "model_risk_validation",
+          "set": "Model Risk & Validation",
+          "label": "Credit Model Risk & Validation (United Kingdom Remote)",
+          "keywords": "(\"model validation\" OR \"model risk\") AND (\"credit\" OR \"IRB\" OR \"IFRS 9\")",
+          "location": "United Kingdom",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "Python",
+            "SQL"
+          ]
+        },
+        {
+          "id": "V5-07",
+          "vertical": "model_risk_validation",
+          "set": "Model Risk & Validation",
+          "label": "Scorecard Validation & Backtesting Analytics (Worldwide)",
+          "keywords": "(backtesting OR \"ongoing monitoring\" OR \"model governance\") AND credit AND (SAS OR Python OR SQL)",
+          "location": "Worldwide",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "Python",
+            "SQL"
+          ]
+        },
+        {
           "id": "TP-01",
           "vertical": "all_verticals",
           "set": "Tool Priority Core (SAS > SQL > Python > Excel)",
@@ -10549,6 +10759,47 @@
           "location": "Worldwide",
           "remote_filter": true,
           "tool_focus": [
+            "SQL",
+            "Python",
+            "Excel"
+          ]
+        },
+        {
+          "id": "TP-05",
+          "vertical": "all_verticals",
+          "set": "Tool Priority Core (SAS > SQL > Python > Excel)",
+          "label": "Credit Risk Analytics (United States Remote)",
+          "keywords": "\"credit risk analytics\" OR (\"credit risk\" AND (SAS OR SQL))",
+          "location": "United States",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL"
+          ]
+        },
+        {
+          "id": "TP-06",
+          "vertical": "all_verticals",
+          "set": "Tool Priority Core (SAS > SQL > Python > Excel)",
+          "label": "Credit Risk Analytics (United Kingdom Remote)",
+          "keywords": "\"credit risk analytics\" OR (\"credit risk\" AND (SAS OR SQL))",
+          "location": "United Kingdom",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL"
+          ]
+        },
+        {
+          "id": "TP-07",
+          "vertical": "all_verticals",
+          "set": "Tool Priority Core (SAS > SQL > Python > Excel)",
+          "label": "Credit Risk Analytics · Broad SAS / SQL / Python (Worldwide)",
+          "keywords": "\"credit risk\" AND (analytics OR analyst OR modeling) AND (SAS OR SQL OR Python OR Excel)",
+          "location": "Worldwide",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
             "SQL",
             "Python",
             "Excel"
