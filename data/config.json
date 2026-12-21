@@ -11059,7 +11059,9 @@
           "risk",
           "analytics",
           "sas",
-          "sql"
+          "sql",
+          "modeling",
+          "underwriting"
         ],
         "description": "Established global remote-only job board public JSON API across data, finance, and analytics."
       },
@@ -11074,7 +11076,16 @@
           "risk analytics",
           "credit analytics",
           "SAS",
-          "model validation"
+          "model validation",
+          "IFRS 9",
+          "CECL",
+          "credit policy",
+          "scorecard",
+          "portfolio risk",
+          "underwriting",
+          "quantitative risk",
+          "loss forecasting",
+          "credit modeling"
         ],
         "description": "Curated remote-first employers public search API with timezone and location restrictions."
       },
@@ -11088,7 +11099,10 @@
           "analytics",
           "data",
           "finance",
-          "risk"
+          "risk",
+          "credit",
+          "banking",
+          "modeling"
         ],
         "description": "Established remote job aggregator public v2 API covering finance, risk, and analytics tags."
       },
