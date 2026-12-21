@@ -6,15 +6,22 @@ export function generateGitHubWorkflows(config: SiteConfig): {
 } {
   const cron = config.search.schedule.cron_utc;
 
-  const scanYml = `name: Remote Credit Risk Analytics Scan (12h · 3 Batches)
+  const scanYml = `name: Remote Credit Risk Analytics Scan (12h · 6 Batches)
 
 # Runs automatically every 12 hours at 00:30 & 12:30 UTC (06:00 & 18:00 IST),
-# on demand via Actions -> Run workflow, or via a [SCAN] issue opened by the repo owner.
+# on push to scanner code/workflow paths, on demand via Actions -> Run workflow,
+# or via a [SCAN] issue opened by the repo owner.
 # Splits ${config.employers.length} target employers, live ATS feeds, remote job boards, and
-# LinkedIn Remote (f_WT=2) queries across 3 concurrent batch runners, then merges & publishes.
+# LinkedIn Remote (f_WT=2) queries across 6 concurrent batch runners, then merges & publishes.
 on:
   schedule:
     - cron: "${cron}"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/scan.yml"
+      - "src/server/liveScanner.ts"
+      - "src/server/linkedinScanner.ts"
   workflow_dispatch:
     inputs:
       mode:
@@ -41,16 +48,16 @@ concurrency:
 
 jobs:
   scan-batch:
-    name: Scan Batch \${{ matrix.batch }} / 3
+    name: Scan Batch \${{ matrix.batch }} / 6
     if: >-
       github.event_name != 'issues' ||
       (github.event.issue.user.login == github.repository_owner && startsWith(github.event.issue.title, '[SCAN]'))
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        batch: [1, 2, 3]
+        batch: [1, 2, 3, 4, 5, 6]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -63,12 +70,12 @@ jobs:
       - name: Run scoring, catalog & vertical unit tests
         if: matrix.batch == 1
         run: npx tsx --test src/scanner/scoring.test.ts
-      - name: Run Batch \${{ matrix.batch }}/3 remote scan
+      - name: Run Batch \${{ matrix.batch }}/6 remote scan
         env:
           REMOTE_ONLY: "true"
           LINKEDIN_REMOTE_FILTER: "f_WT=2"
-          SCAN_TRIGGER: \${{ github.event_name == 'schedule' && 'schedule_12h' || github.event_name == 'issues' && 'issue_request' || 'manual' }}
-        run: npx tsx src/server/cliScan.ts --mode=\${{ inputs.mode || 'full' }} --batch=\${{ matrix.batch }} --total-batches=3 --output=batch-results/batch-\${{ matrix.batch }}.json
+          SCAN_TRIGGER: \${{ github.event_name == 'schedule' && 'schedule_12h' || github.event_name == 'issues' && 'issue_request' || github.event_name == 'push' && 'code_push' || 'manual' }}
+        run: npx tsx src/server/cliScan.ts --mode=\${{ inputs.mode || 'full' }} --batch=\${{ matrix.batch }} --total-batches=6 --output=batch-results/batch-\${{ matrix.batch }}.json
       - name: Upload batch \${{ matrix.batch }} results
         uses: actions/upload-artifact@v7
         with:
@@ -78,7 +85,7 @@ jobs:
           if-no-files-found: warn
 
   merge-and-publish:
-    name: Merge 3 Batches & Publish Dashboard
+    name: Merge 6 Batches & Publish Dashboard
     needs: scan-batch
     if: always() && (needs.scan-batch.result == 'success' || needs.scan-batch.result == 'failure')
     runs-on: ubuntu-latest
@@ -96,17 +103,17 @@ jobs:
           node-version: "24"
       - name: Install dependencies
         run: npm install --no-audit --no-fund
-      - name: Download batch 1–3 artifacts
+      - name: Download batch 1–6 artifacts
         uses: actions/download-artifact@v8
         with:
           pattern: scan-batch-*
           merge-multiple: true
           path: batch-results
-      - name: Merge, deduplicate & score all 3 batches
+      - name: Merge, deduplicate & score all 6 batches
         env:
           REMOTE_ONLY: "true"
           LINKEDIN_REMOTE_FILTER: "f_WT=2"
-          SCAN_TRIGGER: \${{ github.event_name == 'schedule' && 'schedule_12h' || github.event_name == 'issues' && 'issue_request' || 'manual' }}
+          SCAN_TRIGGER: \${{ github.event_name == 'schedule' && 'schedule_12h' || github.event_name == 'issues' && 'issue_request' || github.event_name == 'push' && 'code_push' || 'manual' }}
         run: npx tsx src/server/cliScan.ts --merge-dir=batch-results --mode=\${{ inputs.mode || 'full' }}
       - name: Commit updated scan data
         run: |
@@ -114,7 +121,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data state public/data
           if ! git diff --cached --quiet; then
-            git commit -m "Remote credit risk analytics 3-batch scan $(date -u +%Y-%m-%dT%H:%MZ)"
+            git commit -m "Remote credit risk analytics 6-batch scan $(date -u +%Y-%m-%dT%H:%MZ)"
             git pull --rebase --autostash origin "\${GITHUB_REF_NAME:-main}" || true
             git push origin "HEAD:\${GITHUB_REF_NAME:-main}"
           fi

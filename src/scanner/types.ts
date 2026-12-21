@@ -113,7 +113,7 @@ export interface RemoteBoardStatusRecord {
   id: string;
   name: string;
   kind: string;
-  batch: 1 | 2 | 3;
+  batch: number;
   state: string;
   returned: number;
   remote_matched: number;
@@ -122,7 +122,7 @@ export interface RemoteBoardStatusRecord {
 }
 
 export interface BatchSummaryRecord {
-  batch: 1 | 2 | 3;
+  batch: number;
   total_batches: number;
   state: 'ok' | 'partial' | 'failed';
   started: string;

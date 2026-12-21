@@ -45,11 +45,11 @@ async function main() {
   }
 
   if (batchArg) {
+    const totalBatches = Number.isFinite(totalBatchesArg) && totalBatchesArg >= 1 ? Math.floor(totalBatchesArg) : 3;
     const batchNum = Number(batchArg);
-    if (batchNum !== 1 && batchNum !== 2 && batchNum !== 3) {
-      throw new Error(`Invalid --batch=${batchArg}. Expected 1, 2, or 3.`);
+    if (!Number.isInteger(batchNum) || batchNum < 1 || batchNum > totalBatches) {
+      throw new Error(`Invalid --batch=${batchArg}. Expected integer between 1 and ${totalBatches}.`);
     }
-    const totalBatches = Number.isFinite(totalBatchesArg) && totalBatchesArg >= 1 ? totalBatchesArg : 3;
     const out = await repo.runBatchScan(batchNum, totalBatches, mode, trigger);
     if (outputArg) {
       const outPath = path.resolve(process.cwd(), outputArg);

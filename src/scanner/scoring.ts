@@ -286,6 +286,9 @@ const HEAD_NON_REMOTE_RE =
 const NEGATIVE_REMOTE_RE =
   /\b(?:not\s+(?:a\s+)?remote(?:-only)?|no\s+remote|non[- ]?remote|remote\s+(?:work\s+)?(?:is\s+)?not\s+(?:available|offered|eligible|permitted|an\s+option))\b/gi;
 
+const WFH_PERK_BOILERPLATE_RE =
+  /\b(?:work(?:ing)?\s+from\s+home|wfh)\s+(?:equipment|stipend|allowance|reimbursement|budget|setup|kit)\b/gi;
+
 const HEAD_REMOTE_RE =
   /\bremote\b|\bwork(?:ing)?\s+from\s+home\b|\bwfh\b|\bwork(?:ing)?\s+from\s+anywhere\b|\bwfa\b|\btelecommut(?:e|ing)?\b/i;
 
@@ -317,9 +320,13 @@ export function hasPositiveRemoteSignal(
   description: string,
   remoteRe: RegExp = DEFAULT_REMOTE_RE
 ): boolean {
-  const cleanHead = `${title || ''} ${location || ''}`.replace(NEGATIVE_REMOTE_RE, ' ');
+  const cleanHead = `${title || ''} ${location || ''}`
+    .replace(NEGATIVE_REMOTE_RE, ' ')
+    .replace(WFH_PERK_BOILERPLATE_RE, ' ');
   if (HEAD_REMOTE_RE.test(cleanHead)) return true;
-  const cleanFull = `${cleanHead}\n${description || ''}`.replace(NEGATIVE_REMOTE_RE, ' ');
+  const cleanFull = `${cleanHead}\n${description || ''}`
+    .replace(NEGATIVE_REMOTE_RE, ' ')
+    .replace(WFH_PERK_BOILERPLATE_RE, ' ');
   return remoteRe.test(cleanFull);
 }
 

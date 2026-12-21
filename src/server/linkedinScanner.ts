@@ -297,7 +297,7 @@ async function fetchLinkedinPaginatedQuery(
       capped = true;
     }
     if (pages < maxPages) {
-      await sleep(350);
+      await sleep(400);
     }
   }
 
@@ -361,9 +361,9 @@ export async function scanLinkedinBatch(options: {
 
   const quickMode = mode === 'quick';
   const verticalWindowHours = quickMode ? 72 : 168;
-  const verticalMaxPages = quickMode ? 2 : 4;
-  const companyWindowHours = 72;
-  const companyMaxPages = 2;
+  const verticalMaxPages = quickMode ? 2 : 6;
+  const companyWindowHours = 168;
+  const companyMaxPages = quickMode ? 1 : 3;
 
   const queries: QueryStatusRecord[] = [];
   const cardByJobId = new Map<string, LinkedinCard>();
@@ -424,7 +424,7 @@ export async function scanLinkedinBatch(options: {
       consecutiveThrottles += 1;
       if (consecutiveThrottles === 3) {
         await sleep(8000);
-      } else if (consecutiveThrottles >= 5) {
+      } else if (consecutiveThrottles >= 6) {
         searchAborted = true;
       }
     }
@@ -444,11 +444,11 @@ export async function scanLinkedinBatch(options: {
       capped: res.capped,
       remote_filter: true,
     });
-    await sleep(350);
+    await sleep(400);
   }
 
-  // 2. Non-ATS remote-friendly employer LinkedIn queries (f_WT=2)
-  const companyTargets = mode === 'full' ? companyEmployers.slice(0, 25) : [];
+  // 2. ALL assigned non-ATS remote-friendly employer LinkedIn queries (f_WT=2)
+  const companyTargets = mode === 'full' ? companyEmployers : [];
   for (const emp of companyTargets) {
     const qid = `C${String(emp.n).padStart(3, '0')}`;
     const kw = emp.linkedin_keywords || `"${emp.query}" AND ("credit risk analytics" OR "credit risk")`;
@@ -487,7 +487,7 @@ export async function scanLinkedinBatch(options: {
       consecutiveThrottles += 1;
       if (consecutiveThrottles === 3) {
         await sleep(8000);
-      } else if (consecutiveThrottles >= 5) {
+      } else if (consecutiveThrottles >= 6) {
         searchAborted = true;
       }
     }
@@ -520,7 +520,7 @@ export async function scanLinkedinBatch(options: {
       const bRem = hasPositiveRemoteSignal(b.title, b.location, '') ? 1 : 0;
       return bRem - aRem;
     });
-  const detailCap = quickMode ? 30 : 110;
+  const detailCap = quickMode ? 35 : 220;
   const detailTargets = relevantCards.slice(0, detailCap);
   const detailByJobId = new Map<string, LinkedinDetail>();
 
@@ -548,7 +548,7 @@ export async function scanLinkedinBatch(options: {
           if (detail.throttled) {
             throttleEvents += 1;
             detailConsecutiveThrottles += 1;
-            if (detailConsecutiveThrottles >= 5) {
+            if (detailConsecutiveThrottles >= 6) {
               detailAborted = true;
               return;
             }

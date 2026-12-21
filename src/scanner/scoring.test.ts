@@ -202,6 +202,16 @@ describe('RemoteCreditRiskScorer — Strict Remote-Only Gating', () => {
     );
     assert.equal(cityOnly.is_remote, false);
     assert.equal(cityOnly.excluded, 'non_remote');
+
+    const wfhPerkOnly = scorer.score(
+      makeJob({
+        location: 'Sydney, New South Wales, Australia',
+        is_remote_flag: false,
+        description: 'Credit risk modeling using Python and SQL. Benefits include Reimbursement for work from home equipment.',
+      })
+    );
+    assert.equal(wfhPerkOnly.is_remote, false);
+    assert.equal(wfhPerkOnly.excluded, 'non_remote');
   });
 
   it('preserves genuine remote roles with harmless business phrases like in-person merchant network or hybrid PD model', () => {
