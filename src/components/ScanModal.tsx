@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Clock, Play, RefreshCw, SlidersHorizontal, X } from 'lucide-react';
+import { Clock, ExternalLink, Play, RefreshCw, SlidersHorizontal, X } from 'lucide-react';
 import type { LiveScanProgress } from '../server/liveScanner';
 import type { ScanStatus } from '../scanner/types';
 import { formatCountdown, formatUtcAndIst } from '../utils/format';
@@ -9,9 +9,23 @@ interface ScanModalProps {
   onClose: () => void;
   status: ScanStatus;
   progress: LiveScanProgress;
+  isStaticHost: boolean;
   onStartScan: (mode: 'quick' | 'ats' | 'full') => Promise<void>;
   onRescore: () => Promise<void>;
   onToggleSchedule: (enabled: boolean) => Promise<void>;
+}
+
+function detectGitHubRepo(): { owner: string; repo: string } | null {
+  try {
+    const host = window.location.hostname.toLowerCase();
+    if (!host.endsWith('.github.io')) return null;
+    const owner = host.replace(/\.github\.io$/, '');
+    const seg = window.location.pathname.split('/').filter(Boolean)[0];
+    if (!owner || !seg) return null;
+    return { owner, repo: seg };
+  } catch {
+    return null;
+  }
 }
 
 export function ScanModal({
@@ -19,6 +33,7 @@ export function ScanModal({
   onClose,
   status,
   progress,
+  isStaticHost,
   onStartScan,
   onRescore,
   onToggleSchedule,
@@ -40,6 +55,13 @@ export function ScanModal({
   }
 
   const pct = progress.total_steps > 0 ? Math.round((progress.completed_steps / progress.total_steps) * 100) : 0;
+  const gh = detectGitHubRepo();
+  const actionsUrl = gh
+    ? `https://github.com/${gh.owner}/${gh.repo}/actions/workflows/scan.yml`
+    : 'https://github.com/';
+  const issueScanUrl = gh
+    ? `https://github.com/${gh.owner}/${gh.repo}/issues/new?title=${encodeURIComponent('[SCAN] Run remote credit risk analytics scan')}&body=${encodeURIComponent('Triggered from the GitHub Pages dashboard.')}`
+    : null;
 
   return (
     <dialog
@@ -92,59 +114,91 @@ export function ScanModal({
           </div>
         )}
 
-        {/* Scan Mode Buttons */}
-        <div className="space-y-2">
-          <button
-            type="button"
-            disabled={progress.running}
-            onClick={() => void onStartScan('quick')}
-            className="w-full text-left p-3 rounded-md border border-slate-200 dark:border-slate-800 hover:border-emerald-500 dark:hover:border-emerald-600 disabled:opacity-50 transition-colors flex items-center justify-between gap-3"
-          >
-            <div>
-              <div className="text-xs font-bold text-slate-900 dark:text-white">
-                Quick Remote Live Scan (Recommended)
+        {isStaticHost ? (
+          <div className="space-y-3">
+            <div className="p-3.5 rounded-md border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-xs space-y-1.5">
+              <div className="font-bold text-slate-900 dark:text-white">
+                Hosted on GitHub Pages (Automated 12h GitHub Actions)
               </div>
-              <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                Queries top remote vertical feeds (LinkedIn f_WT=2 + Greenhouse, Lever, SmartRecruiters, Ashby) and merges new remote roles.
-              </div>
+              <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+                GitHub Actions runs the 6-phase remote scanner automatically every 12 hours and republishes this dashboard. Trigger an on-demand scan directly on GitHub:
+              </p>
             </div>
-            <Play className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
-          </button>
+            <a
+              href={actionsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full p-3 rounded-md border border-emerald-600 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold flex items-center justify-between"
+            >
+              <span>Open GitHub Actions → Run Workflow</span>
+              <ExternalLink className="w-4 h-4 shrink-0" />
+            </a>
+            {issueScanUrl && (
+              <a
+                href={issueScanUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full p-3 rounded-md border border-slate-200 dark:border-slate-700 hover:border-emerald-600 text-xs font-semibold flex items-center justify-between text-slate-800 dark:text-slate-100"
+              >
+                <span>Open [SCAN] Issue Request (Repo Owner One-Click)</span>
+                <ExternalLink className="w-4 h-4 shrink-0 text-emerald-700 dark:text-emerald-400" />
+              </a>
+            )}
+          </div>
+        ) : (
+          <div className="space-y-2">
+            <button
+              type="button"
+              disabled={progress.running}
+              onClick={() => void onStartScan('quick')}
+              className="w-full text-left p-3 rounded-md border border-slate-200 dark:border-slate-800 hover:border-emerald-500 dark:hover:border-emerald-600 disabled:opacity-50 transition-colors flex items-center justify-between gap-3"
+            >
+              <div>
+                <div className="text-xs font-bold text-slate-900 dark:text-white">
+                  Quick Remote Live Scan (Recommended)
+                </div>
+                <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                  Queries top remote vertical feeds (LinkedIn f_WT=2 + Greenhouse, Lever, SmartRecruiters, Ashby) and merges new remote roles.
+                </div>
+              </div>
+              <Play className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
+            </button>
 
-          <button
-            type="button"
-            disabled={progress.running}
-            onClick={() => void onStartScan('ats')}
-            className="w-full text-left p-3 rounded-md border border-slate-200 dark:border-slate-800 hover:border-emerald-500 dark:hover:border-emerald-600 disabled:opacity-50 transition-colors flex items-center justify-between gap-3"
-          >
-            <div>
-              <div className="text-xs font-bold text-slate-900 dark:text-white">
-                Public ATS Remote Feeds Only
+            <button
+              type="button"
+              disabled={progress.running}
+              onClick={() => void onStartScan('ats')}
+              className="w-full text-left p-3 rounded-md border border-slate-200 dark:border-slate-800 hover:border-emerald-500 dark:hover:border-emerald-600 disabled:opacity-50 transition-colors flex items-center justify-between gap-3"
+            >
+              <div>
+                <div className="text-xs font-bold text-slate-900 dark:text-white">
+                  Public ATS Remote Feeds Only
+                </div>
+                <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                  Skips LinkedIn guest endpoints; pulls fresh remote listings directly from verified career-portal JSON feeds.
+                </div>
               </div>
-              <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                Skips LinkedIn guest endpoints; pulls fresh remote listings directly from verified career-portal JSON feeds.
-              </div>
-            </div>
-            <RefreshCw className="w-4 h-4 text-slate-500 shrink-0" />
-          </button>
+              <RefreshCw className="w-4 h-4 text-slate-500 shrink-0" />
+            </button>
 
-          <button
-            type="button"
-            disabled={progress.running}
-            onClick={() => void onRescore()}
-            className="w-full text-left p-3 rounded-md border border-slate-200 dark:border-slate-800 hover:border-emerald-500 dark:hover:border-emerald-600 disabled:opacity-50 transition-colors flex items-center justify-between gap-3"
-          >
-            <div>
-              <div className="text-xs font-bold text-slate-900 dark:text-white">
-                Rescore Archive (Zero Network Calls)
+            <button
+              type="button"
+              disabled={progress.running}
+              onClick={() => void onRescore()}
+              className="w-full text-left p-3 rounded-md border border-slate-200 dark:border-slate-800 hover:border-emerald-500 dark:hover:border-emerald-600 disabled:opacity-50 transition-colors flex items-center justify-between gap-3"
+            >
+              <div>
+                <div className="text-xs font-bold text-slate-900 dark:text-white">
+                  Rescore Archive (Zero Network Calls)
+                </div>
+                <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                  Re-applies SAS &gt; SQL &gt; Python &gt; Excel priority weights, remote gating, and freshness decay immediately.
+                </div>
               </div>
-              <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                Re-applies SAS &gt; SQL &gt; Python &gt; Excel priority weights, remote gating, and freshness decay immediately.
-              </div>
-            </div>
-            <SlidersHorizontal className="w-4 h-4 text-slate-500 shrink-0" />
-          </button>
-        </div>
+              <SlidersHorizontal className="w-4 h-4 text-slate-500 shrink-0" />
+            </button>
+          </div>
+        )}
 
         {/* 12-Hour Schedule Control */}
         <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
@@ -161,17 +215,19 @@ export function ScanModal({
               </div>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={() => void onToggleSchedule(!status.auto_schedule_enabled)}
-            className={`h-7 px-3 rounded-md text-xs font-semibold border transition-colors shrink-0 ${
-              status.auto_schedule_enabled
-                ? 'border-emerald-600 text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40'
-                : 'border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300'
-            }`}
-          >
-            {status.auto_schedule_enabled ? '12h Auto: ON' : '12h Auto: OFF'}
-          </button>
+          {!isStaticHost && (
+            <button
+              type="button"
+              onClick={() => void onToggleSchedule(!status.auto_schedule_enabled)}
+              className={`h-7 px-3 rounded-md text-xs font-semibold border transition-colors shrink-0 ${
+                status.auto_schedule_enabled
+                  ? 'border-emerald-600 text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40'
+                  : 'border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+              }`}
+            >
+              {status.auto_schedule_enabled ? '12h Auto: ON' : '12h Auto: OFF'}
+            </button>
+          )}
         </div>
       </div>
     </dialog>

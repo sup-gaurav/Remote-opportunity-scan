@@ -37,6 +37,7 @@ export default function App() {
   const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
   const [scanModalOpen, setScanModalOpen] = useState(false);
   const [scanProgress, setScanProgress] = useState<LiveScanProgress>(IDLE_PROGRESS);
+  const [isStaticHost, setIsStaticHost] = useState(false);
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEYS.theme);
@@ -63,6 +64,7 @@ export default function App() {
       if (resp.ok && contentType.includes('application/json')) {
         const payload = (await resp.json()) as BootstrapPayload;
         setData(payload);
+        setIsStaticHost(false);
         setError(null);
         return;
       }
@@ -71,6 +73,7 @@ export default function App() {
       if (!staticResp.ok) throw new Error(`HTTP ${staticResp.status}`);
       const payload = (await staticResp.json()) as BootstrapPayload;
       setData(payload);
+      setIsStaticHost(true);
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to load scanner data');
@@ -280,6 +283,7 @@ export default function App() {
             onClose={() => setScanModalOpen(false)}
             status={data.status}
             progress={scanProgress}
+            isStaticHost={isStaticHost}
             onStartScan={handleStartScan}
             onRescore={handleRescore}
             onToggleSchedule={handleToggleSchedule}

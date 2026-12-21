@@ -25,17 +25,12 @@ export function LogicView({ config, status, onUpdateScoring, onToggleSchedule }:
   const [threshold, setThreshold] = useState(config.scoring.threshold);
   const [saving, setSaving] = useState(false);
   const [savedNotice, setSavedNotice] = useState(false);
-  const [activeYaml, setActiveYaml] = useState<'scanYml' | 'shardYml' | 'pagesYml'>('scanYml');
+  const [activeYaml, setActiveYaml] = useState<'scanYml' | 'pagesYml'>('scanYml');
   const [copied, setCopied] = useState(false);
 
   const workflows = useMemo(() => generateGitHubWorkflows(config), [config]);
   const currentYamlText = workflows[activeYaml];
-  const currentYamlName =
-    activeYaml === 'scanYml'
-      ? 'scan.yml'
-      : activeYaml === 'shardYml'
-        ? 'linkedin-shard.yml'
-        : 'pages.yml';
+  const currentYamlName = activeYaml === 'scanYml' ? 'scan.yml' : 'pages.yml';
 
   const handleSaveWeights = async () => {
     setSaving(true);
@@ -288,7 +283,6 @@ export function LogicView({ config, status, onUpdateScoring, onToggleSchedule }:
               {(
                 [
                   ['scanYml', 'scan.yml'],
-                  ['shardYml', 'linkedin-shard.yml'],
                   ['pagesYml', 'pages.yml'],
                 ] as const
               ).map(([key, label]) => (
