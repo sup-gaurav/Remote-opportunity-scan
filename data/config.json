@@ -9784,9 +9784,9 @@
     }
   ],
   "scoring": {
-    "version": "2.0-remote-analytics",
+    "version": "3.0-strict-remote-only",
     "remote_only": true,
-    "note": "Remote-only Credit Risk Analytics scoring model with strict JD Tool Priority hierarchy (SAS 10 > SQL 7 > Python 5 > Excel 3) and 5 domain verticals.",
+    "note": "Strict Remote-Only Credit Risk Analytics scoring model (zero hybrid/onsite tolerance) with JD Tool Priority hierarchy (SAS 10 > SQL 7 > Python 5 > Excel 3) and 5 domain verticals.",
     "weights": {
       "role": 30,
       "tools": 25,
@@ -10122,8 +10122,8 @@
       "remote_india_points": 5,
       "remote_global_points": 5,
       "remote_regional_points": 4,
-      "remote_pattern": "\\bremote\\b|work from home|\\bwfh\\b|work from anywhere|\\bwfa\\b|100% remote|fully remote|telecommut|distributed team|anywhere in india|pan[- ]?india remote|virtual location",
-      "onsite_only_pattern": "\\bon-?site\\b|\\bin-?office\\b|work from office|\\bwfo\\b|must relocate|relocation required|5 days (a week )?in office|no remote",
+      "remote_pattern": "\\b100%\\s*remote\\b|\\bfully\\s*remote\\b|\\bremote[- ]only\\b|\\bremote[- ]first\\b|\\bwork(?:ing)?\\s+from\\s+home\\b|\\bwfh\\b|\\bwork(?:ing)?\\s+from\\s+anywhere\\b|\\bwfa\\b|\\btelecommut(?:e|ing)?\\b|\\bremote\\s+(?:position|role|opportunity|job|employment|work(?:ing)?|eligible|location|anywhere|us|usa|u\\.s\\.|uk|u\\.k\\.|india|emea|apac|global|worldwide|within|across)\\b|\\b(?:location|workplace|work\\s+type|work\\s+location|work\\s+arrangement)\\s*:\\s*remote\\b|\\(\\s*remote\\s*\\)|\\[\\s*remote\\s*\\]|\\bpan[- ]?india\\s+remote\\b|\\banywhere\\s+in\\s+(?:india|the\\s+us|the\\s+u\\.s\\.|the\\s+uk|europe|canada|north\\s+america)\\b",
+      "onsite_only_pattern": "\\bhybrid\\s+(?:work(?:ing|place|style)?|role|position|job|opportunity|schedule|arrangement|environment|operating\\s+model|flexibility|policy|setup|setting|location|office|culture|approach\\s+to\\s+work|expectation|requirement|model\\s+(?:of\\s+work|with|requiring|combining))\\b|\\b(?:work(?:ing|place)?|location|schedule|arrangement|position|role|status|policy|type)\\s*(?::|-|is|are|offers?|embraces?|follows?)?\\s*(?:a\\s+)?hybrid\\b|\\(\\s*hybrid\\s*\\)|\\[\\s*hybrid\\s*\\]|\\bon[- ]?site\\s+(?:role|position|job|work(?:ing)?|only|required|requirement|presence|attendance|location|opportunity|schedule|expectation|office|days?|basis)\\b|\\b(?:work(?:ing|place)?|role|position|location|status|type)\\s*(?::|-|is)?\\s*on[- ]?site\\b|\\(\\s*on[- ]?site\\s*\\)|\\[\\s*on[- ]?site\\s*\\]|\\bin[- ]?office\\s+(?:work(?:ing)?|days?|presence|attendance|requirement|required|expectation|schedule|role|position|collaboration|policy|perks|every\\s+week|weekly)\\b|\\b(?:work(?:ing)?|required|expected|based|spend|be)\\s+(?:in|at|from)\\s+(?:the\\s+|our\\s+|an?\\s+)?office\\b|\\b(?:[1-5]|one|two|three|four|five)\\s*(?:to\\s*(?:[2-5]|two|three|four|five)\\s*|-\\s*[2-5]\\s*|\\+\\s*)?days?\\s*(?:a\\s*week|per\\s*week|\\/\\s*week|weekly)?\\s*(?:in|at|from)?\\s*(?:the\\s+|our\\s+)?(?:office|on[- ]?site|in[- ]?person|in[- ]?office)\\b|\\b(?:in[- ]?office|on[- ]?site|in\\s+(?:the\\s+|our\\s+)?office|at\\s+(?:the\\s+|our\\s+)?office)\\s+(?:for\\s+)?(?:at\\s+least\\s+)?(?:[1-5]|one|two|three|four|five)\\s*(?:to\\s*[2-5]\\s*|-\\s*[2-5]\\s*|\\+\\s*)?(?:days?|times?)\\s*(?:a|per|\\/)\\s*week\\b|\\bwork\\s+from\\s+(?:the\\s+)?office\\b|\\bwfo\\b|\\boffice[- ]based\\b|\\bon[- ]?premise\\b|\\bin[- ]?office\\s+and\\s+(?:work\\s+from\\s+home|remote)\\b|\\b(?:remote|work\\s+from\\s+home)\\s+and\\s+in[- ]?office\\b|\\bin[- ]?person\\s+(?:role|position|work(?:ing)?|attendance|requirement|required|days?|office|schedule|every\\s+week|weekly)\\b|\\b(?:must|required\\s+to)\\s+(?:relocate|commute|work\\s+(?:in|from|at)\\s+(?:the\\s+|our\\s+)?office)\\b|\\brelocation\\s+required\\b|\\bcommutable\\s+distance\\b|\\bnot\\s+(?:a\\s+)?remote\\b|\\bno\\s+remote\\b|\\bnon[- ]?remote\\b|\\bnot\\s+remote[- ]only\\b|\\bremote\\s+(?:work\\s+)?(?:is\\s+)?not\\s+(?:available|offered|eligible|permitted|an\\s+option)\\b",
       "india_pattern": "\\bindia\\b|ist timezone|pan[- ]?india|mumbai|bengaluru|bangalore|pune|gurugram|gurgaon|hyderabad|chennai|noida|delhi|kolkata",
       "global_pattern": "global|worldwide|anywhere|apac|emea|international|work from anywhere|distributed"
     },
@@ -10162,8 +10162,8 @@
     "exclusions": [
       {
         "id": "non_remote",
-        "label": "Onsite or hybrid-only role (not explicitly Remote)",
-        "kept_when": "Strictly enforced in Remote-Only mode. Only postings verified as Remote (India, Global, or Regional) pass."
+        "label": "Onsite, hybrid, in-office, or unverified non-remote role",
+        "kept_when": "Zero-tolerance Remote-Only gate: rejects any hybrid, on-site, or in-office signal in title, location, ATS metadata, or full JD body."
       },
       {
         "id": "junior",
@@ -10198,6 +10198,11 @@
         "id": "no_credit_context",
         "label": "Adjacent analytics title without credit-risk domain context in JD",
         "kept_when": "Applies once JD text has been read and contains fewer than 2 credit-risk domain terms."
+      },
+      {
+        "id": "no_direct_apply_url",
+        "label": "No direct job posting / apply URL (generic career portal link only)",
+        "kept_when": "Every shortlisted role must link directly to the job posting or application page."
       },
       {
         "id": "below_threshold",
