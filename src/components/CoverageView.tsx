@@ -8,11 +8,13 @@ interface CoverageViewProps {
 }
 
 export function CoverageView({ status }: CoverageViewProps) {
-  const [openSection, setOpenSection] = useState<'skill' | 'company' | 'ats' | null>('skill');
+  const [openSection, setOpenSection] = useState<'skill' | 'company' | 'ats' | 'boards' | null>('boards');
 
   const skillQueries = status.queries.filter((q) => q.kind === 'skill');
   const companyQueries = status.queries.filter((q) => q.kind === 'company');
   const atsEntries = Object.entries(status.ats);
+  const remoteBoardEntries = Object.entries(status.remote_boards || {});
+  const batches = status.batches || [];
 
   const stateTone = (st: string) => {
     if (st === 'ok') return 'text-emerald-700 dark:text-emerald-400';
@@ -28,6 +30,57 @@ export function CoverageView({ status }: CoverageViewProps) {
         </h1>
         <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{status.coverage_note}</p>
       </div>
+
+      {/* 3-Batch Parallel Execution Summary */}
+      {batches.length > 0 && (
+        <section className="border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-lg overflow-hidden">
+          <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              3-Batch Parallel Execution Summary
+            </h2>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  <th className="py-2.5 pl-4 pr-2">Batch</th>
+                  <th className="py-2.5 px-3">State</th>
+                  <th className="py-2.5 px-3 text-right">Employers</th>
+                  <th className="py-2.5 px-3 text-right">ATS OK</th>
+                  <th className="py-2.5 px-3 text-right">Remote Boards</th>
+                  <th className="py-2.5 px-3 text-right">LinkedIn OK</th>
+                  <th className="py-2.5 px-3 text-right">Observations</th>
+                  <th className="py-2.5 pl-3 pr-4 text-right">Duration</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 font-mono tabular">
+                {batches.map((b) => (
+                  <tr key={b.batch}>
+                    <td className="py-2.5 pl-4 pr-2 font-semibold text-slate-900 dark:text-slate-100">
+                      B{b.batch}/{b.total_batches}
+                    </td>
+                    <td className={`py-2.5 px-3 font-semibold uppercase ${stateTone(b.state)}`}>{b.state}</td>
+                    <td className="py-2.5 px-3 text-right">{b.employers_assigned}</td>
+                    <td className="py-2.5 px-3 text-right">
+                      {b.ats_ok}/{b.ats_attempted}
+                    </td>
+                    <td className="py-2.5 px-3 text-right">
+                      {b.remote_boards_ok}/{b.remote_boards_attempted}
+                    </td>
+                    <td className="py-2.5 px-3 text-right">
+                      {b.linkedin_queries_ok}/{b.linkedin_queries_attempted}
+                    </td>
+                    <td className="py-2.5 px-3 text-right font-bold text-emerald-700 dark:text-emerald-400">
+                      {b.observations}
+                    </td>
+                    <td className="py-2.5 pl-3 pr-4 text-right text-slate-500">{b.duration_seconds}s</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
 
       {/* 6-Phase Execution Ledger */}
       <section className="border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-lg overflow-hidden">
@@ -118,6 +171,56 @@ export function CoverageView({ status }: CoverageViewProps) {
 
       {/* Collapsible Source Breakdown Tables */}
       <div className="space-y-3">
+        {/* Established Remote Job Publishing Feeds */}
+        {remoteBoardEntries.length > 0 && (
+          <section className="border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-lg overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setOpenSection(openSection === 'boards' ? null : 'boards')}
+              className="w-full px-4 py-3 flex items-center justify-between text-xs font-bold text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800/40"
+            >
+              <span>
+                Established Remote Job Publishing Feeds ({remoteBoardEntries.length}) ·{' '}
+                <span className="font-mono text-emerald-700 dark:text-emerald-400">
+                  {remoteBoardEntries.filter(([, b]) => b.state === 'ok').length} ok
+                </span>
+              </span>
+              {openSection === 'boards' ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
+            </button>
+            {openSection === 'boards' && (
+              <div className="overflow-x-auto border-t border-slate-200 dark:border-slate-800">
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40 text-[11px] uppercase text-slate-500">
+                      <th className="py-2 pl-4 pr-3">Platform</th>
+                      <th className="py-2 px-3">Batch</th>
+                      <th className="py-2 px-3">State</th>
+                      <th className="py-2 px-3 text-right">Returned</th>
+                      <th className="py-2 px-3 text-right">Remote Matched</th>
+                      <th className="py-2 pl-3 pr-4 text-right">Time</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
+                    {remoteBoardEntries.map(([id, b]) => (
+                      <tr key={id}>
+                        <td className="py-2 pl-4 pr-3 font-medium text-slate-800 dark:text-slate-200">{b.name}</td>
+                        <td className="py-2 px-3 font-mono text-slate-500">B{b.batch}</td>
+                        <td className={`py-2 px-3 font-mono font-semibold ${stateTone(b.state)}`}>
+                          {b.state}
+                          {b.error && <span className="ml-1.5 font-sans font-normal text-slate-400">({b.error})</span>}
+                        </td>
+                        <td className="py-2 px-3 text-right font-mono tabular">{b.returned}</td>
+                        <td className="py-2 px-3 text-right font-mono tabular">{b.remote_matched}</td>
+                        <td className="py-2 pl-3 pr-4 text-right font-mono tabular text-slate-500">{b.seconds}s</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+        )}
+
         {/* Vertical & Skill Queries */}
         <section className="border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-lg overflow-hidden">
           <button

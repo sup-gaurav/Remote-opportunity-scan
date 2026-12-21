@@ -1,6 +1,6 @@
 # Remote Credit Risk Analytics Radar
 
-An automated, **remote-only** job scanner and analytics dashboard for **Credit Risk Analytics** roles across **five specialized verticals**, prioritizing job descriptions with **SAS > SQL > Python > Excel** and refreshing automatically **every 12 hours** via GitHub Actions and GitHub Pages.
+An automated, **remote-only** job scanner and analytics dashboard for **Credit Risk Analytics** roles across **five specialized verticals**, prioritizing job descriptions with **SAS > SQL > Python > Excel**, scanning **450+ global MNC employers**, **165+ verified live ATS feeds (6 vendors)**, **7 established non-LinkedIn remote job publishing APIs**, and **LinkedIn Remote (`f_WT=2`)** across **3 concurrent GitHub Actions batches every 12 hours**.
 
 ---
 
@@ -20,14 +20,26 @@ After syncing this repository to GitHub, follow these 3 quick steps once:
 2. Scroll down to **Workflow permissions**.
 3. Select **Read and write permissions** and click **Save**.
 
-### 3. Run Your First Scan Now
+### 3. Run Your First 3-Batch Scan Now
 1. Click the **Actions** tab at the top of your GitHub repository.
-2. In the left sidebar, click **Remote Credit Risk Analytics Scan (12h)**.
+2. In the left sidebar, click **Remote Credit Risk Analytics Scan (12h · 3 Batches)**.
 3. Click **Run workflow** (right side) → keep mode as `full` → click the green **Run workflow** button.
-4. Wait ~1–2 minutes for the `scan` and `deploy` jobs to turn green.
+4. GitHub Actions runs **Batch 1**, **Batch 2**, and **Batch 3** concurrently, then runs **Merge 3 Batches & Publish Dashboard** → **Deploy**.
 5. Open your GitHub Pages Dashboard URL shown directly under the `deploy` job!
 
-> **Automatic 12-Hour Schedule:** Once enabled, GitHub Actions automatically runs a fresh remote scan every 12 hours at **00:30 & 12:30 UTC (06:00 & 18:00 IST)** and republishes the updated dashboard without needing your computer open.
+> **Automatic 12-Hour Schedule:** Once enabled, GitHub Actions automatically runs a fresh 3-batch concurrent remote scan every 12 hours at **00:30 & 12:30 UTC (06:00 & 18:00 IST)** and republishes the updated dashboard without needing your computer open.
+
+---
+
+## Exhaustive Coverage & 3-Batch Concurrent Architecture
+
+| Source Layer | Coverage | Distribution |
+| --- | --- | --- |
+| **Target MNC Employers** | **450+ global banks, GCCs, credit bureaus, rating agencies, Big 4/consulting, risk analytics KPOs, insurers, asset managers, private credit, & remote-first fintechs** | Evenly split across **Batches 1, 2, and 3** |
+| **Live Career-Portal (ATS) Feeds** | **165+ verified direct feeds across 6 vendors**: Workday CXS, Oracle HCM, Greenhouse, Lever, SmartRecruiters, and Ashby | Round-robin by vendor across **Batches 1, 2, and 3** |
+| **Established Non-LinkedIn Remote Job Boards** | **7 live public feeds**: Remotive, Himalayas (Batch 1) · Jobicy, Working Nomads, We Work Remotely RSS (Batch 2) · RemoteOK, Arbeitnow (Batch 3) | **Batches 1, 2, and 3** |
+| **LinkedIn Remote Queries (`f_WT=2`)** | **24 vertical & SAS/SQL/Python/Excel skill queries** + per-batch remote company queries (with polite 429 circuit-breaker) | 8 skill queries + up to 25 company queries per batch |
+| **Launcher Manual Remote Platforms** | Wellfound, FlexJobs, Remote.co, Built In Remote, HiringCafe, Welcome to the Jungle (Otta), iimjobs, eFinancialCareers, Instahyre, Cutshort, & Naukri WFH (`wfhType=2`) | One-click links in **Launcher** |
 
 ---
 
@@ -35,7 +47,8 @@ After syncing this repository to GitHub, follow these 3 quick steps once:
 
 ### 1. Strict Remote-Only Filtering
 - **LinkedIn Public Search** enforces LinkedIn's official Remote filter (`f_WT=2`) across vertical and employer queries.
-- **Public ATS Feeds** (Greenhouse, Lever, SmartRecruiters, Ashby, Workday, Oracle HCM) inspect remote flags, workplace type, location, and JD text.
+- **Public ATS Feeds** (Workday, Oracle HCM, Greenhouse, Lever, SmartRecruiters, Ashby) inspect remote flags, workplace type, location, and JD text.
+- **Established Remote Job Boards** (Remotive, Himalayas, Jobicy, Working Nomads, We Work Remotely, RemoteOK, Arbeitnow) filter strictly to remote listings matching Credit Risk / Risk Analytics / SAS / SQL / Python / Excel relevance.
 - Any posting verified as onsite or hybrid-only is automatically excluded (`non_remote`) rather than polluting the Shortlist (visible only if you enable *Show filtered out*).
 
 ### 2. JD Tool Priority Hierarchy (`SAS > SQL > Python > Excel`)
@@ -51,7 +64,6 @@ Roles are scored out of 100 points with explicit priority weighting on tools det
 Secondary BI/Cloud tools (`Power BI`, `Tableau`, `R`, `Spark`, `AWS`, `Azure`, `Alteryx`) are also tracked cleanly without outranking the four primary tools.
 
 ### 3. Five Credit Risk Analytics Verticals
-Every remote role is automatically tagged and filterable across five verticals:
 1. **Retail & Consumer Credit** — Credit cards, unsecured loans, mortgages, auto, BNPL, origination & behavioral scorecards, bureau analytics.
 2. **Wholesale & Corporate Credit** — Corporate/commercial/SME lending, counterparty credit risk (CCR), obligor rating models, CIB portfolios.
 3. **Regulatory, IFRS 9 & Stress Testing** — IFRS 9 / Ind AS 109 / CECL expected credit loss (ECL), Basel III/IV IRB, RWA, CCAR/DFAST, ICAAP.
@@ -60,25 +72,16 @@ Every remote role is automatically tagged and filterable across five verticals:
 
 ---
 
-## 6-Phase Scanning Pipeline
+## 3-Batch Concurrent Scanning Pipeline
 
-| Phase | Stage | Source |
-| --- | --- | --- |
-| **1–2** | Remote Vertical & Employer Queries (`f_WT=2`) | LinkedIn Public Guest API |
-| **3** | Naukri Remote Canary (`wfhType=2`) | Naukri.com (direct remote links in Launcher) |
-| **4** | Public Career-Portal Remote Feeds | Greenhouse, Lever, SmartRecruiters, Ashby, Workday, Oracle |
-| **5** | Deduplication, JD Tool Parsing & Vertical Tagging | Cross-platform archive merge |
-| **6** | `SAS > SQL > Python > Excel` Scoring & Publication | `data/`, `state/`, `public/data/bootstrap.json` |
-
----
-
-## Dashboard Views
-
-- **Shortlist**: KPI ledger, 5-vertical interactive selector bar, Top 10 Ranked Remote Roles, SAS/SQL/Python/Excel tool filters, time windows (`30h / 72h / 7d / All`), Bulk Tracking (`Applied / Saved / Skip`), Role Detail Drawer, and CSV export.
-- **Employers**: 50 global banks, credit bureaus, card leaders, consulting firms, and remote-first fintechs with ATS feed status and one-click Remote LinkedIn 24h (`f_WT=2`) & Naukri WFH links.
-- **Launcher**: Pre-built vertical-grouped LinkedIn Remote (`f_WT=2`), Naukri WFH (`wfhType=2`), and recurring manual remote platforms (Wellfound, iimjobs, eFinancialCareers, Instahyre, Cutshort) with check reminders.
-- **Coverage**: 6-phase timings, 12-hour run history, and transparent gap reporting (throttled/capped sources are reported honestly, never as zero vacancies).
-- **Logic & 12h**: Full scoring formula, live tool weight tuner, 5-vertical taxonomy, exclusion gates, and GitHub Actions workflow viewer.
+1. **Parallel Fan-Out (`scan-batch` matrix `[1, 2, 3]`)**
+   - Each batch runner scans ~1/3 of target employers, ~55 verified ATS feeds (6 vendors), 2–3 established remote job boards, 8 LinkedIn Remote vertical queries, and up to 25 non-ATS remote company queries.
+   - Batch 1 also runs the full unit test suite (`scoring.test.ts`).
+   - Each runner uploads `batch-results/batch-{1,2,3}.json` as a short-lived artifact.
+2. **Merge & Publish (`merge-and-publish`)**
+   - Downloads all 3 batch artifacts, deduplicates and merges observations into `state/archive.json` (preferring richer JD text), scores every role using `SAS > SQL > Python > Excel`, commits updated data, builds `dist/`, and uploads the GitHub Pages artifact.
+3. **Deploy (`deploy`)**
+   - Publishes the updated static dashboard to GitHub Pages.
 
 ---
 
@@ -86,8 +89,10 @@ Every remote role is automatically tagged and filterable across five verticals:
 
 ```bash
 npm install
-npx tsx --test src/scanner/scoring.test.ts   # Run unit tests
-npx tsx src/server/cliScan.ts --mode=full    # Run a live 6-phase remote scan
-npm run dev                                  # Start dashboard & API on http://localhost:3000
-npm run build                                # Build static GitHub Pages bundle in dist/
+npx tsx --test src/scanner/scoring.test.ts                          # Run unit & catalog tests
+npx tsx src/server/cliScan.ts --mode=full --batch=1 --total-batches=3 --output=batch-results/batch-1.json
+npx tsx src/server/cliScan.ts --merge-dir=batch-results --mode=full # Merge batch outputs
+npx tsx src/server/cliScan.ts --mode=full                           # Run all 3 batches sequentially
+npm run dev                                                         # Start dashboard & API on http://localhost:3000
+npm run build                                                       # Build static GitHub Pages bundle in dist/
 ```

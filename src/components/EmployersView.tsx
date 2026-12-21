@@ -12,6 +12,8 @@ interface EmployersViewProps {
 
 export function EmployersView({ config, status, jobs }: EmployersViewProps) {
   const [category, setCategory] = useState<string>('all');
+  const [batchFilter, setBatchFilter] = useState<'all' | '1' | '2' | '3'>('all');
+  const [atsFilter, setAtsFilter] = useState<'all' | 'ats' | 'manual'>('all');
   const [remoteFriendlyOnly, setRemoteFriendlyOnly] = useState(false);
   const [hiringOnly, setHiringOnly] = useState(false);
   const [search, setSearch] = useState('');
@@ -39,13 +41,21 @@ export function EmployersView({ config, status, jobs }: EmployersViewProps) {
     const q = search.trim().toLowerCase();
     return config.employers.filter((emp) => {
       if (category !== 'all' && emp.category !== category) return false;
+      if (batchFilter !== 'all' && String(emp.batch ?? '') !== batchFilter) return false;
+      if (atsFilter === 'ats' && !emp.ats_type) return false;
+      if (atsFilter === 'manual' && emp.ats_type) return false;
       if (remoteFriendlyOnly && !emp.remote_friendly) return false;
       const st = statsByEmp.get(emp.id);
       if (hiringOnly && (!st || st.total === 0)) return false;
       if (q && !`${emp.name} ${emp.focus} ${emp.tier}`.toLowerCase().includes(q)) return false;
       return true;
     });
-  }, [config.employers, category, remoteFriendlyOnly, hiringOnly, search, statsByEmp]);
+  }, [config.employers, category, batchFilter, atsFilter, remoteFriendlyOnly, hiringOnly, search, statsByEmp]);
+
+  const totalLiveAts = useMemo(
+    () => config.employers.filter((e) => Boolean(e.ats_type)).length,
+    [config.employers]
+  );
 
   return (
     <div className="space-y-4">
@@ -55,7 +65,7 @@ export function EmployersView({ config, status, jobs }: EmployersViewProps) {
             Target Remote Credit Risk Analytics Employers ({config.employers.length})
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Global banks, bureaus, card leaders, consulting, and remote-first fintechs with direct LinkedIn f_WT=2 and ATS feeds
+            Showing {filtered.length} of {config.employers.length} employers · {totalLiveAts} live ATS feeds across 6 vendors · distributed across 3 concurrent batches
           </p>
         </div>
       </div>
@@ -84,6 +94,27 @@ export function EmployersView({ config, status, jobs }: EmployersViewProps) {
                 {code}: {name}
               </option>
             ))}
+          </select>
+          <select
+            value={batchFilter}
+            onChange={(e) => setBatchFilter(e.target.value as 'all' | '1' | '2' | '3')}
+            aria-label="Filter employer batch"
+            className="h-8 px-2.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs"
+          >
+            <option value="all">All Batches</option>
+            <option value="1">Batch 1</option>
+            <option value="2">Batch 2</option>
+            <option value="3">Batch 3</option>
+          </select>
+          <select
+            value={atsFilter}
+            onChange={(e) => setAtsFilter(e.target.value as 'all' | 'ats' | 'manual')}
+            aria-label="Filter ATS source type"
+            className="h-8 px-2.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs"
+          >
+            <option value="all">All Sources</option>
+            <option value="ats">Live ATS Feed ({totalLiveAts})</option>
+            <option value="manual">LinkedIn / Manual</option>
           </select>
           <label className="inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
             <input
@@ -144,7 +175,12 @@ export function EmployersView({ config, status, jobs }: EmployersViewProps) {
                       <div className="text-[11px] text-slate-500 dark:text-slate-400">{emp.focus}</div>
                     </td>
                     <td className="py-2.5 px-3 font-mono whitespace-nowrap text-slate-700 dark:text-slate-300">
-                      {emp.tier}
+                      <span>{emp.tier}</span>
+                      {emp.batch && (
+                        <span className="ml-1.5 px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-semibold text-slate-600 dark:text-slate-300">
+                          B{emp.batch}
+                        </span>
+                      )}
                     </td>
                     <td className="py-2.5 px-3 whitespace-nowrap">
                       {emp.ats_type ? (

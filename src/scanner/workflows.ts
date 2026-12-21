@@ -6,10 +6,12 @@ export function generateGitHubWorkflows(config: SiteConfig): {
 } {
   const cron = config.search.schedule.cron_utc;
 
-  const scanYml = `name: Remote Credit Risk Analytics Scan (12h)
+  const scanYml = `name: Remote Credit Risk Analytics Scan (12h · 3 Batches)
 
 # Runs automatically every 12 hours at 00:30 & 12:30 UTC (06:00 & 18:00 IST),
 # on demand via Actions -> Run workflow, or via a [SCAN] issue opened by the repo owner.
+# Splits ${config.employers.length} target employers, live ATS feeds, remote job boards, and
+# LinkedIn Remote (f_WT=2) queries across 3 concurrent batch runners, then merges & publishes.
 on:
   schedule:
     - cron: "${cron}"
@@ -38,12 +40,49 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  scan:
+  scan-batch:
+    name: Scan Batch \${{ matrix.batch }} / 3
     if: >-
       github.event_name != 'issues' ||
       (github.event.issue.user.login == github.repository_owner && startsWith(github.event.issue.title, '[SCAN]'))
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        batch: [1, 2, 3]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Run scoring, catalog & vertical unit tests
+        if: matrix.batch == 1
+        run: npx tsx --test src/scanner/scoring.test.ts
+      - name: Run Batch \${{ matrix.batch }}/3 remote scan
+        env:
+          REMOTE_ONLY: "true"
+          LINKEDIN_REMOTE_FILTER: "f_WT=2"
+          SCAN_TRIGGER: \${{ github.event_name == 'schedule' && 'schedule_12h' || github.event_name == 'issues' && 'issue_request' || 'manual' }}
+        run: npx tsx src/server/cliScan.ts --mode=\${{ inputs.mode || 'full' }} --batch=\${{ matrix.batch }} --total-batches=3 --output=batch-results/batch-\${{ matrix.batch }}.json
+      - name: Upload batch \${{ matrix.batch }} results
+        uses: actions/upload-artifact@v7
+        with:
+          name: scan-batch-\${{ matrix.batch }}
+          path: batch-results/batch-\${{ matrix.batch }}.json
+          retention-days: 1
+          if-no-files-found: warn
+
+  merge-and-publish:
+    name: Merge 3 Batches & Publish Dashboard
+    needs: scan-batch
+    if: always() && (needs.scan-batch.result == 'success' || needs.scan-batch.result == 'failure')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     outputs:
       pages_ready: \${{ steps.pages.outcome == 'success' }}
     steps:
@@ -57,21 +96,25 @@ jobs:
           node-version: "24"
       - name: Install dependencies
         run: npm install --no-audit --no-fund
-      - name: Run scoring & vertical unit tests
-        run: npx tsx --test src/scanner/scoring.test.ts
-      - name: Run 6-phase Remote Credit Risk Analytics scan
+      - name: Download batch 1–3 artifacts
+        uses: actions/download-artifact@v8
+        with:
+          pattern: scan-batch-*
+          merge-multiple: true
+          path: batch-results
+      - name: Merge, deduplicate & score all 3 batches
         env:
           REMOTE_ONLY: "true"
           LINKEDIN_REMOTE_FILTER: "f_WT=2"
           SCAN_TRIGGER: \${{ github.event_name == 'schedule' && 'schedule_12h' || github.event_name == 'issues' && 'issue_request' || 'manual' }}
-        run: npx tsx src/server/cliScan.ts --mode=\${{ inputs.mode || 'full' }}
+        run: npx tsx src/server/cliScan.ts --merge-dir=batch-results --mode=\${{ inputs.mode || 'full' }}
       - name: Commit updated scan data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data state public/data
           if ! git diff --cached --quiet; then
-            git commit -m "Remote credit risk analytics 12h scan $(date -u +%Y-%m-%dT%H:%MZ)"
+            git commit -m "Remote credit risk analytics 3-batch scan $(date -u +%Y-%m-%dT%H:%MZ)"
             git pull --rebase --autostash origin "\${GITHUB_REF_NAME:-main}" || true
             git push origin "HEAD:\${GITHUB_REF_NAME:-main}"
           fi
@@ -86,8 +129,8 @@ jobs:
           path: dist
 
   deploy:
-    needs: scan
-    if: needs.scan.outputs.pages_ready == 'true'
+    needs: merge-and-publish
+    if: needs.merge-and-publish.outputs.pages_ready == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

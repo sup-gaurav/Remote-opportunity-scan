@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { DEFAULT_SCORING_CONFIG, EMPLOYERS, VERTICALS } from './config.ts';
+import { DEFAULT_SCORING_CONFIG, EMPLOYERS, REMOTE_BOARD_SOURCES, SKILL_QUERIES, VERTICALS } from './config.ts';
 import {
   RemoteCreditRiskScorer,
   buildLinkedinRemoteUrl,
@@ -172,5 +172,39 @@ describe('RemoteCreditRiskScorer — Exclusions, Freshness, Schedule & URLs', ()
     assert.equal(stableId('Experian', 'Credit Risk Analytics'), stableId('experian', 'credit risk analytics'));
     const rel = parseRelativeBounds('6 hours ago');
     assert.ok(rel && rel.precision === 'hour' && rel.low <= 6 && rel.high >= 6);
+  });
+});
+
+describe('Expanded Employer Catalog, ATS Coverage & 3-Batch Distribution', () => {
+  it('contains 350+ unique target employers evenly balanced across batches 1, 2, and 3', () => {
+    assert.ok(EMPLOYERS.length >= 350, `Expected >= 350 employers, got ${EMPLOYERS.length}`);
+    const ids = new Set(EMPLOYERS.map((e) => e.id));
+    assert.equal(ids.size, EMPLOYERS.length, 'Employer IDs must be strictly unique');
+
+    const b1 = EMPLOYERS.filter((e) => e.batch === 1).length;
+    const b2 = EMPLOYERS.filter((e) => e.batch === 2).length;
+    const b3 = EMPLOYERS.filter((e) => e.batch === 3).length;
+    assert.ok(b1 >= 100 && b2 >= 100 && b3 >= 100, `Unbalanced batches: ${b1}, ${b2}, ${b3}`);
+  });
+
+  it('configures 140+ live ATS feeds across all 6 vendors and distributes them across 3 batches', () => {
+    const atsEmployers = EMPLOYERS.filter((e) => Boolean(e.ats));
+    assert.ok(atsEmployers.length >= 140, `Expected >= 140 ATS feeds, got ${atsEmployers.length}`);
+    const vendors = new Set(atsEmployers.map((e) => e.ats!.type));
+    for (const expected of ['workday', 'oracle', 'greenhouse', 'lever', 'smartrecruiters', 'ashby'] as const) {
+      assert.ok(vendors.has(expected), `Missing ATS vendor: ${expected}`);
+    }
+    for (const b of [1, 2, 3] as const) {
+      const count = atsEmployers.filter((e) => e.batch === b).length;
+      assert.ok(count >= 40, `Batch ${b} has too few ATS feeds: ${count}`);
+    }
+  });
+
+  it('configures 7+ established non-LinkedIn remote job boards and 24+ vertical queries', () => {
+    assert.ok(REMOTE_BOARD_SOURCES.length >= 7, `Expected >= 7 remote job boards, got ${REMOTE_BOARD_SOURCES.length}`);
+    for (const b of [1, 2, 3] as const) {
+      assert.ok(REMOTE_BOARD_SOURCES.some((s) => s.batch === b), `No remote job board assigned to batch ${b}`);
+    }
+    assert.ok(SKILL_QUERIES.length >= 24, `Expected >= 24 skill queries, got ${SKILL_QUERIES.length}`);
   });
 });

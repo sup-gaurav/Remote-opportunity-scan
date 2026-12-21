@@ -52,6 +52,7 @@ export interface EmployerRecord {
   ats: AtsConfig | null;
   ats_type?: string | null;
   remote_friendly: boolean;
+  batch?: 1 | 2 | 3;
   points?: number | null;
   note?: string;
   linkedin_ids?: string[];
@@ -87,6 +88,54 @@ export interface ManualPlatformDef {
   why: string;
   params: string;
   links: { label: string; url: string }[];
+}
+
+export type RemoteBoardKind =
+  | 'remotive'
+  | 'jobicy'
+  | 'himalayas'
+  | 'workingnomads'
+  | 'remoteok'
+  | 'weworkremotely'
+  | 'arbeitnow';
+
+export interface RemoteBoardSourceDef {
+  id: string;
+  name: string;
+  kind: RemoteBoardKind;
+  url: string;
+  batch: 1 | 2 | 3;
+  queries?: string[];
+  description: string;
+}
+
+export interface RemoteBoardStatusRecord {
+  id: string;
+  name: string;
+  kind: string;
+  batch: 1 | 2 | 3;
+  state: string;
+  returned: number;
+  remote_matched: number;
+  seconds: number;
+  error?: string;
+}
+
+export interface BatchSummaryRecord {
+  batch: 1 | 2 | 3;
+  total_batches: number;
+  state: 'ok' | 'partial' | 'failed';
+  started: string;
+  finished: string;
+  duration_seconds: number;
+  employers_assigned: number;
+  ats_attempted: number;
+  ats_ok: number;
+  remote_boards_attempted: number;
+  remote_boards_ok: number;
+  linkedin_queries_attempted: number;
+  linkedin_queries_ok: number;
+  observations: number;
 }
 
 export interface ScheduleConfig {
@@ -387,6 +436,11 @@ export interface ScanStatus {
       ok: number;
       state: string;
     };
+    remote_boards?: {
+      configured: number;
+      ok: number;
+      state: string;
+    };
   };
   funnel: {
     observations: number;
@@ -405,6 +459,8 @@ export interface ScanStatus {
   };
   queries: QueryStatusRecord[];
   ats: Record<string, AtsStatusRecord>;
+  remote_boards?: Record<string, RemoteBoardStatusRecord>;
+  batches?: BatchSummaryRecord[];
   history: RunHistoryRecord[];
   coverage_note: string;
 }
@@ -435,6 +491,7 @@ export interface SiteConfig {
       skill_searches: NaukriSearchDef[];
     };
     manual_platforms: ManualPlatformDef[];
+    remote_boards?: RemoteBoardSourceDef[];
     schedule: ScheduleConfig;
   };
 }
