@@ -371,6 +371,7 @@ export async function scanLinkedinBatch(options: {
   let ok = 0;
   let throttleEvents = 0;
   let consecutiveThrottles = 0;
+  let cooldownResets = 0;
   let searchAborted = false;
 
   const registerCards = (incoming: LinkedinCard[]) => {
@@ -425,7 +426,13 @@ export async function scanLinkedinBatch(options: {
       if (consecutiveThrottles === 3) {
         await sleep(8000);
       } else if (consecutiveThrottles >= 6) {
-        searchAborted = true;
+        if (cooldownResets < 2) {
+          cooldownResets += 1;
+          consecutiveThrottles = 0;
+          await sleep(10_000);
+        } else {
+          searchAborted = true;
+        }
       }
     }
     registerCards(res.cards);
@@ -447,7 +454,7 @@ export async function scanLinkedinBatch(options: {
     await sleep(400);
   }
 
-  // 2. ALL assigned non-ATS remote-friendly employer LinkedIn queries (f_WT=2)
+  // 2. ALL assigned non-ATS employers + auto-fallback ATS employers (f_WT=2)
   const companyTargets = mode === 'full' ? companyEmployers : [];
   for (const emp of companyTargets) {
     const qid = `C${String(emp.n).padStart(3, '0')}`;
@@ -488,7 +495,13 @@ export async function scanLinkedinBatch(options: {
       if (consecutiveThrottles === 3) {
         await sleep(8000);
       } else if (consecutiveThrottles >= 6) {
-        searchAborted = true;
+        if (cooldownResets < 2) {
+          cooldownResets += 1;
+          consecutiveThrottles = 0;
+          await sleep(10_000);
+        } else {
+          searchAborted = true;
+        }
       }
     }
     registerCards(res.cards);
@@ -510,6 +523,60 @@ export async function scanLinkedinBatch(options: {
     await sleep(350);
   }
 
+  // 2b. Second-pass polite retry for any queries throttled or skipped in Pass 1
+  const retryQueue: Array<{
+    idx: number;
+    qid: string;
+    keywords: string;
+    location: string;
+    windowHours: number;
+    maxPages: number;
+  }> = [];
+  for (let i = 0; i < queries.length; i += 1) {
+    const q = queries[i];
+    if (q.state === 'throttled' || q.state === 'skipped_rate_limit') {
+      retryQueue.push({
+        idx: i,
+        qid: q.id,
+        keywords: q.keywords || '',
+        location: q.location || 'Worldwide',
+        windowHours: q.window_hours || companyWindowHours,
+        maxPages: q.kind === 'skill' ? Math.min(4, verticalMaxPages) : Math.min(2, companyMaxPages),
+      });
+    }
+  }
+  if (retryQueue.length > 0 && mode !== 'quick') {
+    await sleep(6000);
+    let retryConsecThrottles = 0;
+    for (const item of retryQueue.slice(0, 30)) {
+      if (!item.keywords) continue;
+      if (retryConsecThrottles >= 4) break;
+      const res = await fetchLinkedinPaginatedQuery(
+        item.keywords,
+        item.location,
+        item.qid,
+        item.windowHours,
+        item.maxPages
+      );
+      if (res.state === 'ok' || res.state === 'partial') {
+        ok += 1;
+        retryConsecThrottles = 0;
+        registerCards(res.cards);
+        queries[item.idx] = {
+          ...queries[item.idx],
+          state: res.state,
+          returned: res.cards.length,
+          pages: res.pages,
+          capped: res.capped,
+        };
+      } else if (res.throttled) {
+        throttleEvents += 1;
+        retryConsecThrottles += 1;
+      }
+      await sleep(750);
+    }
+  }
+
   // 3. Drop obvious hybrid/onsite cards up front, prioritize explicitly-remote cards,
   //    and fetch FULL Job Descriptions + external applyUrl
   const relevantCards = Array.from(cardByJobId.values())
@@ -520,7 +587,7 @@ export async function scanLinkedinBatch(options: {
       const bRem = hasPositiveRemoteSignal(b.title, b.location, '') ? 1 : 0;
       return bRem - aRem;
     });
-  const detailCap = quickMode ? 35 : 220;
+  const detailCap = quickMode ? 35 : 240;
   const detailTargets = relevantCards.slice(0, detailCap);
   const detailByJobId = new Map<string, LinkedinDetail>();
 

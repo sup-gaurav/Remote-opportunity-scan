@@ -477,6 +477,38 @@ export class ScannerRepository {
       Referer: `https://${cleanHost}/${site}`,
     };
 
+    // Best-effort session warm-up to obtain cookies / CSRF token for Workday tenants that 429 cookieless POSTs
+    try {
+      const warmResp = await safeFetch(`https://${cleanHost}/${site}`, {
+        method: 'GET',
+        headers: {
+          Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+        },
+        timeoutMs: 6000,
+      });
+      const getSetCookie = (warmResp.headers as Headers & { getSetCookie?: () => string[] }).getSetCookie;
+      const rawCookies: string[] =
+        typeof getSetCookie === 'function'
+          ? getSetCookie.call(warmResp.headers)
+          : warmResp.headers.get('set-cookie')
+            ? [warmResp.headers.get('set-cookie')!]
+            : [];
+      if (rawCookies.length > 0) {
+        const pairs = rawCookies
+          .map((c) => c.split(';')[0]?.trim())
+          .filter((p): p is string => Boolean(p && p.includes('=')));
+        if (pairs.length > 0) {
+          wdHeaders.Cookie = pairs.join('; ');
+          const csrfPair = pairs.find((p) => p.toUpperCase().startsWith('CALYPSO_CSRF_TOKEN='));
+          if (csrfPair) {
+            wdHeaders['X-CALYPSO-CSRF-TOKEN'] = csrfPair.slice(csrfPair.indexOf('=') + 1);
+          }
+        }
+      }
+    } catch {
+      // Warm-up is best-effort; proceed with standard CXS headers
+    }
+
     const seenPaths = new Set<string>();
     const pending: Array<{ title: string; loc: string; extPath: string; postedText: string; reqId: string }> = [];
     let lastError: string | undefined;
@@ -1496,30 +1528,13 @@ export class ScannerRepository {
       (_, idx) => (idx % totalBatches) + 1 === batch
     );
     const batchAtsEmployers = batchEmployers.filter((e) => Boolean(e.ats));
-    // Cover ALL assigned non-ATS remote-friendly employers in full mode (no 25-employer cap!)
-    const batchCompanyLiTargets =
-      mode === 'full' ? batchEmployers.filter((e) => !e.ats && e.remote_friendly) : [];
 
     const observations: RawJobInput[] = [];
     const queryRecords: QueryStatusRecord[] = [];
     const atsMap: Record<string, AtsStatusRecord> = {};
     const remoteBoardsMap: Record<string, RemoteBoardStatusRecord> = {};
 
-    let liOk = 0;
-    let liAttempted = 0;
-
-    // 1. Exhaustive Paginated LinkedIn Remote Scan + Full JD Detail Fetching
-    const liResult = await scanLinkedinBatch({
-      skillQueries: batchSkillQueries,
-      companyEmployers: batchCompanyLiTargets,
-      mode,
-    });
-    observations.push(...liResult.rows);
-    queryRecords.push(...liResult.queries);
-    liAttempted = liResult.attempted;
-    liOk = liResult.ok;
-
-    // 2. Established Non-LinkedIn Remote Job Publishing Boards
+    // 1. Established Non-LinkedIn Remote Job Publishing Boards
     let boardsOk = 0;
     const boardResults = await Promise.all(
       batchRemoteBoards.map(async (source) => {
@@ -1552,7 +1567,8 @@ export class ScannerRepository {
       };
     }
 
-    // 3. Batch Live ATS Feeds: fast APIs at concurrency=4 AND dedicated sequential paced Workday lane
+    // 2. Batch Live ATS Feeds FIRST (fast APIs at concurrency=4 AND dedicated sequential paced Workday lane)
+    //    so any throttled/errored ATS employer automatically falls back to LinkedIn in Step 3!
     let atsOk = 0;
     const atsTargets = quickMode ? batchAtsEmployers.slice(0, 15) : batchAtsEmployers;
     const workdayTargets = atsTargets.filter((e) => e.ats?.type === 'workday');
@@ -1590,9 +1606,14 @@ export class ScannerRepository {
     ]);
 
     const atsResults = [...fastResults, ...workdayResults];
+    const fallbackAtsEmployers: EmployerRecord[] = [];
 
     for (const item of atsResults) {
-      if (item.res.state === 'ok') atsOk += 1;
+      if (item.res.state === 'ok') {
+        atsOk += 1;
+      } else {
+        fallbackAtsEmployers.push(item.emp);
+      }
       observations.push(...item.res.rows);
       const remoteMatched = item.res.rows.filter((r) => r.is_remote_flag).length;
       atsMap[item.emp.id] = {
@@ -1609,6 +1630,34 @@ export class ScannerRepository {
         error: item.res.error,
       };
     }
+
+    // 3. Exhaustive LinkedIn Auto Scan: ALL non-ATS employers + ALL throttled/errored ATS fallbacks!
+    const liCompanySeen = new Set<string>();
+    const batchCompanyLiTargets: EmployerRecord[] = [];
+    if (mode === 'full') {
+      for (const emp of batchEmployers.filter((e) => !e.ats)) {
+        if (!liCompanySeen.has(emp.id)) {
+          liCompanySeen.add(emp.id);
+          batchCompanyLiTargets.push(emp);
+        }
+      }
+      for (const emp of fallbackAtsEmployers) {
+        if (!liCompanySeen.has(emp.id)) {
+          liCompanySeen.add(emp.id);
+          batchCompanyLiTargets.push(emp);
+        }
+      }
+    }
+
+    const liResult = await scanLinkedinBatch({
+      skillQueries: batchSkillQueries,
+      companyEmployers: batchCompanyLiTargets,
+      mode,
+    });
+    observations.push(...liResult.rows);
+    queryRecords.push(...liResult.queries);
+    const liAttempted = liResult.attempted;
+    const liOk = liResult.ok;
 
     const finishedMs = Date.now();
     const totalOk = atsOk + boardsOk + liOk;
@@ -1747,11 +1796,13 @@ export class ScannerRepository {
     );
     const totalLiThrottle = sortedBatches.reduce((sum, b) => sum + (b.linkedin_throttle_events ?? 0), 0);
 
-    const queryRecords: QueryStatusRecord[] = [...this.store.status.queries];
-    const atsMap: Record<string, AtsStatusRecord> = { ...this.store.status.ats };
-    const remoteBoardsMap: Record<string, RemoteBoardStatusRecord> = {
-      ...(this.store.status.remote_boards || {}),
-    };
+    // Rebuild status maps fresh on multi-batch merges so stale/retired sources (e.g. removed ATS) are cleared
+    const isFullMerge = sortedBatches.length >= 3;
+    const queryRecords: QueryStatusRecord[] = isFullMerge ? [] : [...this.store.status.queries];
+    const atsMap: Record<string, AtsStatusRecord> = isFullMerge ? {} : { ...this.store.status.ats };
+    const remoteBoardsMap: Record<string, RemoteBoardStatusRecord> = isFullMerge
+      ? {}
+      : { ...(this.store.status.remote_boards || {}) };
 
     for (const bo of sortedBatches) {
       for (const q of bo.queries) {
@@ -1802,7 +1853,7 @@ export class ScannerRepository {
     const phases: PhaseRecord[] = [
       {
         id: 1,
-        name: 'LinkedIn Remote Vertical & Company Queries (f_WT=2 · Paginated + Full JD · 3 batches)',
+        name: `LinkedIn Remote Auto-Scan (All non-ATS + ATS Fallbacks · ${sortedBatches.length} batches)`,
         state: allLiOk === queryRecords.length ? 'ok' : allLiOk > 0 ? 'partial' : 'failed',
         started: startedIso,
         seconds: Math.max(...sortedBatches.map((b) => b.batch.duration_seconds), 0),
@@ -1830,7 +1881,7 @@ export class ScannerRepository {
       },
       {
         id: 4,
-        name: 'Public Career-Portal (ATS) Remote Feeds (6 vendors · 3 batches)',
+        name: `Public Career-Portal (ATS) Remote Feeds (6 vendors · ${sortedBatches.length} batches)`,
         state: allAtsOk === allAtsTotal ? 'ok' : allAtsOk > 0 ? 'partial' : 'failed',
         started: startedIso,
         portals: allAtsTotal,
@@ -1857,7 +1908,7 @@ export class ScannerRepository {
       {
         started: startedIso,
         duration_seconds: totalDuration,
-        trigger: `${trigger}_${mode}_3batch`,
+        trigger: `${trigger}_${mode}_${sortedBatches.length}batch`,
         qualified_primary: funnel.qualified_primary,
         qualified_secondary: funnel.qualified_secondary,
         linkedin_ok: allLiOk,
@@ -1873,7 +1924,7 @@ export class ScannerRepository {
       started: startedIso,
       finished: new Date(finishedMs).toISOString(),
       duration_seconds: totalDuration,
-      trigger: `${trigger}_${mode}_3batch`,
+      trigger: `${trigger}_${mode}_${sortedBatches.length}batch`,
       auto_schedule_enabled: this.store.auto_schedule_enabled,
       next_auto_run: this.store.auto_schedule_enabled ? nextScheduledRunUtc(new Date(finishedMs)).toISOString() : null,
       phases,
@@ -1905,7 +1956,7 @@ export class ScannerRepository {
       batches: sortedBatches.map((b) => b.batch),
       history: nextHistory,
       coverage_note:
-        `Exhaustive 3-batch scan across ${config.employers.length} target employers (${allAtsTotal} live ATS feeds across 6 vendors), ${allBoardsTotal} established non-LinkedIn remote job publishing APIs, and LinkedIn Remote (f_WT=2). Any throttled or blocked source is reported honestly as a gap.`,
+        `Exhaustive ${sortedBatches.length}-batch scan across all ${config.employers.length} target employers (${allAtsTotal} live ATS feeds across 6 vendors + automatic LinkedIn scanning for every non-ATS and throttled-ATS employer), ${allBoardsTotal} established non-LinkedIn remote job boards, and LinkedIn Remote (f_WT=2).`,
     };
 
     this.store.digest = buildDigestMarkdown(scoredJobs, this.store.status, config);

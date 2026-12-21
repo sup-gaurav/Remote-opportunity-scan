@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ExternalLink, Search } from 'lucide-react';
-import type { ScanStatus, ScoredJobRecord, SiteConfig } from '../scanner/types';
+import type { QueryStatusRecord, ScanStatus, ScoredJobRecord, SiteConfig } from '../scanner/types';
 import { buildLinkedinRemoteUrl, buildNaukriRemoteUrl } from '../scanner/scoring';
 import { safeExternalUrl } from '../utils/format';
 
@@ -12,13 +12,52 @@ interface EmployersViewProps {
 
 export function EmployersView({ config, status, jobs }: EmployersViewProps) {
   const [category, setCategory] = useState<string>('all');
-  const [batchFilter, setBatchFilter] = useState<'all' | '1' | '2' | '3'>('all');
-  const [atsFilter, setAtsFilter] = useState<'all' | 'ats' | 'manual'>('all');
+  const [batchFilter, setBatchFilter] = useState<string>('all');
+  const [atsFilter, setAtsFilter] = useState<'all' | 'ats' | 'linkedin'>('all');
   const [remoteFriendlyOnly, setRemoteFriendlyOnly] = useState(false);
   const [hiringOnly, setHiringOnly] = useState(false);
   const [search, setSearch] = useState('');
 
   const nowMs = Date.now();
+  const totalBatches = status.batches?.length || 6;
+
+  // Index live LinkedIn company auto-scan results by employer_id
+  const liQueryByEmpId = useMemo(() => {
+    const map = new Map<string, QueryStatusRecord>();
+    for (const q of status.queries || []) {
+      if (q.employer_id) {
+        map.set(q.employer_id, q);
+      }
+    }
+    return map;
+  }, [status.queries]);
+
+  // Compute each employer's effective batch assignment (matching liveScanner round-robin)
+  const batchByEmpId = useMemo(() => {
+    const map = new Map<string, number>();
+    if (totalBatches === 3) {
+      config.employers.forEach((e, idx) => {
+        map.set(e.id, e.batch ?? ((idx % 3) + 1));
+      });
+      return map;
+    }
+    let wdIdx = 0;
+    let otherAtsIdx = 0;
+    let nonAtsIdx = 0;
+    for (const e of config.employers) {
+      if (e.ats_type === 'workday') {
+        map.set(e.id, (wdIdx % totalBatches) + 1);
+        wdIdx += 1;
+      } else if (e.ats_type) {
+        map.set(e.id, (otherAtsIdx % totalBatches) + 1);
+        otherAtsIdx += 1;
+      } else {
+        map.set(e.id, (nonAtsIdx % totalBatches) + 1);
+        nonAtsIdx += 1;
+      }
+    }
+    return map;
+  }, [config.employers, totalBatches]);
 
   const statsByEmp = useMemo(() => {
     const map = new Map<string, { total: number; h30: number; h72: number; sasCount: number }>();
@@ -41,21 +80,22 @@ export function EmployersView({ config, status, jobs }: EmployersViewProps) {
     const q = search.trim().toLowerCase();
     return config.employers.filter((emp) => {
       if (category !== 'all' && emp.category !== category) return false;
-      if (batchFilter !== 'all' && String(emp.batch ?? '') !== batchFilter) return false;
+      if (batchFilter !== 'all' && String(batchByEmpId.get(emp.id) ?? '') !== batchFilter) return false;
       if (atsFilter === 'ats' && !emp.ats_type) return false;
-      if (atsFilter === 'manual' && emp.ats_type) return false;
+      if (atsFilter === 'linkedin' && emp.ats_type) return false;
       if (remoteFriendlyOnly && !emp.remote_friendly) return false;
       const st = statsByEmp.get(emp.id);
       if (hiringOnly && (!st || st.total === 0)) return false;
       if (q && !`${emp.name} ${emp.focus} ${emp.tier}`.toLowerCase().includes(q)) return false;
       return true;
     });
-  }, [config.employers, category, batchFilter, atsFilter, remoteFriendlyOnly, hiringOnly, search, statsByEmp]);
+  }, [config.employers, category, batchFilter, batchByEmpId, atsFilter, remoteFriendlyOnly, hiringOnly, search, statsByEmp]);
 
   const totalLiveAts = useMemo(
     () => config.employers.filter((e) => Boolean(e.ats_type)).length,
     [config.employers]
   );
+  const totalLinkedinAuto = config.employers.length - totalLiveAts;
 
   return (
     <div className="space-y-4">
@@ -65,7 +105,7 @@ export function EmployersView({ config, status, jobs }: EmployersViewProps) {
             Target Remote Credit Risk Analytics Employers ({config.employers.length})
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Showing {filtered.length} of {config.employers.length} employers · {totalLiveAts} live ATS feeds across 6 vendors · distributed across 3 concurrent batches
+            Showing {filtered.length} of {config.employers.length} employers · {totalLiveAts} live ATS feeds + {totalLinkedinAuto} LinkedIn Auto · {totalBatches} concurrent batches (auto LinkedIn fallback for throttled ATS)
           </p>
         </div>
       </div>
@@ -97,24 +137,26 @@ export function EmployersView({ config, status, jobs }: EmployersViewProps) {
           </select>
           <select
             value={batchFilter}
-            onChange={(e) => setBatchFilter(e.target.value as 'all' | '1' | '2' | '3')}
+            onChange={(e) => setBatchFilter(e.target.value)}
             aria-label="Filter employer batch"
             className="h-8 px-2.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs"
           >
-            <option value="all">All Batches</option>
-            <option value="1">Batch 1</option>
-            <option value="2">Batch 2</option>
-            <option value="3">Batch 3</option>
+            <option value="all">All Batches ({totalBatches})</option>
+            {Array.from({ length: totalBatches }, (_, i) => i + 1).map((b) => (
+              <option key={b} value={String(b)}>
+                Batch {b}
+              </option>
+            ))}
           </select>
           <select
             value={atsFilter}
-            onChange={(e) => setAtsFilter(e.target.value as 'all' | 'ats' | 'manual')}
-            aria-label="Filter ATS source type"
+            onChange={(e) => setAtsFilter(e.target.value as 'all' | 'ats' | 'linkedin')}
+            aria-label="Filter scan source type"
             className="h-8 px-2.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs"
           >
-            <option value="all">All Sources</option>
+            <option value="all">All Auto Sources</option>
             <option value="ats">Live ATS Feed ({totalLiveAts})</option>
-            <option value="manual">LinkedIn / Manual</option>
+            <option value="linkedin">LinkedIn Auto ({totalLinkedinAuto})</option>
           </select>
           <label className="inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
             <input
@@ -143,7 +185,7 @@ export function EmployersView({ config, status, jobs }: EmployersViewProps) {
                 <th className="py-2.5 pl-4 pr-2 w-10">#</th>
                 <th className="py-2.5 px-3">Employer &amp; Focus</th>
                 <th className="py-2.5 px-3">Tier</th>
-                <th className="py-2.5 px-3">ATS Feed</th>
+                <th className="py-2.5 px-3">Scan Source</th>
                 <th className="py-2.5 px-3 text-right">30h / 72h / All</th>
                 <th className="py-2.5 pl-3 pr-4 text-right">One-Click Remote Launch</th>
               </tr>
@@ -152,6 +194,8 @@ export function EmployersView({ config, status, jobs }: EmployersViewProps) {
               {filtered.map((emp) => {
                 const counts = statsByEmp.get(emp.id) || { total: 0, h30: 0, h72: 0, sasCount: 0 };
                 const atsStat = status.ats[emp.id];
+                const liStat = liQueryByEmpId.get(emp.id);
+                const effBatch = batchByEmpId.get(emp.id) ?? emp.batch;
                 const liHref = buildLinkedinRemoteUrl(
                   emp.linkedin_keywords || `"${emp.query}" AND ("credit risk analytics" OR "credit risk")`,
                   'India',
@@ -176,9 +220,9 @@ export function EmployersView({ config, status, jobs }: EmployersViewProps) {
                     </td>
                     <td className="py-2.5 px-3 font-mono whitespace-nowrap text-slate-700 dark:text-slate-300">
                       <span>{emp.tier}</span>
-                      {emp.batch && (
+                      {effBatch && (
                         <span className="ml-1.5 px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-semibold text-slate-600 dark:text-slate-300">
-                          B{emp.batch}
+                          B{effBatch}
                         </span>
                       )}
                     </td>
@@ -186,20 +230,45 @@ export function EmployersView({ config, status, jobs }: EmployersViewProps) {
                       {emp.ats_type ? (
                         <div>
                           <span className="font-mono text-slate-800 dark:text-slate-200">{emp.ats_type}</span>
-                          {atsStat && (
+                          {atsStat?.state === 'ok' ? (
+                            <span className="ml-1.5 text-[11px] font-mono text-emerald-700 dark:text-emerald-400">
+                              · ok{atsStat.returned > 0 ? ` (${atsStat.returned})` : ''}
+                            </span>
+                          ) : liStat && (liStat.state === 'ok' || liStat.state === 'partial') ? (
                             <span
-                              className={`ml-1.5 text-[11px] font-mono ${
-                                atsStat.state === 'ok'
-                                  ? 'text-emerald-700 dark:text-emerald-400'
-                                  : 'text-amber-600 dark:text-amber-400'
-                              }`}
+                              title={`ATS returned ${atsStat?.state || 'error'}; automatically scanned via LinkedIn`}
+                              className="ml-1.5 text-[11px] font-mono text-emerald-700 dark:text-emerald-400"
                             >
+                              → linkedin · {liStat.state}{liStat.returned > 0 ? ` (${liStat.returned})` : ''}
+                            </span>
+                          ) : atsStat ? (
+                            <span className="ml-1.5 text-[11px] font-mono text-amber-600 dark:text-amber-400">
                               · {atsStat.state}
                             </span>
+                          ) : (
+                            <span className="ml-1.5 text-[11px] font-mono text-slate-400">· auto</span>
                           )}
                         </div>
+                      ) : liStat ? (
+                        <div>
+                          <span className="font-mono text-slate-800 dark:text-slate-200">linkedin</span>
+                          <span
+                            className={`ml-1.5 text-[11px] font-mono ${
+                              liStat.state === 'ok' || liStat.state === 'partial'
+                                ? 'text-emerald-700 dark:text-emerald-400'
+                                : 'text-amber-600 dark:text-amber-400'
+                            }`}
+                          >
+                            · {liStat.state}{liStat.returned > 0 ? ` (${liStat.returned})` : ''}
+                          </span>
+                        </div>
                       ) : (
-                        <span className="text-slate-400">LinkedIn / manual</span>
+                        <div>
+                          <span className="font-mono text-slate-800 dark:text-slate-200">linkedin</span>
+                          <span className="ml-1.5 text-[11px] font-mono text-emerald-700 dark:text-emerald-400">
+                            · auto
+                          </span>
+                        </div>
                       )}
                     </td>
                     <td className="py-2.5 px-3 text-right font-mono tabular whitespace-nowrap">
