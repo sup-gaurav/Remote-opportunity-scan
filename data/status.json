@@ -1,10 +1,10 @@
 {
   "schema": 2,
   "state": "complete",
-  "started": "2026-12-21T08:47:50.170Z",
-  "finished": "2026-12-21T08:48:02.673Z",
-  "duration_seconds": 13,
-  "trigger": "cli_full",
+  "started": "2026-12-21T09:00:47.463Z",
+  "finished": "2026-12-21T09:00:56.585Z",
+  "duration_seconds": 9,
+  "trigger": "manual_full",
   "secondary_window_used": false,
   "auto_schedule_enabled": true,
   "next_auto_run": "2026-12-21T12:30:00.000Z",
@@ -13,13 +13,13 @@
       "id": 1,
       "name": "LinkedIn Remote Vertical & Tool Queries (f_WT=2)",
       "state": "partial",
-      "started": "2026-12-21T08:47:50.175Z",
-      "seconds": 11.1,
+      "started": "2026-12-21T09:00:47.464Z",
+      "seconds": 8.5,
       "queries": 12,
-      "completed": 11,
+      "completed": 9,
       "attempted": 12,
       "window_hours": 30,
-      "note": "1 query hit rate-limit/authwall (recorded honestly as gap)"
+      "note": "3 query hit rate-limit/authwall (recorded honestly as gap)"
     },
     {
       "id": 3,
@@ -32,8 +32,8 @@
       "id": 4,
       "name": "Public Career-Portal (ATS) Remote Feeds",
       "state": "partial",
-      "started": "2026-12-21T08:48:01.229Z",
-      "seconds": 1.4,
+      "started": "2026-12-21T09:00:55.923Z",
+      "seconds": 0.7,
       "portals": 10,
       "responded": 9
     },
@@ -42,8 +42,8 @@
       "name": "Deduplication, JD Tool Parsing & Vertical Tagging",
       "state": "ok",
       "seconds": 0.3,
-      "unique_roles": 169,
-      "note": "3 new roles merged from 193 live observations"
+      "unique_roles": 170,
+      "note": "1 new roles merged from 175 live observations"
     },
     {
       "id": 6,
@@ -55,7 +55,7 @@
   "sources": {
     "linkedin": {
       "queries": 36,
-      "ok": 34,
+      "ok": 32,
       "capped": 1,
       "throttle_events": 1,
       "aborted": false,
@@ -79,9 +79,9 @@
     }
   },
   "funnel": {
-    "observations": 655,
-    "roles_in_archive": 169,
-    "published": 169,
+    "observations": 830,
+    "roles_in_archive": 170,
+    "published": 170,
     "dropped_low_relevance": 15,
     "excluded_non_remote": 65,
     "qualified_total": 30,
@@ -144,8 +144,8 @@
       "keywords": "(\"unsecured credit\" OR \"personal loan\" OR \"BNPL\" OR \"mortgage risk\") AND (\"credit analytics\" OR \"credit risk\") AND (SQL OR Python OR Excel)",
       "location": "India",
       "window_hours": 30,
-      "state": "ok",
-      "returned": 5,
+      "state": "throttled",
+      "returned": 0,
       "pages": 1,
       "capped": false,
       "remote_filter": true
@@ -160,7 +160,7 @@
       "location": "India",
       "window_hours": 30,
       "state": "ok",
-      "returned": 6,
+      "returned": 7,
       "pages": 1,
       "capped": false,
       "remote_filter": true
@@ -204,8 +204,8 @@
       "keywords": "(\"Basel III\" OR \"Basel IV\" OR \"PD LGD\" OR \"stress testing\" OR CCAR) AND \"credit risk\" AND (SAS OR SQL)",
       "location": "Worldwide",
       "window_hours": 30,
-      "state": "ok",
-      "returned": 10,
+      "state": "throttled",
+      "returned": 0,
       "pages": 1,
       "capped": false,
       "remote_filter": true
@@ -234,8 +234,8 @@
       "keywords": "(\"loss forecasting\" OR \"vintage analysis\" OR \"roll rate\" OR \"collections analytics\") AND (SAS OR SQL OR Python OR Excel)",
       "location": "Worldwide",
       "window_hours": 30,
-      "state": "throttled",
-      "returned": 0,
+      "state": "ok",
+      "returned": 7,
       "pages": 1,
       "capped": false,
       "remote_filter": true
@@ -249,8 +249,8 @@
       "keywords": "(\"model validation\" OR \"model risk management\" OR \"SR 11-7\") AND \"credit\" AND (SAS OR Python OR SQL)",
       "location": "India",
       "window_hours": 30,
-      "state": "ok",
-      "returned": 9,
+      "state": "throttled",
+      "returned": 0,
       "pages": 1,
       "capped": false,
       "remote_filter": true
@@ -825,7 +825,7 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.5,
+      "seconds": 0.3,
       "requests": 1,
       "previously_verified": true
     },
@@ -957,7 +957,7 @@
       "remote_matched": 23,
       "qualified_primary": 23,
       "qualified_secondary": 23,
-      "seconds": 0.7,
+      "seconds": 0.3,
       "requests": 1,
       "previously_verified": true
     },
@@ -965,11 +965,11 @@
       "name": "Stripe",
       "type": "greenhouse",
       "state": "ok",
-      "returned": 44,
+      "returned": 42,
       "remote_matched": 8,
       "qualified_primary": 8,
       "qualified_secondary": 8,
-      "seconds": 1.4,
+      "seconds": 0.7,
       "requests": 1,
       "previously_verified": true
     },
@@ -981,7 +981,7 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.4,
+      "seconds": 0.1,
       "requests": 1,
       "previously_verified": true
     },
@@ -993,7 +993,7 @@
       "remote_matched": 6,
       "qualified_primary": 6,
       "qualified_secondary": 6,
-      "seconds": 0.4,
+      "seconds": 0.2,
       "requests": 1,
       "previously_verified": true
     },
@@ -1005,7 +1005,7 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.9,
+      "seconds": 0.4,
       "requests": 1,
       "previously_verified": true
     },
@@ -1029,7 +1029,7 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.7,
+      "seconds": 0,
       "requests": 1,
       "previously_verified": true,
       "error": "HTTP 404"
@@ -1042,7 +1042,7 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.3,
+      "seconds": 0.1,
       "requests": 1,
       "previously_verified": true
     },
@@ -1183,6 +1183,17 @@
       "linkedin_queries": 36,
       "ats_ok": 34,
       "observations": 193
+    },
+    {
+      "started": "2026-12-21T09:00:47.463Z",
+      "duration_seconds": 9,
+      "trigger": "manual_full",
+      "qualified_primary": 16,
+      "qualified_secondary": 23,
+      "linkedin_ok": 32,
+      "linkedin_queries": 36,
+      "ats_ok": 34,
+      "observations": 175
     }
   ],
   "coverage_note": "Counts reflect public remote-filtered (f_WT=2 / ATS remote) sources returned to this runner. Any throttled, capped, or blocked source is explicitly reported as a gap, never zero vacancies."
