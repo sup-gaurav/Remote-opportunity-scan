@@ -18,13 +18,17 @@ import type {
 import { DEFAULT_SCORING_CONFIG, buildSiteConfig } from '../scanner/config';
 import {
   RemoteCreditRiskScorer,
+  isDirectJobUrl,
+  isSyntheticSeedJob,
   nextScheduledRunUtc,
   normCompany,
   normTitle,
   parseRelativeBounds,
+  resolveDirectApplyUrl,
   stableId,
 } from '../scanner/scoring';
 import { buildDigestMarkdown, buildSeedDataset, computeFunnel } from '../scanner/seed';
+import { scanLinkedinBatch } from './linkedinScanner';
 
 const ROOT_DIR = process.cwd();
 const DATA_DIR = path.resolve(ROOT_DIR, 'data');
@@ -198,6 +202,8 @@ export interface BatchScanOutput {
   queries: QueryStatusRecord[];
   ats: Record<string, AtsStatusRecord>;
   remote_boards: Record<string, RemoteBoardStatusRecord>;
+  linkedin_details?: { read: number; failed: number; unread: number };
+  linkedin_throttle_events?: number;
 }
 
 export class ScannerRepository {
@@ -220,26 +226,51 @@ export class ScannerRepository {
   constructor() {
     ensureDirs();
     const existing = readJson<ArchiveStore | null>(this.archivePath, null);
-    if (existing && existing.schema === 2 && existing.jobs && Object.keys(existing.jobs).length > 0) {
+    if (existing && existing.schema === 2 && existing.jobs) {
       this.store = existing;
+      this.purgeInvalidAndSeedJobs();
       this.store.status.next_auto_run = nextScheduledRunUtc().toISOString();
     } else {
       const cfg = buildSiteConfig(DEFAULT_SCORING_CONFIG, true);
       const seeded = buildSeedDataset(cfg);
-      const jobMap: Record<string, RawJobInput> = {};
-      for (const r of seeded.rawJobs) {
-        jobMap[r.id] = r;
-      }
       this.store = {
         schema: 2,
         scoring: cfg.scoring,
         auto_schedule_enabled: true,
-        jobs: jobMap,
-        status: seeded.status,
-        digest: seeded.digest,
+        jobs: {},
+        status: {
+          ...seeded.status,
+          funnel: computeFunnel(
+            [],
+            0,
+            Date.now(),
+            cfg.scoring.windows.primary_hours,
+            cfg.scoring.windows.secondary_hours
+          ),
+        },
+        digest: buildDigestMarkdown([], seeded.status, cfg),
       };
-      this.persist(seeded.scoredJobs, cfg);
+      this.persist([], cfg);
     }
+  }
+
+  private purgeInvalidAndSeedJobs(): number {
+    let removed = 0;
+    for (const [id, job] of Object.entries(this.store.jobs)) {
+      if (isSyntheticSeedJob(job)) {
+        delete this.store.jobs[id];
+        removed += 1;
+        continue;
+      }
+      const direct = resolveDirectApplyUrl(job);
+      if (!direct) {
+        delete this.store.jobs[id];
+        removed += 1;
+      } else {
+        job.apply_url = direct;
+      }
+    }
+    return removed;
   }
 
   getConfig(): SiteConfig {
@@ -366,7 +397,7 @@ export class ScannerRepository {
     const cleanHost = host.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
     const tenant = cleanHost.split('.')[0];
     const root = `https://${cleanHost}/wday/cxs/${encodeURIComponent(tenant)}/${encodeURIComponent(site)}`;
-    const terms = quickMode ? ['credit risk'] : ['credit risk', 'risk analytics'];
+    const terms = quickMode ? ['remote credit risk'] : ['remote credit risk', 'credit risk'];
     const wdHeaders: Record<string, string> = {
       Accept: 'application/json',
       Origin: `https://${cleanHost}`,
@@ -422,7 +453,8 @@ export class ScannerRepository {
       let loc = item.loc;
       let postedIso = nowIso;
       let precision: 'hour' | 'day' | 'coarse' = 'day';
-      let url = `https://${cleanHost}/${site}${item.extPath}`;
+      const directWdUrl = `https://${cleanHost}/${site}${item.extPath}`;
+      let url = directWdUrl;
 
       const rel = parseRelativeBounds(item.postedText);
       if (rel) {
@@ -442,7 +474,9 @@ export class ScannerRepository {
             if (info.jobDescription) desc = cleanHtmlText(String(info.jobDescription));
             if (info.remoteType) remoteType = String(info.remoteType);
             if (info.location) loc = String(info.location);
-            if (info.externalUrl) url = String(info.externalUrl);
+            if (typeof info.externalUrl === 'string' && isDirectJobUrl(info.externalUrl)) {
+              url = info.externalUrl;
+            }
             if (typeof info.startDate === 'string' && info.startDate) {
               postedIso = parseIsoSafe(info.startDate, postedIso);
               precision = 'day';
@@ -452,6 +486,9 @@ export class ScannerRepository {
           // Detail fetch is best-effort enrichment
         }
       }
+
+      const finalApplyUrl = isDirectJobUrl(url) ? url : isDirectJobUrl(directWdUrl) ? directWdUrl : null;
+      if (!finalApplyUrl) continue;
 
       const isRemote =
         /remote/i.test(remoteType) ||
@@ -477,8 +514,8 @@ export class ScannerRepository {
         platforms: ['workday'],
         ats_only: true,
         new_to_source: true,
-        sources: [{ platform: 'workday', job_id: item.reqId, url, via: [`ats:${emp.id}`], posted_at: postedIso }],
-        apply_url: url,
+        sources: [{ platform: 'workday', job_id: item.reqId, url: finalApplyUrl, via: [`ats:${emp.id}`], posted_at: postedIso }],
+        apply_url: finalApplyUrl,
       });
     }
 
@@ -493,7 +530,7 @@ export class ScannerRepository {
     const site = emp.ats?.site;
     if (!rawHost || !site) return { rows: [], state: 'no_adapter' };
     const baseHost = rawHost.startsWith('https://') ? rawHost.replace(/\/+$/, '') : `https://${rawHost.replace(/^http:\/\//i, '').replace(/\/+$/, '')}`;
-    const terms = quickMode ? ['credit risk'] : ['credit risk', 'risk analytics'];
+    const terms = quickMode ? ['remote credit risk'] : ['remote credit risk', 'credit risk'];
 
     const rows: RawJobInput[] = [];
     const seenIds = new Set<string>();
@@ -544,6 +581,7 @@ export class ScannerRepository {
           REMOTE_HINT_RE.test(`${title} ${loc} ${shortDesc.slice(0, 500)}`);
         const postedIso = parseIsoSafe(req.PostedDate, nowIso);
         const url = `${baseHost}/hcmUI/CandidateExperience/en/sites/${encodeURIComponent(site)}/job/${encodeURIComponent(rid)}`;
+        if (!isDirectJobUrl(url)) continue;
         const finalDesc = shortDesc || `${title} at ${emp.name}. Location: ${loc || 'Unspecified'}.`;
         const id = stableId(emp.id, normTitle(title), isRemote ? 'remote' : loc);
         rows.push({
@@ -594,7 +632,8 @@ export class ScannerRepository {
       if (!RELEVANT_TITLE_RE.test(title)) continue;
       const isRemote = REMOTE_HINT_RE.test(`${title} ${loc} ${content.slice(0, 600)}`);
       const postedIso = typeof job.first_published === 'string' ? job.first_published : typeof job.updated_at === 'string' ? job.updated_at : nowIso;
-      const url = String(job.absolute_url || emp.careers_url);
+      const url = typeof job.absolute_url === 'string' ? job.absolute_url : '';
+      if (!isDirectJobUrl(url)) continue;
       const id = stableId(emp.id, normTitle(title), isRemote ? 'remote' : loc);
       rows.push({
         id,
@@ -641,7 +680,10 @@ export class ScannerRepository {
       const desc = cleanHtmlText(`${job.descriptionPlain || ''} ${job.additionalPlain || ''}`);
       const isRemote = workplace.toLowerCase() === 'remote' || REMOTE_HINT_RE.test(`${title} ${loc} ${desc.slice(0, 500)}`);
       const created = typeof job.createdAt === 'number' ? new Date(job.createdAt).toISOString() : nowIso;
-      const url = String(job.hostedUrl || emp.careers_url);
+      const hostedUrl = typeof job.hostedUrl === 'string' && isDirectJobUrl(job.hostedUrl) ? job.hostedUrl : '';
+      const applyUrl = typeof job.applyUrl === 'string' && isDirectJobUrl(job.applyUrl) ? job.applyUrl : '';
+      const finalUrl = applyUrl || hostedUrl;
+      if (!finalUrl) continue;
       const id = stableId(emp.id, normTitle(title), isRemote ? 'remote' : loc);
       rows.push({
         id,
@@ -662,8 +704,8 @@ export class ScannerRepository {
         platforms: ['lever'],
         ats_only: true,
         new_to_source: true,
-        sources: [{ platform: 'lever', job_id: String(job.id || id), url, via: [`ats:${emp.id}`], posted_at: created }],
-        apply_url: String(job.applyUrl || url),
+        sources: [{ platform: 'lever', job_id: String(job.id || id), url: hostedUrl || finalUrl, via: [`ats:${emp.id}`], posted_at: created }],
+        apply_url: finalUrl,
       });
     }
     return { rows, state: 'ok' };
@@ -737,7 +779,10 @@ export class ScannerRepository {
 
       const isRemote = Boolean(locObj.remote) || REMOTE_HINT_RE.test(`${title} ${place} ${desc.slice(0, 600)}`);
       const postedIso = typeof job.releasedDate === 'string' ? job.releasedDate : nowIso;
-      const url = `https://jobs.smartrecruiters.com/${company}/${job.id}`;
+      const jidStr = String(job.id || '');
+      if (!jidStr) continue;
+      const url = `https://jobs.smartrecruiters.com/${company}/${jidStr}`;
+      if (!isDirectJobUrl(url)) continue;
       const finalDesc = desc || `${title} at ${emp.name}. Location: ${place || 'Remote'}.`;
       const id = stableId(emp.id, normTitle(title), isRemote ? 'remote' : place);
       rows.push({
@@ -783,7 +828,10 @@ export class ScannerRepository {
       const desc = cleanHtmlText(String(job.descriptionPlain || job.descriptionHtml || ''));
       const isRemote = Boolean(job.isRemote) || REMOTE_HINT_RE.test(`${title} ${loc} ${desc.slice(0, 500)}`);
       const postedIso = typeof job.publishedAt === 'string' ? job.publishedAt : nowIso;
-      const url = String(job.jobUrl || job.applyUrl || emp.careers_url);
+      const jobUrl = typeof job.jobUrl === 'string' && isDirectJobUrl(job.jobUrl) ? job.jobUrl : '';
+      const applyUrl = typeof job.applyUrl === 'string' && isDirectJobUrl(job.applyUrl) ? job.applyUrl : '';
+      const finalUrl = applyUrl || jobUrl;
+      if (!finalUrl) continue;
       const id = stableId(emp.id, normTitle(title), isRemote ? 'remote' : loc);
       rows.push({
         id,
@@ -804,8 +852,8 @@ export class ScannerRepository {
         platforms: ['ashby'],
         ats_only: true,
         new_to_source: true,
-        sources: [{ platform: 'ashby', job_id: String(job.id || id), url, via: [`ats:${emp.id}`], posted_at: postedIso }],
-        apply_url: String(job.applyUrl || url),
+        sources: [{ platform: 'ashby', job_id: String(job.id || id), url: jobUrl || finalUrl, via: [`ats:${emp.id}`], posted_at: postedIso }],
+        apply_url: finalUrl,
       });
     }
     return { rows, state: 'ok' };
@@ -854,7 +902,8 @@ export class ScannerRepository {
           if (!isRelevantRemoteBoardJob(title, desc)) continue;
           const company = String(job.company_name || 'Unknown');
           const loc = String(job.candidate_required_location || 'Remote · Global');
-          const url = String(job.url || source.url);
+          const url = typeof job.url === 'string' ? job.url : '';
+          if (!isDirectJobUrl(url)) continue;
           const postedIso = parseIsoSafe(job.publication_date, nowIso);
           const id = stableId(normCompany(company), normTitle(title), 'remote');
           rows.push({
@@ -913,7 +962,8 @@ export class ScannerRepository {
           if (!isRelevantRemoteBoardJob(title, desc)) continue;
           const company = String(job.companyName || 'Unknown');
           const loc = String(job.jobGeo || 'Remote · Global');
-          const url = String(job.url || source.url);
+          const url = typeof job.url === 'string' ? job.url : '';
+          if (!isDirectJobUrl(url)) continue;
           const postedIso = parseIsoSafe(job.pubDate, nowIso);
           const id = stableId(normCompany(company), normTitle(title), 'remote');
           rows.push({
@@ -973,7 +1023,12 @@ export class ScannerRepository {
           const company = String(job.companyName || 'Unknown');
           const locs = Array.isArray(job.locationRestrictions) ? job.locationRestrictions.map(String).filter(Boolean) : [];
           const loc = locs.length > 0 ? locs.join(', ') : 'Global';
-          const url = String(job.applicationLink || job.guid || source.url);
+          const url = typeof job.applicationLink === 'string' && isDirectJobUrl(job.applicationLink)
+            ? job.applicationLink
+            : typeof job.guid === 'string' && isDirectJobUrl(job.guid)
+              ? job.guid
+              : '';
+          if (!url) continue;
           const postedIso = parseIsoSafe(job.pubDate, nowIso);
           const id = stableId(normCompany(company), normTitle(title), 'remote');
           rows.push({
@@ -1018,7 +1073,8 @@ export class ScannerRepository {
       if (!isRelevantRemoteBoardJob(title, desc)) continue;
       const company = String(job.company_name || 'Unknown');
       const loc = String(job.location || 'Remote · Global');
-      const url = String(job.url || source.url);
+      const url = typeof job.url === 'string' ? job.url : '';
+      if (!isDirectJobUrl(url)) continue;
       const postedIso = parseIsoSafe(job.pub_date, nowIso);
       const id = stableId(normCompany(company), normTitle(title), 'remote');
       rows.push({
@@ -1062,7 +1118,12 @@ export class ScannerRepository {
       if (!isRelevantRemoteBoardJob(title, desc)) continue;
       const company = String(job.company || 'Unknown');
       const loc = String(job.location || 'Remote · Global');
-      const url = String(job.apply_url || job.url || source.url);
+      const url = typeof job.apply_url === 'string' && isDirectJobUrl(job.apply_url)
+        ? job.apply_url
+        : typeof job.url === 'string' && isDirectJobUrl(job.url)
+          ? job.url
+          : '';
+      if (!url) continue;
       const postedIso = parseIsoSafe(job.date ?? job.epoch, nowIso);
       const id = stableId(normCompany(company), normTitle(title), 'remote');
       rows.push({
@@ -1108,7 +1169,8 @@ export class ScannerRepository {
       const desc = cleanHtmlText($(el).find('description').first().text());
       if (!isRelevantRemoteBoardJob(title, desc)) return;
       const region = $(el).find('region').first().text().trim() || 'Global';
-      const link = $(el).find('link').first().text().trim() || source.url;
+      const link = $(el).find('link').first().text().trim();
+      if (!isDirectJobUrl(link)) return;
       const pubDate = $(el).find('pubDate').first().text().trim();
       const postedIso = parseIsoSafe(pubDate, nowIso);
       const id = stableId(normCompany(company), normTitle(title), 'remote');
@@ -1152,7 +1214,8 @@ export class ScannerRepository {
       if (!isRelevantRemoteBoardJob(title, desc)) continue;
       const company = String(job.company_name || 'Unknown');
       const loc = String(job.location || 'Remote · Europe / Global');
-      const url = String(job.url || source.url);
+      const url = typeof job.url === 'string' ? job.url : '';
+      if (!isDirectJobUrl(url)) continue;
       const postedIso = parseIsoSafe(job.created_at, nowIso);
       const id = stableId(normCompany(company), normTitle(title), 'remote');
       rows.push({
@@ -1201,95 +1264,6 @@ export class ScannerRepository {
   }
 
   // =========================================================================
-  // LINKEDIN PUBLIC GUEST SEARCH (STRICT REMOTE FILTER f_WT=2)
-  // =========================================================================
-
-  private async fetchLinkedinRemoteQuery(
-    keywords: string,
-    location: string,
-    queryId: string,
-    hours = 30
-  ): Promise<{ rows: RawJobInput[]; state: string; error?: string }> {
-    const params = new URLSearchParams({
-      keywords,
-      location,
-      f_WT: '2',
-      f_TPR: `r${Math.round(hours * 3600)}`,
-      sortBy: 'DD',
-      start: '0',
-    });
-    const url = `https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?${params.toString()}`;
-    const resp = await safeFetch(url, { timeoutMs: 8500 });
-    if (resp.status === 429) return { rows: [], state: 'throttled', error: 'HTTP 429 LinkedIn rate limit' };
-    if (!resp.ok) return { rows: [], state: `http_${resp.status}`, error: `HTTP ${resp.status}` };
-    const html = await resp.text();
-    const low = html.slice(0, 5000).toLowerCase();
-    if (low.includes('authwall') || low.includes('captcha') || low.includes('checkpoint')) {
-      return { rows: [], state: 'blocked', error: 'LinkedIn login wall / challenge' };
-    }
-
-    const $ = cheerio.load(html);
-    const rows: RawJobInput[] = [];
-    const nowMs = Date.now();
-    const nowIso = new Date(nowMs).toISOString();
-
-    $('[data-entity-urn]').each((_, el) => {
-      const urn = $(el).attr('data-entity-urn') || '';
-      const m = urn.match(/jobPosting:(\d+)/);
-      if (!m) return;
-      const jobId = m[1];
-      const title = $(el).find('.base-search-card__title').text().trim();
-      const company = $(el).find('.base-search-card__subtitle').text().trim();
-      const loc = $(el).find('.job-search-card__location').text().trim();
-      const postedText = $(el).find('time').text().trim();
-      const postedDate = $(el).find('time').attr('datetime') || '';
-      if (!title || !RELEVANT_TITLE_RE.test(title)) return;
-
-      const rel = parseRelativeBounds(postedText);
-      const postedIso = rel
-        ? new Date(nowMs - ((rel.low + rel.high) / 2) * 3_600_000).toISOString()
-        : postedDate
-          ? new Date(postedDate).toISOString()
-          : nowIso;
-      const id = stableId(normCompany(company), normTitle(title), 'remote');
-      rows.push({
-        id,
-        title,
-        company,
-        location: loc ? (loc.toLowerCase().includes('remote') ? loc : `Remote · ${loc}`) : 'Remote',
-        is_remote_flag: true,
-        description: `${title} at ${company} (${loc || 'Remote'}). Discovered via LinkedIn Remote (f_WT=2) query ${queryId}.`,
-        excerpt: `${title} at ${company} (${loc || 'Remote'}).`,
-        desc_chars: 90,
-        posted_at: postedIso,
-        precision: rel?.precision ?? 'day',
-        posted_source: 'linkedin',
-        posted_text: postedText || 'Recent',
-        first_seen: nowIso,
-        last_seen: nowIso,
-        in_latest_scan: true,
-        platforms: ['linkedin'],
-        ats_only: false,
-        new_to_source: true,
-        sources: [
-          {
-            platform: 'linkedin',
-            job_id: jobId,
-            url: `https://www.linkedin.com/jobs/view/${jobId}`,
-            posted_text: postedText,
-            posted_at: postedIso,
-            via: [queryId],
-            window_hours: hours,
-          },
-        ],
-        apply_url: `https://www.linkedin.com/jobs/view/${jobId}`,
-      });
-    });
-
-    return { rows, state: 'ok' };
-  }
-
-  // =========================================================================
   // 3-BATCH CONCURRENT SCAN EXECUTION & MERGE
   // =========================================================================
 
@@ -1322,117 +1296,16 @@ export class ScannerRepository {
     let liOk = 0;
     let liAttempted = 0;
 
-    // 1. LinkedIn Remote Vertical/Skill & Non-ATS Company Queries
-    if (mode !== 'ats') {
-      const skillToRun = quickMode ? batchSkillQueries.slice(0, 3) : batchSkillQueries;
-      for (const sq of skillToRun) {
-        liAttempted += 1;
-        try {
-          const res = await this.fetchLinkedinRemoteQuery(sq.keywords, sq.location, sq.id, 30);
-          if (res.state === 'ok') liOk += 1;
-          observations.push(...res.rows);
-          queryRecords.push({
-            id: sq.id,
-            kind: 'skill',
-            label: sq.label,
-            vertical: sq.vertical,
-            set: sq.set,
-            keywords: sq.keywords,
-            location: sq.location,
-            window_hours: 30,
-            state: res.state,
-            returned: res.rows.length,
-            pages: 1,
-            capped: false,
-            remote_filter: true,
-          });
-        } catch {
-          queryRecords.push({
-            id: sq.id,
-            kind: 'skill',
-            label: sq.label,
-            vertical: sq.vertical,
-            set: sq.set,
-            keywords: sq.keywords,
-            location: sq.location,
-            window_hours: 30,
-            state: 'network_error',
-            returned: 0,
-            pages: 1,
-            capped: false,
-            remote_filter: true,
-          });
-        }
-        await new Promise((r) => setTimeout(r, 450));
-      }
-
-      // Company LinkedIn queries with polite 429/blocked circuit-breaker
-      let consecutiveBlocked = 0;
-      for (const emp of batchCompanyLiTargets) {
-        if (consecutiveBlocked >= 4) {
-          queryRecords.push({
-            id: `C${String(emp.n).padStart(3, '0')}`,
-            kind: 'company',
-            label: emp.name,
-            employer_id: emp.id,
-            keywords: emp.linkedin_keywords || `"${emp.query}" AND "credit risk"`,
-            location: 'Worldwide',
-            mode: 'keyword',
-            window_hours: 30,
-            state: 'skipped_rate_limit',
-            returned: 0,
-            pages: 0,
-            capped: false,
-            remote_filter: true,
-          });
-          continue;
-        }
-        liAttempted += 1;
-        const kw = emp.linkedin_keywords || `"${emp.query}" AND ("credit risk analytics" OR "credit risk")`;
-        try {
-          const res = await this.fetchLinkedinRemoteQuery(kw, 'Worldwide', `C${String(emp.n).padStart(3, '0')}`, 30);
-          if (res.state === 'ok') {
-            liOk += 1;
-            consecutiveBlocked = 0;
-          } else if (res.state === 'throttled' || res.state === 'blocked') {
-            consecutiveBlocked += 1;
-          }
-          observations.push(...res.rows);
-          queryRecords.push({
-            id: `C${String(emp.n).padStart(3, '0')}`,
-            kind: 'company',
-            label: emp.name,
-            employer_id: emp.id,
-            keywords: kw,
-            location: 'Worldwide',
-            mode: 'keyword',
-            window_hours: 30,
-            state: res.state,
-            returned: res.rows.length,
-            pages: 1,
-            capped: false,
-            remote_filter: true,
-          });
-        } catch {
-          queryRecords.push({
-            id: `C${String(emp.n).padStart(3, '0')}`,
-            kind: 'company',
-            label: emp.name,
-            employer_id: emp.id,
-            keywords: kw,
-            location: 'Worldwide',
-            mode: 'keyword',
-            window_hours: 30,
-            state: 'network_error',
-            returned: 0,
-            pages: 1,
-            capped: false,
-            remote_filter: true,
-          });
-        }
-        await new Promise((r) => setTimeout(r, 500));
-      }
-    }
+    // 1. Exhaustive Paginated LinkedIn Remote Scan + Full JD Detail Fetching
+    const liResult = await scanLinkedinBatch({
+      skillQueries: batchSkillQueries,
+      companyEmployers: batchCompanyLiTargets,
+      mode,
+    });
+    observations.push(...liResult.rows);
+    queryRecords.push(...liResult.queries);
+    liAttempted = liResult.attempted;
+    liOk = liResult.ok;
 
     // 2. Established Non-LinkedIn Remote Job Publishing Boards
     let boardsOk = 0;
@@ -1467,11 +1340,14 @@ export class ScannerRepository {
       };
     }
 
-    // 3. Batch Live ATS Feeds (all 6 vendors, bounded concurrency = 6)
+    // 3. Batch Live ATS Feeds (all 6 vendors, bounded concurrency = 4 + polite Workday stagger)
     let atsOk = 0;
     const atsTargets = quickMode ? batchAtsEmployers.slice(0, 15) : batchAtsEmployers;
-    const atsResults = await runWithConcurrency(atsTargets, 6, async (emp) => {
+    const atsResults = await runWithConcurrency(atsTargets, 4, async (emp) => {
       const t0 = Date.now();
+      if (emp.ats?.type === 'workday') {
+        await new Promise((r) => setTimeout(r, 120));
+      }
       try {
         const res = await this.fetchAtsForEmployer(emp, quickMode);
         return { emp, res, sec: Number(((Date.now() - t0) / 1000).toFixed(1)) };
@@ -1527,7 +1403,7 @@ export class ScannerRepository {
     };
 
     console.log(
-      `[Batch ${batch}/${totalBatches} · ${trigger}] employers=${batchEmployers.length} ats=${atsOk}/${atsTargets.length} boards=${boardsOk}/${batchRemoteBoards.length} li=${liOk}/${liAttempted} obs=${observations.length} duration=${batchSummary.duration_seconds}s`
+      `[Batch ${batch}/${totalBatches} · ${trigger}] employers=${batchEmployers.length} ats=${atsOk}/${atsTargets.length} boards=${boardsOk}/${batchRemoteBoards.length} li=${liOk}/${liAttempted} liDetails=${liResult.detailsRead} obs=${observations.length} duration=${batchSummary.duration_seconds}s`
     );
 
     return {
@@ -1536,13 +1412,24 @@ export class ScannerRepository {
       queries: queryRecords,
       ats: atsMap,
       remote_boards: remoteBoardsMap,
+      linkedin_details: {
+        read: liResult.detailsRead,
+        failed: liResult.detailsFailed,
+        unread: Math.max(0, liResult.rows.length - liResult.detailsRead - liResult.detailsFailed),
+      },
+      linkedin_throttle_events: liResult.throttleEvents,
     };
   }
 
   private mergeObservationsIntoArchive(newObservations: RawJobInput[]): number {
     const nowIso = new Date().toISOString();
+    const isLinkedinView = (u?: string | null) =>
+      Boolean(u && /(?:^|\.)linkedin\.com\/(?:comm\/)?jobs\/view\/\d+/i.test(u));
     let mergedNew = 0;
     for (const obs of newObservations) {
+      const obsDirect = resolveDirectApplyUrl(obs);
+      if (!obsDirect) continue;
+      obs.apply_url = obsDirect;
       const existing = this.store.jobs[obs.id];
       if (!existing) {
         this.store.jobs[obs.id] = obs;
@@ -1555,6 +1442,17 @@ export class ScannerRepository {
           existing.excerpt = obs.excerpt;
           existing.desc_chars = obs.desc_chars;
         }
+        // Prefer direct external/ATS apply URLs over LinkedIn view URLs
+        const exValid = isDirectJobUrl(existing.apply_url);
+        if (!exValid || (isLinkedinView(existing.apply_url) && !isLinkedinView(obsDirect))) {
+          existing.apply_url = obsDirect;
+        }
+        if (typeof obs.applicants_n === 'number') existing.applicants_n = obs.applicants_n;
+        if (obs.applicants_text) existing.applicants_text = obs.applicants_text;
+        if (obs.seniority_level) existing.seniority_level = obs.seniority_level;
+        if (obs.employment_type) existing.employment_type = obs.employment_type;
+        if (obs.industries) existing.industries = obs.industries;
+        if (obs.closed === true) existing.closed = true;
         for (const p of obs.platforms) {
           if (!existing.platforms.includes(p)) existing.platforms.push(p);
         }
@@ -1600,9 +1498,21 @@ export class ScannerRepository {
     const config = this.getConfig();
     const scorer = new RemoteCreditRiskScorer(config.scoring, config.employers, config.verticals);
 
+    this.purgeInvalidAndSeedJobs();
+
     const sortedBatches = [...batchOutputs].sort((a, b) => a.batch.batch - b.batch.batch);
     const allObservations = sortedBatches.flatMap((b) => b.observations);
     const mergedNew = this.mergeObservationsIntoArchive(allObservations);
+
+    const totalLiDetails = sortedBatches.reduce(
+      (acc, b) => ({
+        read: acc.read + (b.linkedin_details?.read ?? 0),
+        failed: acc.failed + (b.linkedin_details?.failed ?? 0),
+        unread: acc.unread + (b.linkedin_details?.unread ?? 0),
+      }),
+      { read: 0, failed: 0, unread: 0 }
+    );
+    const totalLiThrottle = sortedBatches.reduce((sum, b) => sum + (b.linkedin_throttle_events ?? 0), 0);
 
     const queryRecords: QueryStatusRecord[] = [...this.store.status.queries];
     const atsMap: Record<string, AtsStatusRecord> = { ...this.store.status.ats };
@@ -1659,14 +1569,16 @@ export class ScannerRepository {
     const phases: PhaseRecord[] = [
       {
         id: 1,
-        name: 'LinkedIn Remote Vertical & Company Queries (f_WT=2 · 3 batches)',
+        name: 'LinkedIn Remote Vertical & Company Queries (f_WT=2 · Paginated + Full JD · 3 batches)',
         state: allLiOk === queryRecords.length ? 'ok' : allLiOk > 0 ? 'partial' : 'failed',
         started: startedIso,
         seconds: Math.max(...sortedBatches.map((b) => b.batch.duration_seconds), 0),
         queries: queryRecords.length,
         completed: allLiOk,
         attempted: queryRecords.length,
-        window_hours: 30,
+        window_hours: 168,
+        descriptions: totalLiDetails,
+        note: `${totalLiDetails.read} full LinkedIn JDs read (${totalLiThrottle} throttle events)`,
       },
       {
         id: 2,
@@ -1738,6 +1650,8 @@ export class ScannerRepository {
           ...this.store.status.sources.linkedin,
           queries: queryRecords.length,
           ok: allLiOk,
+          throttle_events: totalLiThrottle,
+          details: totalLiDetails,
           state: allLiOk === queryRecords.length ? 'ok' : allLiOk > 0 ? 'partial' : 'failed',
         },
         ats: {

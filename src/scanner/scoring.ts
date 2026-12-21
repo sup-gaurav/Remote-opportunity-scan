@@ -124,6 +124,158 @@ export function buildNaukriRemoteUrl(keyword: string, experience?: number): stri
   return `https://www.naukri.com/${slug}-jobs?${params.toString()}`;
 }
 
+const JOB_ID_QUERY_PARAMS = [
+  'gh_jid',
+  'jobId',
+  'job_id',
+  'reqId',
+  'requisitionId',
+  'jid',
+  'vacancyId',
+  'postingId',
+  'pid',
+];
+
+const GENERIC_PORTAL_PATHS = new Set([
+  '',
+  '/',
+  '/careers',
+  '/careers.html',
+  '/career',
+  '/jobs',
+  '/jobs.html',
+  '/openings',
+  '/vacancies',
+  '/search',
+  '/search-jobs',
+  '/external',
+  '/external_careers',
+  '/careers_external',
+  '/searchjobs',
+  '/join-us',
+  '/work-with-us',
+  '/apply',
+]);
+
+const SYNTHETIC_SEED_JOB_ID_RE =
+  /^(linkedin|greenhouse|workday|oracle|ashby|smartrecruiters|lever)-[0-9a-f]{12}$/i;
+
+/**
+ * Validates that a URL points directly to an individual job posting or apply page
+ * rather than a generic career-portal homepage or search-results page.
+ */
+export function isDirectJobUrl(rawUrl: string | null | undefined): boolean {
+  if (!rawUrl || typeof rawUrl !== 'string') return false;
+  let parsed: URL;
+  try {
+    parsed = new URL(rawUrl.trim());
+  } catch {
+    return false;
+  }
+  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return false;
+  const host = parsed.hostname.toLowerCase();
+  if (!host) return false;
+  const pathname = parsed.pathname || '/';
+  const lowPath = pathname.toLowerCase();
+
+  // Reject API endpoints
+  if (lowPath.includes('/api/')) return false;
+
+  // LinkedIn: ONLY accept direct job posting view pages
+  if (host === 'linkedin.com' || host.endsWith('.linkedin.com')) {
+    return /^\/(?:comm\/)?jobs\/view\/\d+\/?$/i.test(pathname);
+  }
+
+  // Workday: MUST contain /job/ segment
+  if (host.endsWith('.myworkdayjobs.com')) {
+    return /\/job\/[^/]+/i.test(pathname);
+  }
+
+  // Oracle HCM: MUST contain /job/ segment
+  if (host.endsWith('.oraclecloud.com')) {
+    return /\/job\/[^/]+/i.test(pathname);
+  }
+
+  // Any URL with an explicit job-posting query parameter
+  for (const key of JOB_ID_QUERY_PARAMS) {
+    const val = parsed.searchParams.get(key);
+    if (val && val.trim().length >= 3) {
+      return true;
+    }
+  }
+
+  // Strip optional leading locale segment (e.g. /en/, /en-us/) and trailing slash
+  const stripped = lowPath.replace(/^\/[a-z]{2}(?:-[a-z]{2})?(?=\/|$)/i, '').replace(/\/+$/, '') || '/';
+  if (GENERIC_PORTAL_PATHS.has(stripped)) return false;
+
+  // Reject generic search/results pages
+  if (/^\/jobs\/search\b/i.test(stripped) || /^\/search\b/i.test(stripped)) return false;
+
+  // Accept known specific job/posting URL shapes
+  if (
+    /\/(?:jobs|job|remote-jobs|posting|postings|positions|position|requisition|requisitions|roles|role|vacancy)\/[^/]+/i.test(
+      pathname
+    )
+  ) {
+    return true;
+  }
+
+  // Accept UUID path segment or 5+ digit numeric posting ID segment
+  if (/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i.test(pathname)) {
+    return true;
+  }
+  if (/\/\d{5,}(?:[/?#]|$)/.test(pathname)) {
+    return true;
+  }
+
+  // Accept SmartRecruiters direct posting paths (jobs.smartrecruiters.com/Company/ID)
+  if (host === 'jobs.smartrecruiters.com' && /^\/[^/]+\/[^/]+/.test(pathname)) {
+    return true;
+  }
+
+  return false;
+}
+
+/**
+ * Resolves the best verified direct job apply/posting URL for a job record.
+ * Prefers direct external/ATS apply URLs over LinkedIn view URLs when both exist.
+ */
+export function resolveDirectApplyUrl(job: {
+  apply_url?: string | null;
+  sources?: Array<{ url?: string; platform?: string }>;
+}): string | null {
+  const isLinkedinView = (u: string) => /(?:^|\.)linkedin\.com\/(?:comm\/)?jobs\/view\/\d+/i.test(u);
+
+  const candidates: string[] = [];
+  if (job.apply_url && isDirectJobUrl(job.apply_url)) {
+    candidates.push(job.apply_url.trim());
+  }
+  for (const src of job.sources || []) {
+    if (src?.url && isDirectJobUrl(src.url)) {
+      candidates.push(src.url.trim());
+    }
+  }
+  if (candidates.length === 0) return null;
+
+  const nonLinkedin = candidates.find((u) => !isLinkedinView(u));
+  return nonLinkedin || candidates[0];
+}
+
+/**
+ * Identifies legacy synthetic demo seed jobs or jobs lacking any valid direct posting URL.
+ */
+export function isSyntheticSeedJob(job: RawJobInput): boolean {
+  for (const src of job.sources || []) {
+    if (src?.job_id && SYNTHETIC_SEED_JOB_ID_RE.test(src.job_id)) {
+      return true;
+    }
+    if (src?.url && /linkedin\.com\/jobs\/search\//i.test(src.url)) {
+      return true;
+    }
+  }
+  return !resolveDirectApplyUrl(job);
+}
+
 function rx(pattern: string): RegExp {
   return new RegExp(pattern, 'i');
 }
@@ -511,7 +663,11 @@ export class RemoteCreditRiskScorer {
     const total = Math.min(cap, Math.round(base + freshPts));
 
     let excluded: string | null = null;
-    if (this.cfg.remote_only && !remoteInfo.is_remote) {
+    const directUrl = resolveDirectApplyUrl(job);
+    if (!directUrl) {
+      excluded = 'no_direct_apply_url';
+    }
+    if (!excluded && this.cfg.remote_only && !remoteInfo.is_remote) {
       excluded = 'non_remote';
     }
     if (!excluded) {
@@ -532,6 +688,7 @@ export class RemoteCreditRiskScorer {
 
     return {
       ...job,
+      apply_url: directUrl,
       employer_id: emp?.id ?? null,
       category: emp?.category ?? null,
       tier: emp?.tier ?? null,

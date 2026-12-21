@@ -1,4 +1,5 @@
 import type { ScoredJobRecord, VerticalDefinition } from '../scanner/types';
+import { resolveDirectApplyUrl } from '../scanner/scoring';
 
 export type TrackingStatus = 'new' | 'saved' | 'applied' | 'skipped';
 
@@ -138,7 +139,7 @@ export function exportJobsToCsv(
     ageHours !== null ? Math.round(ageHours) : '',
     job.platforms.join(' / '),
     tracking[job.id] || 'new',
-    job.apply_url || job.sources[0]?.url || '',
+    resolveDirectApplyUrl(job) || '',
   ]);
 
   const csv = [headers, ...rows].map((r) => r.map(csvCell).join(',')).join('\n');

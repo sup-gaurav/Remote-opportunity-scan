@@ -6,9 +6,11 @@ import {
   RemoteCreditRiskScorer,
   buildLinkedinRemoteUrl,
   evaluateLiveJob,
+  isDirectJobUrl,
   nextScheduledRunUtc,
   normTitle,
   parseRelativeBounds,
+  resolveDirectApplyUrl,
   stableId,
 } from './scoring.ts';
 import type { RawJobInput } from './types.ts';
@@ -205,6 +207,86 @@ describe('Expanded Employer Catalog, ATS Coverage & 3-Batch Distribution', () =>
     for (const b of [1, 2, 3] as const) {
       assert.ok(REMOTE_BOARD_SOURCES.some((s) => s.batch === b), `No remote job board assigned to batch ${b}`);
     }
-    assert.ok(SKILL_QUERIES.length >= 24, `Expected >= 24 skill queries, got ${SKILL_QUERIES.length}`);
+    assert.ok(SKILL_QUERIES.length >= 42, `Expected >= 42 skill queries, got ${SKILL_QUERIES.length}`);
+    for (const v of ['retail_consumer', 'wholesale_corporate', 'regulatory_ifrs9', 'portfolio_strategy', 'model_risk_validation'] as const) {
+      const count = SKILL_QUERIES.filter((q) => q.vertical === v).length;
+      assert.ok(count >= 7, `Vertical ${v} expected >= 7 queries, got ${count}`);
+    }
+  });
+});
+
+describe('Direct Job Apply URL Validation & Exclusion Gate', () => {
+  const scorer = new RemoteCreditRiskScorer(DEFAULT_SCORING_CONFIG, EMPLOYERS, VERTICALS);
+
+  it('rejects generic career portals and LinkedIn search URLs', () => {
+    const badUrls = [
+      'https://www.synchronycareers.com/',
+      'https://aexp.eightfold.ai/careers',
+      'https://www.experian.com/careers',
+      'https://jobs.citi.com/',
+      'https://stripe.com/jobs',
+      'https://ramp.com/careers',
+      'https://fico.wd1.myworkdayjobs.com/External',
+      'https://genpact.wd108.myworkdayjobs.com/External_Careers',
+      'https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/jobs',
+      'https://www.linkedin.com/jobs/search/?keywords=Credit+Risk&f_WT=2',
+      'https://www.pwc.in/careers.html',
+      'https://careers.db.com/',
+      'https://www.affirm.com/careers',
+      'https://jobs.discover.com/',
+      'https://remotive.com/api/remote-jobs',
+    ];
+    for (const u of badUrls) {
+      assert.equal(isDirectJobUrl(u), false, `Should reject generic portal URL: ${u}`);
+    }
+  });
+
+  it('accepts direct individual job posting and apply URLs across all supported sources', () => {
+    const goodUrls = [
+      'https://www.linkedin.com/jobs/view/4486916599',
+      'https://citi.wd5.myworkdayjobs.com/2/job/London--United-Kingdom/Credit-Officer_261013900',
+      'https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/job/210551234',
+      'https://job-boards.greenhouse.io/monzo/jobs/8023162',
+      'https://careers.upstart.com/jobs?gh_jid=8498995',
+      'https://jobs.ashbyhq.com/ramp/55bd9ab4-8edc-4493-b577-4277ad2f9ae6/application',
+      'https://jobs.lever.co/cred/12345678-abcd-ef01-2345-6789abcdef01',
+      'https://jobs.smartrecruiters.com/Experian/744000012345678',
+      'https://himalayas.app/companies/umb-bank/jobs/model-risk-analyst?utm_source=api',
+      'https://remotive.com/remote-jobs/data/senior-credit-risk-analyst-2091138',
+      'https://jobicy.com/jobs/163556-manager-business-risk-and-ai-automation',
+      'https://www.workingnomads.com/job/go/2104337/',
+      'https://remoteok.com/remote-jobs/remote-credit-risk-analyst-1139321',
+      'https://weworkremotely.com/remote-jobs/acme-senior-risk-analyst',
+      'https://www.arbeitnow.com/jobs/companies/acme/credit-risk-analyst-223361',
+    ];
+    for (const u of goodUrls) {
+      assert.equal(isDirectJobUrl(u), true, `Should accept direct job URL: ${u}`);
+    }
+  });
+
+  it('excludes jobs lacking any direct apply URL with reason no_direct_apply_url', () => {
+    const portalOnly = scorer.score(
+      makeJob({
+        apply_url: 'https://www.synchronycareers.com/',
+        sources: [{ platform: 'linkedin', url: 'https://www.linkedin.com/jobs/search/?keywords=Synchrony', via: ['V1-01'] }],
+      })
+    );
+    assert.equal(portalOnly.excluded, 'no_direct_apply_url');
+    assert.equal(portalOnly.band, null);
+    assert.equal(portalOnly.apply_url, null);
+  });
+
+  it('prefers direct external ATS apply URL over LinkedIn view URL', () => {
+    const resolved = resolveDirectApplyUrl({
+      apply_url: 'https://www.linkedin.com/jobs/view/4486916599',
+      sources: [
+        { platform: 'linkedin', url: 'https://www.linkedin.com/jobs/view/4486916599' },
+        { platform: 'workday', url: 'https://citi.wd5.myworkdayjobs.com/2/job/London--United-Kingdom/Credit-Officer_261013900' },
+      ],
+    });
+    assert.equal(
+      resolved,
+      'https://citi.wd5.myworkdayjobs.com/2/job/London--United-Kingdom/Credit-Officer_261013900'
+    );
   });
 });

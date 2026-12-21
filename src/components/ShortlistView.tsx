@@ -15,7 +15,7 @@ import type {
   SiteConfig,
   VerticalId,
 } from '../scanner/types';
-import { evaluateLiveJob } from '../scanner/scoring';
+import { evaluateLiveJob, resolveDirectApplyUrl } from '../scanner/scoring';
 import {
   exportJobsToCsv,
   formatAgeHours,
@@ -396,7 +396,7 @@ export function ShortlistView({
             ) : (
               top10.map((item, idx) => {
                 const { job, liveTotal, liveBand, ageHours } = item;
-                const href = safeExternalUrl(job.apply_url) || safeExternalUrl(job.sources[0]?.url);
+                const href = safeExternalUrl(resolveDirectApplyUrl(job));
                 const st = tracking[job.id] || 'new';
                 return (
                   <div
@@ -777,7 +777,7 @@ export function ShortlistView({
                 visibleRows.map(({ job, liveTotal, liveBand, liveExcluded, ageHours }) => {
                   const selected = selectedIds.has(job.id);
                   const st = tracking[job.id] || 'new';
-                  const href = safeExternalUrl(job.apply_url) || safeExternalUrl(job.sources[0]?.url);
+                  const href = safeExternalUrl(resolveDirectApplyUrl(job));
                   return (
                     <tr
                       key={job.id}

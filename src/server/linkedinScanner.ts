@@ -1,0 +1,626 @@
+import * as cheerio from 'cheerio';
+import type {
+  EmployerRecord,
+  QueryStatusRecord,
+  RawJobInput,
+  SkillQueryDef,
+} from '../scanner/types';
+import {
+  isDirectJobUrl,
+  normCompany,
+  normTitle,
+  parseRelativeBounds,
+  stableId,
+} from '../scanner/scoring';
+
+const LINKEDIN_SEARCH_API =
+  'https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search';
+const LINKEDIN_DETAIL_API =
+  'https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/';
+
+const RELEVANT_TITLE_RE =
+  /credit|risk|model|quant|ifrs|basel|\becl\b|cecl|ccar|scorecard|analytics|data scien|impairment|stress|portfolio|policy/i;
+
+function isAllowedLinkedinUrl(rawUrl: string): boolean {
+  try {
+    const parsed = new URL(rawUrl);
+    return (
+      parsed.protocol === 'https:' &&
+      parsed.hostname.toLowerCase() === 'www.linkedin.com' &&
+      parsed.pathname.startsWith('/jobs-guest/')
+    );
+  } catch {
+    return false;
+  }
+}
+
+async function liFetch(url: string, timeoutMs = 9500): Promise<Response> {
+  if (!isAllowedLinkedinUrl(url)) {
+    throw new Error(`Blocked disallowed LinkedIn host/path: ${url}`);
+  }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, {
+      method: 'GET',
+      headers: {
+        'User-Agent':
+          'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+        Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+        'Accept-Language': 'en-US,en;q=0.9',
+      },
+      signal: controller.signal,
+    });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((r) => setTimeout(r, ms));
+}
+
+function looksBlocked(html: string): boolean {
+  const low = (html || '').slice(0, 6000).toLowerCase();
+  return (
+    low.includes('authwall') ||
+    low.includes('sign in to linkedin') ||
+    low.includes('captcha') ||
+    low.includes('linkedin.com/checkpoint')
+  );
+}
+
+function parseApplicants(text: string): number | null {
+  if (!text) return null;
+  const low = text.toLowerCase();
+  const m = low.match(/(\d[\d,]*)/);
+  if (!m) return null;
+  const n = Number(m[1].replace(/,/g, ''));
+  if (!Number.isFinite(n)) return null;
+  if (low.includes('first') || low.includes('among')) return Math.max(0, n - 1);
+  if (low.includes('over') || low.includes('+')) return n + 1;
+  return n;
+}
+
+function cleanText(html: string): string {
+  if (!html) return '';
+  const $ = cheerio.load(html);
+  return $.text().replace(/\s+/g, ' ').trim();
+}
+
+interface LinkedinCard {
+  jobId: string;
+  title: string;
+  company: string;
+  location: string;
+  postedText: string;
+  postedDate: string;
+  badge: string;
+  via: string[];
+  windowHours: number;
+}
+
+interface LinkedinDetail {
+  description?: string;
+  seniority_level?: string;
+  employment_type?: string;
+  industries?: string;
+  applicants_text?: string;
+  applicants_n?: number | null;
+  posted_text?: string;
+  reposted?: boolean;
+  apply_url?: string;
+  closed?: boolean;
+  ok: boolean;
+  throttled?: boolean;
+}
+
+function parseSearchCards(markup: string, queryId: string, windowHours: number): LinkedinCard[] {
+  const $ = cheerio.load(markup || '');
+  const cards: LinkedinCard[] = [];
+  $('[data-entity-urn]').each((_, el) => {
+    const urn = $(el).attr('data-entity-urn') || '';
+    const m = urn.match(/jobPosting:(\d+)/);
+    if (!m) return;
+    const jobId = m[1];
+    const title = $(el).find('.base-search-card__title').text().trim();
+    const company = $(el).find('.base-search-card__subtitle').text().trim();
+    const location = $(el).find('.job-search-card__location').text().trim();
+    const postedText = $(el).find('time').text().trim();
+    const postedDate = $(el).find('time').attr('datetime') || '';
+    const badge = $(el).find('.job-posting-benefits__text').text().trim();
+    if (!title || !company) return;
+    cards.push({
+      jobId,
+      title,
+      company,
+      location,
+      postedText,
+      postedDate,
+      badge,
+      via: [queryId],
+      windowHours,
+    });
+  });
+  return cards;
+}
+
+function unwrapLinkedinApplyUrl(rawHtml: string): string | undefined {
+  const found = rawHtml.match(/https?:\/\/[^"\s<>-]+[^"\s<>]*/i);
+  if (!found) return undefined;
+  const cleaned = found[0].replace(/&amp;/g, '&').replace(/\\+$/, '');
+  try {
+    const parsed = new URL(cleaned);
+    const wrapped = parsed.searchParams.get('url');
+    if (wrapped) {
+      const decoded = decodeURIComponent(wrapped);
+      if (isDirectJobUrl(decoded)) return decoded;
+    }
+  } catch {
+    // Ignore parse error and fall through
+  }
+  return isDirectJobUrl(cleaned) ? cleaned : undefined;
+}
+
+function parseDetailHtml(markup: string): LinkedinDetail {
+  const $ = cheerio.load(markup || '');
+  const out: LinkedinDetail = { ok: true };
+
+  const body = $('.show-more-less-html__markup').first().length
+    ? $('.show-more-less-html__markup').first()
+    : $('.description__text').first();
+  if (body.length) {
+    const html = body.html() || '';
+    const txt = cleanText(html);
+    if (txt) out.description = txt;
+  }
+
+  $('.description__job-criteria-item').each((_, item) => {
+    const head = $(item).find('.description__job-criteria-subheader').text().trim().toLowerCase();
+    const value = $(item).find('.description__job-criteria-text').text().trim();
+    if (!head || !value) return;
+    if (head.includes('seniority')) out.seniority_level = value;
+    else if (head.includes('employment')) out.employment_type = value;
+    else if (head.includes('industr')) out.industries = value;
+  });
+
+  const applicants = $('.num-applicants__caption').first().text().trim();
+  if (applicants) {
+    out.applicants_text = applicants;
+    out.applicants_n = parseApplicants(applicants);
+  }
+
+  const posted = $('.posted-time-ago__text').first().text().trim();
+  if (posted) {
+    out.posted_text = posted;
+    out.reposted = posted.toLowerCase().includes('repost');
+  }
+
+  const applyCode = $('code#applyUrl').first().html() || '';
+  if (applyCode) {
+    const directExternal = unwrapLinkedinApplyUrl(applyCode);
+    if (directExternal) out.apply_url = directExternal;
+  }
+
+  const pageTextLow = $.text().slice(0, 4500).toLowerCase();
+  if ($('.closed-job').length > 0 || pageTextLow.includes('no longer accepting applications')) {
+    out.closed = true;
+  }
+
+  return out;
+}
+
+async function fetchLinkedinPaginatedQuery(
+  keywords: string,
+  location: string,
+  queryId: string,
+  hours: number,
+  maxPages: number
+): Promise<{
+  cards: LinkedinCard[];
+  state: string;
+  pages: number;
+  capped: boolean;
+  throttled: boolean;
+}> {
+  const cards: LinkedinCard[] = [];
+  const seenIds = new Set<string>();
+  let start = 0;
+  let pages = 0;
+  let capped = false;
+  let state = 'ok';
+  let throttled = false;
+
+  while (pages < maxPages) {
+    const params = new URLSearchParams({
+      keywords,
+      location,
+      f_WT: '2',
+      f_TPR: `r${Math.round(hours * 3600)}`,
+      sortBy: 'DD',
+      start: String(start),
+    });
+    const url = `${LINKEDIN_SEARCH_API}?${params.toString()}`;
+
+    let resp: Response;
+    try {
+      resp = await liFetch(url);
+      if (resp.status === 429) {
+        await sleep(3000);
+        resp = await liFetch(url);
+      }
+    } catch {
+      state = pages === 0 ? 'network_error' : 'ok';
+      break;
+    }
+
+    pages += 1;
+    if (resp.status === 400 && start > 0) {
+      break; // LinkedIn returns 400 past the final page
+    }
+    if (resp.status === 429) {
+      state = pages === 1 ? 'throttled' : 'partial';
+      throttled = true;
+      break;
+    }
+    if (!resp.ok) {
+      state = pages === 1 ? `http_${resp.status}` : 'partial';
+      break;
+    }
+
+    const html = await resp.text();
+    if (looksBlocked(html)) {
+      state = pages === 1 ? 'blocked' : 'partial';
+      throttled = true;
+      break;
+    }
+
+    const parsed = parseSearchCards(html, queryId, hours);
+    const fresh = parsed.filter((c) => !seenIds.has(c.jobId));
+    if (fresh.length === 0) break;
+
+    for (const c of fresh) {
+      seenIds.add(c.jobId);
+      cards.push(c);
+    }
+    start += parsed.length;
+
+    if (pages === maxPages && parsed.length >= 10) {
+      capped = true;
+    }
+    if (pages < maxPages) {
+      await sleep(350);
+    }
+  }
+
+  return { cards, state, pages, capped, throttled };
+}
+
+async function fetchLinkedinJobDetail(jobId: string): Promise<LinkedinDetail> {
+  const url = `${LINKEDIN_DETAIL_API}${encodeURIComponent(jobId)}`;
+  try {
+    let resp = await liFetch(url);
+    if (resp.status === 429) {
+      await sleep(2500);
+      resp = await liFetch(url);
+    }
+    if (resp.status === 404) {
+      return { ok: true, closed: true };
+    }
+    if (resp.status === 429) {
+      return { ok: false, throttled: true };
+    }
+    if (!resp.ok) {
+      return { ok: false };
+    }
+    const html = await resp.text();
+    if (looksBlocked(html)) {
+      return { ok: false, throttled: true };
+    }
+    return parseDetailHtml(html);
+  } catch {
+    return { ok: false };
+  }
+}
+
+export interface LinkedinBatchScanResult {
+  rows: RawJobInput[];
+  queries: QueryStatusRecord[];
+  attempted: number;
+  ok: number;
+  detailsRead: number;
+  detailsFailed: number;
+  throttleEvents: number;
+}
+
+export async function scanLinkedinBatch(options: {
+  skillQueries: SkillQueryDef[];
+  companyEmployers: EmployerRecord[];
+  mode: 'quick' | 'ats' | 'full';
+}): Promise<LinkedinBatchScanResult> {
+  const { skillQueries, companyEmployers, mode } = options;
+  if (mode === 'ats') {
+    return {
+      rows: [],
+      queries: [],
+      attempted: 0,
+      ok: 0,
+      detailsRead: 0,
+      detailsFailed: 0,
+      throttleEvents: 0,
+    };
+  }
+
+  const quickMode = mode === 'quick';
+  const verticalWindowHours = quickMode ? 72 : 168;
+  const verticalMaxPages = quickMode ? 2 : 4;
+  const companyWindowHours = 72;
+  const companyMaxPages = 2;
+
+  const queries: QueryStatusRecord[] = [];
+  const cardByJobId = new Map<string, LinkedinCard>();
+  let attempted = 0;
+  let ok = 0;
+  let throttleEvents = 0;
+  let consecutiveThrottles = 0;
+  let searchAborted = false;
+
+  const registerCards = (incoming: LinkedinCard[]) => {
+    for (const c of incoming) {
+      const existing = cardByJobId.get(c.jobId);
+      if (!existing) {
+        cardByJobId.set(c.jobId, c);
+      } else {
+        for (const v of c.via) {
+          if (!existing.via.includes(v)) existing.via.push(v);
+        }
+      }
+    }
+  };
+
+  // 1. Exhaustive paginated vertical & tool queries (f_WT=2)
+  const skillsToRun = quickMode ? skillQueries.slice(0, 5) : skillQueries;
+  for (const sq of skillsToRun) {
+    if (searchAborted) {
+      queries.push({
+        id: sq.id,
+        kind: 'skill',
+        label: sq.label,
+        vertical: sq.vertical,
+        set: sq.set,
+        keywords: sq.keywords,
+        location: sq.location,
+        window_hours: verticalWindowHours,
+        state: 'skipped_rate_limit',
+        returned: 0,
+        pages: 0,
+        capped: false,
+        remote_filter: true,
+      });
+      continue;
+    }
+
+    attempted += 1;
+    const res = await fetchLinkedinPaginatedQuery(
+      sq.keywords,
+      sq.location,
+      sq.id,
+      verticalWindowHours,
+      verticalMaxPages
+    );
+    if (res.state === 'ok' || res.state === 'partial') {
+      ok += 1;
+      consecutiveThrottles = 0;
+    } else if (res.throttled) {
+      throttleEvents += 1;
+      consecutiveThrottles += 1;
+      if (consecutiveThrottles === 3) {
+        await sleep(8000);
+      } else if (consecutiveThrottles >= 5) {
+        searchAborted = true;
+      }
+    }
+    registerCards(res.cards);
+    queries.push({
+      id: sq.id,
+      kind: 'skill',
+      label: sq.label,
+      vertical: sq.vertical,
+      set: sq.set,
+      keywords: sq.keywords,
+      location: sq.location,
+      window_hours: verticalWindowHours,
+      state: res.state,
+      returned: res.cards.length,
+      pages: res.pages,
+      capped: res.capped,
+      remote_filter: true,
+    });
+    await sleep(350);
+  }
+
+  // 2. Non-ATS remote-friendly employer LinkedIn queries (f_WT=2)
+  const companyTargets = mode === 'full' ? companyEmployers.slice(0, 25) : [];
+  for (const emp of companyTargets) {
+    const qid = `C${String(emp.n).padStart(3, '0')}`;
+    const kw = emp.linkedin_keywords || `"${emp.query}" AND ("credit risk analytics" OR "credit risk")`;
+    if (searchAborted) {
+      queries.push({
+        id: qid,
+        kind: 'company',
+        label: emp.name,
+        employer_id: emp.id,
+        keywords: kw,
+        location: 'Worldwide',
+        mode: 'keyword',
+        window_hours: companyWindowHours,
+        state: 'skipped_rate_limit',
+        returned: 0,
+        pages: 0,
+        capped: false,
+        remote_filter: true,
+      });
+      continue;
+    }
+
+    attempted += 1;
+    const res = await fetchLinkedinPaginatedQuery(
+      kw,
+      'Worldwide',
+      qid,
+      companyWindowHours,
+      companyMaxPages
+    );
+    if (res.state === 'ok' || res.state === 'partial') {
+      ok += 1;
+      consecutiveThrottles = 0;
+    } else if (res.throttled) {
+      throttleEvents += 1;
+      consecutiveThrottles += 1;
+      if (consecutiveThrottles === 3) {
+        await sleep(8000);
+      } else if (consecutiveThrottles >= 5) {
+        searchAborted = true;
+      }
+    }
+    registerCards(res.cards);
+    queries.push({
+      id: qid,
+      kind: 'company',
+      label: emp.name,
+      employer_id: emp.id,
+      keywords: kw,
+      location: 'Worldwide',
+      mode: 'keyword',
+      window_hours: companyWindowHours,
+      state: res.state,
+      returned: res.cards.length,
+      pages: res.pages,
+      capped: res.capped,
+      remote_filter: true,
+    });
+    await sleep(350);
+  }
+
+  // 3. Filter relevant cards and fetch FULL Job Descriptions + external applyUrl
+  const relevantCards = Array.from(cardByJobId.values()).filter((c) => RELEVANT_TITLE_RE.test(c.title));
+  const detailCap = quickMode ? 25 : 80;
+  const detailTargets = relevantCards.slice(0, detailCap);
+  const detailByJobId = new Map<string, LinkedinDetail>();
+
+  let detailsRead = 0;
+  let detailsFailed = 0;
+  let detailConsecutiveThrottles = 0;
+  let detailAborted = false;
+
+  let nextIdx = 0;
+  const workerCount = Math.min(2, detailTargets.length);
+  await Promise.all(
+    Array.from({ length: workerCount }, async () => {
+      while (!detailAborted) {
+        const idx = nextIdx;
+        nextIdx += 1;
+        if (idx >= detailTargets.length) return;
+        const card = detailTargets[idx];
+        const detail = await fetchLinkedinJobDetail(card.jobId);
+        detailByJobId.set(card.jobId, detail);
+        if (detail.ok) {
+          if (detail.description) detailsRead += 1;
+          detailConsecutiveThrottles = 0;
+        } else {
+          detailsFailed += 1;
+          if (detail.throttled) {
+            throttleEvents += 1;
+            detailConsecutiveThrottles += 1;
+            if (detailConsecutiveThrottles >= 5) {
+              detailAborted = true;
+              return;
+            }
+          }
+        }
+        await sleep(350);
+      }
+    })
+  );
+
+  const nowMs = Date.now();
+  const nowIso = new Date(nowMs).toISOString();
+  const rows: RawJobInput[] = [];
+
+  for (const card of relevantCards) {
+    const viewUrl = `https://www.linkedin.com/jobs/view/${card.jobId}`;
+    if (!isDirectJobUrl(viewUrl)) continue;
+
+    const detail = detailByJobId.get(card.jobId);
+    if (detail?.closed) continue;
+
+    const postedText = detail?.posted_text || card.postedText || 'Recent';
+    const rel = parseRelativeBounds(postedText);
+    const postedIso = rel
+      ? new Date(nowMs - ((rel.low + rel.high) / 2) * 3_600_000).toISOString()
+      : card.postedDate && !Number.isNaN(Date.parse(card.postedDate))
+        ? new Date(card.postedDate).toISOString()
+        : nowIso;
+
+    const externalApply = detail?.apply_url && isDirectJobUrl(detail.apply_url) ? detail.apply_url : undefined;
+    const finalApplyUrl = externalApply || viewUrl;
+    const fullDesc = detail?.description || `${card.title} at ${card.company} (${card.location || 'Remote'}).`;
+    const id = stableId(normCompany(card.company), normTitle(card.title), 'remote');
+
+    rows.push({
+      id,
+      title: card.title,
+      company: card.company,
+      location: card.location
+        ? card.location.toLowerCase().includes('remote')
+          ? card.location
+          : `Remote · ${card.location}`
+        : 'Remote',
+      is_remote_flag: true,
+      description: fullDesc.slice(0, 4000),
+      excerpt: fullDesc.slice(0, 680),
+      desc_chars: fullDesc.length,
+      posted_at: postedIso,
+      precision: rel?.precision ?? 'day',
+      posted_source: 'linkedin',
+      posted_text: postedText,
+      first_seen: nowIso,
+      last_seen: nowIso,
+      in_latest_scan: true,
+      platforms: ['linkedin'],
+      ats_only: false,
+      new_to_source: true,
+      reposted: detail?.reposted ?? false,
+      sources: [
+        {
+          platform: 'linkedin',
+          job_id: card.jobId,
+          url: viewUrl,
+          posted_text: postedText,
+          posted_at: postedIso,
+          via: card.via,
+          window_hours: card.windowHours,
+          reposted: detail?.reposted ?? false,
+        },
+      ],
+      apply_url: finalApplyUrl,
+      applicants_text: detail?.applicants_text ?? null,
+      applicants_n: detail?.applicants_n ?? null,
+      badge: card.badge || null,
+      seniority_level: detail?.seniority_level ?? null,
+      employment_type: detail?.employment_type ?? null,
+      industries: detail?.industries ?? null,
+      closed: false,
+    });
+  }
+
+  return {
+    rows,
+    queries,
+    attempted,
+    ok,
+    detailsRead,
+    detailsFailed,
+    throttleEvents,
+  };
+}

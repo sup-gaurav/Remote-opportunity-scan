@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { ExternalLink, Globe, X } from 'lucide-react';
 import type { PriorityToolKey, ScoredJobRecord, ScoringConfig, VerticalDefinition } from '../scanner/types';
+import { isDirectJobUrl, resolveDirectApplyUrl } from '../scanner/scoring';
 import { formatAgeHours, formatUtcAndIst, safeExternalUrl, type TrackingStatus } from '../utils/format';
 
 interface RoleDrawerProps {
@@ -50,7 +51,8 @@ export function RoleDrawer({
 
   const vMap = new Map(verticals.map((v) => [v.id, v]));
   const primaryVert = vMap.get(job.primary_vertical);
-  const applyHref = safeExternalUrl(job.apply_url) || safeExternalUrl(job.sources[0]?.url);
+  const applyHref = safeExternalUrl(resolveDirectApplyUrl(job));
+  const isLinkedinApply = Boolean(applyHref && /(?:^|\.)linkedin\.com\/(?:comm\/)?jobs\/view\/\d+/i.test(applyHref));
   const s = job.score;
   const w = scoringConfig.weights;
 
@@ -198,7 +200,7 @@ export function RoleDrawer({
                   rel="noopener noreferrer"
                   className="h-8 px-3 rounded-md bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
                 >
-                  <span>Apply</span>
+                  <span>{isLinkedinApply ? 'Apply on LinkedIn' : 'Apply Directly'}</span>
                   <ExternalLink className="w-3.5 h-3.5" />
                 </a>
               )}
@@ -334,22 +336,24 @@ export function RoleDrawer({
               <span className="text-slate-700 dark:text-slate-300 font-medium">{job.platforms.join(' · ')}</span>
             </div>
             <div className="pt-1 flex flex-wrap gap-3">
-              {job.sources.map((src, idx) => {
-                const href = safeExternalUrl(src.url);
-                if (!href) return null;
-                return (
-                  <a
-                    key={`${src.platform}-${idx}`}
-                    href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 hover:underline font-medium"
-                  >
-                    <span>Open on {src.platform}</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                );
-              })}
+              {job.sources
+                .filter((src) => isDirectJobUrl(src.url))
+                .map((src, idx) => {
+                  const href = safeExternalUrl(src.url);
+                  if (!href) return null;
+                  return (
+                    <a
+                      key={`${src.platform}-${idx}`}
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 hover:underline font-medium"
+                    >
+                      <span>Open on {src.platform}</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  );
+                })}
             </div>
           </section>
         </div>
