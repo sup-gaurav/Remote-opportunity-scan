@@ -69,6 +69,7 @@ export default function App() {
   const [scanModalOpen, setScanModalOpen] = useState(false);
   const [scanProgress, setScanProgress] = useState<LiveScanProgress>(IDLE_PROGRESS);
   const [ghScan, setGhScan] = useState<ScanBadgeInfo | null>(null);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const [isStaticHost, setIsStaticHost] = useState(false);
   const wasGhRunningRef = useRef(false);
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
@@ -120,24 +121,28 @@ export default function App() {
     try {
       const { owner, repo } = detectGitHubRepo();
       const resp = await fetch(
-        `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/actions/workflows/scan.yml/runs?per_page=5`,
-        { headers: { Accept: 'application/vnd.github+json' } }
+        `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/actions/workflows/scan.yml/runs?per_page=10`,
+        {
+          cache: 'no-store',
+          headers: { Accept: 'application/vnd.github+json' },
+        }
       );
       if (!resp.ok) return;
       const body = (await resp.json()) as { workflow_runs?: GhWorkflowRun[] };
       const runs = Array.isArray(body.workflow_runs) ? body.workflow_runs : [];
       if (runs.length === 0) return;
 
-      const activeRun = runs.find(
-        (r) => r.status === 'in_progress' || r.status === 'queued' || r.status === 'waiting'
+      const ACTIVE_STATES = new Set(['in_progress', 'queued', 'waiting', 'pending', 'requested']);
+      const activeRun = runs.find((r) => ACTIVE_STATES.has(r.status));
+      // Ignore manually cancelled runs so the left-hand status always reflects a real scan result
+      const completedRun = runs.find(
+        (r) => r.status === 'completed' && r.conclusion !== 'cancelled'
       );
-      const completedRun = runs.find((r) => r.status === 'completed');
 
       let lastStatus: ScanBadgeInfo['lastStatus'] = 'unknown';
       if (completedRun) {
         if (completedRun.conclusion === 'success') lastStatus = 'success';
         else if (completedRun.conclusion === 'failure') lastStatus = 'failure';
-        else if (completedRun.conclusion === 'cancelled') lastStatus = 'cancelled';
         else lastStatus = 'partial';
       }
 
@@ -164,14 +169,24 @@ export default function App() {
     void pollGitHubActions();
   }, [fetchBootstrap, pollGitHubActions]);
 
-  // Adaptive polling for GitHub Actions scan status (30s while running, 2m while idle)
+  // Adaptive polling for GitHub Actions scan status (15s while running, 45s while idle)
+  // plus immediate re-check whenever user focuses/returns to the tab.
   useEffect(() => {
-    const intervalMs = ghScan?.running ? 30_000 : 120_000;
+    const intervalMs = ghScan?.running ? 15_000 : 45_000;
     const id = setInterval(() => {
       if (document.hidden) return;
       void pollGitHubActions();
     }, intervalMs);
-    return () => clearInterval(id);
+    const onFocusOrVisible = () => {
+      if (!document.hidden) void pollGitHubActions();
+    };
+    window.addEventListener('focus', onFocusOrVisible);
+    document.addEventListener('visibilitychange', onFocusOrVisible);
+    return () => {
+      clearInterval(id);
+      window.removeEventListener('focus', onFocusOrVisible);
+      document.removeEventListener('visibilitychange', onFocusOrVisible);
+    };
   }, [ghScan?.running, pollGitHubActions]);
 
   // Poll scan progress while a live scan is running
@@ -460,9 +475,17 @@ export default function App() {
 
   const isAnyScanning = scanProgress.running || scanBadge.running;
 
-  const handleOpenScanOrRefresh = useCallback(() => {
-    void pollGitHubActions();
-    void fetchBootstrap(true);
+  const handleOpenScanOrRefresh = useCallback(async () => {
+    setIsRefreshing(true);
+    try {
+      await Promise.all([
+        pollGitHubActions(),
+        fetchBootstrap(true),
+        new Promise((r) => setTimeout(r, 500)),
+      ]);
+    } finally {
+      setIsRefreshing(false);
+    }
     setScanModalOpen(true);
   }, [pollGitHubActions, fetchBootstrap]);
 
@@ -473,8 +496,9 @@ export default function App() {
         onTabChange={setActiveTab}
         theme={theme}
         onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
-        onOpenScanModal={handleOpenScanOrRefresh}
+        onOpenScanModal={() => void handleOpenScanOrRefresh()}
         isScanning={isAnyScanning}
+        isRefreshing={isRefreshing}
         scanBadge={scanBadge}
         qualifiedCount={qualifiedCount}
       />

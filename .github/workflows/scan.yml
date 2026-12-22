@@ -4,8 +4,8 @@ name: Remote Credit Risk Analytics Scan (12h · 6 Batches)
 # on push to scanner code/workflow paths, on demand via Actions -> Run workflow,
 # or via a [SCAN] issue opened by the repo owner.
 # Splits 458 target employers, 166+ verified ATS feeds (dedicated paced Workday lane),
-# 7 deep remote job boards, and exhaustive LinkedIn Remote (f_WT=2) queries across
-# 6 concurrent batch runners, then merges & publishes.
+# 10 remote-only job boards (incl. RWFA, Jobspresso, NoDesk), and exhaustive India/Worldwide
+# LinkedIn Remote (f_WT=2) queries across 6 concurrent batch runners, then merges & publishes.
 on:
   schedule:
     - cron: "30 */12 * * *"

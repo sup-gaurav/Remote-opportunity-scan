@@ -8,7 +8,7 @@ export interface ScanBadgeInfo {
   running: boolean;
   startedAt: string | null;
   lastFinishedAt: string | null;
-  lastStatus: 'success' | 'partial' | 'failure' | 'cancelled' | 'unknown';
+  lastStatus: 'success' | 'partial' | 'failure' | 'unknown';
   viewUrl: string | null;
 }
 
@@ -19,6 +19,7 @@ interface TopBarProps {
   onToggleTheme: () => void;
   onOpenScanModal: () => void;
   isScanning: boolean;
+  isRefreshing?: boolean;
   scanBadge: ScanBadgeInfo | null;
   qualifiedCount: number;
 }
@@ -41,8 +42,6 @@ function statusMeta(status: ScanBadgeInfo['lastStatus']): { label: string; dotCl
       return { label: 'Success', dotClass: 'bg-emerald-600 dark:bg-emerald-400' };
     case 'partial':
       return { label: 'Partial', dotClass: 'bg-amber-500 dark:bg-amber-400' };
-    case 'cancelled':
-      return { label: 'Cancelled', dotClass: 'bg-amber-500 dark:bg-amber-400' };
     case 'failure':
       return { label: 'Failed', dotClass: 'bg-rose-600 dark:bg-rose-400' };
     default:
@@ -65,9 +64,11 @@ export function TopBar({
   onToggleTheme,
   onOpenScanModal,
   isScanning,
+  isRefreshing = false,
   scanBadge,
   qualifiedCount,
 }: TopBarProps) {
+  const spinning = isScanning || isRefreshing;
   const [nowMs, setNowMs] = useState(() => Date.now());
 
   useEffect(() => {
@@ -132,7 +133,7 @@ export function TopBar({
           className={
             scanBadge.lastStatus === 'failure'
               ? 'font-semibold text-rose-600 dark:text-rose-400'
-              : scanBadge.lastStatus === 'partial' || scanBadge.lastStatus === 'cancelled'
+              : scanBadge.lastStatus === 'partial'
                 ? 'font-semibold text-amber-600 dark:text-amber-400'
                 : 'font-semibold text-emerald-700 dark:text-emerald-400'
           }
@@ -227,11 +228,14 @@ export function TopBar({
           <button
             type="button"
             onClick={onOpenScanModal}
-            aria-label={isScanning ? 'Scanning in progress' : 'Refresh scan'}
+            aria-label={spinning ? 'Scanning in progress' : 'Refresh scan'}
             className="h-9 px-4 rounded-lg bg-emerald-800 hover:bg-emerald-900 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 shadow-sm"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${isScanning ? 'animate-spin' : ''}`} />
-            <span>{isScanning ? 'Scanning' : 'Refresh'}</span>
+            <RefreshCw
+              className={`w-3.5 h-3.5 ${spinning ? 'animate-spin' : ''}`}
+              style={spinning ? { animation: 'spin 1s linear infinite' } : undefined}
+            />
+            <span>{spinning ? 'Scanning' : 'Refresh'}</span>
           </button>
         </div>
       </div>
