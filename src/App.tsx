@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { BootstrapPayload, PriorityToolKey, ScoredJobRecord } from './scanner/types';
 import type { LiveScanProgress } from './server/liveScanner';
 import { evaluateLiveJob, resolveDirectApplyUrl } from './scanner/scoring';
@@ -12,7 +12,7 @@ import {
   type SkippedJobEntry,
   type TrackingStatus,
 } from './utils/format';
-import { TopBar, type NavTab } from './components/TopBar';
+import { TopBar, type NavTab, type ScanBadgeInfo } from './components/TopBar';
 import { ShortlistView } from './components/ShortlistView';
 import { EmployersView } from './components/EmployersView';
 import { LauncherView } from './components/LauncherView';
@@ -20,6 +20,32 @@ import { CoverageView } from './components/CoverageView';
 import { LogicView } from './components/LogicView';
 import { RoleDrawer } from './components/RoleDrawer';
 import { ScanModal } from './components/ScanModal';
+
+const DEFAULT_GH_REPO = { owner: 'sup-gaurav', repo: 'Remote-opportunity-scan' };
+
+function detectGitHubRepo(): { owner: string; repo: string } {
+  try {
+    const host = window.location.hostname.toLowerCase();
+    if (host.endsWith('.github.io')) {
+      const owner = host.replace(/\.github\.io$/, '');
+      const seg = window.location.pathname.split('/').filter(Boolean)[0];
+      if (owner && seg) return { owner, repo: seg };
+    }
+  } catch {
+    // Fall back to default repository
+  }
+  return DEFAULT_GH_REPO;
+}
+
+interface GhWorkflowRun {
+  id: number;
+  status: string;
+  conclusion: string | null;
+  run_started_at?: string;
+  created_at?: string;
+  updated_at?: string;
+  html_url?: string;
+}
 
 const IDLE_PROGRESS: LiveScanProgress = {
   running: false,
@@ -42,7 +68,9 @@ export default function App() {
   const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
   const [scanModalOpen, setScanModalOpen] = useState(false);
   const [scanProgress, setScanProgress] = useState<LiveScanProgress>(IDLE_PROGRESS);
+  const [ghScan, setGhScan] = useState<ScanBadgeInfo | null>(null);
   const [isStaticHost, setIsStaticHost] = useState(false);
+  const wasGhRunningRef = useRef(false);
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEYS.theme);
@@ -62,9 +90,9 @@ export default function App() {
     }
   }, [theme]);
 
-  const fetchBootstrap = useCallback(async () => {
+  const fetchBootstrap = useCallback(async (bustCache = false) => {
     try {
-      const resp = await fetch('/api/bootstrap');
+      const resp = await fetch(bustCache ? `/api/bootstrap?t=${Date.now()}` : '/api/bootstrap');
       const contentType = resp.headers.get('content-type') || '';
       if (resp.ok && contentType.includes('application/json')) {
         const payload = (await resp.json()) as BootstrapPayload;
@@ -74,7 +102,8 @@ export default function App() {
         return;
       }
       // Static GitHub Pages fallback
-      const staticResp = await fetch('./data/bootstrap.json');
+      const staticUrl = bustCache ? `./data/bootstrap.json?t=${Date.now()}` : './data/bootstrap.json';
+      const staticResp = await fetch(staticUrl);
       if (!staticResp.ok) throw new Error(`HTTP ${staticResp.status}`);
       const payload = (await staticResp.json()) as BootstrapPayload;
       setData(payload);
@@ -87,9 +116,63 @@ export default function App() {
     }
   }, []);
 
+  const pollGitHubActions = useCallback(async () => {
+    try {
+      const { owner, repo } = detectGitHubRepo();
+      const resp = await fetch(
+        `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/actions/workflows/scan.yml/runs?per_page=5`,
+        { headers: { Accept: 'application/vnd.github+json' } }
+      );
+      if (!resp.ok) return;
+      const body = (await resp.json()) as { workflow_runs?: GhWorkflowRun[] };
+      const runs = Array.isArray(body.workflow_runs) ? body.workflow_runs : [];
+      if (runs.length === 0) return;
+
+      const activeRun = runs.find(
+        (r) => r.status === 'in_progress' || r.status === 'queued' || r.status === 'waiting'
+      );
+      const completedRun = runs.find((r) => r.status === 'completed');
+
+      let lastStatus: ScanBadgeInfo['lastStatus'] = 'unknown';
+      if (completedRun) {
+        if (completedRun.conclusion === 'success') lastStatus = 'success';
+        else if (completedRun.conclusion === 'failure') lastStatus = 'failure';
+        else if (completedRun.conclusion === 'cancelled') lastStatus = 'cancelled';
+        else lastStatus = 'partial';
+      }
+
+      const isRunningNow = Boolean(activeRun);
+      setGhScan({
+        running: isRunningNow,
+        startedAt: activeRun?.run_started_at || activeRun?.created_at || null,
+        lastFinishedAt: completedRun?.updated_at || completedRun?.run_started_at || null,
+        lastStatus,
+        viewUrl: activeRun?.html_url || completedRun?.html_url || null,
+      });
+
+      if (wasGhRunningRef.current && !isRunningNow) {
+        void fetchBootstrap(true);
+      }
+      wasGhRunningRef.current = isRunningNow;
+    } catch {
+      // Ignore network/rate-limit errors; UI falls back to data.status
+    }
+  }, [fetchBootstrap]);
+
   useEffect(() => {
     void fetchBootstrap();
-  }, [fetchBootstrap]);
+    void pollGitHubActions();
+  }, [fetchBootstrap, pollGitHubActions]);
+
+  // Adaptive polling for GitHub Actions scan status (30s while running, 2m while idle)
+  useEffect(() => {
+    const intervalMs = ghScan?.running ? 30_000 : 120_000;
+    const id = setInterval(() => {
+      if (document.hidden) return;
+      void pollGitHubActions();
+    }, intervalMs);
+    return () => clearInterval(id);
+  }, [ghScan?.running, pollGitHubActions]);
 
   // Poll scan progress while a live scan is running
   useEffect(() => {
@@ -339,6 +422,50 @@ export default function App() {
     return data.jobs.filter((j) => !j.excluded && !j.closed && j.score).length;
   }, [data]);
 
+  const scanBadge: ScanBadgeInfo = useMemo(() => {
+    if (scanProgress.running) {
+      return {
+        running: true,
+        startedAt: scanProgress.started_at,
+        lastFinishedAt: ghScan?.lastFinishedAt || data?.status.finished || null,
+        lastStatus: ghScan?.lastStatus || 'unknown',
+        viewUrl: null,
+      };
+    }
+    if (ghScan) {
+      return {
+        running: ghScan.running,
+        startedAt: ghScan.startedAt,
+        lastFinishedAt: ghScan.lastFinishedAt || data?.status.finished || null,
+        lastStatus: ghScan.lastStatus !== 'unknown' ? ghScan.lastStatus : data?.status.state === 'complete' ? 'success' : 'unknown',
+        viewUrl: ghScan.viewUrl,
+      };
+    }
+    const fallbackStatus: ScanBadgeInfo['lastStatus'] =
+      data?.status.state === 'complete'
+        ? 'success'
+        : data?.status.state === 'failed'
+          ? 'failure'
+          : data?.status.state === 'partial'
+            ? 'partial'
+            : 'unknown';
+    return {
+      running: false,
+      startedAt: null,
+      lastFinishedAt: data?.status.finished || data?.status.started || null,
+      lastStatus: fallbackStatus,
+      viewUrl: null,
+    };
+  }, [scanProgress, ghScan, data]);
+
+  const isAnyScanning = scanProgress.running || scanBadge.running;
+
+  const handleOpenScanOrRefresh = useCallback(() => {
+    void pollGitHubActions();
+    void fetchBootstrap(true);
+    setScanModalOpen(true);
+  }, [pollGitHubActions, fetchBootstrap]);
+
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col">
       <TopBar
@@ -346,8 +473,9 @@ export default function App() {
         onTabChange={setActiveTab}
         theme={theme}
         onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
-        onOpenScanModal={() => setScanModalOpen(true)}
-        isScanning={scanProgress.running}
+        onOpenScanModal={handleOpenScanOrRefresh}
+        isScanning={isAnyScanning}
+        scanBadge={scanBadge}
         qualifiedCount={qualifiedCount}
       />
 
@@ -431,6 +559,7 @@ export default function App() {
             onClose={() => setScanModalOpen(false)}
             status={data.status}
             progress={scanProgress}
+            scanBadge={scanBadge}
             isStaticHost={isStaticHost}
             onStartScan={handleStartScan}
             onRescore={handleRescore}

@@ -1,6 +1,16 @@
+import { useEffect, useState } from 'react';
 import { Moon, Radar, RefreshCw, Sun } from 'lucide-react';
+import { formatAgeHours, formatUtcAndIst, safeExternalUrl } from '../utils/format';
 
 export type NavTab = 'shortlist' | 'employers' | 'launcher' | 'coverage' | 'logic';
+
+export interface ScanBadgeInfo {
+  running: boolean;
+  startedAt: string | null;
+  lastFinishedAt: string | null;
+  lastStatus: 'success' | 'partial' | 'failure' | 'cancelled' | 'unknown';
+  viewUrl: string | null;
+}
 
 interface TopBarProps {
   activeTab: NavTab;
@@ -9,7 +19,35 @@ interface TopBarProps {
   onToggleTheme: () => void;
   onOpenScanModal: () => void;
   isScanning: boolean;
+  scanBadge: ScanBadgeInfo | null;
   qualifiedCount: number;
+}
+
+function formatElapsedShort(startedIso: string | null, nowMs: number): string {
+  if (!startedIso) return 'now';
+  const startMs = Date.parse(startedIso);
+  if (Number.isNaN(startMs)) return 'now';
+  const totalMins = Math.max(0, Math.floor((nowMs - startMs) / 60_000));
+  if (totalMins < 1) return '<1m';
+  if (totalMins < 60) return `${totalMins}m`;
+  const hrs = Math.floor(totalMins / 60);
+  const mins = totalMins % 60;
+  return mins === 0 ? `${hrs}h` : `${hrs}h ${mins}m`;
+}
+
+function statusMeta(status: ScanBadgeInfo['lastStatus']): { label: string; dotClass: string } {
+  switch (status) {
+    case 'success':
+      return { label: 'Success', dotClass: 'bg-emerald-600 dark:bg-emerald-400' };
+    case 'partial':
+      return { label: 'Partial', dotClass: 'bg-amber-500 dark:bg-amber-400' };
+    case 'cancelled':
+      return { label: 'Cancelled', dotClass: 'bg-amber-500 dark:bg-amber-400' };
+    case 'failure':
+      return { label: 'Failed', dotClass: 'bg-rose-600 dark:bg-rose-400' };
+    default:
+      return { label: 'Complete', dotClass: 'bg-slate-400 dark:bg-slate-500' };
+  }
 }
 
 const NAV_ITEMS: { id: NavTab; label: string }[] = [
@@ -27,8 +65,103 @@ export function TopBar({
   onToggleTheme,
   onOpenScanModal,
   isScanning,
+  scanBadge,
   qualifiedCount,
 }: TopBarProps) {
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  useEffect(() => {
+    const id = setInterval(() => setNowMs(Date.now()), 30_000);
+    return () => clearInterval(id);
+  }, []);
+
+  const viewHref = safeExternalUrl(scanBadge?.viewUrl);
+  const lastAgeHours = scanBadge?.lastFinishedAt
+    ? (() => {
+        const ms = Date.parse(scanBadge.lastFinishedAt);
+        return Number.isNaN(ms) ? null : Math.max(0, (nowMs - ms) / 3_600_000);
+      })()
+    : null;
+  const lastMeta = statusMeta(scanBadge?.lastStatus ?? 'unknown');
+
+  const renderStatusPill = () => {
+    if (isScanning) {
+      return (
+        <span
+          className="inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300 font-mono tabular whitespace-nowrap"
+          title={scanBadge?.startedAt ? `Started ${formatUtcAndIst(scanBadge.startedAt)}` : 'Scan in progress'}
+        >
+          <span className="w-2 h-2 rounded-full bg-slate-500 dark:bg-slate-400 animate-pulse shrink-0" />
+          <span>Scan running · {formatElapsedShort(scanBadge?.startedAt ?? null, nowMs)}</span>
+          <span>·</span>
+          {viewHref ? (
+            <a
+              href={viewHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline underline-offset-2 hover:text-slate-950 dark:hover:text-white font-sans font-medium"
+            >
+              view
+            </a>
+          ) : (
+            <button
+              type="button"
+              onClick={onOpenScanModal}
+              className="underline underline-offset-2 hover:text-slate-950 dark:hover:text-white font-sans font-medium"
+            >
+              view
+            </button>
+          )}
+        </span>
+      );
+    }
+
+    if (!scanBadge?.lastFinishedAt) return null;
+
+    return (
+      <span
+        className="inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap"
+        title={`Last scan finished: ${formatUtcAndIst(scanBadge.lastFinishedAt)}`}
+      >
+        <span className={`w-2 h-2 rounded-full shrink-0 ${lastMeta.dotClass}`} />
+        <span className="font-mono tabular">
+          Last scan · {formatAgeHours(lastAgeHours)}
+        </span>
+        <span>·</span>
+        <span
+          className={
+            scanBadge.lastStatus === 'failure'
+              ? 'font-semibold text-rose-600 dark:text-rose-400'
+              : scanBadge.lastStatus === 'partial' || scanBadge.lastStatus === 'cancelled'
+                ? 'font-semibold text-amber-600 dark:text-amber-400'
+                : 'font-semibold text-emerald-700 dark:text-emerald-400'
+          }
+        >
+          {lastMeta.label}
+        </span>
+        <span>·</span>
+        {viewHref ? (
+          <a
+            href={viewHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-2 hover:text-slate-950 dark:hover:text-white font-medium"
+          >
+            view
+          </a>
+        ) : (
+          <button
+            type="button"
+            onClick={onOpenScanModal}
+            className="underline underline-offset-2 hover:text-slate-950 dark:hover:text-white font-medium"
+          >
+            view
+          </button>
+        )}
+      </span>
+    );
+  };
+
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-950/95 backdrop-blur-sm">
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
@@ -46,7 +179,7 @@ export function TopBar({
               CreditRisk<span className="text-emerald-700 dark:text-emerald-400">Radar</span>
             </div>
             <div className="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block whitespace-nowrap">
-              Remote Analytics · SAS / SQL / Py / Excel
+              Remote Analytics · SAS / SQL / Py / Excel / Power BI / AWS
             </div>
           </div>
         </button>
@@ -80,8 +213,9 @@ export function TopBar({
           })}
         </nav>
 
-        {/* Zone 3: Theme toggle + Single Primary CTA */}
-        <div className="flex items-center gap-2 shrink-0">
+        {/* Zone 3: Live scan status + Theme toggle + Refresh / Scanning CTA */}
+        <div className="flex items-center gap-3 shrink-0">
+          <div className="hidden sm:flex items-center">{renderStatusPill()}</div>
           <button
             type="button"
             onClick={onToggleTheme}
@@ -93,13 +227,21 @@ export function TopBar({
           <button
             type="button"
             onClick={onOpenScanModal}
-            className="h-8 px-3.5 rounded-md bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
+            aria-label={isScanning ? 'Scanning in progress' : 'Refresh scan'}
+            className="h-9 px-4 rounded-lg bg-emerald-800 hover:bg-emerald-900 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 shadow-sm"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isScanning ? 'animate-spin' : ''}`} />
-            <span>{isScanning ? 'Scanning…' : 'Run Scan'}</span>
+            <span>{isScanning ? 'Scanning' : 'Refresh'}</span>
           </button>
         </div>
       </div>
+
+      {/* Compact mobile live status row */}
+      {(isScanning || scanBadge?.lastFinishedAt) && (
+        <div className="sm:hidden border-t border-slate-100 dark:border-slate-800/80 px-4 py-1.5 flex items-center justify-center">
+          {renderStatusPill()}
+        </div>
+      )}
 
       {/* Mobile tab strip */}
       <div className="md:hidden border-t border-slate-200 dark:border-slate-800 overflow-x-auto">
