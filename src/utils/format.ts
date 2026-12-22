@@ -6,7 +6,7 @@ export type TrackingStatus = 'new' | 'saved' | 'applied' | 'skipped';
 export interface ShortlistFilterPrefs {
   windowFilter: '30' | '72' | '168' | 'all';
   verticalFilter: VerticalId | 'all';
-  toolFilter: 'all' | 'SAS' | 'SQL' | 'Python' | 'Excel' | 'SAS+SQL';
+  toolFilter: 'all' | 'SAS' | 'SQL' | 'Python' | 'Excel' | 'Power BI' | 'AWS' | 'SAS+SQL';
   tierFilter: string;
   remoteScope: 'all' | 'remote_india' | 'remote_global';
   hideHandled: boolean;
@@ -138,7 +138,7 @@ export function saveManualChecks(map: Record<string, string>): void {
 }
 
 const VALID_WINDOWS = new Set(['30', '72', '168', 'all']);
-const VALID_TOOLS = new Set(['all', 'SAS', 'SQL', 'Python', 'Excel', 'SAS+SQL']);
+const VALID_TOOLS = new Set(['all', 'SAS', 'SQL', 'Python', 'Excel', 'Power BI', 'AWS', 'SAS+SQL']);
 const VALID_SCOPES = new Set(['all', 'remote_india', 'remote_global']);
 const VALID_SORTS = new Set(['score', 'age', 'tools', 'company']);
 
@@ -269,7 +269,7 @@ export function exportJobsToCsv(
     'Title',
     'Company',
     'Primary Vertical',
-    'Priority Tools (SAS>SQL>Python>Excel)',
+    'Priority Tools (SAS>SQL>Python>Excel>Power BI>AWS)',
     'Remote Classification',
     'Age (Hours)',
     'Platforms',

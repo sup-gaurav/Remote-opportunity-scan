@@ -539,12 +539,15 @@ export function computeFunnel(jobs: ScoredJobRecord[], observations: number, now
     regulatory_ifrs9: 0,
     portfolio_strategy: 0,
     model_risk_validation: 0,
+    data_bi_analytics: 0,
   };
   const toolCounts: Record<PriorityToolKey, number> = {
     SAS: 0,
     SQL: 0,
     Python: 0,
     Excel: 0,
+    'Power BI': 0,
+    AWS: 0,
   };
 
   const qualified = jobs.filter((j) => !j.excluded && !j.closed && j.score);

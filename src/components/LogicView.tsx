@@ -88,10 +88,10 @@ export function LogicView({ config, status, onUpdateScoring, onToggleSchedule }:
         <section className="border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-lg p-5 space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              JD Tool Priority Weights (SAS &gt; SQL &gt; Python &gt; Excel)
+              JD Tool Priority Weights (SAS &gt; SQL &gt; Python &gt; Excel &gt; Power BI &gt; AWS)
             </h2>
             <span className="font-mono tabular text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-              Total: {toolPoints.SAS + toolPoints.SQL + toolPoints.Python + toolPoints.Excel} pts
+              Total: {Object.values(toolPoints).reduce((sum, v) => sum + (v || 0), 0)} pts
             </span>
           </div>
 

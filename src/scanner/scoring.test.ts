@@ -70,6 +70,24 @@ describe('RemoteCreditRiskScorer — Tool Priority Hierarchy (SAS > SQL > Python
     assert.deepEqual(fullStack.matched.priority_tools, ['SAS', 'SQL', 'Python', 'Excel']);
     assert.equal(fullStack.band, 'Tier 1');
   });
+
+  it('scores Power BI (+3) and AWS (+2) as primary priority tools and classifies Data & BI vertical', () => {
+    const pbiJob = scorer.score(
+      makeJob({
+        title: 'Senior Analytics Manager',
+        location: 'Remote · India',
+        description:
+          '8+ years experience leading enterprise analytics, KPI dashboards, and cloud pipelines using SQL, Python, Power BI, and AWS Redshift.',
+      })
+    );
+    assert.ok(pbiJob.score);
+    assert.equal(pbiJob.excluded, null);
+    assert.equal(pbiJob.primary_vertical, 'data_bi_analytics');
+    assert.equal(pbiJob.score.tool_points['Power BI'], 3);
+    assert.equal(pbiJob.score.tool_points.AWS, 2);
+    assert.ok(pbiJob.matched.priority_tools.includes('Power BI'));
+    assert.ok(pbiJob.matched.priority_tools.includes('AWS'));
+  });
 });
 
 describe('RemoteCreditRiskScorer — Strict Remote-Only Gating', () => {
@@ -217,7 +235,7 @@ describe('RemoteCreditRiskScorer — Strict Remote-Only Gating', () => {
   it('preserves genuine remote roles with harmless business phrases like in-person merchant network or hybrid PD model', () => {
     const merchantNet = scorer.score(
       makeJob({
-        location: 'Remote, US',
+        location: 'Remote · Worldwide',
         is_remote_flag: false,
         description:
           'Credit risk analytics role using SAS, SQL, Python for our nationwide, in-person merchant network of 30,000+ locations. This is a 100% remote position.',
@@ -238,6 +256,63 @@ describe('RemoteCreditRiskScorer — Strict Remote-Only Gating', () => {
     assert.equal(hybridModel.is_remote, true);
     assert.equal(hybridModel.remote_type, 'remote_india');
     assert.equal(hybridModel.excluded, null);
+  });
+
+  it('excludes non-India country-restricted remote roles (US/UK/CA/EU-only) as geo_restricted', () => {
+    const geoCases: Array<{ label: string; overrides: Partial<RawJobInput> }> = [
+      { label: 'US remote', overrides: { location: 'Remote · United States', is_remote_flag: true } },
+      { label: 'UK remote', overrides: { location: 'Cardiff, London or Remote (UK)', is_remote_flag: true } },
+      { label: 'Canada remote', overrides: { location: 'Remote · Canada', is_remote_flag: true } },
+      { label: 'LATAM remote', overrides: { location: 'Remote · Argentina, Colombia, Mexico, Peru', is_remote_flag: true } },
+      {
+        label: 'JD US-only work authorization lock',
+        overrides: {
+          location: 'Remote · Worldwide',
+          is_remote_flag: true,
+          description: 'Credit risk analytics using SAS, SQL, Python. Must be authorized to work in the United States.',
+        },
+      },
+    ];
+    for (const tc of geoCases) {
+      const scored = scorer.score(makeJob(tc.overrides));
+      assert.equal(scored.is_remote, false, `Should reject geo-restricted role: ${tc.label}`);
+      assert.equal(scored.excluded, 'geo_restricted', `Expected excluded=geo_restricted for: ${tc.label}`);
+      assert.equal(scored.band, null);
+    }
+
+    const trueAnywhere = scorer.score(
+      makeJob({
+        location: 'Remote · Anywhere',
+        is_remote_flag: true,
+        description: 'Senior credit risk analytics using SAS, SQL, Python, Power BI, and AWS. Work from anywhere in the world.',
+      })
+    );
+    assert.equal(trueAnywhere.is_remote, true);
+    assert.equal(trueAnywhere.remote_type, 'remote_global');
+    assert.equal(trueAnywhere.excluded, null);
+  });
+
+  it('targets 8+ years experience and excludes junior/early-career titles and 0-2 yr JDs', () => {
+    const jrTitle = scorer.score(makeJob({ title: 'Junior Credit Risk Analyst' }));
+    assert.equal(jrTitle.excluded, 'junior');
+
+    const jrJd = scorer.score(
+      makeJob({
+        title: 'Credit Risk Analyst',
+        description: 'Credit risk analytics with SAS and SQL. Requires 0-2 years of experience.',
+      })
+    );
+    assert.equal(jrJd.excluded, 'junior');
+
+    const senior8Yr = scorer.score(
+      makeJob({
+        title: 'Credit Risk Specialist',
+        description: 'Credit risk analytics using SAS, SQL, Python. Requires 8+ years of experience in retail credit.',
+      })
+    );
+    assert.ok(senior8Yr.score);
+    assert.equal(senior8Yr.excluded, null);
+    assert.equal(senior8Yr.score.seniority, 8);
   });
 });
 
@@ -340,13 +415,22 @@ describe('Expanded Employer Catalog, ATS Coverage & 3-Batch Distribution', () =>
     }
   });
 
-  it('configures 7+ established non-LinkedIn remote job boards and 24+ vertical queries', () => {
-    assert.ok(REMOTE_BOARD_SOURCES.length >= 7, `Expected >= 7 remote job boards, got ${REMOTE_BOARD_SOURCES.length}`);
+  it('configures 10+ established non-LinkedIn remote job boards and 54+ India/Worldwide vertical queries', () => {
+    assert.ok(REMOTE_BOARD_SOURCES.length >= 10, `Expected >= 10 remote job boards, got ${REMOTE_BOARD_SOURCES.length}`);
+    for (const expected of ['realworkfromanywhere', 'jobspresso', 'nodesk'] as const) {
+      assert.ok(REMOTE_BOARD_SOURCES.some((s) => s.id === expected), `Missing remote board: ${expected}`);
+    }
     for (const b of [1, 2, 3] as const) {
       assert.ok(REMOTE_BOARD_SOURCES.some((s) => s.batch === b), `No remote job board assigned to batch ${b}`);
     }
-    assert.ok(SKILL_QUERIES.length >= 42, `Expected >= 42 skill queries, got ${SKILL_QUERIES.length}`);
-    for (const v of ['retail_consumer', 'wholesale_corporate', 'regulatory_ifrs9', 'portfolio_strategy', 'model_risk_validation'] as const) {
+    assert.ok(SKILL_QUERIES.length >= 54, `Expected >= 54 skill queries, got ${SKILL_QUERIES.length}`);
+    for (const q of SKILL_QUERIES) {
+      assert.ok(
+        q.location === 'India' || q.location === 'Worldwide',
+        `Query ${q.id} should only target India or Worldwide, got ${q.location}`
+      );
+    }
+    for (const v of ['retail_consumer', 'wholesale_corporate', 'regulatory_ifrs9', 'portfolio_strategy', 'model_risk_validation', 'data_bi_analytics'] as const) {
       const count = SKILL_QUERIES.filter((q) => q.vertical === v).length;
       assert.ok(count >= 7, `Vertical ${v} expected >= 7 queries, got ${count}`);
     }

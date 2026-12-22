@@ -1,11 +1,12 @@
-export type PriorityToolKey = 'SAS' | 'SQL' | 'Python' | 'Excel';
+export type PriorityToolKey = 'SAS' | 'SQL' | 'Python' | 'Excel' | 'Power BI' | 'AWS';
 
 export type VerticalId =
   | 'retail_consumer'
   | 'wholesale_corporate'
   | 'regulatory_ifrs9'
   | 'portfolio_strategy'
-  | 'model_risk_validation';
+  | 'model_risk_validation'
+  | 'data_bi_analytics';
 
 export type RemoteType = 'remote_india' | 'remote_global' | 'remote_regional' | 'onsite_or_hybrid';
 
@@ -21,7 +22,7 @@ export interface VerticalDefinition {
 
 export interface PriorityToolConfig {
   key: PriorityToolKey;
-  rank: 1 | 2 | 3 | 4;
+  rank: 1 | 2 | 3 | 4 | 5 | 6;
   label: string;
   points: number;
   pattern: string;
@@ -97,7 +98,10 @@ export type RemoteBoardKind =
   | 'workingnomads'
   | 'remoteok'
   | 'weworkremotely'
-  | 'arbeitnow';
+  | 'arbeitnow'
+  | 'jobspresso'
+  | 'realworkfromanywhere'
+  | 'nodesk';
 
 export interface RemoteBoardSourceDef {
   id: string;

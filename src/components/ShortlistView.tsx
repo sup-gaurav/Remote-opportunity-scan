@@ -47,10 +47,10 @@ interface ShortlistViewProps {
 }
 
 type WindowFilter = '30' | '72' | '168' | 'all';
-type ToolFilter = 'all' | 'SAS' | 'SQL' | 'Python' | 'Excel' | 'SAS+SQL';
+type ToolFilter = 'all' | 'SAS' | 'SQL' | 'Python' | 'Excel' | 'Power BI' | 'AWS' | 'SAS+SQL';
 type SortKey = 'score' | 'age' | 'tools' | 'company';
 
-const PRIORITY_TOOLS: PriorityToolKey[] = ['SAS', 'SQL', 'Python', 'Excel'];
+const PRIORITY_TOOLS: PriorityToolKey[] = ['SAS', 'SQL', 'Python', 'Excel', 'Power BI', 'AWS'];
 
 export function ShortlistView({
   config,
@@ -140,7 +140,14 @@ export function ShortlistView({
   }, [config.verticals, qualifiedAll]);
 
   const toolSummary = useMemo(() => {
-    const counts: Record<PriorityToolKey, number> = { SAS: 0, SQL: 0, Python: 0, Excel: 0 };
+    const counts: Record<PriorityToolKey, number> = {
+      SAS: 0,
+      SQL: 0,
+      Python: 0,
+      Excel: 0,
+      'Power BI': 0,
+      AWS: 0,
+    };
     for (const item of qualifiedAll) {
       for (const t of item.job.matched.priority_tools) {
         counts[t] += 1;
@@ -332,10 +339,10 @@ export function ShortlistView({
           <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             JD Tool Priority Hits
           </div>
-          <div className="mt-1.5 grid grid-cols-4 gap-1 font-mono tabular text-xs">
+          <div className="mt-1.5 grid grid-cols-3 sm:grid-cols-6 gap-1 font-mono tabular text-xs">
             {PRIORITY_TOOLS.map((tool, i) => (
               <div key={tool}>
-                <div className="text-[10px] text-slate-400">P{i + 1} {tool}</div>
+                <div className="text-[10px] text-slate-400 truncate">P{i + 1} {tool}</div>
                 <div className="font-bold text-slate-900 dark:text-white text-sm">{toolSummary[tool]}</div>
               </div>
             ))}
@@ -372,11 +379,11 @@ export function ShortlistView({
               onClick={() => setVerticalFilter('all')}
               className="text-xs font-medium text-emerald-700 dark:text-emerald-400 hover:underline"
             >
-              Show all 5 verticals
+              Show all {config.verticals.length} verticals
             </button>
           )}
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-2">
           {verticalSummary.map(({ vertical, count, withSas, withSql }) => {
             const active = verticalFilter === vertical.id;
             return (
@@ -419,7 +426,7 @@ export function ShortlistView({
               {verticalFilter !== 'all' && ` · ${verticalMap.get(verticalFilter)?.shortName}`}
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Ranked by composite score prioritizing Remote + Credit Risk Analytics + SAS &gt; SQL &gt; Python &gt; Excel
+              Ranked by composite score (8+ yrs focus) prioritizing India/Global Remote + Credit Risk &amp; Analytics + SAS &gt; SQL &gt; Python &gt; Excel &ge; Power BI &gt; AWS
             </p>
           </div>
           <button
@@ -586,6 +593,8 @@ export function ShortlistView({
                     ['SQL', 'P2: SQL'],
                     ['Python', 'P3: Python'],
                     ['Excel', 'P4: Excel'],
+                    ['Power BI', 'P5: Power BI'],
+                    ['AWS', 'P6: AWS'],
                     ['SAS+SQL', 'SAS + SQL'],
                   ] as const
                 ).map(([val, label]) => (
@@ -649,7 +658,7 @@ export function ShortlistView({
               onChange={(e) => setVerticalFilter(e.target.value as VerticalId | 'all')}
               className="h-8 px-2.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-700 dark:text-slate-200"
             >
-              <option value="all">All 5 Verticals</option>
+              <option value="all">All {config.verticals.length} Verticals</option>
               {config.verticals.map((v) => (
                 <option key={v.id} value={v.id}>
                   {v.name}
@@ -675,9 +684,9 @@ export function ShortlistView({
               onChange={(e) => setRemoteScope(e.target.value as 'all' | 'remote_india' | 'remote_global')}
               className="h-8 px-2.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-700 dark:text-slate-200"
             >
-              <option value="all">All Remote Regions</option>
+              <option value="all">All Eligible (India + Global)</option>
               <option value="remote_india">Remote · India</option>
-              <option value="remote_global">Remote · Global / Anywhere</option>
+              <option value="remote_global">Remote · Worldwide / Anywhere</option>
             </select>
 
             <div className="inline-flex items-center gap-1.5">

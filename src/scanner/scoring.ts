@@ -330,6 +330,56 @@ export function hasPositiveRemoteSignal(
   return remoteRe.test(cleanFull);
 }
 
+const INDIA_LOC_RE =
+  /\bindia\b|pan[- ]?india|mumbai|bengaluru|bangalore|pune|gurugram|gurgaon|hyderabad|chennai|noida|delhi|kolkata|ahmedabad|ist\s+timezone/i;
+
+const GLOBAL_LOC_RE =
+  /\bworldwide\b|\bglobal\b|\banywhere\b|\bwork(?:ing)?\s+from\s+anywhere\b|\binternational\b|\bapac\b/i;
+
+const FOREIGN_LOC_RE =
+  /\bunited\s+states\b|\busa\b|\bu\.s\.a?\b|(?:,\s*|\(\s*|\bremote[ ,·/|-]+)us\b|\bunited\s+kingdom\b|\buk\b|\bu\.k\.|\bcanada\b|\baustralia\b|\bnew\s+zealand\b|\bgermany\b|\bfrance\b|\bnetherlands\b|\bspain\b|\bitaly\b|\bpoland\b|\bbrazil\b|\bmexico\b|\bargentina\b|\bcolombia\b|\bperu\b|\blatam\b|\beurope\b|\beu\b|\bemea\b|\bphilippines\b|\bsingapore\b|\bindonesia\b|\bjapan\b|\bireland\b|\bswitzerland\b|\bportugal\b|\bsweden\b|\bnorway\b|\bdenmark\b|\bbelgium\b|\baustria\b|\blatvia\b|\blithuania\b|\bestonia\b|\bgreece\b|\balbania\b|\bukraine\b|\bsouth\s+africa\b|\buae\b|\bdubai\b|\bnorth\s+america\b|\bbay\s+area\b|\blondon\b|\bnew\s+york\b|\bsydney\b|\bvancouver\b|\btoronto\b|,\s*(?:AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC)\b/i;
+
+const FOREIGN_JD_LOCK_RE =
+  /\b(?:must|need\s+to|required\s+to)\s+(?:be\s+)?(?:located|reside|live|based)\s+in\s+(?:the\s+)?(?:us|u\.s\.|usa|united\s+states|uk|u\.k\.|united\s+kingdom|canada|europe|eu|australia|germany|brazil|france|spain)\b|\b(?:authorized|eligible)\s+to\s+work\s+in\s+(?:the\s+)?(?:us|u\.s\.|usa|united\s+states|uk|u\.k\.|united\s+kingdom|canada|australia)\b|\bright\s+to\s+work\s+in\s+(?:the\s+)?(?:uk|u\.k\.|united\s+kingdom|eu|europe|australia|canada)\b|\b(?:us|u\.s\.|united\s+states|uk|u\.k\.|canada)[- ]only\b|\bremote\s+(?:within|in|across|only\s+in)\s+(?:the\s+)?(?:us|u\.s\.|usa|united\s+states|uk|u\.k\.|united\s+kingdom|canada|north\s+america|europe|eu|latam|australia|germany)\b|\b(?:us|u\.s\.)\s+citizens?\s+(?:or|and)\s+(?:green\s+card|permanent\s+resident)\b/i;
+
+const SENIOR_8YR_JD_RE =
+  /\b(?:7|8|9|10|11|12)\s*\+\s*years\b|\b(?:8|9|10)\s*(?:to|-|–)\s*(?:1[0-5])\s*years\b/i;
+
+const JUNIOR_ONLY_JD_RE =
+  /\b(?:0\s*[-–]\s*[23]|1\s*[-–]\s*[23])\s*years\b|\bfresh(?:er|\s+graduate)\b/i;
+
+const SENIOR_TITLE_GUARD_RE =
+  /senior|\bsr\.?\b|lead|manager|director|\bvp\b|\bavp\b|principal|head|staff|chief/i;
+
+/**
+ * Returns true if the job is restricted to a non-India country or region
+ * (e.g. US-only, UK-only, Canada-only, EU-only, Australia-only, or foreign city remote).
+ * India Remote and unrestricted Global / Work-From-Anywhere roles return false.
+ */
+export function hasNonIndiaGeoRestriction(
+  title: string,
+  location: string,
+  description: string
+): boolean {
+  const head = `${title || ''} ${location || ''}`;
+  if (INDIA_LOC_RE.test(head)) return false;
+
+  if (FOREIGN_LOC_RE.test(head) && !GLOBAL_LOC_RE.test(head)) {
+    return true;
+  }
+
+  const desc = description || '';
+  if (
+    desc &&
+    FOREIGN_JD_LOCK_RE.test(desc) &&
+    !/\b(?:anywhere\s+in\s+the\s+world|worldwide|india)\b/i.test(desc)
+  ) {
+    return true;
+  }
+
+  return false;
+}
+
 export class RemoteCreditRiskScorer {
   private cfg: ScoringConfig;
   private verticals: VerticalDefinition[];
@@ -443,10 +493,10 @@ export class RemoteCreditRiskScorer {
     title: string,
     description: string,
     isRemoteFlag = false
-  ): { remote_type: RemoteType; remote_label: string; is_remote: boolean; points: number } {
+  ): { remote_type: RemoteType; remote_label: string; is_remote: boolean; geo_restricted: boolean; points: number } {
     const loc = location || '';
     const desc = description || '';
-    const combined = `${title} ${loc} ${desc.slice(0, 1200)}`;
+    const head = `${title} ${loc}`;
 
     // 1. Ironclad disqualifier: ANY hybrid/onsite/in-office signal in title, location,
     //    or full JD body immediately disqualifies the role (isRemoteFlag NEVER overrides it).
@@ -455,45 +505,76 @@ export class RemoteCreditRiskScorer {
         remote_type: 'onsite_or_hybrid',
         remote_label: loc.trim() || 'Onsite / Hybrid',
         is_remote: false,
+        geo_restricted: false,
         points: 0,
       };
     }
 
     // 2. Positive proof: require either a verified native remote flag or an explicit
-    //    positive remote-work signal after stripping negative remote disclaimers.
+    //    positive remote-work signal after stripping negative disclaimers & WFH perks.
     const hasRemoteSignal = Boolean(isRemoteFlag) || hasPositiveRemoteSignal(title, loc, desc, this.remoteRe);
     if (!hasRemoteSignal) {
       return {
         remote_type: 'onsite_or_hybrid',
         remote_label: loc.trim() || 'Onsite / Hybrid',
         is_remote: false,
+        geo_restricted: false,
         points: 0,
       };
     }
 
-    if (this.indiaRe.test(combined)) {
+    // 3. Strict India-Remote OR True Global / Work-From-Anywhere gate:
+    //    reject US-only, UK-only, Canada-only, EU-only, Australia-only, or foreign-city remote roles.
+    if (hasNonIndiaGeoRestriction(title, loc, desc)) {
+      return {
+        remote_type: 'remote_regional',
+        remote_label: loc.trim() || 'Country-Restricted Remote',
+        is_remote: false,
+        geo_restricted: true,
+        points: 0,
+      };
+    }
+
+    if (
+      INDIA_LOC_RE.test(head) ||
+      this.indiaRe.test(head) ||
+      /\b(?:remote.{0,20}india|india.{0,20}remote|anywhere\s+in\s+india|pan[- ]?india|ist\s+timezone|work\s+from\s+home.{0,20}india)\b/i.test(
+        desc
+      )
+    ) {
       return {
         remote_type: 'remote_india',
         remote_label: 'Remote · India',
         is_remote: true,
+        geo_restricted: false,
         points: this.cfg.remote.remote_india_points,
       };
     }
 
-    if (this.globalRe.test(combined) || loc.trim().toLowerCase() === 'remote') {
+    const strippedLoc = loc.replace(/^\s*remote\s*[·|/\-,]\s*/i, '').trim();
+    if (
+      !strippedLoc ||
+      GLOBAL_LOC_RE.test(head) ||
+      /^(?:remote|work\s+from\s+home|wfh|work\s+from\s+anywhere|wfa|telecommute|unspecified)$/i.test(strippedLoc) ||
+      /\b(?:work\s+from\s+anywhere|remote[- ]anywhere|anywhere\s+in\s+the\s+world|worldwide\s+remote|global\s+remote|fully\s+remote\s+worldwide)\b/i.test(
+        desc
+      )
+    ) {
       return {
         remote_type: 'remote_global',
-        remote_label: 'Remote · Global',
+        remote_label: 'Remote · Worldwide',
         is_remote: true,
+        geo_restricted: false,
         points: this.cfg.remote.remote_global_points,
       };
     }
 
     return {
       remote_type: 'remote_regional',
-      remote_label: /\bremote\b/i.test(loc) ? loc : `Remote · ${loc || 'Regional'}`,
-      is_remote: true,
-      points: this.cfg.remote.remote_regional_points,
+      remote_label: loc.trim() || 'Country-Restricted Remote',
+      is_remote: false,
+      geo_restricted: true,
+      points: 0,
     };
   }
 
@@ -547,6 +628,8 @@ export class RemoteCreditRiskScorer {
       SQL: 0,
       Python: 0,
       Excel: 0,
+      'Power BI': 0,
+      AWS: 0,
     };
     const priorityTools: PriorityToolKey[] = [];
     let primarySum = 0;
@@ -714,6 +797,13 @@ export class RemoteCreditRiskScorer {
       }
     }
 
+    // 8+ yrs seniority boost when JD explicitly targets experienced hires (7-12+ yrs)
+    if (SENIOR_8YR_JD_RE.test(desc) && senPts < 8) {
+      senPts = 8;
+      senCap = 100;
+      senLabel = level ? level.label : '8+ Yrs Senior / Lead';
+    }
+
     cap = Math.min(cap, senCap);
     if (/\bjunior\b|\bjr\b/i.test(title)) {
       cap = Math.min(cap, this.cfg.junior_title_cap);
@@ -730,16 +820,27 @@ export class RemoteCreditRiskScorer {
       excluded = 'no_direct_apply_url';
     }
     if (!excluded && this.cfg.remote_only && !remoteInfo.is_remote) {
-      excluded = 'non_remote';
+      excluded = remoteInfo.geo_restricted ? 'geo_restricted' : 'non_remote';
     }
     if (!excluded) {
       excluded = this.titleExclusion(title, emp);
+    }
+    // Filter out early-career (0-2 / 1-3 yr) JDs when title is not Senior/Lead/Manager/VP/Director
+    if (
+      !excluded &&
+      !SENIOR_TITLE_GUARD_RE.test(title) &&
+      JUNIOR_ONLY_JD_RE.test(desc) &&
+      !SENIOR_8YR_JD_RE.test(desc) &&
+      !/\b[56]\s*\+\s*years\b/i.test(desc)
+    ) {
+      excluded = 'junior';
     }
     if (
       !excluded &&
       cls === 'adjacent' &&
       read &&
       coreHits < this.cfg.role.adjacent.context_core_hits &&
+      extracted.matched.priority_tools.length < 2 &&
       !rx(this.cfg.role.adjacent.context_title).test(title)
     ) {
       excluded = 'no_credit_context';

@@ -6,6 +6,7 @@ import type {
   BatchSummaryRecord,
   EmployerRecord,
   PhaseRecord,
+  PriorityToolKey,
   QueryStatusRecord,
   RawJobInput,
   RemoteBoardSourceDef,
@@ -80,6 +81,9 @@ const ALLOWED_EXACT_HOSTS = new Set([
   'remoteok.com',
   'weworkremotely.com',
   'www.arbeitnow.com',
+  'jobspresso.co',
+  'www.realworkfromanywhere.com',
+  'nodesk.co',
 ]);
 
 function isAllowedExternalUrl(rawUrl: string): boolean {
@@ -147,7 +151,7 @@ async function safeFetchWithRetry(
 }
 
 const RELEVANT_TITLE_RE =
-  /credit|risk|model|quant|ifrs|basel|\becl\b|cecl|ccar|scorecard|analytics|data scien|impairment|stress|portfolio|policy/i;
+  /credit|risk|model|quant|ifrs|basel|\becl\b|cecl|ccar|scorecard|analytics|analyst|data scien|business intelligence|\bbi\b|power ?bi|\bsas\b|\bsql\b|impairment|stress|portfolio|policy|insights|reporting|forecasting|decision scien/i;
 const WORKPLACE_NON_REMOTE_RE = /hybrid|on[- ]?site|in[- ]?office|in[- ]?person/i;
 const ARCHIVE_SCHEMA = 3;
 const LEGACY_POLLUTED_PLATFORMS = new Set([
@@ -159,9 +163,9 @@ const LEGACY_POLLUTED_PLATFORMS = new Set([
   'smartrecruiters',
   'ashby',
 ]);
-const REMOTE_BOARD_TITLE_HINT_RE = /\banalyst\b|\banalytics\b|\bdata scien|\bquant\b/i;
+const REMOTE_BOARD_TITLE_HINT_RE = /\banalyst\b|\banalytics\b|\bdata scien|\bquant\b|\bbi\b|\bintelligence\b|\breporting\b/i;
 const REMOTE_BOARD_DESC_CREDIT_RE =
-  /credit risk|credit analytics|scorecard|ifrs ?9|basel|\bsas\b|loss forecast|underwriting|model validation|\bcecl\b|\becl\b/i;
+  /credit risk|credit analytics|scorecard|ifrs ?9|basel|\bsas\b|loss forecast|underwriting|model validation|\bcecl\b|\becl\b|power ?bi|\baws\b|\bsql\b|\bpython\b|data analytics|business intelligence|dashboard|\bkpi\b/i;
 
 function isRelevantRemoteBoardJob(title: string, description: string): boolean {
   if (RELEVANT_TITLE_RE.test(title)) return true;
@@ -267,14 +271,8 @@ export class ScannerRepository {
         existing.schema < ARCHIVE_SCHEMA ||
         existing.scoring?.version !== DEFAULT_SCORING_CONFIG.version
       ) {
-        this.store.scoring = {
-          ...this.store.scoring,
-          version: DEFAULT_SCORING_CONFIG.version,
-          remote_only: true,
-          note: DEFAULT_SCORING_CONFIG.note,
-          remote: { ...DEFAULT_SCORING_CONFIG.remote },
-          exclusions: DEFAULT_SCORING_CONFIG.exclusions,
-        };
+        this.store.scoring = JSON.parse(JSON.stringify(DEFAULT_SCORING_CONFIG)) as ScoringConfig;
+        this.store.scoring.remote_only = true;
         if (existing.schema < ARCHIVE_SCHEMA) {
           this.migrateFromLegacyRemoteSchema();
           this.store.schema = ARCHIVE_SCHEMA;
@@ -404,7 +402,7 @@ export class ScannerRepository {
 
   updateScoringAndRescore(patch: {
     remote_only?: boolean;
-    tool_points?: Partial<Record<'SAS' | 'SQL' | 'Python' | 'Excel', number>>;
+    tool_points?: Partial<Record<PriorityToolKey, number>>;
     threshold?: number;
   }) {
     const nextScoring: ScoringConfig = JSON.parse(JSON.stringify(this.store.scoring));
@@ -1460,6 +1458,154 @@ export class ScannerRepository {
     return { rows, state: 'ok' };
   }
 
+  private async fetchRealWorkFromAnywhere(source: RemoteBoardSourceDef): Promise<{ rows: RawJobInput[]; state: string; error?: string }> {
+    const resp = await safeFetch(source.url, { timeoutMs: 14_000 });
+    if (!resp.ok) return { rows: [], state: resp.status === 429 ? 'throttled' : `http_${resp.status}`, error: `HTTP ${resp.status}` };
+    const xml = await resp.text();
+    const $ = cheerio.load(xml, { xmlMode: true });
+    const rows: RawJobInput[] = [];
+    const nowIso = new Date().toISOString();
+
+    $('item').each((_, el) => {
+      const rawTitle = $(el).find('title').first().text().trim();
+      const atMatch = rawTitle.match(/^(.+?)\s+at\s+(.+)$/i);
+      const title = atMatch ? atMatch[1].trim() : rawTitle;
+      const company = atMatch ? atMatch[2].trim() : 'Remote Employer';
+      if (!title) return;
+      const desc = cleanHtmlText($(el).find('description').first().text());
+      if (!isRelevantRemoteBoardJob(title, desc)) return;
+      const link = $(el).find('link').first().text().trim() || $(el).find('guid').first().text().trim();
+      if (!isDirectJobUrl(link)) return;
+      const hybridOrOnsite = hasHybridOrOnsiteSignal(title, 'Remote · Worldwide', desc);
+      const pubDate = $(el).find('pubDate').first().text().trim();
+      const postedIso = parseIsoSafe(pubDate, nowIso);
+      const id = stableId(normCompany(company), normTitle(title), 'remote');
+      rows.push({
+        id,
+        title,
+        company,
+        location: hybridOrOnsite ? 'Unspecified' : 'Remote · Worldwide',
+        is_remote_flag: !hybridOrOnsite,
+        description: desc.slice(0, 4000),
+        excerpt: desc.slice(0, 680),
+        desc_chars: desc.length,
+        posted_at: postedIso,
+        precision: 'hour',
+        posted_source: 'realworkfromanywhere',
+        posted_text: 'Real Work From Anywhere RSS',
+        first_seen: nowIso,
+        last_seen: nowIso,
+        in_latest_scan: true,
+        platforms: ['realworkfromanywhere'],
+        ats_only: false,
+        new_to_source: true,
+        sources: [{ platform: 'realworkfromanywhere', job_id: id, url: link, via: ['board:realworkfromanywhere'], posted_at: postedIso }],
+        apply_url: link,
+      });
+    });
+
+    return { rows, state: 'ok' };
+  }
+
+  private async fetchJobspresso(source: RemoteBoardSourceDef): Promise<{ rows: RawJobInput[]; state: string; error?: string }> {
+    const resp = await safeFetch(source.url, { timeoutMs: 14_000 });
+    if (!resp.ok) return { rows: [], state: resp.status === 429 ? 'throttled' : `http_${resp.status}`, error: `HTTP ${resp.status}` };
+    const xml = await resp.text();
+    const $ = cheerio.load(xml, { xmlMode: true });
+    const rows: RawJobInput[] = [];
+    const nowIso = new Date().toISOString();
+
+    $('item').each((_, el) => {
+      const title = $(el).find('title').first().text().trim();
+      if (!title) return;
+      const desc = cleanHtmlText($(el).find('description').first().text());
+      if (!isRelevantRemoteBoardJob(title, desc)) return;
+      const rawCreator = $(el).find('dc\\:creator, creator').first().text().trim();
+      const parts = rawCreator.split(/<br\s*\/?>/i).map((p) => cleanHtmlText(p)).filter(Boolean);
+      const company = parts[0] || 'Remote Employer';
+      const rawLoc = (parts[1] || 'Worldwide').replace(/^[\s⚲📍·-]+/, '').trim() || 'Worldwide';
+      const link = $(el).find('link').first().text().trim();
+      if (!isDirectJobUrl(link)) return;
+      const hybridOrOnsite = hasHybridOrOnsiteSignal(title, rawLoc, desc);
+      const pubDate = $(el).find('pubDate').first().text().trim();
+      const postedIso = parseIsoSafe(pubDate, nowIso);
+      const id = stableId(normCompany(company), normTitle(title), 'remote');
+      rows.push({
+        id,
+        title,
+        company,
+        location: hybridOrOnsite ? rawLoc : /\bremote\b/i.test(rawLoc) ? rawLoc : `Remote · ${rawLoc}`,
+        is_remote_flag: !hybridOrOnsite,
+        description: desc.slice(0, 4000),
+        excerpt: desc.slice(0, 680),
+        desc_chars: desc.length,
+        posted_at: postedIso,
+        precision: 'hour',
+        posted_source: 'jobspresso',
+        posted_text: 'Jobspresso RSS',
+        first_seen: nowIso,
+        last_seen: nowIso,
+        in_latest_scan: true,
+        platforms: ['jobspresso'],
+        ats_only: false,
+        new_to_source: true,
+        sources: [{ platform: 'jobspresso', job_id: id, url: link, via: ['board:jobspresso'], posted_at: postedIso }],
+        apply_url: link,
+      });
+    });
+
+    return { rows, state: 'ok' };
+  }
+
+  private async fetchNoDesk(source: RemoteBoardSourceDef): Promise<{ rows: RawJobInput[]; state: string; error?: string }> {
+    const resp = await safeFetch(source.url, { timeoutMs: 14_000 });
+    if (!resp.ok) return { rows: [], state: resp.status === 429 ? 'throttled' : `http_${resp.status}`, error: `HTTP ${resp.status}` };
+    const xml = await resp.text();
+    const $ = cheerio.load(xml, { xmlMode: true });
+    const rows: RawJobInput[] = [];
+    const nowIso = new Date().toISOString();
+
+    $('item').each((_, el) => {
+      const rawTitle = $(el).find('title').first().text().trim();
+      const atMatch = rawTitle.match(/^(.+?)\s+at\s+(.+)$/i);
+      const title = atMatch ? atMatch[1].trim() : rawTitle;
+      const company = atMatch ? atMatch[2].trim() : 'Remote Employer';
+      if (!title) return;
+      const desc = cleanHtmlText($(el).find('description').first().text());
+      if (!isRelevantRemoteBoardJob(title, desc)) return;
+      const link = $(el).find('link').first().text().trim() || $(el).find('guid').first().text().trim();
+      if (!isDirectJobUrl(link)) return;
+      const hybridOrOnsite = hasHybridOrOnsiteSignal(title, 'Remote · Worldwide', desc);
+      const pubDate = $(el).find('pubDate').first().text().trim();
+      const postedIso = parseIsoSafe(pubDate, nowIso);
+      const id = stableId(normCompany(company), normTitle(title), 'remote');
+      rows.push({
+        id,
+        title,
+        company,
+        location: hybridOrOnsite ? 'Unspecified' : 'Remote · Worldwide',
+        is_remote_flag: !hybridOrOnsite,
+        description: desc.slice(0, 4000),
+        excerpt: desc.slice(0, 680),
+        desc_chars: desc.length,
+        posted_at: postedIso,
+        precision: 'hour',
+        posted_source: 'nodesk',
+        posted_text: 'NoDesk RSS',
+        first_seen: nowIso,
+        last_seen: nowIso,
+        in_latest_scan: true,
+        platforms: ['nodesk'],
+        ats_only: false,
+        new_to_source: true,
+        sources: [{ platform: 'nodesk', job_id: id, url: link, via: ['board:nodesk'], posted_at: postedIso }],
+        apply_url: link,
+      });
+    });
+
+    return { rows, state: 'ok' };
+  }
+
   private async fetchRemoteBoard(source: RemoteBoardSourceDef): Promise<{ rows: RawJobInput[]; state: string; error?: string }> {
     switch (source.kind) {
       case 'remotive':
@@ -1476,6 +1622,12 @@ export class ScannerRepository {
         return this.fetchWeWorkRemotely(source);
       case 'arbeitnow':
         return this.fetchArbeitnow(source);
+      case 'realworkfromanywhere':
+        return this.fetchRealWorkFromAnywhere(source);
+      case 'jobspresso':
+        return this.fetchJobspresso(source);
+      case 'nodesk':
+        return this.fetchNoDesk(source);
     }
   }
 

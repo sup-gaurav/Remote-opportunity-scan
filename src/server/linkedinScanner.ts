@@ -7,6 +7,7 @@ import type {
 } from '../scanner/types';
 import {
   hasHybridOrOnsiteSignal,
+  hasNonIndiaGeoRestriction,
   hasPositiveRemoteSignal,
   isDirectJobUrl,
   normCompany,
@@ -21,7 +22,7 @@ const LINKEDIN_DETAIL_API =
   'https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/';
 
 const RELEVANT_TITLE_RE =
-  /credit|risk|model|quant|ifrs|basel|\becl\b|cecl|ccar|scorecard|analytics|data scien|impairment|stress|portfolio|policy/i;
+  /credit|risk|model|quant|ifrs|basel|\becl\b|cecl|ccar|scorecard|analytics|analyst|data scien|business intelligence|\bbi\b|power ?bi|\bsas\b|\bsql\b|impairment|stress|portfolio|policy|insights|reporting|forecasting|decision scien/i;
 
 function isAllowedLinkedinUrl(rawUrl: string): boolean {
   try {
@@ -458,7 +459,9 @@ export async function scanLinkedinBatch(options: {
   const companyTargets = mode === 'full' ? companyEmployers : [];
   for (const emp of companyTargets) {
     const qid = `C${String(emp.n).padStart(3, '0')}`;
-    const kw = emp.linkedin_keywords || `"${emp.query}" AND ("credit risk analytics" OR "credit risk")`;
+    const kw = emp.linkedin_keywords || `"${emp.query}" AND ("credit risk analytics" OR "credit risk" OR "analytics manager" OR "data analytics")`;
+    // Target India for GCCs, banks, Big 4, NBFCs & risk KPOs; Worldwide for global fintechs/bureaus
+    const empLoc = ['A', 'B', 'C', 'D', 'E'].includes(emp.category) ? 'India' : 'Worldwide';
     if (searchAborted) {
       queries.push({
         id: qid,
@@ -466,7 +469,7 @@ export async function scanLinkedinBatch(options: {
         label: emp.name,
         employer_id: emp.id,
         keywords: kw,
-        location: 'Worldwide',
+        location: empLoc,
         mode: 'keyword',
         window_hours: companyWindowHours,
         state: 'skipped_rate_limit',
@@ -481,7 +484,7 @@ export async function scanLinkedinBatch(options: {
     attempted += 1;
     const res = await fetchLinkedinPaginatedQuery(
       kw,
-      'Worldwide',
+      empLoc,
       qid,
       companyWindowHours,
       companyMaxPages
@@ -511,7 +514,7 @@ export async function scanLinkedinBatch(options: {
       label: emp.name,
       employer_id: emp.id,
       keywords: kw,
-      location: 'Worldwide',
+      location: empLoc,
       mode: 'keyword',
       window_hours: companyWindowHours,
       state: res.state,
@@ -577,11 +580,12 @@ export async function scanLinkedinBatch(options: {
     }
   }
 
-  // 3. Drop obvious hybrid/onsite cards up front, prioritize explicitly-remote cards,
-  //    and fetch FULL Job Descriptions + external applyUrl
+  // 3. Drop obvious hybrid/onsite and non-India country-restricted cards up front so
+  //    100% of the JD detail-fetch budget goes to India Remote & Worldwide candidates
   const relevantCards = Array.from(cardByJobId.values())
     .filter((c) => RELEVANT_TITLE_RE.test(c.title))
     .filter((c) => !hasHybridOrOnsiteSignal(c.title, c.location, ''))
+    .filter((c) => !hasNonIndiaGeoRestriction(c.title, c.location, ''))
     .sort((a, b) => {
       const aRem = hasPositiveRemoteSignal(a.title, a.location, '') ? 1 : 0;
       const bRem = hasPositiveRemoteSignal(b.title, b.location, '') ? 1 : 0;
@@ -640,6 +644,8 @@ export async function scanLinkedinBatch(options: {
     const rawDesc = detail?.description || '';
     // Strictly reject any LinkedIn posting with hybrid/onsite/in-office evidence
     if (hasHybridOrOnsiteSignal(card.title, card.location, rawDesc)) continue;
+    // Strictly reject any non-India country-restricted remote posting (US/UK/CA/EU-only)
+    if (hasNonIndiaGeoRestriction(card.title, card.location, rawDesc)) continue;
     // Strictly require positive remote-work proof (title, raw location, or full JD).
     // NEVER forge "Remote · " or hardcode is_remote_flag: true on LinkedIn cards.
     if (!hasPositiveRemoteSignal(card.title, card.location, rawDesc)) continue;

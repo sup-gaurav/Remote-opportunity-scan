@@ -18,7 +18,7 @@ interface RoleDrawerProps {
   onClose: () => void;
 }
 
-const TOOL_ORDER: PriorityToolKey[] = ['SAS', 'SQL', 'Python', 'Excel'];
+const TOOL_ORDER: PriorityToolKey[] = ['SAS', 'SQL', 'Python', 'Excel', 'Power BI', 'AWS'];
 
 export function RoleDrawer({
   job,
@@ -60,7 +60,7 @@ export function RoleDrawer({
     ? [
         { label: 'Credit Risk Analytics Role Fit', value: s.role, max: w.role, detail: s.role_class },
         {
-          label: 'JD Tool Priority (SAS > SQL > Py > Excel)',
+          label: 'JD Tool Priority (SAS > SQL > Py > XL > PBI > AWS)',
           value: s.tools,
           max: w.tools,
           detail: job.matched.priority_tools.length > 0 ? job.matched.priority_tools.join(' · ') : 'No priority tool hit',
@@ -211,13 +211,13 @@ export function RoleDrawer({
           <section>
             <div className="flex items-center justify-between mb-2">
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                JD Tool Priority Stack (SAS &gt; SQL &gt; Python &gt; Excel)
+                JD Tool Priority Stack (SAS &gt; SQL &gt; Python &gt; Excel &gt; Power BI &gt; AWS)
               </h3>
               <span className="font-mono tabular text-xs text-slate-500 dark:text-slate-400">
                 {s?.tools ?? 0}/{w.tools} pts
               </span>
             </div>
-            <div className="grid grid-cols-4 gap-2">
+            <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
               {TOOL_ORDER.map((tool, index) => {
                 const cfgTool = scoringConfig.tool_priority.find((t) => t.key === tool);
                 const maxPts = cfgTool?.points ?? 0;
