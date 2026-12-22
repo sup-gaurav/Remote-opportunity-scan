@@ -222,16 +222,27 @@ export function ShortlistView({
     sortBy,
   ]);
 
-  const top10 = useMemo(() => {
-    return [...qualifiedAll]
+  const top10Result = useMemo(() => {
+    const base = [...qualifiedAll]
       .filter((item) => {
         const st = tracking[item.job.id] || 'new';
         return st !== 'skipped';
       })
       .filter((item) => (verticalFilter === 'all' ? true : item.job.verticals.includes(verticalFilter)))
-      .sort((a, b) => b.liveTotal - a.liveTotal || (a.ageHours ?? 999) - (b.ageHours ?? 999))
-      .slice(0, 10);
-  }, [qualifiedAll, tracking, verticalFilter]);
+      .sort((a, b) => b.liveTotal - a.liveTotal || (a.ageHours ?? 999) - (b.ageHours ?? 999));
+
+    const maxH = windowFilter === 'all' ? 168 : Number(windowFilter);
+    const candidates = Array.from(new Set([maxH, 72, 168].filter((h) => h >= maxH)));
+    for (const h of candidates) {
+      const withinWindow = base.filter((item) => item.ageHours !== null && item.ageHours <= h);
+      if (withinWindow.length > 0) {
+        return { items: withinWindow.slice(0, 10), effectiveHours: h };
+      }
+    }
+    return { items: [] as typeof base, effectiveHours: maxH };
+  }, [qualifiedAll, tracking, verticalFilter, windowFilter]);
+  const top10 = top10Result.items;
+  const top10Hours = top10Result.effectiveHours;
 
   const visibleRows = filtered.slice(0, visibleLimit);
   const allVisibleSelected =
@@ -367,11 +378,11 @@ export function ShortlistView({
         </div>
       </section>
 
-      {/* 5 Credit Risk Analytics Verticals Strip */}
-      <section aria-label="Credit Risk Analytics Verticals">
+      {/* Credit Risk, Analytics & Data Engineering Verticals Strip */}
+      <section aria-label="Target Verticals">
         <div className="flex items-center justify-between mb-2">
           <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Credit Risk Analytics Verticals
+            Credit Risk, Analytics &amp; Data Engineering Verticals
           </h2>
           {verticalFilter !== 'all' && (
             <button
@@ -383,7 +394,7 @@ export function ShortlistView({
             </button>
           )}
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-2">
           {verticalSummary.map(({ vertical, count, withSas, withSql }) => {
             const active = verticalFilter === vertical.id;
             return (
@@ -422,11 +433,11 @@ export function ShortlistView({
         <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
           <div>
             <h2 className="text-sm font-bold text-slate-950 dark:text-white">
-              Top {top10.length} Remote Roles to Apply
+              Top {top10.length} Fresh Remote Roles (≤{top10Hours >= 168 ? '7d' : `${top10Hours}h`})
               {verticalFilter !== 'all' && ` · ${verticalMap.get(verticalFilter)?.shortName}`}
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Ranked by composite score (8+ yrs focus) prioritizing India/Global Remote + Credit Risk &amp; Analytics + SAS &gt; SQL &gt; Python &gt; Excel &ge; Power BI &gt; AWS
+              Freshness-capped (≤7d) · Credit Risk, Analytics &amp; Data Engineering (8+ yrs) · SAS &gt; SQL &gt; Python &gt; Excel &ge; Power BI &gt; AWS
             </p>
           </div>
           <button
@@ -563,10 +574,10 @@ export function ShortlistView({
               <div className="inline-flex rounded-md border border-slate-200 dark:border-slate-700 overflow-hidden">
                 {(
                   [
+                    ['24', '24h'],
                     ['30', '30h'],
                     ['72', '72h'],
                     ['168', '7d'],
-                    ['all', 'All'],
                   ] as const
                 ).map(([val, label]) => (
                   <button

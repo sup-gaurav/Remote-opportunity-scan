@@ -4,7 +4,7 @@ import { normCompany, normTitle, resolveDirectApplyUrl } from '../scanner/scorin
 export type TrackingStatus = 'new' | 'saved' | 'applied' | 'skipped';
 
 export interface ShortlistFilterPrefs {
-  windowFilter: '30' | '72' | '168' | 'all';
+  windowFilter: '24' | '30' | '72' | '168' | 'all';
   verticalFilter: VerticalId | 'all';
   toolFilter: 'all' | 'SAS' | 'SQL' | 'Python' | 'Excel' | 'Power BI' | 'AWS' | 'SAS+SQL';
   tierFilter: string;
@@ -137,7 +137,7 @@ export function saveManualChecks(map: Record<string, string>): void {
   }
 }
 
-const VALID_WINDOWS = new Set(['30', '72', '168', 'all']);
+const VALID_WINDOWS = new Set(['24', '30', '72', '168', 'all']);
 const VALID_TOOLS = new Set(['all', 'SAS', 'SQL', 'Python', 'Excel', 'Power BI', 'AWS', 'SAS+SQL']);
 const VALID_SCOPES = new Set(['all', 'remote_india', 'remote_global']);
 const VALID_SORTS = new Set(['score', 'age', 'tools', 'company']);
@@ -151,7 +151,9 @@ export function loadShortlistFilters(): ShortlistFilterPrefs {
     return {
       windowFilter:
         typeof parsed.windowFilter === 'string' && VALID_WINDOWS.has(parsed.windowFilter)
-          ? (parsed.windowFilter as ShortlistFilterPrefs['windowFilter'])
+          ? parsed.windowFilter === 'all'
+            ? '168'
+            : (parsed.windowFilter as ShortlistFilterPrefs['windowFilter'])
           : DEFAULT_SHORTLIST_FILTERS.windowFilter,
       verticalFilter:
         typeof parsed.verticalFilter === 'string' && parsed.verticalFilter

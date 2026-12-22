@@ -224,7 +224,7 @@ export function LogicView({ config, status, onUpdateScoring, onToggleSchedule }:
       <section className="border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-lg overflow-hidden">
         <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800">
           <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            5 Credit Risk Analytics Verticals
+            {config.verticals.length} Target Verticals (Credit Risk, Analytics &amp; Data Engineering)
           </h2>
         </div>
         <div className="divide-y divide-slate-100 dark:divide-slate-800/80 text-xs">

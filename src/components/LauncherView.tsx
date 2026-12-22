@@ -61,7 +61,7 @@ export function LauncherView({ config, status }: LauncherViewProps) {
           aria-label="Filter launcher by vertical"
           className="h-8 px-3 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-medium"
         >
-          <option value="all">All 5 Verticals</option>
+          <option value="all">All {config.verticals.length} Verticals</option>
           {config.verticals.map((v) => (
             <option key={v.id} value={v.id}>
               {v.name}

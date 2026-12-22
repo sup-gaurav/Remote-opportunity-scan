@@ -517,7 +517,7 @@ export function buildDigestMarkdown(jobs: ScoredJobRecord[], status: ScanStatus,
     `# Remote Credit Risk Analytics — Top 10 Digest`,
     ``,
     `- **Scan cadence**: ${config.search.schedule.label}`,
-    `- **Tool priority**: SAS (10) > SQL (7) > Python (5) > Excel (3)`,
+    `- **Tool priority**: SAS (10) > SQL (7) > Python (5) > Excel (3) >= Power BI (3) > AWS (2)`,
     `- **Qualified remote roles (30h / 72h / Total)**: ${status.funnel.qualified_primary} / ${status.funnel.qualified_secondary} / ${status.funnel.qualified_total}`,
     `- **Excluded non-remote roles**: ${status.funnel.excluded_non_remote}`,
     ``,
@@ -540,6 +540,7 @@ export function computeFunnel(jobs: ScoredJobRecord[], observations: number, now
     portfolio_strategy: 0,
     model_risk_validation: 0,
     data_bi_analytics: 0,
+    data_engineering: 0,
   };
   const toolCounts: Record<PriorityToolKey, number> = {
     SAS: 0,

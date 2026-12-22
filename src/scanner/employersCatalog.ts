@@ -543,6 +543,25 @@ const EMPLOYER_SEEDS: Seed[] = [
   { id: 'notion', name: 'Notion', cat: 'H', tier: 'H', focus: 'Enterprise Data & Risk Analytics', url: 'https://www.notion.so/careers', ats: ash('notion'), remote: true },
   { id: 'vercel', name: 'Vercel', cat: 'H', tier: 'H', focus: 'Remote Trust, Billing Risk & Data Analytics', url: 'https://vercel.com/careers', ats: ash('vercel'), remote: true },
   { id: 'supabase', name: 'Supabase', cat: 'H', tier: 'H', focus: '100% Remote SQL/Postgres Data Platform', url: 'https://supabase.com/careers', ats: ash('supabase'), remote: true },
+  // v5.0 Live-verified HTTP 200 Remote-First Data / Cloud / Analytics Engineering ATS boards
+  { id: 'canonical', name: 'Canonical', cat: 'H', tier: 'H', focus: '100% Remote Global Data Engineering & Analytics', url: 'https://canonical.com/careers', ats: gh('canonical'), remote: true },
+  { id: 'grafana-labs', name: 'Grafana Labs', cat: 'H', tier: 'H', focus: '100% Remote Data Engineering, BI & Cloud Analytics', url: 'https://grafana.com/about/careers/', ats: gh('grafanalabs'), remote: true },
+  { id: 'mixpanel', name: 'Mixpanel', cat: 'H', tier: 'H', focus: 'Remote Product Analytics, SQL & Data Engineering', url: 'https://mixpanel.com/careers/', ats: gh('mixpanel'), remote: true },
+  { id: 'dropbox', name: 'Dropbox', cat: 'H', tier: 'H', focus: 'Virtual-First Data Engineering, Risk & BI Analytics', url: 'https://jobs.dropbox.com/', ats: gh('dropbox'), remote: true },
+  { id: 'reddit', name: 'Reddit', cat: 'H', tier: 'H', focus: 'Remote-Friendly Data Science, BI & Data Engineering', url: 'https://www.redditinc.com/careers', ats: gh('reddit'), remote: true },
+  { id: 'discord', name: 'Discord', cat: 'H', tier: 'H', focus: 'Data Engineering, Trust/Risk & Product Analytics', url: 'https://discord.com/careers', ats: gh('discord'), remote: true },
+  { id: 'figma', name: 'Figma', cat: 'H', tier: 'H', focus: 'Data Engineering, Analytics Engineering & BI', url: 'https://www.figma.com/careers/', ats: gh('figma'), remote: true },
+  { id: 'airtable', name: 'Airtable', cat: 'H', tier: 'H', focus: 'Remote Data Analytics, SQL & Analytics Engineering', url: 'https://www.airtable.com/careers', ats: gh('airtable'), remote: true },
+  { id: 'pinterest', name: 'Pinterest', cat: 'H', tier: 'H', focus: 'PinFlex Remote Data Engineering & Analytics', url: 'https://www.pinterestcareers.com/', ats: gh('pinterest'), remote: true },
+  { id: 'instacart', name: 'Instacart', cat: 'H', tier: 'H', focus: 'Remote-First Risk, Analytics & Data Engineering', url: 'https://instacart.careers/', ats: gh('instacart'), remote: true },
+  { id: 'turing', name: 'Turing', cat: 'E', tier: 'E1', focus: '100% Global/India Remote Data Engineering, Python & SQL', url: 'https://www.turing.com/jobs', ats: gh('turing'), remote: true },
+  { id: 'inmobi', name: 'InMobi', cat: 'G', tier: 'G2', focus: 'India & Global Data Engineering, BI & Analytics', url: 'https://www.inmobi.com/company/careers/', ats: gh('inmobi'), remote: true },
+  { id: 'airbyte', name: 'Airbyte', cat: 'H', tier: 'H', focus: '100% Remote Open-Source ETL & Data Engineering', url: 'https://airbyte.com/careers', ats: ash('airbyte'), remote: true },
+  { id: 'posthog', name: 'PostHog', cat: 'H', tier: 'H', focus: '100% Remote Product Analytics & Data Engineering', url: 'https://posthog.com/careers', ats: ash('posthog'), remote: true },
+  { id: 'zapier', name: 'Zapier', cat: 'H', tier: 'H', focus: '100% Remote Worldwide Data Engineering & BI Analytics', url: 'https://zapier.com/jobs', ats: ash('zapier'), remote: true },
+  { id: 'replit', name: 'Replit', cat: 'H', tier: 'H', focus: 'Data Engineering, Analytics & Cloud Infrastructure', url: 'https://replit.com/site/careers', ats: ash('replit'), remote: true },
+  { id: 'astronomer', name: 'Astronomer', cat: 'H', tier: 'H', focus: 'Remote-First Apache Airflow & Data Engineering', url: 'https://www.astronomer.io/careers/', ats: ash('astronomer'), remote: true },
+  { id: 'buffer', name: 'Buffer', cat: 'H', tier: 'H', focus: '100% Remote Worldwide Data & Analytics', url: 'https://buffer.com/journey', ats: ash('buffer'), remote: true },
 ];
 
 function buildEmployersCatalog(seeds: Seed[]): EmployerRecord[] {

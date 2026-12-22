@@ -22,7 +22,7 @@ const LINKEDIN_DETAIL_API =
   'https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/';
 
 const RELEVANT_TITLE_RE =
-  /credit|risk|model|quant|ifrs|basel|\becl\b|cecl|ccar|scorecard|analytics|analyst|data scien|business intelligence|\bbi\b|power ?bi|\bsas\b|\bsql\b|impairment|stress|portfolio|policy|insights|reporting|forecasting|decision scien/i;
+  /credit|risk|model|quant|ifrs|basel|\becl\b|cecl|ccar|scorecard|analytics|analyst|data scien|business intelligence|\bbi\b|power ?bi|\bsas\b|\bsql\b|impairment|stress|portfolio|policy|insights|reporting|forecasting|decision scien|data engineer|analytics engineer|bi engineer|bi developer|etl|data warehouse|data platform|big data|pyspark|snowflake|databricks|data architect|sql developer|sas developer|sas programmer|reporting engineer/i;
 
 function isAllowedLinkedinUrl(rawUrl: string): boolean {
   try {
@@ -361,9 +361,9 @@ export async function scanLinkedinBatch(options: {
   }
 
   const quickMode = mode === 'quick';
-  const verticalWindowHours = quickMode ? 72 : 168;
+  const verticalWindowHours = quickMode ? 24 : 48;
   const verticalMaxPages = quickMode ? 2 : 6;
-  const companyWindowHours = 168;
+  const companyWindowHours = 72;
   const companyMaxPages = quickMode ? 1 : 3;
 
   const queries: QueryStatusRecord[] = [];
@@ -459,7 +459,7 @@ export async function scanLinkedinBatch(options: {
   const companyTargets = mode === 'full' ? companyEmployers : [];
   for (const emp of companyTargets) {
     const qid = `C${String(emp.n).padStart(3, '0')}`;
-    const kw = emp.linkedin_keywords || `"${emp.query}" AND ("credit risk analytics" OR "credit risk" OR "analytics manager" OR "data analytics")`;
+    const kw = emp.linkedin_keywords || `"${emp.query}" AND ("credit risk analytics" OR "credit risk" OR "analytics manager" OR "data analytics" OR "data engineer" OR "power bi")`;
     // Target India for GCCs, banks, Big 4, NBFCs & risk KPOs; Worldwide for global fintechs/bureaus
     const empLoc = ['A', 'B', 'C', 'D', 'E'].includes(emp.category) ? 'India' : 'Worldwide';
     if (searchAborted) {
@@ -581,7 +581,17 @@ export async function scanLinkedinBatch(options: {
   }
 
   // 3. Drop obvious hybrid/onsite and non-India country-restricted cards up front so
-  //    100% of the JD detail-fetch budget goes to India Remote & Worldwide candidates
+  //    100% of the JD detail-fetch budget goes to the freshest India Remote & Worldwide candidates
+  const sortNowMs = Date.now();
+  const estimateCardAgeHours = (card: LinkedinCard): number => {
+    const rel = parseRelativeBounds(card.postedText);
+    if (rel) return (rel.low + rel.high) / 2;
+    if (card.postedDate) {
+      const parsed = Date.parse(card.postedDate);
+      if (!Number.isNaN(parsed)) return Math.max(0, (sortNowMs - parsed) / 3_600_000);
+    }
+    return 9999;
+  };
   const relevantCards = Array.from(cardByJobId.values())
     .filter((c) => RELEVANT_TITLE_RE.test(c.title))
     .filter((c) => !hasHybridOrOnsiteSignal(c.title, c.location, ''))
@@ -589,9 +599,10 @@ export async function scanLinkedinBatch(options: {
     .sort((a, b) => {
       const aRem = hasPositiveRemoteSignal(a.title, a.location, '') ? 1 : 0;
       const bRem = hasPositiveRemoteSignal(b.title, b.location, '') ? 1 : 0;
-      return bRem - aRem;
+      if (bRem !== aRem) return bRem - aRem;
+      return estimateCardAgeHours(a) - estimateCardAgeHours(b);
     });
-  const detailCap = quickMode ? 35 : 240;
+  const detailCap = quickMode ? 40 : 280;
   const detailTargets = relevantCards.slice(0, detailCap);
   const detailByJobId = new Map<string, LinkedinDetail>();
 

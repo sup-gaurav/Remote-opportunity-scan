@@ -363,6 +363,48 @@ describe('RemoteCreditRiskScorer — Exclusions, Freshness, Schedule & URLs', ()
     assert.equal(eng.excluded, 'engineering');
   });
 
+  it('accepts Senior Data Engineer, Analytics Engineer, Power BI Developer & AWS Data Engineer into data_engineering', () => {
+    const cases = [
+      {
+        title: 'Senior Data Engineer',
+        description: 'Remote India role building ETL data pipelines on AWS, PySpark, Databricks, SQL, and Python. 8+ years experience.',
+      },
+      {
+        title: 'Analytics Engineer',
+        description: 'Remote Worldwide role building dbt models, Snowflake data warehouses, SQL, and Python analytics pipelines.',
+      },
+      {
+        title: 'Power BI Developer',
+        description: 'Remote India role developing enterprise Power BI dashboards, DAX models, SQL pipelines, and Excel packs.',
+      },
+      {
+        title: 'AWS Data Engineer',
+        description: 'Remote India role architecting AWS Glue, Redshift, S3 lakehouse pipelines using Python and SQL.',
+      },
+    ];
+    for (const tc of cases) {
+      const scored = scorer.score(makeJob({ title: tc.title, company: 'Canonical', location: 'Remote · India', description: tc.description }));
+      assert.equal(scored.excluded, null, `Expected ${tc.title} to pass, got excluded=${scored.excluded}`);
+      assert.equal(scored.primary_vertical, 'data_engineering', `Expected data_engineering for ${tc.title}, got ${scored.primary_vertical}`);
+    }
+  });
+
+  it('excludes stale postings older than 7 days (168h) in both score() and evaluateLiveJob()', () => {
+    const now = Date.now();
+    const staleIso = new Date(now - 200 * 3_600_000).toISOString();
+    const stale = scorer.score(makeJob({ posted_at: staleIso }), now);
+    assert.equal(stale.excluded, 'stale_posting');
+    assert.equal(stale.band, null);
+
+    const freshJob = scorer.score(makeJob({ posted_at: new Date(now - 3 * 3_600_000).toISOString() }), now);
+    const live5DaysLater = evaluateLiveJob(freshJob, DEFAULT_SCORING_CONFIG, now + 5 * 24 * 3_600_000);
+    assert.equal(live5DaysLater.live_excluded, null);
+
+    const live9DaysLater = evaluateLiveJob(freshJob, DEFAULT_SCORING_CONFIG, now + 9 * 24 * 3_600_000);
+    assert.equal(live9DaysLater.live_excluded, 'stale_posting');
+    assert.equal(live9DaysLater.live_band, null);
+  });
+
   it('decays live score as posting ages past 12h and 72h', () => {
     const now = Date.now();
     const freshJob = scorer.score(makeJob({ posted_at: new Date(now - 3 * 3_600_000).toISOString() }), now);
@@ -391,8 +433,8 @@ describe('RemoteCreditRiskScorer — Exclusions, Freshness, Schedule & URLs', ()
 });
 
 describe('Expanded Employer Catalog, ATS Coverage & 3-Batch Distribution', () => {
-  it('contains 350+ unique target employers evenly balanced across batches 1, 2, and 3', () => {
-    assert.ok(EMPLOYERS.length >= 350, `Expected >= 350 employers, got ${EMPLOYERS.length}`);
+  it('contains 470+ unique target employers evenly balanced across batches 1, 2, and 3', () => {
+    assert.ok(EMPLOYERS.length >= 470, `Expected >= 470 employers, got ${EMPLOYERS.length}`);
     const ids = new Set(EMPLOYERS.map((e) => e.id));
     assert.equal(ids.size, EMPLOYERS.length, 'Employer IDs must be strictly unique');
 
@@ -402,9 +444,9 @@ describe('Expanded Employer Catalog, ATS Coverage & 3-Batch Distribution', () =>
     assert.ok(b1 >= 100 && b2 >= 100 && b3 >= 100, `Unbalanced batches: ${b1}, ${b2}, ${b3}`);
   });
 
-  it('configures 140+ live ATS feeds across all 6 vendors and distributes them across 3 batches', () => {
+  it('configures 180+ live ATS feeds across all 6 vendors and distributes them across 3 batches', () => {
     const atsEmployers = EMPLOYERS.filter((e) => Boolean(e.ats));
-    assert.ok(atsEmployers.length >= 140, `Expected >= 140 ATS feeds, got ${atsEmployers.length}`);
+    assert.ok(atsEmployers.length >= 180, `Expected >= 180 ATS feeds, got ${atsEmployers.length}`);
     const vendors = new Set(atsEmployers.map((e) => e.ats!.type));
     for (const expected of ['workday', 'oracle', 'greenhouse', 'lever', 'smartrecruiters', 'ashby'] as const) {
       assert.ok(vendors.has(expected), `Missing ATS vendor: ${expected}`);
@@ -415,15 +457,15 @@ describe('Expanded Employer Catalog, ATS Coverage & 3-Batch Distribution', () =>
     }
   });
 
-  it('configures 10+ established non-LinkedIn remote job boards and 54+ India/Worldwide vertical queries', () => {
-    assert.ok(REMOTE_BOARD_SOURCES.length >= 10, `Expected >= 10 remote job boards, got ${REMOTE_BOARD_SOURCES.length}`);
-    for (const expected of ['realworkfromanywhere', 'jobspresso', 'nodesk'] as const) {
+  it('configures 14+ established non-LinkedIn remote job boards and 70+ India/Worldwide vertical queries across 7 verticals', () => {
+    assert.ok(REMOTE_BOARD_SOURCES.length >= 14, `Expected >= 14 remote job boards, got ${REMOTE_BOARD_SOURCES.length}`);
+    for (const expected of ['realworkfromanywhere', 'jobspresso', 'nodesk', 'getonboard', 'pythonorg', 'landingjobs', 'hasjob'] as const) {
       assert.ok(REMOTE_BOARD_SOURCES.some((s) => s.id === expected), `Missing remote board: ${expected}`);
     }
     for (const b of [1, 2, 3] as const) {
       assert.ok(REMOTE_BOARD_SOURCES.some((s) => s.batch === b), `No remote job board assigned to batch ${b}`);
     }
-    assert.ok(SKILL_QUERIES.length >= 54, `Expected >= 54 skill queries, got ${SKILL_QUERIES.length}`);
+    assert.ok(SKILL_QUERIES.length >= 70, `Expected >= 70 skill queries, got ${SKILL_QUERIES.length}`);
     for (const q of SKILL_QUERIES) {
       assert.ok(
         q.location === 'India' || q.location === 'Worldwide',
@@ -434,6 +476,8 @@ describe('Expanded Employer Catalog, ATS Coverage & 3-Batch Distribution', () =>
       const count = SKILL_QUERIES.filter((q) => q.vertical === v).length;
       assert.ok(count >= 7, `Vertical ${v} expected >= 7 queries, got ${count}`);
     }
+    const deCount = SKILL_QUERIES.filter((q) => q.vertical === 'data_engineering').length;
+    assert.ok(deCount >= 14, `Vertical data_engineering expected >= 14 queries, got ${deCount}`);
   });
 });
 
@@ -480,6 +524,10 @@ describe('Direct Job Apply URL Validation & Exclusion Gate', () => {
       'https://remoteok.com/remote-jobs/remote-credit-risk-analyst-1139321',
       'https://weworkremotely.com/remote-jobs/acme-senior-risk-analyst',
       'https://www.arbeitnow.com/jobs/companies/acme/credit-risk-analyst-223361',
+      'https://landing.jobs/at/wellhub/senior-data-engineer',
+      'https://hasjob.co/example.in/ab12c',
+      'https://www.python.org/jobs/8239/',
+      'https://www.getonbrd.com/jobs/senior-data-engineer-remote',
     ];
     for (const u of goodUrls) {
       assert.equal(isDirectJobUrl(u), true, `Should accept direct job URL: ${u}`);

@@ -3,9 +3,10 @@ name: Remote Credit Risk Analytics Scan (12h · 6 Batches)
 # Runs automatically every 12 hours at 00:30 & 12:30 UTC (06:00 & 18:00 IST),
 # on push to scanner code/workflow paths, on demand via Actions -> Run workflow,
 # or via a [SCAN] issue opened by the repo owner.
-# Splits 458 target employers, 166+ verified ATS feeds (dedicated paced Workday lane),
-# 10 remote-only job boards (incl. RWFA, Jobspresso, NoDesk), and exhaustive India/Worldwide
-# LinkedIn Remote (f_WT=2) queries across 6 concurrent batch runners, then merges & publishes.
+# Splits 476 target employers, 184+ verified ATS feeds (dedicated paced Workday lane),
+# 14 remote-only job boards (Himalayas fresh-first, GetOnBoard, Python.org, Landing.jobs, HasJob, etc.),
+# 7 verticals (Credit Risk, Analytics & Data Engineering), and freshness-first (48h/72h/7d)
+# India/Worldwide LinkedIn Remote (f_WT=2) queries across 6 concurrent batch runners.
 on:
   schedule:
     - cron: "30 */12 * * *"
@@ -13,7 +14,9 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/scan.yml"
+      - "src/scanner/types.ts"
       - "src/scanner/config.ts"
+      - "src/scanner/employersCatalog.ts"
       - "src/scanner/scoring.ts"
       - "src/server/liveScanner.ts"
       - "src/server/linkedinScanner.ts"

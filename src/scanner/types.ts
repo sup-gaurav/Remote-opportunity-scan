@@ -6,7 +6,8 @@ export type VerticalId =
   | 'regulatory_ifrs9'
   | 'portfolio_strategy'
   | 'model_risk_validation'
-  | 'data_bi_analytics';
+  | 'data_bi_analytics'
+  | 'data_engineering';
 
 export type RemoteType = 'remote_india' | 'remote_global' | 'remote_regional' | 'onsite_or_hybrid';
 
@@ -101,7 +102,11 @@ export type RemoteBoardKind =
   | 'arbeitnow'
   | 'jobspresso'
   | 'realworkfromanywhere'
-  | 'nodesk';
+  | 'nodesk'
+  | 'getonboard'
+  | 'pythonorg'
+  | 'landingjobs'
+  | 'hasjob';
 
 export interface RemoteBoardSourceDef {
   id: string;
@@ -194,6 +199,7 @@ export interface ScoringConfig {
     secondary_trigger_below: number;
     verified_single_platform_hours: number;
     retain_days: number;
+    max_age_hours?: number;
   };
   role: {
     core: { points: number; label: string; patterns: string[]; cap: number };

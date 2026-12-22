@@ -233,6 +233,16 @@ export function isDirectJobUrl(rawUrl: string | null | undefined): boolean {
     return true;
   }
 
+  // Accept Landing.jobs direct posting paths (landing.jobs/at/company/role-slug)
+  if (host === 'landing.jobs' && /^\/at\/[^/]+\/[^/]+/i.test(pathname)) {
+    return true;
+  }
+
+  // Accept HasJob direct posting paths (hasjob.co/company/shortid)
+  if (host === 'hasjob.co' && /^\/[^/]+\/[a-z0-9]{4,}\/?$/i.test(pathname)) {
+    return true;
+  }
+
   return false;
 }
 
@@ -340,7 +350,7 @@ const FOREIGN_LOC_RE =
   /\bunited\s+states\b|\busa\b|\bu\.s\.a?\b|(?:,\s*|\(\s*|\bremote[ ,·/|-]+)us\b|\bunited\s+kingdom\b|\buk\b|\bu\.k\.|\bcanada\b|\baustralia\b|\bnew\s+zealand\b|\bgermany\b|\bfrance\b|\bnetherlands\b|\bspain\b|\bitaly\b|\bpoland\b|\bbrazil\b|\bmexico\b|\bargentina\b|\bcolombia\b|\bperu\b|\blatam\b|\beurope\b|\beu\b|\bemea\b|\bphilippines\b|\bsingapore\b|\bindonesia\b|\bjapan\b|\bireland\b|\bswitzerland\b|\bportugal\b|\bsweden\b|\bnorway\b|\bdenmark\b|\bbelgium\b|\baustria\b|\blatvia\b|\blithuania\b|\bestonia\b|\bgreece\b|\balbania\b|\bukraine\b|\bsouth\s+africa\b|\buae\b|\bdubai\b|\bnorth\s+america\b|\bbay\s+area\b|\blondon\b|\bnew\s+york\b|\bsydney\b|\bvancouver\b|\btoronto\b|,\s*(?:AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC)\b/i;
 
 const FOREIGN_JD_LOCK_RE =
-  /\b(?:must|need\s+to|required\s+to)\s+(?:be\s+)?(?:located|reside|live|based)\s+in\s+(?:the\s+)?(?:us|u\.s\.|usa|united\s+states|uk|u\.k\.|united\s+kingdom|canada|europe|eu|australia|germany|brazil|france|spain)\b|\b(?:authorized|eligible)\s+to\s+work\s+in\s+(?:the\s+)?(?:us|u\.s\.|usa|united\s+states|uk|u\.k\.|united\s+kingdom|canada|australia)\b|\bright\s+to\s+work\s+in\s+(?:the\s+)?(?:uk|u\.k\.|united\s+kingdom|eu|europe|australia|canada)\b|\b(?:us|u\.s\.|united\s+states|uk|u\.k\.|canada)[- ]only\b|\bremote\s+(?:within|in|across|only\s+in)\s+(?:the\s+)?(?:us|u\.s\.|usa|united\s+states|uk|u\.k\.|united\s+kingdom|canada|north\s+america|europe|eu|latam|australia|germany)\b|\b(?:us|u\.s\.)\s+citizens?\s+(?:or|and)\s+(?:green\s+card|permanent\s+resident)\b/i;
+  /\b(?:must|need\s+to|required\s+to)\s+(?:be\s+)?(?:located|reside|live|based)\s+in\s+(?:the\s+)?(?:us|u\.s\.|usa|united\s+states|uk|u\.k\.|united\s+kingdom|canada|europe|eu|australia|germany|brazil|france|spain)\b|\b(?:authorized|eligible)\s+to\s+work\s+in\s+(?:the\s+)?(?:us|u\.s\.|usa|united\s+states|uk|u\.k\.|united\s+kingdom|canada|australia)\b|\bright\s+to\s+work\s+in\s+(?:the\s+)?(?:uk|u\.k\.|united\s+kingdom|eu|europe|australia|canada)\b|\b(?:us|u\.s\.|united\s+states|uk|u\.k\.|canada)[- ]only\b|\bremote\s+(?:within|in|across|only\s+in)\s+(?:the\s+)?(?:us|u\.s\.|usa|united\s+states|uk|u\.k\.|united\s+kingdom|canada|north\s+america|europe|eu|latam|australia|germany)\b|\b(?:us|u\.s\.)\s+citizens?\s+(?:or|and)\s+(?:green\s+card|permanent\s+resident)\b|remoto\s+desde\s+(?:sudam[eé]rica|latinoam[eé]rica|am[eé]rica\s+latina|chile|colombia|m[eé]xico|argentina|per[uú]|brasil)/i;
 
 const SENIOR_8YR_JD_RE =
   /\b(?:7|8|9|10|11|12)\s*\+\s*years\b|\b(?:8|9|10)\s*(?:to|-|–)\s*(?:1[0-5])\s*years\b/i;
@@ -822,6 +832,10 @@ export class RemoteCreditRiskScorer {
     if (!excluded && this.cfg.remote_only && !remoteInfo.is_remote) {
       excluded = remoteInfo.geo_restricted ? 'geo_restricted' : 'non_remote';
     }
+    const maxAgeHours = this.cfg.windows.max_age_hours ?? 168;
+    if (!excluded && age !== null && age > maxAgeHours) {
+      excluded = 'stale_posting';
+    }
     if (!excluded) {
       excluded = this.titleExclusion(title, emp);
     }
@@ -907,6 +921,12 @@ export function evaluateLiveJob(
   const liveFresh = Math.min(cfg.weights.freshness, agePts + appPts);
   const liveTotal = Math.min(job.score.cap, job.score.base + liveFresh);
   let liveExcluded = job.excluded;
+  const maxAgeHours = cfg.windows.max_age_hours ?? 168;
+  if (age !== null && age > maxAgeHours && (!liveExcluded || liveExcluded === 'below_threshold')) {
+    liveExcluded = 'stale_posting';
+  } else if (liveExcluded === 'stale_posting' && (age === null || age <= maxAgeHours)) {
+    liveExcluded = liveTotal >= cfg.threshold ? null : 'below_threshold';
+  }
   if (liveExcluded === 'below_threshold' && liveTotal >= cfg.threshold) {
     liveExcluded = null;
   } else if (!liveExcluded && liveTotal < cfg.threshold) {

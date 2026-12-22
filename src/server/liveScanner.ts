@@ -19,6 +19,7 @@ import type {
 import { DEFAULT_SCORING_CONFIG, buildSiteConfig } from '../scanner/config';
 import {
   RemoteCreditRiskScorer,
+  ageHours,
   hasHybridOrOnsiteSignal,
   hasPositiveRemoteSignal,
   isDirectJobUrl,
@@ -84,6 +85,10 @@ const ALLOWED_EXACT_HOSTS = new Set([
   'jobspresso.co',
   'www.realworkfromanywhere.com',
   'nodesk.co',
+  'www.getonbrd.com',
+  'www.python.org',
+  'landing.jobs',
+  'hasjob.co',
 ]);
 
 function isAllowedExternalUrl(rawUrl: string): boolean {
@@ -151,7 +156,7 @@ async function safeFetchWithRetry(
 }
 
 const RELEVANT_TITLE_RE =
-  /credit|risk|model|quant|ifrs|basel|\becl\b|cecl|ccar|scorecard|analytics|analyst|data scien|business intelligence|\bbi\b|power ?bi|\bsas\b|\bsql\b|impairment|stress|portfolio|policy|insights|reporting|forecasting|decision scien/i;
+  /credit|risk|model|quant|ifrs|basel|\becl\b|cecl|ccar|scorecard|analytics|analyst|data scien|business intelligence|\bbi\b|power ?bi|\bsas\b|\bsql\b|impairment|stress|portfolio|policy|insights|reporting|forecasting|decision scien|data engineer|analytics engineer|bi engineer|bi developer|etl|data warehouse|data platform|big data|pyspark|snowflake|databricks|data architect|sql developer|sas developer|sas programmer|reporting engineer/i;
 const WORKPLACE_NON_REMOTE_RE = /hybrid|on[- ]?site|in[- ]?office|in[- ]?person/i;
 const ARCHIVE_SCHEMA = 3;
 const LEGACY_POLLUTED_PLATFORMS = new Set([
@@ -163,9 +168,10 @@ const LEGACY_POLLUTED_PLATFORMS = new Set([
   'smartrecruiters',
   'ashby',
 ]);
-const REMOTE_BOARD_TITLE_HINT_RE = /\banalyst\b|\banalytics\b|\bdata scien|\bquant\b|\bbi\b|\bintelligence\b|\breporting\b/i;
+const REMOTE_BOARD_TITLE_HINT_RE =
+  /\banalyst\b|\banalytics\b|\bdata scien|\bquant\b|\bbi\b|\bintelligence\b|\breporting\b|\bdata engineer|\banalytics engineer|\betl\b|\barchitect\b|\bsql\b|\bsas\b|\bpython\b/i;
 const REMOTE_BOARD_DESC_CREDIT_RE =
-  /credit risk|credit analytics|scorecard|ifrs ?9|basel|\bsas\b|loss forecast|underwriting|model validation|\bcecl\b|\becl\b|power ?bi|\baws\b|\bsql\b|\bpython\b|data analytics|business intelligence|dashboard|\bkpi\b/i;
+  /credit risk|credit analytics|scorecard|ifrs ?9|basel|\bsas\b|loss forecast|underwriting|model validation|\bcecl\b|\becl\b|power ?bi|\baws\b|\bsql\b|\bpython\b|data analytics|business intelligence|dashboard|\bkpi\b|pyspark|databricks|snowflake|airflow|\bdbt\b|data pipeline|data warehouse|\betl\b|redshift/i;
 
 function isRelevantRemoteBoardJob(title: string, description: string): boolean {
   if (RELEVANT_TITLE_RE.test(title)) return true;
@@ -318,6 +324,8 @@ export class ScannerRepository {
 
   private purgeInvalidAndSeedJobs(): number {
     let removed = 0;
+    const nowMs = Date.now();
+    const maxAgeHours = this.store.scoring.windows.max_age_hours ?? 168;
     for (const [id, job] of Object.entries(this.store.jobs)) {
       if (isSyntheticSeedJob(job)) {
         delete this.store.jobs[id];
@@ -328,6 +336,12 @@ export class ScannerRepository {
         this.store.scoring.remote_only &&
         hasHybridOrOnsiteSignal(job.title, job.location, job.description || '')
       ) {
+        delete this.store.jobs[id];
+        removed += 1;
+        continue;
+      }
+      const age = ageHours(job.posted_at, nowMs);
+      if (age !== null && age > maxAgeHours) {
         delete this.store.jobs[id];
         removed += 1;
         continue;
@@ -467,8 +481,10 @@ export class ScannerRepository {
     const cleanHost = host.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
     const tenant = cleanHost.split('.')[0];
     const root = `https://${cleanHost}/wday/cxs/${encodeURIComponent(tenant)}/${encodeURIComponent(site)}`;
-    const terms = quickMode ? ['remote credit risk'] : ['remote credit risk', 'credit risk', 'risk analytics'];
-    const offsets = quickMode ? [0] : [0, 20];
+    const terms = quickMode
+      ? ['remote credit risk']
+      : ['remote credit risk', 'credit risk', 'risk analytics', 'data analytics', 'data engineer'];
+    const singlePageTerms = new Set(['data analytics', 'data engineer']);
     const wdHeaders: Record<string, string> = {
       Accept: 'application/json',
       Origin: `https://${cleanHost}`,
@@ -513,7 +529,8 @@ export class ScannerRepository {
     let okResponses = 0;
 
     for (const term of terms) {
-      for (const offset of offsets) {
+      const termOffsets = quickMode || singlePageTerms.has(term) ? [0] : [0, 20];
+      for (const offset of termOffsets) {
         const resp = await safeFetchWithRetry(
           `${root}/jobs`,
           {
@@ -663,7 +680,7 @@ export class ScannerRepository {
     const baseHost = rawHost.startsWith('https://') ? rawHost.replace(/\/+$/, '') : `https://${rawHost.replace(/^http:\/\//i, '').replace(/\/+$/, '')}`;
     const terms = quickMode
       ? ['remote credit risk']
-      : ['remote credit risk', 'credit risk', 'risk analytics', 'model validation'];
+      : ['remote credit risk', 'credit risk', 'risk analytics', 'model validation', 'data analytics', 'data engineer'];
 
     const rows: RawJobInput[] = [];
     const seenIds = new Set<string>();
@@ -859,7 +876,7 @@ export class ScannerRepository {
   private async fetchSmartRecruiters(emp: EmployerRecord): Promise<{ rows: RawJobInput[]; state: string; error?: string }> {
     const company = emp.ats?.company;
     if (!company) return { rows: [], state: 'no_adapter' };
-    const terms = ['credit risk', 'risk analytics', 'credit analytics', 'model validation'];
+    const terms = ['credit risk', 'risk analytics', 'credit analytics', 'model validation', 'data analytics', 'data engineer'];
     const seen = new Set<string>();
     const pending: Array<Record<string, unknown>> = [];
     let okResponses = 0;
@@ -1033,21 +1050,24 @@ export class ScannerRepository {
   }
 
   // =========================================================================
-  // 7 ESTABLISHED NON-LINKEDIN REMOTE JOB PUBLISHING ADAPTERS
+  // 14 ESTABLISHED NON-LINKEDIN REMOTE JOB PUBLISHING ADAPTERS (FRESH-FIRST)
   // =========================================================================
 
   private async fetchRemotive(source: RemoteBoardSourceDef): Promise<{ rows: RawJobInput[]; state: string; error?: string }> {
-    const queries = source.queries?.length ? source.queries : ['credit', 'risk', 'analytics'];
+    const focusedQueries = ['credit', 'risk', 'sas', 'data engineer', 'analytics engineer', 'power bi'];
     const seen = new Set<string>();
     const rows: RawJobInput[] = [];
-    const nowIso = new Date().toISOString();
+    const nowMs = Date.now();
+    const nowIso = new Date(nowMs).toISOString();
     let ok = 0;
     let lastError: string | undefined;
 
     const feedUrls = [
-      ...queries.map((q) => ({ url: `${source.url}?search=${encodeURIComponent(q)}`, tag: q })),
-      { url: `${source.url}?category=finance-legal`, tag: 'category:finance-legal' },
+      { url: `${source.url}?limit=200`, tag: 'all:latest' },
       { url: `${source.url}?category=data`, tag: 'category:data' },
+      { url: `${source.url}?category=software-dev`, tag: 'category:software-dev' },
+      { url: `${source.url}?category=finance-legal`, tag: 'category:finance-legal' },
+      ...focusedQueries.map((q) => ({ url: `${source.url}?search=${encodeURIComponent(q)}`, tag: q })),
     ];
 
     for (const feed of feedUrls) {
@@ -1063,6 +1083,9 @@ export class ScannerRepository {
           const jid = String(job.id || '');
           if (jid && seen.has(jid)) continue;
           if (jid) seen.add(jid);
+          const postedIso = parseIsoSafe(job.publication_date, nowIso);
+          const age = ageHours(postedIso, nowMs);
+          if (age !== null && age > 168) continue;
           const title = String(job.title || '');
           const desc = cleanHtmlText(String(job.description || ''));
           if (!isRelevantRemoteBoardJob(title, desc)) continue;
@@ -1071,7 +1094,6 @@ export class ScannerRepository {
           const url = typeof job.url === 'string' ? job.url : '';
           if (!isDirectJobUrl(url)) continue;
           const hybridOrOnsite = hasHybridOrOnsiteSignal(title, loc, desc);
-          const postedIso = parseIsoSafe(job.publication_date, nowIso);
           const id = stableId(normCompany(company), normTitle(title), 'remote');
           rows.push({
             id,
@@ -1107,14 +1129,19 @@ export class ScannerRepository {
     const tags = source.queries?.length ? source.queries : ['analytics', 'data', 'finance', 'risk'];
     const seen = new Set<string>();
     const rows: RawJobInput[] = [];
-    const nowIso = new Date().toISOString();
+    const nowMs = Date.now();
+    const nowIso = new Date(nowMs).toISOString();
     let ok = 0;
     let lastError: string | undefined;
 
     const feedUrls = [
-      ...tags.map((tag) => ({ url: `${source.url}?count=50&tag=${encodeURIComponent(tag)}`, label: tag })),
+      { url: `${source.url}?count=50&geo=india`, label: 'geo:india' },
+      { url: `${source.url}?count=50&geo=apac`, label: 'geo:apac' },
+      { url: `${source.url}?count=50&geo=anywhere`, label: 'geo:anywhere' },
+      { url: `${source.url}?count=50&industry=engineering`, label: 'industry:engineering' },
       { url: `${source.url}?count=50&industry=finance`, label: 'industry:finance' },
       { url: `${source.url}?count=50&industry=data-science`, label: 'industry:data-science' },
+      ...tags.map((tag) => ({ url: `${source.url}?count=50&tag=${encodeURIComponent(tag)}`, label: tag })),
     ];
 
     for (const feed of feedUrls) {
@@ -1130,6 +1157,9 @@ export class ScannerRepository {
           const jid = String(job.id || '');
           if (jid && seen.has(jid)) continue;
           if (jid) seen.add(jid);
+          const postedIso = parseIsoSafe(job.pubDate, nowIso);
+          const age = ageHours(postedIso, nowMs);
+          if (age !== null && age > 168) continue;
           const title = String(job.jobTitle || '');
           const desc = cleanHtmlText(String(job.jobDescription || job.jobExcerpt || ''));
           if (!isRelevantRemoteBoardJob(title, desc)) continue;
@@ -1138,7 +1168,6 @@ export class ScannerRepository {
           const url = typeof job.url === 'string' ? job.url : '';
           if (!isDirectJobUrl(url)) continue;
           const hybridOrOnsite = hasHybridOrOnsiteSignal(title, loc, desc);
-          const postedIso = parseIsoSafe(job.pubDate, nowIso);
           const id = stableId(normCompany(company), normTitle(title), 'remote');
           rows.push({
             id,
@@ -1171,83 +1200,136 @@ export class ScannerRepository {
   }
 
   private async fetchHimalayas(source: RemoteBoardSourceDef): Promise<{ rows: RawJobInput[]; state: string; error?: string }> {
-    const queries = source.queries?.length ? source.queries : ['credit risk', 'risk analytics'];
+    const queries = source.queries?.length ? source.queries : ['credit risk', 'risk analytics', 'data engineer'];
     const seen = new Set<string>();
     const rows: RawJobInput[] = [];
-    const nowIso = new Date().toISOString();
+    const nowMs = Date.now();
+    const nowIso = new Date(nowMs).toISOString();
     let ok = 0;
     let lastError: string | undefined;
 
-    for (const q of queries) {
-      for (let page = 1; page <= 5; page += 1) {
-        try {
-          const resp = await safeFetchWithRetry(
-            `${source.url}?q=${encodeURIComponent(q)}&page=${page}`,
-            { timeoutMs: 12_000 },
-            1
-          );
-          if (!resp.ok) {
-            lastError = `HTTP ${resp.status}`;
-            break;
-          }
-          ok += 1;
-          const data = (await resp.json()) as {
-            totalCount?: number;
-            jobs?: Array<Record<string, unknown>>;
-          };
-          const pageJobs = data.jobs || [];
-          for (const job of pageJobs) {
-            const guid = String(job.guid || job.applicationLink || '');
-            if (guid && seen.has(guid)) continue;
-            if (guid) seen.add(guid);
-            const title = String(job.title || '');
-            const desc = cleanHtmlText(String(job.description || job.excerpt || ''));
-            if (!isRelevantRemoteBoardJob(title, desc)) continue;
-            const company = String(job.companyName || 'Unknown');
-            const locs = Array.isArray(job.locationRestrictions) ? job.locationRestrictions.map(String).filter(Boolean) : [];
-            const loc = locs.length > 0 ? locs.join(', ') : 'Global';
-            const url = typeof job.applicationLink === 'string' && isDirectJobUrl(job.applicationLink)
-              ? job.applicationLink
-              : typeof job.guid === 'string' && isDirectJobUrl(job.guid)
-                ? job.guid
-                : '';
-            if (!url) continue;
-            const hybridOrOnsite = hasHybridOrOnsiteSignal(title, loc, desc);
-            const postedIso = parseIsoSafe(job.pubDate, nowIso);
-            const id = stableId(normCompany(company), normTitle(title), 'remote');
-            rows.push({
-              id,
-              title,
-              company,
-              location: hybridOrOnsite ? loc : /\bremote\b/i.test(loc) ? loc : `Remote · ${loc || 'Global'}`,
-              is_remote_flag: !hybridOrOnsite,
-              description: desc.slice(0, 4000),
-              excerpt: desc.slice(0, 680),
-              desc_chars: desc.length,
-              posted_at: postedIso,
-              precision: 'hour',
-              posted_source: 'himalayas',
-              posted_text: 'Himalayas API',
-              first_seen: nowIso,
-              last_seen: nowIso,
-              in_latest_scan: true,
-              platforms: ['himalayas'],
-              ats_only: false,
-              new_to_source: true,
-              sources: [{ platform: 'himalayas', job_id: guid || id, url, via: ['board:himalayas', q], posted_at: postedIso }],
-              apply_url: url,
-            });
-          }
-          if (pageJobs.length < 20 || (typeof data.totalCount === 'number' && page * 20 >= data.totalCount)) {
-            break;
-          }
-          await sleep(250);
-        } catch (err) {
-          lastError = err instanceof Error ? err.message.slice(0, 120) : 'Network error';
+    const pushHimalayasJobs = (pageJobs: Array<Record<string, unknown>>, viaTag: string): { oldestHours: number | null; newestHours: number | null } => {
+      let oldestHours: number | null = null;
+      let newestHours: number | null = null;
+      for (const job of pageJobs) {
+        const postedIso = parseIsoSafe(job.pubDate, nowIso);
+        const age = ageHours(postedIso, nowMs);
+        if (age !== null) {
+          if (oldestHours === null || age > oldestHours) oldestHours = age;
+          if (newestHours === null || age < newestHours) newestHours = age;
+        }
+        const guid = String(job.guid || job.applicationLink || '');
+        if (guid && seen.has(guid)) continue;
+        if (guid) seen.add(guid);
+        if (age !== null && age > 168) continue;
+        const title = String(job.title || '');
+        const desc = cleanHtmlText(String(job.description || job.excerpt || ''));
+        if (!isRelevantRemoteBoardJob(title, desc)) continue;
+        const company = String(job.companyName || 'Unknown');
+        const locs = Array.isArray(job.locationRestrictions) ? job.locationRestrictions.map(String).filter(Boolean) : [];
+        const loc = locs.length > 0 ? locs.join(', ') : 'Global';
+        const url = typeof job.applicationLink === 'string' && isDirectJobUrl(job.applicationLink)
+          ? job.applicationLink
+          : typeof job.guid === 'string' && isDirectJobUrl(job.guid)
+            ? job.guid
+            : '';
+        if (!url) continue;
+        const hybridOrOnsite = hasHybridOrOnsiteSignal(title, loc, desc);
+        const id = stableId(normCompany(company), normTitle(title), 'remote');
+        rows.push({
+          id,
+          title,
+          company,
+          location: hybridOrOnsite ? loc : /\bremote\b/i.test(loc) ? loc : `Remote · ${loc || 'Global'}`,
+          is_remote_flag: !hybridOrOnsite,
+          description: desc.slice(0, 4000),
+          excerpt: desc.slice(0, 680),
+          desc_chars: desc.length,
+          posted_at: postedIso,
+          precision: 'hour',
+          posted_source: 'himalayas',
+          posted_text: 'Himalayas API',
+          first_seen: nowIso,
+          last_seen: nowIso,
+          in_latest_scan: true,
+          platforms: ['himalayas'],
+          ats_only: false,
+          new_to_source: true,
+          sources: [{ platform: 'himalayas', job_id: guid || id, url, via: ['board:himalayas', viaTag], posted_at: postedIso }],
+          apply_url: url,
+        });
+      }
+      return { oldestHours, newestHours };
+    };
+
+    // Phase A: Chronological newest-first firehose (up to 400 freshest postings)
+    for (let offset = 0; offset <= 380; offset += 20) {
+      try {
+        const resp = await safeFetchWithRetry(
+          `https://himalayas.app/jobs/api?limit=20&offset=${offset}`,
+          { timeoutMs: 12_000 },
+          1
+        );
+        if (!resp.ok) {
+          lastError = `HTTP ${resp.status}`;
           break;
+        }
+        ok += 1;
+        const data = (await resp.json()) as { jobs?: Array<Record<string, unknown>> };
+        const pageJobs = data.jobs || [];
+        if (pageJobs.length === 0) break;
+        const { newestHours } = pushHimalayasJobs(pageJobs, 'firehose:latest');
+        if (newestHours !== null && newestHours > 72) break;
+        if (pageJobs.length < 20) break;
+        await sleep(180);
+      } catch (err) {
+        lastError = err instanceof Error ? err.message.slice(0, 120) : 'Network error';
+        break;
+      }
+    }
+
+    // Phase B & C: India-targeted and Worldwide-targeted recent-sorted searches
+    const geoModes = [
+      { param: 'country=IN', tag: 'IN' },
+      { param: 'worldwide=true', tag: 'WW' },
+    ];
+    for (const geo of geoModes) {
+      for (const q of queries) {
+        for (let page = 1; page <= 2; page += 1) {
+          try {
+            const resp = await safeFetchWithRetry(
+              `${source.url}?q=${encodeURIComponent(q)}&${geo.param}&sort=recent&page=${page}`,
+              { timeoutMs: 12_000 },
+              1
+            );
+            if (!resp.ok) {
+              lastError = `HTTP ${resp.status}`;
+              break;
+            }
+            ok += 1;
+            const data = (await resp.json()) as {
+              totalCount?: number;
+              jobs?: Array<Record<string, unknown>>;
+            };
+            const pageJobs = data.jobs || [];
+            if (pageJobs.length === 0) break;
+            const { oldestHours } = pushHimalayasJobs(pageJobs, `${geo.tag}:${q}`);
+            if (
+              pageJobs.length < 20 ||
+              (oldestHours !== null && oldestHours > 168) ||
+              (typeof data.totalCount === 'number' && page * 20 >= data.totalCount)
+            ) {
+              break;
+            }
+            await sleep(200);
+          } catch (err) {
+            lastError = err instanceof Error ? err.message.slice(0, 120) : 'Network error';
+            break;
+          }
         }
       }
     }
+
     return ok > 0 ? { rows, state: 'ok' } : { rows: [], state: 'error', error: lastError };
   }
 
@@ -1349,6 +1431,9 @@ export class ScannerRepository {
       source.url,
       'https://weworkremotely.com/categories/remote-management-and-finance-jobs.rss',
       'https://weworkremotely.com/categories/remote-programming-jobs.rss',
+      'https://weworkremotely.com/categories/remote-devops-sysadmin-jobs.rss',
+      'https://weworkremotely.com/categories/remote-back-end-programming-jobs.rss',
+      'https://weworkremotely.com/categories/remote-full-stack-programming-jobs.rss',
     ];
     const seenLinks = new Set<string>();
     const rows: RawJobInput[] = [];
@@ -1415,47 +1500,74 @@ export class ScannerRepository {
   }
 
   private async fetchArbeitnow(source: RemoteBoardSourceDef): Promise<{ rows: RawJobInput[]; state: string; error?: string }> {
-    const resp = await safeFetch(source.url, { timeoutMs: 12_000 });
-    if (!resp.ok) return { rows: [], state: resp.status === 429 ? 'throttled' : `http_${resp.status}`, error: `HTTP ${resp.status}` };
-    const data = (await resp.json()) as { data?: Array<Record<string, unknown>> };
+    const seen = new Set<string>();
     const rows: RawJobInput[] = [];
-    const nowIso = new Date().toISOString();
-    for (const job of data.data || []) {
-      if (job.remote !== true) continue;
-      const title = String(job.title || '');
-      const desc = cleanHtmlText(String(job.description || ''));
-      if (!isRelevantRemoteBoardJob(title, desc)) continue;
-      const company = String(job.company_name || 'Unknown');
-      const loc = String(job.location || 'Europe / Global');
-      const url = typeof job.url === 'string' ? job.url : '';
-      if (!isDirectJobUrl(url)) continue;
-      const hybridOrOnsite = hasHybridOrOnsiteSignal(title, loc, desc);
-      const postedIso = parseIsoSafe(job.created_at, nowIso);
-      const id = stableId(normCompany(company), normTitle(title), 'remote');
-      rows.push({
-        id,
-        title,
-        company,
-        location: hybridOrOnsite ? loc : /\bremote\b/i.test(loc) ? loc : `Remote · ${loc || 'Global'}`,
-        is_remote_flag: !hybridOrOnsite,
-        description: desc.slice(0, 4000),
-        excerpt: desc.slice(0, 680),
-        desc_chars: desc.length,
-        posted_at: postedIso,
-        precision: 'hour',
-        posted_source: 'arbeitnow',
-        posted_text: 'Arbeitnow API',
-        first_seen: nowIso,
-        last_seen: nowIso,
-        in_latest_scan: true,
-        platforms: ['arbeitnow'],
-        ats_only: false,
-        new_to_source: true,
-        sources: [{ platform: 'arbeitnow', job_id: String(job.slug || id), url, via: ['board:arbeitnow'], posted_at: postedIso }],
-        apply_url: url,
-      });
+    const nowMs = Date.now();
+    const nowIso = new Date(nowMs).toISOString();
+    let ok = 0;
+    let lastError: string | undefined;
+
+    for (let page = 1; page <= 4; page += 1) {
+      try {
+        const resp = await safeFetch(`${source.url}?page=${page}`, { timeoutMs: 12_000 });
+        if (!resp.ok) {
+          lastError = `HTTP ${resp.status}`;
+          if (resp.status === 429 && ok === 0) return { rows: [], state: 'throttled', error: lastError };
+          break;
+        }
+        ok += 1;
+        const data = (await resp.json()) as { data?: Array<Record<string, unknown>> };
+        const items = data.data || [];
+        if (items.length === 0) break;
+        let oldestHours: number | null = null;
+        for (const job of items) {
+          const slug = String(job.slug || '');
+          if (slug && seen.has(slug)) continue;
+          if (slug) seen.add(slug);
+          const postedIso = parseIsoSafe(job.created_at, nowIso);
+          const age = ageHours(postedIso, nowMs);
+          if (age !== null && (oldestHours === null || age > oldestHours)) oldestHours = age;
+          if (age !== null && age > 168) continue;
+          if (job.remote !== true) continue;
+          const title = String(job.title || '');
+          const desc = cleanHtmlText(String(job.description || ''));
+          if (!isRelevantRemoteBoardJob(title, desc)) continue;
+          const company = String(job.company_name || 'Unknown');
+          const loc = String(job.location || 'Europe / Global');
+          const url = typeof job.url === 'string' ? job.url : '';
+          if (!isDirectJobUrl(url)) continue;
+          const hybridOrOnsite = hasHybridOrOnsiteSignal(title, loc, desc);
+          const id = stableId(normCompany(company), normTitle(title), 'remote');
+          rows.push({
+            id,
+            title,
+            company,
+            location: hybridOrOnsite ? loc : /\bremote\b/i.test(loc) ? loc : `Remote · ${loc || 'Global'}`,
+            is_remote_flag: !hybridOrOnsite,
+            description: desc.slice(0, 4000),
+            excerpt: desc.slice(0, 680),
+            desc_chars: desc.length,
+            posted_at: postedIso,
+            precision: 'hour',
+            posted_source: 'arbeitnow',
+            posted_text: 'Arbeitnow API',
+            first_seen: nowIso,
+            last_seen: nowIso,
+            in_latest_scan: true,
+            platforms: ['arbeitnow'],
+            ats_only: false,
+            new_to_source: true,
+            sources: [{ platform: 'arbeitnow', job_id: slug || id, url, via: ['board:arbeitnow'], posted_at: postedIso }],
+            apply_url: url,
+          });
+        }
+        if (oldestHours !== null && oldestHours > 168) break;
+      } catch (err) {
+        lastError = err instanceof Error ? err.message.slice(0, 120) : 'Network error';
+        break;
+      }
     }
-    return { rows, state: 'ok' };
+    return ok > 0 ? { rows, state: 'ok' } : { rows: [], state: 'error', error: lastError };
   }
 
   private async fetchRealWorkFromAnywhere(source: RemoteBoardSourceDef): Promise<{ rows: RawJobInput[]; state: string; error?: string }> {
@@ -1606,6 +1718,292 @@ export class ScannerRepository {
     return { rows, state: 'ok' };
   }
 
+  private async fetchGetOnBoard(source: RemoteBoardSourceDef): Promise<{ rows: RawJobInput[]; state: string; error?: string }> {
+    const queries = source.queries?.length ? source.queries : ['data engineer', 'data analytics', 'power bi', 'analytics', 'risk'];
+    const seen = new Set<string>();
+    const rows: RawJobInput[] = [];
+    const nowMs = Date.now();
+    const nowIso = new Date(nowMs).toISOString();
+    let ok = 0;
+    let lastError: string | undefined;
+
+    for (const q of queries) {
+      try {
+        const resp = await safeFetch(
+          `${source.url}?query=${encodeURIComponent(q)}&per_page=50&page=1&expand=%5B%22company%22%5D`,
+          { timeoutMs: 12_000 }
+        );
+        if (!resp.ok) {
+          lastError = `HTTP ${resp.status}`;
+          continue;
+        }
+        ok += 1;
+        const json = (await resp.json()) as { data?: Array<Record<string, unknown>> };
+        for (const job of json.data || []) {
+          const jid = String(job.id || '');
+          if (jid && seen.has(jid)) continue;
+          if (jid) seen.add(jid);
+          const attrs = (job.attributes as Record<string, unknown> | undefined) || {};
+          if (attrs.remote !== true || attrs.remote_modality === 'remote_local') continue;
+          if (String(attrs.lang || '').toLowerCase() === 'es') continue;
+          const postedIso = parseIsoSafe(attrs.published_at, nowIso);
+          const age = ageHours(postedIso, nowMs);
+          if (age !== null && age > 168) continue;
+          const title = String(attrs.title || '');
+          if (!title) continue;
+          const desc = cleanHtmlText(
+            [attrs.description, attrs.projects, attrs.functions, attrs.benefits, attrs.desirable]
+              .map((p) => String(p || ''))
+              .join(' ')
+          );
+          if (!isRelevantRemoteBoardJob(title, desc)) continue;
+          const links = (job.links as { public_url?: string } | undefined) || {};
+          const url = typeof links.public_url === 'string' ? links.public_url : '';
+          if (!isDirectJobUrl(url)) continue;
+          const compData = (attrs.company as { data?: { attributes?: { name?: string } } } | undefined)?.data;
+          const company = String(compData?.attributes?.name || 'Remote Employer');
+          const countries = Array.isArray(attrs.countries) ? attrs.countries.map(String).filter(Boolean) : [];
+          const remoteZone = String(attrs.remote_zone || '').trim();
+          const nonRemoteCountries = countries.filter((c) => c.toLowerCase() !== 'remote');
+          const locParts = [...nonRemoteCountries, ...(remoteZone ? [remoteZone] : [])];
+          const loc = locParts.length > 0 ? `Remote · ${locParts.join(', ')}` : 'Remote · Worldwide';
+          const hybridOrOnsite = hasHybridOrOnsiteSignal(title, loc, desc);
+          const id = stableId(normCompany(company), normTitle(title), 'remote');
+          rows.push({
+            id,
+            title,
+            company,
+            location: hybridOrOnsite ? locParts.join(', ') || 'Unspecified' : loc,
+            is_remote_flag: !hybridOrOnsite,
+            description: desc.slice(0, 4000),
+            excerpt: desc.slice(0, 680),
+            desc_chars: desc.length,
+            posted_at: postedIso,
+            precision: 'hour',
+            posted_source: 'getonboard',
+            posted_text: 'GetOnBoard API',
+            first_seen: nowIso,
+            last_seen: nowIso,
+            in_latest_scan: true,
+            platforms: ['getonboard'],
+            ats_only: false,
+            new_to_source: true,
+            sources: [{ platform: 'getonboard', job_id: jid || id, url, via: ['board:getonboard', q], posted_at: postedIso }],
+            apply_url: url,
+          });
+        }
+      } catch (err) {
+        lastError = err instanceof Error ? err.message.slice(0, 120) : 'Network error';
+      }
+    }
+    return ok > 0 ? { rows, state: 'ok' } : { rows: [], state: 'error', error: lastError };
+  }
+
+  private async fetchPythonOrg(source: RemoteBoardSourceDef): Promise<{ rows: RawJobInput[]; state: string; error?: string }> {
+    const resp = await safeFetch(source.url, { timeoutMs: 14_000 });
+    if (!resp.ok) return { rows: [], state: resp.status === 429 ? 'throttled' : `http_${resp.status}`, error: `HTTP ${resp.status}` };
+    const xml = await resp.text();
+    const $ = cheerio.load(xml, { xmlMode: true });
+    const rows: RawJobInput[] = [];
+    const nowMs = Date.now();
+    const nowIso = new Date(nowMs).toISOString();
+
+    $('item').each((_, el) => {
+      const rawTitle = $(el).find('title').first().text().trim();
+      const commaIdx = rawTitle.lastIndexOf(',');
+      const title = commaIdx > 0 ? rawTitle.slice(0, commaIdx).trim() : rawTitle;
+      const company = commaIdx > 0 ? rawTitle.slice(commaIdx + 1).trim() || 'Remote Employer' : 'Remote Employer';
+      if (!title) return;
+      const rawDesc = $(el).find('description').first().text();
+      const firstLine = (rawDesc.split(/[\r\n<]/)[0] || '').trim();
+      const rawLoc = firstLine.length <= 120 ? firstLine : '';
+      const desc = cleanHtmlText(rawDesc);
+      if (!isRelevantRemoteBoardJob(title, desc)) return;
+      const isRemote =
+        hasPositiveRemoteSignal(title, rawLoc, desc) &&
+        !hasHybridOrOnsiteSignal(title, rawLoc, desc);
+      if (!isRemote) return;
+      const link = $(el).find('link').first().text().trim();
+      if (!isDirectJobUrl(link)) return;
+      const pubDate = $(el).find('pubDate').first().text().trim() || $(el).find('dc\\:date, date').first().text().trim();
+      const postedIso = parseIsoSafe(pubDate, nowIso);
+      const age = ageHours(postedIso, nowMs);
+      if (age !== null && age > 168) return;
+      const id = stableId(normCompany(company), normTitle(title), 'remote');
+      rows.push({
+        id,
+        title,
+        company,
+        location: rawLoc || 'Unspecified',
+        is_remote_flag: false,
+        description: desc.slice(0, 4000),
+        excerpt: desc.slice(0, 680),
+        desc_chars: desc.length,
+        posted_at: postedIso,
+        precision: 'hour',
+        posted_source: 'pythonorg',
+        posted_text: 'Python.org RSS',
+        first_seen: nowIso,
+        last_seen: nowIso,
+        in_latest_scan: true,
+        platforms: ['pythonorg'],
+        ats_only: false,
+        new_to_source: true,
+        sources: [{ platform: 'pythonorg', job_id: id, url: link, via: ['board:pythonorg'], posted_at: postedIso }],
+        apply_url: link,
+      });
+    });
+
+    return { rows, state: 'ok' };
+  }
+
+  private async fetchLandingJobs(source: RemoteBoardSourceDef): Promise<{ rows: RawJobInput[]; state: string; error?: string }> {
+    const resp = await safeFetch(source.url, { timeoutMs: 14_000 });
+    if (!resp.ok) return { rows: [], state: resp.status === 429 ? 'throttled' : `http_${resp.status}`, error: `HTTP ${resp.status}` };
+    const items = (await resp.json()) as Array<Record<string, unknown>>;
+    const rows: RawJobInput[] = [];
+    const nowMs = Date.now();
+    const nowIso = new Date(nowMs).toISOString();
+    const ccMap: Record<string, string> = {
+      IN: 'India',
+      US: 'United States',
+      GB: 'United Kingdom',
+      UK: 'United Kingdom',
+      BR: 'Brazil',
+      PT: 'Portugal',
+      DE: 'Germany',
+      ES: 'Spain',
+      FR: 'France',
+      NL: 'Netherlands',
+      PL: 'Poland',
+      CA: 'Canada',
+      AU: 'Australia',
+      IE: 'Ireland',
+      IT: 'Italy',
+      SE: 'Sweden',
+      CH: 'Switzerland',
+      AT: 'Austria',
+      BE: 'Belgium',
+    };
+
+    for (const job of Array.isArray(items) ? items : []) {
+      if (job.remote !== true) continue;
+      const postedIso = parseIsoSafe(job.published_at || job.updated_at, nowIso);
+      const age = ageHours(postedIso, nowMs);
+      if (age !== null && age > 168) continue;
+      const title = String(job.title || '');
+      if (!title) continue;
+      const tags = Array.isArray(job.tags) ? job.tags.map(String).join(' ') : '';
+      const desc = cleanHtmlText(
+        `${String(job.role_description || '')} ${String(job.main_requirements || '')} ${String(job.nice_to_have || '')} ${tags}`
+      );
+      if (!isRelevantRemoteBoardJob(title, desc)) continue;
+      const url = typeof job.url === 'string' ? job.url : '';
+      if (!isDirectJobUrl(url)) continue;
+      const slugMatch = url.match(/\/at\/([^/]+)\//i);
+      const company = slugMatch
+        ? slugMatch[1].replace(/-/g, ' ').replace(/\b\w/g, (ch) => ch.toUpperCase())
+        : 'Remote Employer';
+      const rawLocs = Array.isArray(job.locations)
+        ? (job.locations as Array<{ country_code?: string }>)
+            .map((l) => String(l?.country_code || '').toUpperCase())
+            .filter(Boolean)
+        : [];
+      let loc = 'Remote · Worldwide';
+      if (rawLocs.includes('IN')) {
+        loc = 'Remote · India';
+      } else if (rawLocs.length > 0) {
+        loc = `Remote · ${rawLocs.map((c) => ccMap[c] || c).join(', ')}`;
+      }
+      const hybridOrOnsite = hasHybridOrOnsiteSignal(title, loc, desc);
+      const id = stableId(normCompany(company), normTitle(title), 'remote');
+      rows.push({
+        id,
+        title,
+        company,
+        location: hybridOrOnsite ? loc.replace(/^Remote · /, '') : loc,
+        is_remote_flag: !hybridOrOnsite,
+        description: desc.slice(0, 4000),
+        excerpt: desc.slice(0, 680),
+        desc_chars: desc.length,
+        posted_at: postedIso,
+        precision: 'hour',
+        posted_source: 'landingjobs',
+        posted_text: 'Landing.jobs API',
+        first_seen: nowIso,
+        last_seen: nowIso,
+        in_latest_scan: true,
+        platforms: ['landingjobs'],
+        ats_only: false,
+        new_to_source: true,
+        sources: [{ platform: 'landingjobs', job_id: String(job.id || id), url, via: ['board:landingjobs'], posted_at: postedIso }],
+        apply_url: url,
+      });
+    }
+    return { rows, state: 'ok' };
+  }
+
+  private async fetchHasJob(source: RemoteBoardSourceDef): Promise<{ rows: RawJobInput[]; state: string; error?: string }> {
+    const resp = await safeFetch(source.url, { timeoutMs: 14_000 });
+    if (!resp.ok) return { rows: [], state: resp.status === 429 ? 'throttled' : `http_${resp.status}`, error: `HTTP ${resp.status}` };
+    const xml = await resp.text();
+    const $ = cheerio.load(xml, { xmlMode: true });
+    const rows: RawJobInput[] = [];
+    const nowMs = Date.now();
+    const nowIso = new Date(nowMs).toISOString();
+
+    $('entry').each((_, el) => {
+      const title = $(el).find('title').first().text().trim();
+      if (!title) return;
+      const link = $(el).find('link').first().attr('href') || $(el).find('id').first().text().trim();
+      if (!isDirectJobUrl(link)) return;
+      const rawLoc = $(el).find('location').first().text().trim();
+      const pub = $(el).find('published').first().text().trim() || $(el).find('updated').first().text().trim();
+      const postedIso = parseIsoSafe(pub, nowIso);
+      const age = ageHours(postedIso, nowMs);
+      if (age !== null && age > 168) return;
+      const contentHtml = $(el).find('content').first().text();
+      const $content = cheerio.load(contentHtml || '');
+      const company = $content('strong a, strong').first().text().trim() || 'India Tech Employer';
+      const desc = $content.text().replace(/\s+/g, ' ').trim();
+      if (!isRelevantRemoteBoardJob(title, desc)) return;
+      const isRemote =
+        hasPositiveRemoteSignal(title, rawLoc, desc) &&
+        !hasHybridOrOnsiteSignal(title, rawLoc, desc);
+      if (!isRemote) return;
+      const finalLoc = /\bindia\b/i.test(rawLoc)
+        ? rawLoc
+        : rawLoc
+          ? `Remote · ${rawLoc}, India`
+          : 'Remote · India';
+      const id = stableId(normCompany(company), normTitle(title), 'remote');
+      rows.push({
+        id,
+        title,
+        company,
+        location: finalLoc,
+        is_remote_flag: false,
+        description: desc.slice(0, 4000),
+        excerpt: desc.slice(0, 680),
+        desc_chars: desc.length,
+        posted_at: postedIso,
+        precision: 'hour',
+        posted_source: 'hasjob',
+        posted_text: 'HasJob Atom',
+        first_seen: nowIso,
+        last_seen: nowIso,
+        in_latest_scan: true,
+        platforms: ['hasjob'],
+        ats_only: false,
+        new_to_source: true,
+        sources: [{ platform: 'hasjob', job_id: id, url: link, via: ['board:hasjob'], posted_at: postedIso }],
+        apply_url: link,
+      });
+    });
+
+    return { rows, state: 'ok' };
+  }
+
   private async fetchRemoteBoard(source: RemoteBoardSourceDef): Promise<{ rows: RawJobInput[]; state: string; error?: string }> {
     switch (source.kind) {
       case 'remotive':
@@ -1628,6 +2026,14 @@ export class ScannerRepository {
         return this.fetchJobspresso(source);
       case 'nodesk':
         return this.fetchNoDesk(source);
+      case 'getonboard':
+        return this.fetchGetOnBoard(source);
+      case 'pythonorg':
+        return this.fetchPythonOrg(source);
+      case 'landingjobs':
+        return this.fetchLandingJobs(source);
+      case 'hasjob':
+        return this.fetchHasJob(source);
     }
   }
 
@@ -2012,13 +2418,13 @@ export class ScannerRepository {
         queries: queryRecords.length,
         completed: allLiOk,
         attempted: queryRecords.length,
-        window_hours: 168,
+        window_hours: 48,
         descriptions: totalLiDetails,
         note: `${totalLiDetails.read} full LinkedIn JDs read (${totalLiThrottle} throttle events)`,
       },
       {
         id: 2,
-        name: 'Established Remote Job Boards (Remotive, Jobicy, Himalayas, WWR, RemoteOK, etc.)',
+        name: 'Established Remote Job Boards (Himalayas, Remotive, Jobicy, WWR, RemoteOK, GetOnBoard, Python.org, Landing.jobs, HasJob, etc.)',
         state: allBoardsOk === allBoardsTotal ? 'ok' : allBoardsOk > 0 ? 'partial' : 'failed',
         started: startedIso,
         portals: allBoardsTotal,
