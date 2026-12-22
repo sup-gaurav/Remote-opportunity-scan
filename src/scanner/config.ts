@@ -260,7 +260,6 @@ export const DEFAULT_SCORING_CONFIG: ScoringConfig = {
       Spark: '\\bspark\\b|pyspark|databricks|hadoop',
       Azure: '\\bazure\\b',
       Alteryx: 'alteryx',
-      Snowflake: 'snowflake',
       Looker: 'looker',
     },
   },
