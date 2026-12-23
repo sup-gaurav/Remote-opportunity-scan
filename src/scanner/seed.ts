@@ -731,7 +731,7 @@ export function buildSeedDataset(config: SiteConfig, nowMs: number = Date.now())
     {
       started: new Date(nowMs - 48 * 3_600_000).toISOString(),
       duration_seconds: 168,
-      trigger: 'schedule_12h',
+      trigger: 'schedule_6h',
       qualified_primary: Math.max(8, funnel.qualified_primary - 3),
       qualified_secondary: Math.max(14, funnel.qualified_secondary - 2),
       linkedin_ok: liOk - 1,
@@ -742,7 +742,7 @@ export function buildSeedDataset(config: SiteConfig, nowMs: number = Date.now())
     {
       started: new Date(nowMs - 36 * 3_600_000).toISOString(),
       duration_seconds: 161,
-      trigger: 'schedule_12h',
+      trigger: 'schedule_6h',
       qualified_primary: Math.max(9, funnel.qualified_primary - 2),
       qualified_secondary: Math.max(15, funnel.qualified_secondary - 1),
       linkedin_ok: liOk,
@@ -753,7 +753,7 @@ export function buildSeedDataset(config: SiteConfig, nowMs: number = Date.now())
     {
       started: new Date(nowMs - 24 * 3_600_000).toISOString(),
       duration_seconds: 159,
-      trigger: 'schedule_12h',
+      trigger: 'schedule_6h',
       qualified_primary: Math.max(10, funnel.qualified_primary - 1),
       qualified_secondary: funnel.qualified_secondary,
       linkedin_ok: liOk,
@@ -764,7 +764,7 @@ export function buildSeedDataset(config: SiteConfig, nowMs: number = Date.now())
     {
       started: new Date(nowMs - 12 * 3_600_000).toISOString(),
       duration_seconds: 154,
-      trigger: 'schedule_12h',
+      trigger: 'schedule_6h',
       qualified_primary: funnel.qualified_primary,
       qualified_secondary: funnel.qualified_secondary,
       linkedin_ok: liOk,
@@ -775,7 +775,7 @@ export function buildSeedDataset(config: SiteConfig, nowMs: number = Date.now())
     {
       started: scanStarted,
       duration_seconds: 157,
-      trigger: 'schedule_12h',
+      trigger: 'schedule_6h',
       qualified_primary: funnel.qualified_primary,
       qualified_secondary: funnel.qualified_secondary,
       linkedin_ok: liOk,
@@ -791,7 +791,7 @@ export function buildSeedDataset(config: SiteConfig, nowMs: number = Date.now())
     started: scanStarted,
     finished: scanFinished,
     duration_seconds: 157,
-    trigger: 'schedule_12h',
+    trigger: 'schedule_6h',
     secondary_window_used: false,
     auto_schedule_enabled: config.search.schedule.auto_enabled,
     next_auto_run: nextScheduledRunUtc(new Date(nowMs)).toISOString(),

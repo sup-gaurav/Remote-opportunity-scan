@@ -1716,11 +1716,11 @@ export const MANUAL_PLATFORMS: ManualPlatformDef[] = [
 ];
 
 export const SCHEDULE_CONFIG: ScheduleConfig = {
-  cron_utc: '30 */12 * * *',
-  interval_hours: 12,
-  label: 'Every 12 hours (00:30 & 12:30 UTC · 06:00 & 18:00 IST)',
-  runs_utc: ['00:30', '12:30'],
-  runs_ist: ['06:00', '18:00'],
+  cron_utc: '30 */6 * * *',
+  interval_hours: 6,
+  label: 'Every 6 hours (00:30, 06:30, 12:30 & 18:30 UTC · 06:00, 12:00, 18:00 & 00:00 IST)',
+  runs_utc: ['00:30', '06:30', '12:30', '18:30'],
+  runs_ist: ['06:00', '12:00', '18:00', '00:00'],
   auto_enabled: true,
 };
 

@@ -362,7 +362,7 @@ export function ShortlistView({
 
         <div className="p-4">
           <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            12-Hour Auto Schedule
+            6-Hour Auto Schedule
           </div>
           <div className="mt-1 flex items-baseline gap-2">
             <span className="font-mono tabular text-lg font-bold text-slate-950 dark:text-white">
@@ -373,7 +373,7 @@ export function ShortlistView({
             </span>
           </div>
           <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
-            Runs every 12h (06:00 &amp; 18:00 IST) · LinkedIn f_WT=2
+            Runs every 6h (00:00, 06:00, 12:00 &amp; 18:00 IST) · LinkedIn f_WT=2
           </div>
         </div>
       </section>

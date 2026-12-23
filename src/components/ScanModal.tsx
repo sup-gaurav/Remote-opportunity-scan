@@ -149,10 +149,10 @@ export function ScanModal({
           <div className="space-y-3">
             <div className="p-3.5 rounded-md border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-xs space-y-1.5">
               <div className="font-bold text-slate-900 dark:text-white">
-                Hosted on GitHub Pages (Automated 12h GitHub Actions)
+                Hosted on GitHub Pages (Automated 6h GitHub Actions)
               </div>
               <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-                GitHub Actions runs the 6-phase remote scanner automatically every 12 hours and republishes this dashboard. Trigger an on-demand scan directly on GitHub:
+                GitHub Actions runs the 6-phase remote scanner automatically every 6 hours and republishes this dashboard. Trigger an on-demand scan directly on GitHub:
               </p>
             </div>
             <a
@@ -231,18 +231,18 @@ export function ScanModal({
           </div>
         )}
 
-        {/* 12-Hour Schedule Control */}
+        {/* 6-Hour Schedule Control */}
         <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
           <div className="flex items-start gap-2.5">
             <Clock className="w-4 h-4 text-emerald-700 dark:text-emerald-400 mt-0.5 shrink-0" />
             <div>
               <div className="text-xs font-semibold text-slate-900 dark:text-white">
-                Automatic 12-Hour Schedule
+                Automatic 6-Hour Schedule
               </div>
               <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono tabular">
                 {status.auto_schedule_enabled
                   ? `Next run ${formatCountdown(status.next_auto_run)} · ${formatUtcAndIst(status.next_auto_run)}`
-                  : 'Automatic 12h runs paused'}
+                  : 'Automatic 6h runs paused'}
               </div>
             </div>
           </div>
@@ -256,7 +256,7 @@ export function ScanModal({
                   : 'border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300'
               }`}
             >
-              {status.auto_schedule_enabled ? '12h Auto: ON' : '12h Auto: OFF'}
+              {status.auto_schedule_enabled ? '6h Auto: ON' : '6h Auto: OFF'}
             </button>
           )}
         </div>

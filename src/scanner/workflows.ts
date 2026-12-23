@@ -6,9 +6,9 @@ export function generateGitHubWorkflows(config: SiteConfig): {
 } {
   const cron = config.search.schedule.cron_utc;
 
-  const scanYml = `name: Remote Credit Risk Analytics Scan (12h · 6 Batches)
+  const scanYml = `name: Remote Credit Risk Analytics Scan (6h · 6 Batches)
 
-# Runs automatically every 12 hours at 00:30 & 12:30 UTC (06:00 & 18:00 IST),
+# Runs automatically every 6 hours at 00:30, 06:30, 12:30 & 18:30 UTC (06:00, 12:00, 18:00 & 00:00 IST),
 # on push to scanner code/workflow paths, on demand via Actions -> Run workflow,
 # or via a [SCAN] issue opened by the repo owner.
 # Splits ${config.employers.length} target employers, live ATS feeds, remote job boards, and
@@ -76,7 +76,7 @@ jobs:
         env:
           REMOTE_ONLY: "true"
           LINKEDIN_REMOTE_FILTER: "f_WT=2"
-          SCAN_TRIGGER: \${{ github.event_name == 'schedule' && 'schedule_12h' || github.event_name == 'issues' && 'issue_request' || github.event_name == 'push' && 'code_push' || 'manual' }}
+          SCAN_TRIGGER: \${{ github.event_name == 'schedule' && 'schedule_6h' || github.event_name == 'issues' && 'issue_request' || github.event_name == 'push' && 'code_push' || 'manual' }}
         run: npx tsx src/server/cliScan.ts --mode=\${{ inputs.mode || 'full' }} --batch=\${{ matrix.batch }} --total-batches=6 --output=batch-results/batch-\${{ matrix.batch }}.json
       - name: Upload batch \${{ matrix.batch }} results
         uses: actions/upload-artifact@v7
@@ -115,7 +115,7 @@ jobs:
         env:
           REMOTE_ONLY: "true"
           LINKEDIN_REMOTE_FILTER: "f_WT=2"
-          SCAN_TRIGGER: \${{ github.event_name == 'schedule' && 'schedule_12h' || github.event_name == 'issues' && 'issue_request' || github.event_name == 'push' && 'code_push' || 'manual' }}
+          SCAN_TRIGGER: \${{ github.event_name == 'schedule' && 'schedule_6h' || github.event_name == 'issues' && 'issue_request' || github.event_name == 'push' && 'code_push' || 'manual' }}
         run: npx tsx src/server/cliScan.ts --merge-dir=batch-results --mode=\${{ inputs.mode || 'full' }}
       - name: Commit updated scan data
         run: |

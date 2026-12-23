@@ -1,6 +1,6 @@
 # Remote Credit Risk Analytics Radar
 
-An automated, **remote-only** job scanner and analytics dashboard for **Credit Risk Analytics** roles across **five specialized verticals**, prioritizing job descriptions with **SAS > SQL > Python > Excel**, scanning **450+ global MNC employers**, **165+ verified live ATS feeds (6 vendors)**, **7 established non-LinkedIn remote job publishing APIs**, and **LinkedIn Remote (`f_WT=2`)** across **3 concurrent GitHub Actions batches every 12 hours**.
+An automated, **remote-only** job scanner and analytics dashboard for **Credit Risk Analytics** roles across **five specialized verticals**, prioritizing job descriptions with **SAS > SQL > Python > Excel**, scanning **450+ global MNC employers**, **165+ verified live ATS feeds (6 vendors)**, **7 established non-LinkedIn remote job publishing APIs**, and **LinkedIn Remote (`f_WT=2`)** across **6 concurrent GitHub Actions batches every 6 hours**.
 
 ---
 
@@ -15,19 +15,19 @@ After syncing this repository to GitHub, follow these 3 quick steps once:
 4. Your live dashboard will publish automatically at:
    `https://<your-github-username>.github.io/<your-repo-name>/`
 
-### 2. Enable Workflow Write Permissions (so the 12-hour scanner can save results)
+### 2. Enable Workflow Write Permissions (so the 6-hour scanner can save results)
 1. Go to **Settings → Actions → General**.
 2. Scroll down to **Workflow permissions**.
 3. Select **Read and write permissions** and click **Save**.
 
 ### 3. Run Your First 3-Batch Scan Now
 1. Click the **Actions** tab at the top of your GitHub repository.
-2. In the left sidebar, click **Remote Credit Risk Analytics Scan (12h · 3 Batches)**.
+2. In the left sidebar, click **Remote Credit Risk Analytics Scan (6h · 6 Batches)**.
 3. Click **Run workflow** (right side) → keep mode as `full` → click the green **Run workflow** button.
 4. GitHub Actions runs **Batch 1**, **Batch 2**, and **Batch 3** concurrently, then runs **Merge 3 Batches & Publish Dashboard** → **Deploy**.
 5. Open your GitHub Pages Dashboard URL shown directly under the `deploy` job!
 
-> **Automatic 12-Hour Schedule:** Once enabled, GitHub Actions automatically runs a fresh 3-batch concurrent remote scan every 12 hours at **00:30 & 12:30 UTC (06:00 & 18:00 IST)** and republishes the updated dashboard without needing your computer open.
+> **Automatic 6-Hour Schedule:** Once enabled, GitHub Actions automatically runs a fresh 6-batch concurrent remote scan every 6 hours at **00:30, 06:30, 12:30 & 18:30 UTC (06:00, 12:00, 18:00 & 00:00 IST)** and republishes the updated dashboard without needing your computer open.
 
 ---
 

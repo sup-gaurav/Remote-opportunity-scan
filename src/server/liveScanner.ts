@@ -2045,7 +2045,7 @@ export class ScannerRepository {
     batch: number,
     totalBatches = 6,
     mode: 'quick' | 'ats' | 'full' = 'full',
-    trigger = 'schedule_12h'
+    trigger = 'schedule_6h'
   ): Promise<BatchScanOutput> {
     const startedMs = Date.now();
     const startedIso = new Date(startedMs).toISOString();
@@ -2333,7 +2333,7 @@ export class ScannerRepository {
   mergeBatchResults(
     batchOutputs: BatchScanOutput[],
     mode: 'quick' | 'ats' | 'full' = 'full',
-    trigger = 'schedule_12h'
+    trigger = 'schedule_6h'
   ) {
     const config = this.getConfig();
     const scorer = new RemoteCreditRiskScorer(config.scoring, config.employers, config.verticals);

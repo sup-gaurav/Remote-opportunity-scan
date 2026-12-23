@@ -54,7 +54,7 @@ const NAV_ITEMS: { id: NavTab; label: string }[] = [
   { id: 'employers', label: 'Employers' },
   { id: 'launcher', label: 'Launcher' },
   { id: 'coverage', label: 'Coverage' },
-  { id: 'logic', label: 'Logic & 12h' },
+  { id: 'logic', label: 'Logic & 6h' },
 ];
 
 export function TopBar({
