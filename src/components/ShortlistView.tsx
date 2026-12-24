@@ -46,7 +46,7 @@ interface ShortlistViewProps {
   onSelectJob: (job: ScoredJobRecord) => void;
 }
 
-type WindowFilter = '30' | '72' | '168' | 'all';
+type WindowFilter = '24' | '30' | '72' | '168' | 'all';
 type ToolFilter = 'all' | 'SAS' | 'SQL' | 'Python' | 'Excel' | 'Power BI' | 'AWS' | 'SAS+SQL';
 type SortKey = 'score' | 'age' | 'tools' | 'company';
 
@@ -72,6 +72,8 @@ export function ShortlistView({
   const [remoteScope, setRemoteScope] = useState<'all' | 'remote_india' | 'remote_global'>(initialFilters.remoteScope);
   const [searchQuery, setSearchQuery] = useState('');
   const [hideHandled, setHideHandled] = useState(initialFilters.hideHandled);
+  const [hideReposts, setHideReposts] = useState(initialFilters.hideReposts);
+  const [onlyNew, setOnlyNew] = useState(initialFilters.onlyNew);
   const [showExcluded, setShowExcluded] = useState(initialFilters.showExcluded);
   const [sortBy, setSortBy] = useState<SortKey>(initialFilters.sortBy);
   const [visibleLimit, setVisibleLimit] = useState(20);
@@ -88,6 +90,8 @@ export function ShortlistView({
       tierFilter,
       remoteScope,
       hideHandled,
+      hideReposts,
+      onlyNew,
       showExcluded,
       sortBy,
       showTop10,
@@ -99,6 +103,8 @@ export function ShortlistView({
     tierFilter,
     remoteScope,
     hideHandled,
+    hideReposts,
+    onlyNew,
     showExcluded,
     sortBy,
     showTop10,
@@ -130,14 +136,24 @@ export function ShortlistView({
     [evaluated]
   );
 
+  // Active qualified excludes skipped & applied roles so KPIs, vertical counts & Top-10 stay accurate
+  const activeQualified = useMemo(
+    () =>
+      qualifiedAll.filter((item) => {
+        const st = tracking[item.job.id] || 'new';
+        return st !== 'skipped' && st !== 'applied';
+      }),
+    [qualifiedAll, tracking]
+  );
+
   const verticalSummary = useMemo(() => {
     return config.verticals.map((v) => {
-      const inVert = qualifiedAll.filter((e) => e.job.primary_vertical === v.id);
+      const inVert = activeQualified.filter((e) => e.job.primary_vertical === v.id);
       const withSas = inVert.filter((e) => e.job.matched.priority_tools.includes('SAS')).length;
       const withSql = inVert.filter((e) => e.job.matched.priority_tools.includes('SQL')).length;
       return { vertical: v, count: inVert.length, withSas, withSql };
     });
-  }, [config.verticals, qualifiedAll]);
+  }, [config.verticals, activeQualified]);
 
   const toolSummary = useMemo(() => {
     const counts: Record<PriorityToolKey, number> = {
@@ -148,19 +164,30 @@ export function ShortlistView({
       'Power BI': 0,
       AWS: 0,
     };
-    for (const item of qualifiedAll) {
+    for (const item of activeQualified) {
       for (const t of item.job.matched.priority_tools) {
         counts[t] += 1;
       }
     }
     return counts;
-  }, [qualifiedAll]);
+  }, [activeQualified]);
+
+  const hiddenDoneCount = useMemo(() => {
+    if (!hideHandled) return 0;
+    const base = showExcluded ? evaluated : qualifiedAll;
+    return base.filter((item) => {
+      const st = tracking[item.job.id] || 'new';
+      return st === 'applied' || st === 'skipped';
+    }).length;
+  }, [hideHandled, showExcluded, evaluated, qualifiedAll, tracking]);
 
   const filtered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return evaluated
       .filter((item) => {
         if (!showExcluded && (item.liveExcluded || item.job.closed)) return false;
+        if (hideReposts && item.job.reposted) return false;
+        if (onlyNew && (item.ageHours === null || item.ageHours > 24 || item.job.reposted)) return false;
         if (windowFilter !== 'all') {
           const maxH = Number(windowFilter);
           if (item.ageHours === null || item.ageHours > maxH) return false;
@@ -188,7 +215,7 @@ export function ShortlistView({
           if (st === 'applied' || st === 'skipped') return false;
         }
         if (q) {
-          const hay = `${item.job.title} ${item.job.company} ${item.job.location} ${item.job.excerpt || ''} ${item.job.matched.priority_tools.join(' ')} ${item.job.matched.core.join(' ')}`.toLowerCase();
+          const hay = `${item.job.title} ${item.job.company} ${item.job.location} ${(item.job.cities || []).join(' ')} ${item.job.excerpt || ''} ${item.job.matched.priority_tools.join(' ')} ${item.job.matched.core.join(' ')}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -198,7 +225,7 @@ export function ShortlistView({
           return a.liveExcluded ? 1 : -1;
         }
         if (sortBy === 'age') {
-          return (a.ageHours ?? 9999) - (b.ageHours ?? 9999);
+          return (a.ageHours ?? 9999) - (b.ageHours ?? 9999) || b.liveTotal - a.liveTotal;
         }
         if (sortBy === 'tools') {
           return (b.job.score?.tools ?? 0) - (a.job.score?.tools ?? 0) || b.liveTotal - a.liveTotal;
@@ -211,6 +238,8 @@ export function ShortlistView({
   }, [
     evaluated,
     showExcluded,
+    hideReposts,
+    onlyNew,
     windowFilter,
     verticalFilter,
     tierFilter,
@@ -223,24 +252,40 @@ export function ShortlistView({
   ]);
 
   const top10Result = useMemo(() => {
-    const base = [...qualifiedAll]
-      .filter((item) => {
-        const st = tracking[item.job.id] || 'new';
-        return st !== 'skipped';
-      })
+    const base = [...activeQualified]
+      .filter((item) => (hideReposts ? !item.job.reposted : true))
+      .filter((item) => (onlyNew ? item.ageHours !== null && item.ageHours <= 24 && !item.job.reposted : true))
+      .filter((item) => (remoteScope === 'all' ? true : item.job.remote_type === remoteScope))
       .filter((item) => (verticalFilter === 'all' ? true : item.job.verticals.includes(verticalFilter)))
-      .sort((a, b) => b.liveTotal - a.liveTotal || (a.ageHours ?? 999) - (b.ageHours ?? 999));
+      .sort((a, b) => {
+        const repostDiff = Number(Boolean(a.job.reposted)) - Number(Boolean(b.job.reposted));
+        if (repostDiff !== 0) return repostDiff;
+        return b.liveTotal - a.liveTotal || (a.ageHours ?? 999) - (b.ageHours ?? 999);
+      });
 
-    const maxH = windowFilter === 'all' ? 168 : Number(windowFilter);
-    const candidates = Array.from(new Set([maxH, 72, 168].filter((h) => h >= maxH)));
+    const dedupByRoleKey = (list: typeof base) => {
+      const seen = new Set<string>();
+      const out: typeof base = [];
+      for (const item of list) {
+        const rk = item.job.role_key || `${item.job.company.toLowerCase()}|${item.job.title.toLowerCase()}`;
+        if (seen.has(rk)) continue;
+        seen.add(rk);
+        out.push(item);
+        if (out.length >= 10) break;
+      }
+      return out;
+    };
+
+    const maxH = onlyNew ? 24 : windowFilter === 'all' ? 168 : Number(windowFilter);
+    const candidates = onlyNew ? [24] : Array.from(new Set([maxH, 72, 168].filter((h) => h >= maxH)));
     for (const h of candidates) {
       const withinWindow = base.filter((item) => item.ageHours !== null && item.ageHours <= h);
       if (withinWindow.length > 0) {
-        return { items: withinWindow.slice(0, 10), effectiveHours: h };
+        return { items: dedupByRoleKey(withinWindow), effectiveHours: h };
       }
     }
     return { items: [] as typeof base, effectiveHours: maxH };
-  }, [qualifiedAll, tracking, verticalFilter, windowFilter]);
+  }, [activeQualified, hideReposts, onlyNew, remoteScope, verticalFilter, windowFilter]);
   const top10 = top10Result.items;
   const top10Hours = top10Result.effectiveHours;
 
@@ -280,30 +325,36 @@ export function ShortlistView({
     setSelectedIds(new Set());
   };
 
+  // Clear filters ALWAYS preserves hideHandled: true (and hideReposts / default remoteScope)
+  // so skipped/applied roles never reappear when clearing search/filters.
   const resetFilters = () => {
-    setWindowFilter('all');
+    setWindowFilter('168');
     setVerticalFilter('all');
     setToolFilter('all');
     setTierFilter('all');
     setRemoteScope('all');
     setSearchQuery('');
-    setHideHandled(false);
+    setHideHandled(true);
+    setHideReposts(true);
+    setOnlyNew(false);
     setShowExcluded(false);
   };
 
   const hasActiveFilters =
-    windowFilter !== 'all' ||
+    windowFilter !== '168' ||
     verticalFilter !== 'all' ||
     toolFilter !== 'all' ||
     tierFilter !== 'all' ||
     remoteScope !== 'all' ||
     searchQuery.trim() !== '' ||
-    hideHandled ||
+    onlyNew ||
+    !hideReposts ||
+    !hideHandled ||
     showExcluded;
 
-  const q30Count = qualifiedAll.filter((e) => e.ageHours !== null && e.ageHours <= 30).length;
-  const q72Count = qualifiedAll.filter((e) => e.ageHours !== null && e.ageHours <= 72).length;
-  const tier1Count = qualifiedAll.filter((e) => e.liveBand === 'Tier 1').length;
+  const q30Count = activeQualified.filter((e) => e.ageHours !== null && e.ageHours <= 30).length;
+  const q72Count = activeQualified.filter((e) => e.ageHours !== null && e.ageHours <= 72).length;
+  const tier1Count = activeQualified.filter((e) => e.liveBand === 'Tier 1').length;
 
   return (
     <div className="space-y-6">
@@ -318,7 +369,7 @@ export function ShortlistView({
           </div>
           <div className="mt-1 flex items-baseline gap-2">
             <span className="font-mono tabular text-2xl font-bold text-slate-950 dark:text-white">
-              {qualifiedAll.length}
+              {activeQualified.length}
             </span>
             <span className="text-xs text-emerald-700 dark:text-emerald-400 font-mono tabular font-medium">
               {q30Count} in 30h · {q72Count} in 72h
@@ -481,19 +532,46 @@ export function ShortlistView({
                         {liveTotal}
                       </span>
                       <div className="min-w-0">
-                        <button
-                          type="button"
-                          onClick={() => onSelectJob(job)}
-                          className="text-left text-sm font-semibold text-slate-900 dark:text-slate-100 hover:text-emerald-700 dark:hover:text-emerald-400 truncate block max-w-full"
-                        >
-                          {job.title}
-                        </button>
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <button
+                            type="button"
+                            onClick={() => onSelectJob(job)}
+                            className="text-left text-sm font-semibold text-slate-900 dark:text-slate-100 hover:text-emerald-700 dark:hover:text-emerald-400 truncate block max-w-full"
+                          >
+                            {job.title}
+                          </button>
+                          {ageHours !== null && ageHours <= 24 && !job.reposted && (
+                            <span className="shrink-0 px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 text-[10px] font-bold uppercase">
+                              New
+                            </span>
+                          )}
+                          {job.reposted && (
+                            <span
+                              title={
+                                job.original_posted_at
+                                  ? `Originally posted: ${formatUtcAndIst(job.original_posted_at)}`
+                                  : 'Detected repost'
+                              }
+                              className="shrink-0 px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-[10px] font-bold uppercase"
+                            >
+                              Repost
+                            </span>
+                          )}
+                        </div>
                         <div className="text-xs text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-x-2 gap-y-0.5">
                           <span className="font-medium text-slate-700 dark:text-slate-300">{job.company}</span>
                           <span>·</span>
                           <span>{verticalMap.get(job.primary_vertical)?.shortName}</span>
                           <span>·</span>
                           <span className="text-emerald-700 dark:text-emerald-400">{job.remote_label}</span>
+                          {(job.cities?.length ?? 0) > 1 && (
+                            <span
+                              title={`All cities: ${job.cities.join(', ')}`}
+                              className="px-1 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] font-mono font-semibold"
+                            >
+                              +{job.cities.length - 1}
+                            </span>
+                          )}
                           <span>·</span>
                           <span className="font-mono tabular">{formatAgeHours(ageHours)}</span>
                           {st !== 'new' && (
@@ -529,6 +607,7 @@ export function ShortlistView({
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
+                          data-testid="top10-skip-btn"
                           onClick={() => onTrackingChange(job.id, st === 'skipped' ? 'new' : 'skipped')}
                           title={st === 'skipped' ? 'Restore job' : 'Skip job and save to Skipped Log'}
                           className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400"
@@ -708,9 +787,9 @@ export function ShortlistView({
                 onChange={(e) => setSortBy(e.target.value as SortKey)}
                 className="h-8 px-2.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-700 dark:text-slate-200"
               >
+                <option value="age">Sort: Posted ↓ (Newest)</option>
                 <option value="score">Sort: Composite Score</option>
                 <option value="tools">Sort: Tool Priority Points</option>
-                <option value="age">Sort: Most Recent</option>
                 <option value="company">Sort: Employer A–Z</option>
               </select>
             </div>
@@ -731,6 +810,24 @@ export function ShortlistView({
               <label className="inline-flex items-center gap-1.5 cursor-pointer">
                 <input
                   type="checkbox"
+                  checked={hideReposts}
+                  onChange={(e) => setHideReposts(e.target.checked)}
+                  className="rounded border-slate-300 text-emerald-700 focus:ring-emerald-600"
+                />
+                <span>Hide reposts</span>
+              </label>
+              <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={onlyNew}
+                  onChange={(e) => setOnlyNew(e.target.checked)}
+                  className="rounded border-slate-300 text-emerald-700 focus:ring-emerald-600"
+                />
+                <span>New in 24h</span>
+              </label>
+              <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                <input
+                  type="checkbox"
                   checked={showExcluded}
                   onChange={(e) => setShowExcluded(e.target.checked)}
                   className="rounded border-slate-300 text-emerald-700 focus:ring-emerald-600"
@@ -740,8 +837,13 @@ export function ShortlistView({
             </div>
 
             <div className="flex items-center gap-3">
-              <span className="font-mono tabular text-slate-500 dark:text-slate-400">
+              <span data-testid="row-count-summary" className="font-mono tabular text-slate-500 dark:text-slate-400">
                 Showing {visibleRows.length} of {filtered.length} matching
+                {hideHandled && hiddenDoneCount > 0 && (
+                  <span data-testid="hidden-done-count" className="ml-1.5 text-slate-400">
+                    · {hiddenDoneCount} applied/skipped hidden
+                  </span>
+                )}
               </span>
               {hasActiveFilters && (
                 <button
@@ -750,7 +852,7 @@ export function ShortlistView({
                   className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-semibold hover:underline"
                 >
                   <X className="w-3 h-3" />
-                  Reset
+                  Clear filters
                 </button>
               )}
             </div>
@@ -935,7 +1037,7 @@ export function ShortlistView({
                       onClick={resetFilters}
                       className="mt-3 h-8 px-3.5 rounded-md bg-emerald-700 text-white text-xs font-semibold hover:bg-emerald-800"
                     >
-                      Reset all filters
+                      Clear filters
                     </button>
                   </td>
                 </tr>
@@ -979,13 +1081,33 @@ export function ShortlistView({
                         </div>
                       </td>
                       <td className="py-2.5 px-3 align-top max-w-md">
-                        <button
-                          type="button"
-                          onClick={() => onSelectJob(job)}
-                          className="text-left text-xs sm:text-[13px] font-semibold text-slate-900 dark:text-slate-100 hover:text-emerald-700 dark:hover:text-emerald-400 leading-snug"
-                        >
-                          {job.title}
-                        </button>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => onSelectJob(job)}
+                            className="text-left text-xs sm:text-[13px] font-semibold text-slate-900 dark:text-slate-100 hover:text-emerald-700 dark:hover:text-emerald-400 leading-snug"
+                          >
+                            {job.title}
+                          </button>
+                          {ageHours !== null && ageHours <= 24 && !job.reposted && (
+                            <span className="px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 text-[10px] font-bold uppercase">
+                              New
+                            </span>
+                          )}
+                          {job.reposted && (
+                            <span
+                              data-testid="repost-badge"
+                              title={
+                                job.original_posted_at
+                                  ? `Originally posted: ${formatUtcAndIst(job.original_posted_at)}`
+                                  : 'Detected repost'
+                              }
+                              className="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-[10px] font-bold uppercase"
+                            >
+                              Repost
+                            </span>
+                          )}
+                        </div>
                         <div className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-x-1.5">
                           <span className="font-medium text-slate-700 dark:text-slate-300">{job.company}</span>
                           {job.tier && (
@@ -1031,15 +1153,26 @@ export function ShortlistView({
                         </div>
                       </td>
                       <td className="py-2.5 px-3 align-top whitespace-nowrap">
-                        <span
-                          className={
-                            job.is_remote
-                              ? 'text-emerald-700 dark:text-emerald-400 font-medium'
-                              : 'text-rose-600 dark:text-rose-400 font-medium'
-                          }
-                        >
-                          {job.remote_label}
-                        </span>
+                        <div className="inline-flex items-center gap-1.5">
+                          <span
+                            className={
+                              job.is_remote
+                                ? 'text-emerald-700 dark:text-emerald-400 font-medium'
+                                : 'text-rose-600 dark:text-rose-400 font-medium'
+                            }
+                          >
+                            {job.remote_label}
+                          </span>
+                          {(job.cities?.length ?? 0) > 1 && (
+                            <span
+                              data-testid="multi-city-badge"
+                              title={`All cities: ${job.cities.join(', ')}`}
+                              className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] font-mono font-semibold"
+                            >
+                              +{job.cities.length - 1}
+                            </span>
+                          )}
+                        </div>
                       </td>
                       <td className="py-2.5 px-3 align-top text-right whitespace-nowrap font-mono tabular text-slate-600 dark:text-slate-300">
                         <div>{formatAgeHours(ageHours)}</div>
@@ -1049,19 +1182,25 @@ export function ShortlistView({
                       </td>
                       <td className="py-2.5 pl-2 pr-4 align-top text-right whitespace-nowrap">
                         <div className="inline-flex items-center gap-2">
-                          <span
-                            className={`text-[10px] uppercase font-bold ${
+                          <select
+                            aria-label={`Track status for ${job.title}`}
+                            value={st}
+                            onChange={(e) => onTrackingChange(job.id, e.target.value as TrackingStatus)}
+                            className={`h-6 px-1.5 rounded border text-[10px] font-bold uppercase bg-white dark:bg-slate-950 ${
                               st === 'applied'
-                                ? 'text-emerald-700 dark:text-emerald-400'
+                                ? 'border-emerald-300 text-emerald-700 dark:border-emerald-800 dark:text-emerald-400'
                                 : st === 'saved'
-                                  ? 'text-sky-700 dark:text-sky-400'
+                                  ? 'border-sky-300 text-sky-700 dark:border-sky-800 dark:text-sky-400'
                                   : st === 'skipped'
-                                    ? 'text-slate-400'
-                                    : 'text-slate-400'
+                                    ? 'border-rose-300 text-rose-600 dark:border-rose-800 dark:text-rose-400'
+                                    : 'border-slate-200 text-slate-500 dark:border-slate-700 dark:text-slate-400'
                             }`}
                           >
-                            {st}
-                          </span>
+                            <option value="new">New</option>
+                            <option value="saved">Saved</option>
+                            <option value="applied">Applied</option>
+                            <option value="skipped">Skipped</option>
+                          </select>
                           <button
                             type="button"
                             onClick={() => onTrackingChange(job.id, st === 'skipped' ? 'new' : 'skipped')}

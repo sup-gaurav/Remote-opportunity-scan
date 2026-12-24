@@ -4,15 +4,30 @@ import assert from 'node:assert/strict';
 import { DEFAULT_SCORING_CONFIG, EMPLOYERS, REMOTE_BOARD_SOURCES, SKILL_QUERIES, VERTICALS } from './config.ts';
 import {
   RemoteCreditRiskScorer,
+  bestPostedAndRepost,
   buildLinkedinRemoteUrl,
+  canonicalJobId,
+  computeRoleKey,
+  dedupArchiveJobs,
   evaluateLiveJob,
   isDirectJobUrl,
+  isGenericGradeTitle,
   nextScheduledRunUtc,
   normTitle,
+  normalizeSourceUrl,
   parseRelativeBounds,
   resolveDirectApplyUrl,
   stableId,
 } from './scoring.ts';
+import { buildDigestMarkdown, buildSeedDataset } from './seed.ts';
+import { buildSiteConfig } from './config.ts';
+import {
+  applyMarkChange,
+  computeSharedUrls,
+  jobMarkFingerprints,
+  syncMarksWithJobs,
+  type TrackingStatus,
+} from '../utils/format.ts';
 import type { RawJobInput } from './types.ts';
 
 function makeJob(overrides: Partial<RawJobInput> = {}): RawJobInput {
@@ -564,5 +579,221 @@ describe('Direct Job Apply URL Validation & Exclusion Gate', () => {
       resolved,
       'https://citi.wd5.myworkdayjobs.com/2/job/London--United-Kingdom/Credit-Officer_261013900'
     );
+  });
+});
+
+describe('Canonical Deduplication, Generic Titles & Repost Detection', () => {
+  const scorer = new RemoteCreditRiskScorer(DEFAULT_SCORING_CONFIG, EMPLOYERS, VERTICALS);
+
+  it('(a) collapses multi-city & duplicate-URL jobs, strips tracking params, preserves alt_ids & remaps touched', () => {
+    const t1 = '2026-12-22T08:00:00.000Z';
+    const t2 = '2026-12-22T10:00:00.000Z';
+    const t3 = '2026-12-22T12:00:00.000Z';
+
+    assert.equal(
+      normalizeSourceUrl('https://www.linkedin.com/jobs/view/4486916599/?position=3&pageNum=0&trk=public_jobs_jserp#top'),
+      'https://www.linkedin.com/jobs/view/4486916599'
+    );
+    assert.equal(
+      normalizeSourceUrl('https://boards.greenhouse.io/acme/jobs/12345?utm_source=li&refId=abc&keep=1#apply'),
+      'https://boards.greenhouse.io/acme/jobs/12345?keep=1'
+    );
+
+    const jobA = makeJob({
+      id: 'city-a',
+      title: 'Senior Credit Risk Analyst',
+      company: 'Experian',
+      location: 'Bengaluru, India',
+      first_seen: t1,
+      last_seen: t1,
+      posted_at: t1,
+      description: 'Short desc',
+      apply_url: 'https://boards.greenhouse.io/experian/jobs/999?utm_source=jobboard',
+      sources: [{ platform: 'greenhouse', job_id: '999', url: 'https://boards.greenhouse.io/experian/jobs/999?utm_source=jobboard', via: ['ats'] }],
+    });
+    const jobB = makeJob({
+      id: 'city-b',
+      title: 'Senior Credit Risk Analyst',
+      company: 'Experian',
+      location: 'Remote · Mumbai, India',
+      first_seen: t2,
+      last_seen: t2,
+      posted_at: t2,
+      description:
+        'Full detailed credit risk analytics JD covering retail scorecards, SAS Enterprise Guide, SQL Snowflake, Python pandas, and IFRS 9 ECL monitoring across India portfolios.',
+      apply_url: 'https://boards.greenhouse.io/experian/jobs/999?utm_campaign=fall&trackingId=xyz',
+      sources: [{ platform: 'greenhouse', job_id: '999', url: 'https://boards.greenhouse.io/experian/jobs/999?utm_campaign=fall', via: ['board'] }],
+    });
+    const jobC = makeJob({
+      id: 'city-c',
+      title: 'Senior Credit Risk Analyst',
+      company: 'Experian',
+      location: 'Remote · Pune, India',
+      first_seen: t3,
+      last_seen: t3,
+      posted_at: t3,
+      apply_url: 'https://www.linkedin.com/jobs/view/777777?position=1&trk=abc',
+      sources: [{ platform: 'linkedin', job_id: '777777', url: 'https://www.linkedin.com/jobs/view/777777?position=1&trk=abc', via: ['li'] }],
+    });
+
+    const touched = new Set(['city-b', 'city-c']);
+    const dedup = dedupArchiveJobs({ 'city-a': jobA, 'city-b': jobB, 'city-c': jobC }, touched);
+    assert.equal(Object.keys(dedup.jobs).length, 1);
+    assert.equal(dedup.mergedCount, 2);
+
+    const canon = dedup.jobs['city-a'];
+    assert.ok(canon, 'Earliest first_seen ID must remain canonical');
+    assert.deepEqual(canon.alt_ids?.sort(), ['city-b', 'city-c']);
+    assert.ok(touched.has('city-a') && !touched.has('city-b') && !touched.has('city-c'));
+    assert.equal(canon.location, 'Remote · Mumbai, India');
+    assert.ok(canon.cities && canon.cities.length >= 3, `Expected >= 3 merged cities, got ${canon.cities}`);
+    assert.ok((canon.description?.length ?? 0) > 100, 'Longest description must be kept');
+    assert.equal(canon.apply_url, 'https://boards.greenhouse.io/experian/jobs/999');
+  });
+
+  it('(b) collapses generic grade titles with identical >=60-char descriptions while keeping distinct ones separate', () => {
+    assert.equal(isGenericGradeTitle('Manager'), true);
+    assert.equal(isGenericGradeTitle('Senior Analyst'), true);
+    assert.equal(isGenericGradeTitle('Lead Expert'), true);
+    assert.equal(isGenericGradeTitle('Senior Data Engineer'), false);
+    assert.equal(isGenericGradeTitle('Credit Risk Manager'), false);
+
+    const descSame =
+      'Lead enterprise retail credit risk strategy, IFRS 9 expected credit loss modeling, and SAS/SQL portfolio governance across consumer lending books worldwide.';
+    const descDiff =
+      'Own commercial wholesale obligor rating models, counterparty credit exposure reporting, and Basel III regulatory capital optimization using Python and AWS.';
+
+    const g1 = makeJob({ id: 'gen-1', company: 'Barclays', title: 'Manager', description: descSame, first_seen: '2026-12-22T01:00:00Z' });
+    const g2 = makeJob({ id: 'gen-2', company: 'Barclays', title: 'Senior Analyst', description: descSame, first_seen: '2026-12-22T02:00:00Z' });
+    const g3 = makeJob({ id: 'gen-3', company: 'Barclays', title: 'Manager', description: descDiff, first_seen: '2026-12-22T03:00:00Z' });
+    const gShort1 = makeJob({ id: 'gen-s1', company: 'Barclays', title: 'Lead Expert', description: 'Short generic text.', first_seen: '2026-12-22T04:00:00Z' });
+    const gShort2 = makeJob({ id: 'gen-s2', company: 'Barclays', title: 'Lead Expert', description: 'Short generic text.', first_seen: '2026-12-22T05:00:00Z' });
+
+    assert.equal(computeRoleKey(g1).role_key, computeRoleKey(g2).role_key);
+    assert.notEqual(computeRoleKey(g1).role_key, computeRoleKey(g3).role_key);
+    assert.equal(computeRoleKey(gShort1).mergeable, false);
+
+    const dedup = dedupArchiveJobs({ 'gen-1': g1, 'gen-2': g2, 'gen-3': g3, 'gen-s1': gShort1, 'gen-s2': gShort2 });
+    assert.equal(Object.keys(dedup.jobs).length, 4, 'Identical >=60-char generic roles merge; distinct and <60-char stay separate');
+    assert.deepEqual(dedup.jobs['gen-1'].alt_ids, ['gen-2']);
+
+    const cidA = canonicalJobId('Experian', 'Senior Credit Risk Analyst', descSame, 'src-1');
+    const cidB = canonicalJobId('Experian', 'Senior Credit Risk Analyst', descSame, 'src-2');
+    assert.equal(cidA, cidB, 'Non-generic canonical ID must ignore location/source fallback');
+  });
+
+  it('(c) flags LinkedIn reposts >24h apart and returns the earliest LinkedIn posting date', () => {
+    const oldLi = '2026-12-18T10:00:00.000Z';
+    const newLi = '2026-12-22T10:00:00.000Z';
+    const job = makeJob({
+      posted_at: newLi,
+      sources: [
+        { platform: 'linkedin', job_id: '111', url: 'https://www.linkedin.com/jobs/view/111', posted_at: oldLi, via: ['V1-01'] },
+        { platform: 'linkedin', job_id: '222', url: 'https://www.linkedin.com/jobs/view/222', posted_at: newLi, via: ['V1-01'] },
+      ],
+    });
+    const meta = bestPostedAndRepost(job);
+    assert.equal(meta.reposted, true);
+    assert.equal(meta.posted_at, oldLi);
+    assert.equal(meta.original_posted_at, oldLi);
+  });
+
+  it('(d) flags old ATS job (>14d older) reposted on LinkedIn with original_posted_at', () => {
+    const atsDate = '2026-11-20T09:00:00.000Z';
+    const liDate = '2026-12-22T09:00:00.000Z';
+    const job = makeJob({
+      posted_at: liDate,
+      sources: [
+        { platform: 'greenhouse', job_id: 'gh-42', url: 'https://boards.greenhouse.io/acme/jobs/42', posted_at: atsDate, via: ['ats'] },
+        { platform: 'linkedin', job_id: 'li-42', url: 'https://www.linkedin.com/jobs/view/42', posted_at: liDate, via: ['V1-01'] },
+      ],
+    });
+    const meta = bestPostedAndRepost(job);
+    assert.equal(meta.reposted, true);
+    assert.equal(meta.original_posted_at, atsDate);
+  });
+
+  it('(e) deduplicates Top-10 digest by role_key and ranks non-reposted ahead of reposted', () => {
+    const cfg = buildSiteConfig(DEFAULT_SCORING_CONFIG, true);
+    const seed = buildSeedDataset(cfg);
+    const now = new Date().toISOString();
+    const repostHigh = scorer.score(makeJob({
+      id: 'rep-1',
+      title: 'AVP, Credit Risk Analytics',
+      company: 'Experian',
+      reposted: true,
+      description: 'Credit risk analytics with SAS, SQL, Python, Excel, Power BI, and AWS for IFRS 9 scorecards.',
+      posted_at: now,
+    }));
+    const freshMid = scorer.score(makeJob({
+      id: 'fresh-1',
+      title: 'Senior Credit Risk Analyst',
+      company: 'FICO',
+      reposted: false,
+      description: 'Credit risk analytics with SQL and Python.',
+      posted_at: now,
+    }));
+    const md = buildDigestMarkdown([repostHigh, freshMid, { ...freshMid, id: 'fresh-dup' }], seed.status, cfg);
+    const ficoIdx = md.indexOf('FICO');
+    const expIdx = md.indexOf('Experian');
+    assert.ok(ficoIdx > -1 && expIdx > -1 && ficoIdx < expIdx, 'Non-reposted role must rank ahead of reposted role in digest');
+    assert.equal((md.match(/Senior Credit Risk Analyst/g) || []).length, 1, 'Duplicate role_key must appear only once in digest');
+  });
+
+  it('(f) persists skips across changed IDs via role_key, alt_ids, and non-shared normalized URLs without cross-contaminating shared URLs', () => {
+    const sharedUrl = 'https://boards.greenhouse.io/acme/jobs/shared-1';
+    const job1 = scorer.score(makeJob({
+      id: 'old-1',
+      company: 'Experian',
+      title: 'Senior Credit Risk Manager',
+      apply_url: 'https://boards.greenhouse.io/experian/jobs/unique-1?utm_source=old',
+      sources: [{ platform: 'greenhouse', url: 'https://boards.greenhouse.io/experian/jobs/unique-1?utm_source=old', via: ['ats'] }],
+    }));
+    const sharedA = scorer.score(makeJob({
+      id: 'shared-a',
+      company: 'Acme',
+      title: 'Credit Risk Analyst Alpha',
+      apply_url: sharedUrl,
+      sources: [{ platform: 'greenhouse', url: sharedUrl, via: ['ats'] }],
+    }));
+    const sharedB = scorer.score(makeJob({
+      id: 'shared-b',
+      company: 'Acme',
+      title: 'Credit Risk Analyst Beta',
+      apply_url: sharedUrl,
+      sources: [{ platform: 'greenhouse', url: sharedUrl, via: ['ats'] }],
+    }));
+
+    const shared = computeSharedUrls([job1, sharedA, sharedB]);
+    assert.ok(shared.has(sharedUrl));
+    const fpsA = jobMarkFingerprints(sharedA, shared);
+    assert.ok(!fpsA.includes(`url:${sharedUrl}`), 'Shared URL must be excluded from fingerprints');
+
+    let marks: Record<string, TrackingStatus> = {};
+    let markFps: Record<string, TrackingStatus> = {};
+    ({ marks, markFps } = applyMarkChange(marks, markFps, [job1, sharedA, sharedB], ['old-1', 'shared-a'], 'skipped'));
+
+    // Simulate new scan where job1 gets a brand new ID matching by role_key & normalized URL
+    const job1Rescanned = scorer.score(makeJob({
+      id: 'new-999',
+      alt_ids: ['old-1'],
+      company: 'Experian',
+      title: 'Senior Credit Risk Manager',
+      apply_url: 'https://boards.greenhouse.io/experian/jobs/unique-1?utm_source=new',
+      sources: [{ platform: 'greenhouse', url: 'https://boards.greenhouse.io/experian/jobs/unique-1?utm_source=new', via: ['ats'] }],
+    }));
+
+    const synced = syncMarksWithJobs(marks, markFps, [job1Rescanned, sharedA, sharedB]);
+    assert.equal(synced.marks['new-999'], 'skipped', 'Rescanned job with changed ID must remain skipped');
+    assert.equal(synced.marks['shared-a'], 'skipped');
+    assert.equal(synced.marks['shared-b'], undefined, 'Shared-URL neighbor must NOT be cross-contaminated');
+
+    // Resetting job1Rescanned to 'new' must clear id, alt_ids, and all fingerprints from both maps
+    const reset = applyMarkChange(synced.marks, synced.markFps, [job1Rescanned, sharedA, sharedB], ['new-999'], 'new');
+    assert.equal(reset.marks['new-999'], undefined);
+    assert.equal(reset.marks['old-1'], undefined);
+    assert.equal(reset.markFps[`role:${job1Rescanned.role_key}`], undefined);
+    assert.equal(reset.markFps['url:https://boards.greenhouse.io/experian/jobs/unique-1'], undefined);
+    assert.equal(reset.marks['shared-a'], 'skipped', 'Other skipped jobs remain untouched');
   });
 });

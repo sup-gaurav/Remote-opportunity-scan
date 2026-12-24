@@ -20,16 +20,20 @@ import { DEFAULT_SCORING_CONFIG, buildSiteConfig } from '../scanner/config';
 import {
   RemoteCreditRiskScorer,
   ageHours,
+  bestPostedAndRepost,
+  canonicalJobId,
+  computeRoleKey,
+  dedupArchiveJobs,
+  extractCities,
   hasHybridOrOnsiteSignal,
   hasPositiveRemoteSignal,
   isDirectJobUrl,
   isSyntheticSeedJob,
   nextScheduledRunUtc,
-  normCompany,
-  normTitle,
+  normalizeSourceUrl,
   parseRelativeBounds,
+  pickPrimaryLocation,
   resolveDirectApplyUrl,
-  stableId,
 } from '../scanner/scoring';
 import { buildDigestMarkdown, buildSeedDataset, computeFunnel } from '../scanner/seed';
 import { scanLinkedinBatch } from './linkedinScanner';
@@ -443,7 +447,16 @@ export class ScannerRepository {
     return this.rescore();
   }
 
+  private dedupArchive(touched?: Set<string>) {
+    const res = dedupArchiveJobs(this.store.jobs, touched);
+    this.store.jobs = res.jobs;
+    return res;
+  }
+
   rescore() {
+    const beforeCount = Object.keys(this.store.jobs).length;
+    const purged = this.purgeInvalidAndSeedJobs();
+    const dedup = this.dedupArchive();
     const nowMs = Date.now();
     const config = this.getConfig();
     const scorer = new RemoteCreditRiskScorer(config.scoring, config.employers, config.verticals);
@@ -464,7 +477,18 @@ export class ScannerRepository {
     this.store.status.rescored_at = new Date(nowMs).toISOString();
     this.store.digest = buildDigestMarkdown(scoredJobs, this.store.status, config);
     this.persist(scoredJobs, config);
-    return this.getBootstrap();
+    const qualified = scoredJobs.filter((j) => !j.excluded && !j.closed && j.score);
+    const rescore_stats = {
+      archive_before: beforeCount,
+      purged_invalid_or_stale: purged,
+      duplicates_collapsed: dedup.mergedCount,
+      archive_after: Object.keys(this.store.jobs).length,
+      reposted_total: scoredJobs.filter((j) => j.reposted).length,
+      reposted_qualified: qualified.filter((j) => j.reposted).length,
+      multi_city_total: scoredJobs.filter((j) => (j.cities?.length ?? 0) > 1).length,
+      qualified_total: qualified.length,
+    };
+    return { ...this.getBootstrap(), rescore_stats };
   }
 
   // =========================================================================
@@ -642,7 +666,7 @@ export class ScannerRepository {
         hasPositiveRemoteSignal(item.title, loc, desc);
       const isRemote = wdPositiveRemote && !wdNonRemote;
       const finalDesc = desc || `${item.title} at ${emp.name}. Location: ${loc || 'Unspecified'}.`;
-      const id = stableId(emp.id, normTitle(item.title), isRemote ? 'remote' : loc);
+      const id = canonicalJobId(emp.name, item.title, finalDesc, `workday:${item.reqId}`);
       rows.push({
         id,
         title: item.title,
@@ -737,7 +761,7 @@ export class ScannerRepository {
         const url = `${baseHost}/hcmUI/CandidateExperience/en/sites/${encodeURIComponent(site)}/job/${encodeURIComponent(rid)}`;
         if (!isDirectJobUrl(url)) continue;
         const finalDesc = shortDesc || `${title} at ${emp.name}. Location: ${loc || 'Unspecified'}.`;
-        const id = stableId(emp.id, normTitle(title), isRemote ? 'remote' : loc);
+        const id = canonicalJobId(emp.name, title, finalDesc, `oracle:${rid}`);
         rows.push({
           id,
           title,
@@ -790,7 +814,7 @@ export class ScannerRepository {
       const postedIso = typeof job.first_published === 'string' ? job.first_published : typeof job.updated_at === 'string' ? job.updated_at : nowIso;
       const url = typeof job.absolute_url === 'string' ? job.absolute_url : '';
       if (!isDirectJobUrl(url)) continue;
-      const id = stableId(emp.id, normTitle(title), isRemote ? 'remote' : loc);
+      const id = canonicalJobId(emp.name, title, content, `greenhouse:${String(job.id || '')}`);
       rows.push({
         id,
         title,
@@ -846,7 +870,7 @@ export class ScannerRepository {
       const applyUrl = typeof job.applyUrl === 'string' && isDirectJobUrl(job.applyUrl) ? job.applyUrl : '';
       const finalUrl = applyUrl || hostedUrl;
       if (!finalUrl) continue;
-      const id = stableId(emp.id, normTitle(title), isRemote ? 'remote' : loc);
+      const id = canonicalJobId(emp.name, title, desc, `lever:${String(job.id || '')}`);
       rows.push({
         id,
         title,
@@ -953,7 +977,7 @@ export class ScannerRepository {
       const url = `https://jobs.smartrecruiters.com/${company}/${jidStr}`;
       if (!isDirectJobUrl(url)) continue;
       const finalDesc = desc || `${title} at ${emp.name}. Location: ${place || 'Unspecified'}.`;
-      const id = stableId(emp.id, normTitle(title), isRemote ? 'remote' : place);
+      const id = canonicalJobId(emp.name, title, finalDesc, `smartrecruiters:${jidStr}`);
       rows.push({
         id,
         title,
@@ -1009,7 +1033,7 @@ export class ScannerRepository {
       const applyUrl = typeof job.applyUrl === 'string' && isDirectJobUrl(job.applyUrl) ? job.applyUrl : '';
       const finalUrl = applyUrl || jobUrl;
       if (!finalUrl) continue;
-      const id = stableId(emp.id, normTitle(title), isRemote ? 'remote' : loc);
+      const id = canonicalJobId(emp.name, title, desc, `ashby:${String(job.id || '')}`);
       rows.push({
         id,
         title,
@@ -1094,7 +1118,7 @@ export class ScannerRepository {
           const url = typeof job.url === 'string' ? job.url : '';
           if (!isDirectJobUrl(url)) continue;
           const hybridOrOnsite = hasHybridOrOnsiteSignal(title, loc, desc);
-          const id = stableId(normCompany(company), normTitle(title), 'remote');
+          const id = canonicalJobId(company, title, desc, `remotive:${jid}`);
           rows.push({
             id,
             title,
@@ -1168,7 +1192,7 @@ export class ScannerRepository {
           const url = typeof job.url === 'string' ? job.url : '';
           if (!isDirectJobUrl(url)) continue;
           const hybridOrOnsite = hasHybridOrOnsiteSignal(title, loc, desc);
-          const id = stableId(normCompany(company), normTitle(title), 'remote');
+          const id = canonicalJobId(company, title, desc, `jobicy:${jid}`);
           rows.push({
             id,
             title,
@@ -1235,7 +1259,7 @@ export class ScannerRepository {
             : '';
         if (!url) continue;
         const hybridOrOnsite = hasHybridOrOnsiteSignal(title, loc, desc);
-        const id = stableId(normCompany(company), normTitle(title), 'remote');
+        const id = canonicalJobId(company, title, desc, `himalayas:${guid}`);
         rows.push({
           id,
           title,
@@ -1349,7 +1373,7 @@ export class ScannerRepository {
       if (!isDirectJobUrl(url)) continue;
       const hybridOrOnsite = hasHybridOrOnsiteSignal(title, loc, desc);
       const postedIso = parseIsoSafe(job.pub_date, nowIso);
-      const id = stableId(normCompany(company), normTitle(title), 'remote');
+      const id = canonicalJobId(company, title, desc, `workingnomads:${url}`);
       rows.push({
         id,
         title,
@@ -1399,7 +1423,7 @@ export class ScannerRepository {
       if (!url) continue;
       const hybridOrOnsite = hasHybridOrOnsiteSignal(title, loc, desc);
       const postedIso = parseIsoSafe(job.date ?? job.epoch, nowIso);
-      const id = stableId(normCompany(company), normTitle(title), 'remote');
+      const id = canonicalJobId(company, title, desc, `remoteok:${String(job.id || url)}`);
       rows.push({
         id,
         title,
@@ -1467,7 +1491,7 @@ export class ScannerRepository {
           const hybridOrOnsite = hasHybridOrOnsiteSignal(title, region, desc);
           const pubDate = $(el).find('pubDate').first().text().trim();
           const postedIso = parseIsoSafe(pubDate, nowIso);
-          const id = stableId(normCompany(company), normTitle(title), 'remote');
+          const id = canonicalJobId(company, title, desc, `weworkremotely:${link}`);
           rows.push({
             id,
             title,
@@ -1537,7 +1561,7 @@ export class ScannerRepository {
           const url = typeof job.url === 'string' ? job.url : '';
           if (!isDirectJobUrl(url)) continue;
           const hybridOrOnsite = hasHybridOrOnsiteSignal(title, loc, desc);
-          const id = stableId(normCompany(company), normTitle(title), 'remote');
+          const id = canonicalJobId(company, title, desc, `arbeitnow:${slug || url}`);
           rows.push({
             id,
             title,
@@ -1591,7 +1615,7 @@ export class ScannerRepository {
       const hybridOrOnsite = hasHybridOrOnsiteSignal(title, 'Remote · Worldwide', desc);
       const pubDate = $(el).find('pubDate').first().text().trim();
       const postedIso = parseIsoSafe(pubDate, nowIso);
-      const id = stableId(normCompany(company), normTitle(title), 'remote');
+      const id = canonicalJobId(company, title, desc, `rwfa:${link}`);
       rows.push({
         id,
         title,
@@ -1641,7 +1665,7 @@ export class ScannerRepository {
       const hybridOrOnsite = hasHybridOrOnsiteSignal(title, rawLoc, desc);
       const pubDate = $(el).find('pubDate').first().text().trim();
       const postedIso = parseIsoSafe(pubDate, nowIso);
-      const id = stableId(normCompany(company), normTitle(title), 'remote');
+      const id = canonicalJobId(company, title, desc, `jobspresso:${link}`);
       rows.push({
         id,
         title,
@@ -1690,7 +1714,7 @@ export class ScannerRepository {
       const hybridOrOnsite = hasHybridOrOnsiteSignal(title, 'Remote · Worldwide', desc);
       const pubDate = $(el).find('pubDate').first().text().trim();
       const postedIso = parseIsoSafe(pubDate, nowIso);
-      const id = stableId(normCompany(company), normTitle(title), 'remote');
+      const id = canonicalJobId(company, title, desc, `nodesk:${link}`);
       rows.push({
         id,
         title,
@@ -1768,7 +1792,7 @@ export class ScannerRepository {
           const locParts = [...nonRemoteCountries, ...(remoteZone ? [remoteZone] : [])];
           const loc = locParts.length > 0 ? `Remote · ${locParts.join(', ')}` : 'Remote · Worldwide';
           const hybridOrOnsite = hasHybridOrOnsiteSignal(title, loc, desc);
-          const id = stableId(normCompany(company), normTitle(title), 'remote');
+          const id = canonicalJobId(company, title, desc, `getonboard:${jid}`);
           rows.push({
             id,
             title,
@@ -1829,7 +1853,7 @@ export class ScannerRepository {
       const postedIso = parseIsoSafe(pubDate, nowIso);
       const age = ageHours(postedIso, nowMs);
       if (age !== null && age > 168) return;
-      const id = stableId(normCompany(company), normTitle(title), 'remote');
+      const id = canonicalJobId(company, title, desc, `pythonorg:${link}`);
       rows.push({
         id,
         title,
@@ -1916,7 +1940,7 @@ export class ScannerRepository {
         loc = `Remote · ${rawLocs.map((c) => ccMap[c] || c).join(', ')}`;
       }
       const hybridOrOnsite = hasHybridOrOnsiteSignal(title, loc, desc);
-      const id = stableId(normCompany(company), normTitle(title), 'remote');
+      const id = canonicalJobId(company, title, desc, `landingjobs:${String(job.id || url)}`);
       rows.push({
         id,
         title,
@@ -1976,7 +2000,7 @@ export class ScannerRepository {
         : rawLoc
           ? `Remote · ${rawLoc}, India`
           : 'Remote · India';
-      const id = stableId(normCompany(company), normTitle(title), 'remote');
+      const id = canonicalJobId(company, title, desc, `hasjob:${link}`);
       rows.push({
         id,
         title,
@@ -2259,30 +2283,113 @@ export class ScannerRepository {
     };
   }
 
-  private mergeObservationsIntoArchive(newObservations: RawJobInput[]): number {
+  private mergeObservationsIntoArchive(newObservations: RawJobInput[], touched: Set<string>): number {
     const nowIso = new Date().toISOString();
     const isLinkedinView = (u?: string | null) =>
       Boolean(u && /(?:^|\.)linkedin\.com\/(?:comm\/)?jobs\/view\/\d+/i.test(u));
     let mergedNew = 0;
-    for (const obs of newObservations) {
-      const obsDirect = resolveDirectApplyUrl(obs);
-      if (!obsDirect) continue;
-      obs.apply_url = obsDirect;
-      const existing = this.store.jobs[obs.id];
-      if (!existing) {
+
+    const bySourceId = new Map<string, string>();
+    const bySourceUrl = new Map<string, string>();
+    const byRoleKey = new Map<string, string>();
+
+    const indexExisting = (job: RawJobInput) => {
+      for (const s of job.sources || []) {
+        const plat = (s.platform || '').toLowerCase();
+        if (s.job_id) bySourceId.set(`${plat}:${s.job_id}`, job.id);
+        const nu = normalizeSourceUrl(s.url);
+        if (nu && isDirectJobUrl(nu)) bySourceUrl.set(nu, job.id);
+      }
+      const appNu = normalizeSourceUrl(job.apply_url);
+      if (appNu && isDirectJobUrl(appNu)) bySourceUrl.set(appNu, job.id);
+      const rk = computeRoleKey(job);
+      if (rk.mergeable) byRoleKey.set(rk.role_key, job.id);
+    };
+    for (const j of Object.values(this.store.jobs)) indexExisting(j);
+
+    for (const rawObs of newObservations) {
+      const obsDirectRaw = resolveDirectApplyUrl(rawObs);
+      if (!obsDirectRaw) continue;
+      const obsDirect = normalizeSourceUrl(obsDirectRaw) || obsDirectRaw;
+      const normSources = (rawObs.sources || []).map((s) => ({
+        ...s,
+        url: normalizeSourceUrl(s.url) || s.url,
+      }));
+      const obs: RawJobInput = {
+        ...rawObs,
+        apply_url: obsDirect,
+        sources: normSources,
+        locations: Array.from(new Set([rawObs.location, ...(rawObs.locations || [])].filter(Boolean))),
+        alt_ids: Array.from(new Set((rawObs.alt_ids || []).filter((aid) => aid && aid !== rawObs.id))),
+      };
+      const obsRk = computeRoleKey(obs);
+      obs.role_key = obsRk.role_key;
+
+      let matchId: string | null = this.store.jobs[obs.id] ? obs.id : null;
+      if (!matchId) {
+        for (const s of obs.sources) {
+          const plat = (s.platform || '').toLowerCase();
+          if (s.job_id) {
+            const hit = bySourceId.get(`${plat}:${s.job_id}`);
+            if (hit && this.store.jobs[hit]) {
+              matchId = hit;
+              break;
+            }
+          }
+        }
+      }
+      if (!matchId) {
+        for (const s of obs.sources) {
+          const nu = normalizeSourceUrl(s.url);
+          if (nu && isDirectJobUrl(nu)) {
+            const hit = bySourceUrl.get(nu);
+            if (hit && this.store.jobs[hit]) {
+              matchId = hit;
+              break;
+            }
+          }
+        }
+      }
+      if (!matchId && isDirectJobUrl(obsDirect)) {
+        const hit = bySourceUrl.get(obsDirect);
+        if (hit && this.store.jobs[hit]) matchId = hit;
+      }
+      if (!matchId && obsRk.mergeable) {
+        const hit = byRoleKey.get(obsRk.role_key);
+        if (hit && this.store.jobs[hit]) matchId = hit;
+      }
+
+      if (!matchId) {
+        obs.cities = extractCities(obs.locations || []);
+        const postedMeta = bestPostedAndRepost(obs);
+        obs.posted_at = postedMeta.posted_at;
+        obs.original_posted_at = postedMeta.original_posted_at;
+        obs.reposted = postedMeta.reposted;
         this.store.jobs[obs.id] = obs;
+        touched.add(obs.id);
+        indexExisting(obs);
         mergedNew += 1;
       } else {
+        const existing = this.store.jobs[matchId];
+        touched.add(existing.id);
         existing.last_seen = nowIso;
         existing.in_latest_scan = true;
-        existing.location = obs.location;
-        existing.is_remote_flag = obs.is_remote_flag;
+        if (obs.id !== existing.id) {
+          existing.alt_ids = Array.from(
+            new Set([...(existing.alt_ids || []), obs.id, ...(obs.alt_ids || [])].filter((a) => a && a !== existing.id))
+          );
+        }
+        existing.locations = Array.from(
+          new Set([existing.location, ...(existing.locations || []), ...(obs.locations || [])].filter(Boolean))
+        );
+        existing.cities = extractCities(existing.locations);
+        existing.is_remote_flag = Boolean(existing.is_remote_flag || obs.is_remote_flag);
         if ((obs.description?.length ?? 0) > (existing.description?.length ?? 0)) {
           existing.description = obs.description;
           existing.excerpt = obs.excerpt;
           existing.desc_chars = obs.desc_chars;
         }
-        // Prefer direct external/ATS apply URLs over LinkedIn view URLs
+        existing.location = pickPrimaryLocation(existing.locations, existing.title, existing.description || '');
         const exValid = isDirectJobUrl(existing.apply_url);
         if (!exValid || (isLinkedinView(existing.apply_url) && !isLinkedinView(obsDirect))) {
           existing.apply_url = obsDirect;
@@ -2296,11 +2403,27 @@ export class ScannerRepository {
         for (const p of obs.platforms) {
           if (!existing.platforms.includes(p)) existing.platforms.push(p);
         }
+        existing.skill_hits = Array.from(new Set([...(existing.skill_hits || []), ...(obs.skill_hits || [])]));
         for (const s of obs.sources) {
-          if (!existing.sources.some((ex) => ex.platform === s.platform && ex.url === s.url)) {
-            existing.sources.push(s);
+          const nu = normalizeSourceUrl(s.url) || s.url;
+          const dupSrc = existing.sources.find((ex) =>
+            s.job_id && ex.job_id
+              ? ex.platform === s.platform && ex.job_id === s.job_id
+              : ex.platform === s.platform && (normalizeSourceUrl(ex.url) || ex.url) === nu
+          );
+          if (!dupSrc) {
+            existing.sources.push({ ...s, url: nu });
+          } else {
+            dupSrc.via = Array.from(new Set([...(dupSrc.via || []), ...(s.via || [])]));
+            if (s.reposted) dupSrc.reposted = true;
           }
         }
+        const postedMeta = bestPostedAndRepost(existing);
+        existing.posted_at = postedMeta.posted_at;
+        existing.original_posted_at = postedMeta.original_posted_at;
+        existing.reposted = postedMeta.reposted;
+        existing.role_key = computeRoleKey(existing).role_key;
+        indexExisting(existing);
       }
     }
     return mergedNew;
@@ -2338,11 +2461,15 @@ export class ScannerRepository {
     const config = this.getConfig();
     const scorer = new RemoteCreditRiskScorer(config.scoring, config.employers, config.verticals);
 
+    const touched = new Set<string>();
     this.purgeInvalidAndSeedJobs();
+    const preDedup = this.dedupArchive(touched);
 
     const sortedBatches = [...batchOutputs].sort((a, b) => a.batch.batch - b.batch.batch);
     const allObservations = sortedBatches.flatMap((b) => b.observations);
-    const mergedNew = this.mergeObservationsIntoArchive(allObservations);
+    const mergedNew = this.mergeObservationsIntoArchive(allObservations, touched);
+    const postDedup = this.dedupArchive(touched);
+    const totalDedupMerged = preDedup.mergedCount + postDedup.mergedCount;
 
     const totalLiDetails = sortedBatches.reduce(
       (acc, b) => ({
@@ -2451,7 +2578,7 @@ export class ScannerRepository {
         state: 'ok',
         seconds: 0.5,
         unique_roles: Object.keys(this.store.jobs).length,
-        note: `${mergedNew} new roles merged from ${allObservations.length} observations across ${sortedBatches.length} batches`,
+        note: `${mergedNew} new roles merged, ${totalDedupMerged} duplicates collapsed from ${allObservations.length} observations across ${sortedBatches.length} batches`,
       },
       {
         id: 6,

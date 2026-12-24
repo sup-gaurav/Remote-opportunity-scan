@@ -4,11 +4,17 @@ import type { LiveScanProgress } from './server/liveScanner';
 import { evaluateLiveJob, resolveDirectApplyUrl } from './scanner/scoring';
 import {
   STORAGE_KEYS,
+  applyMarkChange,
+  computeSharedUrls,
   jobFingerprint,
+  jobMarkFingerprints,
+  loadMarkFps,
   loadSkippedLog,
   loadTrackingMap,
+  saveMarkFps,
   saveSkippedLog,
   saveTrackingMap,
+  syncMarksWithJobs,
   type SkippedJobEntry,
   type TrackingStatus,
 } from './utils/format';
@@ -64,6 +70,7 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [tracking, setTracking] = useState<Record<string, TrackingStatus>>(() => loadTrackingMap());
+  const [markFps, setMarkFps] = useState<Record<string, TrackingStatus>>(() => loadMarkFps());
   const [skippedLog, setSkippedLog] = useState<SkippedJobEntry[]>(() => loadSkippedLog());
   const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
   const [scanModalOpen, setScanModalOpen] = useState(false);
@@ -208,26 +215,83 @@ export default function App() {
     return () => clearInterval(id);
   }, [scanProgress.running, fetchBootstrap]);
 
-  // Derive effective tracking map so skipped jobs stay remembered by both ID and (company, title) fingerprint
+  // Cross-tab synchronization for marks, mark_fps, and skippedLog
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === STORAGE_KEYS.tracking) {
+        setTracking(loadTrackingMap());
+      } else if (e.key === STORAGE_KEYS.markFps) {
+        setMarkFps(loadMarkFps());
+      } else if (e.key === STORAGE_KEYS.skippedLog) {
+        setSkippedLog(loadSkippedLog());
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
+
+  // Sync marks and mark_fps whenever jobs load or reload
+  useEffect(() => {
+    if (!data) return;
+    const synced = syncMarksWithJobs(tracking, markFps, data.jobs);
+    if (synced.changed) {
+      setTracking(synced.marks);
+      setMarkFps(synced.markFps);
+      saveTrackingMap(synced.marks);
+      saveMarkFps(synced.markFps);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data]);
+
+  // Derive effective tracking map combining ID marks, cross-scan mark_fps (role_key, alt_ids, non-shared url), and skippedLog
   const effectiveTracking = useMemo(() => {
     const merged: Record<string, TrackingStatus> = { ...tracking };
-    const skippedIds = new Set(skippedLog.map((e) => e.id).filter(Boolean));
-    const skippedFps = new Set(skippedLog.map((e) => e.fingerprint).filter(Boolean));
+    const skippedIds = new Set<string>();
+    const skippedRoleKeys = new Set<string>();
+    const skippedFps = new Set<string>();
     for (const entry of skippedLog) {
-      if (entry.id && !merged[entry.id]) {
-        merged[entry.id] = 'skipped';
+      if (entry.id) {
+        skippedIds.add(entry.id);
+        if (!merged[entry.id]) merged[entry.id] = 'skipped';
       }
+      for (const aid of entry.alt_ids || []) {
+        if (aid) skippedIds.add(aid);
+      }
+      if (entry.role_key) skippedRoleKeys.add(entry.role_key);
+      if (entry.fingerprint) skippedFps.add(entry.fingerprint);
     }
     if (data) {
+      const sharedUrls = computeSharedUrls(data.jobs);
       for (const job of data.jobs) {
-        const fp = jobFingerprint(job.company, job.title);
-        if ((skippedIds.has(job.id) || skippedFps.has(fp)) && merged[job.id] !== 'applied' && merged[job.id] !== 'saved') {
-          merged[job.id] = 'skipped';
+        const jobFps = jobMarkFingerprints(job, sharedUrls);
+        let resolved: TrackingStatus = merged[job.id] || 'new';
+        for (const fp of jobFps) {
+          const hit = markFps[fp];
+          if (hit === 'applied') {
+            resolved = 'applied';
+            break;
+          }
+          if (hit === 'skipped' && resolved !== 'applied') {
+            resolved = 'skipped';
+          } else if (hit === 'saved' && resolved === 'new') {
+            resolved = 'saved';
+          }
+        }
+        const matchesSkippedLog =
+          skippedIds.has(job.id) ||
+          (job.alt_ids || []).some((aid) => skippedIds.has(aid)) ||
+          Boolean(job.role_key && skippedRoleKeys.has(job.role_key)) ||
+          skippedFps.has(jobFingerprint(job.company, job.title));
+        if (matchesSkippedLog && resolved !== 'applied' && resolved !== 'saved') {
+          resolved = 'skipped';
+        }
+        if (resolved !== 'new') {
+          merged[job.id] = resolved;
         }
       }
     }
     return merged;
-  }, [tracking, skippedLog, data]);
+  }, [tracking, markFps, skippedLog, data]);
 
   // Backfill any previously skipped jobs from tracking into skippedLog when data loads
   useEffect(() => {
@@ -238,7 +302,7 @@ export default function App() {
       const additions: SkippedJobEntry[] = [];
       const nowIso = new Date().toISOString();
       for (const job of data.jobs) {
-        if (tracking[job.id] !== 'skipped') continue;
+        if (effectiveTracking[job.id] !== 'skipped') continue;
         const fp = jobFingerprint(job.company, job.title);
         if (existingIds.has(job.id) || existingFps.has(fp)) continue;
         existingIds.add(job.id);
@@ -246,6 +310,8 @@ export default function App() {
         additions.push({
           id: job.id,
           fingerprint: fp,
+          role_key: job.role_key,
+          alt_ids: job.alt_ids || [],
           title: job.title,
           company: job.company,
           location: job.remote_label || job.location || '',
@@ -258,36 +324,29 @@ export default function App() {
       saveSkippedLog(next);
       return next;
     });
-  }, [data, tracking]);
+  }, [data, effectiveTracking]);
 
   const handleBulkTrackingChange = useCallback(
     (jobIds: string[], nextStatus: TrackingStatus) => {
       if (jobIds.length === 0) return;
-      const idSet = new Set(jobIds);
-      const jobById = new Map((data?.jobs || []).map((j) => [j.id, j]));
+      const jobsList = data?.jobs || [];
+      const jobById = new Map(jobsList.map((j) => [j.id, j]));
+      const idSet = new Set<string>(jobIds);
       const touchedFps = new Set<string>();
+      const touchedRoleKeys = new Set<string>();
       for (const id of jobIds) {
         const job = jobById.get(id);
-        if (job) touchedFps.add(jobFingerprint(job.company, job.title));
+        if (!job) continue;
+        for (const aid of job.alt_ids || []) idSet.add(aid);
+        touchedFps.add(jobFingerprint(job.company, job.title));
+        if (job.role_key) touchedRoleKeys.add(job.role_key);
       }
 
-      setTracking((prev) => {
-        const updated = { ...prev };
-        for (const id of jobIds) {
-          if (nextStatus === 'new') delete updated[id];
-          else updated[id] = nextStatus;
-        }
-        if (nextStatus !== 'skipped' && touchedFps.size > 0 && data) {
-          for (const job of data.jobs) {
-            if (touchedFps.has(jobFingerprint(job.company, job.title)) && updated[job.id] === 'skipped') {
-              if (nextStatus === 'new') delete updated[job.id];
-              else updated[job.id] = nextStatus;
-            }
-          }
-        }
-        saveTrackingMap(updated);
-        return updated;
-      });
+      const updated = applyMarkChange(tracking, markFps, jobsList, jobIds, nextStatus);
+      setTracking(updated.marks);
+      setMarkFps(updated.markFps);
+      saveTrackingMap(updated.marks);
+      saveMarkFps(updated.markFps);
 
       setSkippedLog((prev) => {
         let next: SkippedJobEntry[];
@@ -300,6 +359,8 @@ export default function App() {
             newEntries.push({
               id: job.id,
               fingerprint: jobFingerprint(job.company, job.title),
+              role_key: job.role_key,
+              alt_ids: job.alt_ids || [],
               title: job.title,
               company: job.company,
               location: job.remote_label || job.location || '',
@@ -308,16 +369,25 @@ export default function App() {
             });
           }
           const newFps = new Set(newEntries.map((e) => e.fingerprint));
-          const remaining = prev.filter((e) => !idSet.has(e.id) && !newFps.has(e.fingerprint));
+          const newRks = new Set(newEntries.map((e) => e.role_key).filter(Boolean));
+          const remaining = prev.filter(
+            (e) => !idSet.has(e.id) && !newFps.has(e.fingerprint) && !(e.role_key && newRks.has(e.role_key))
+          );
           next = [...newEntries, ...remaining].slice(0, 500);
         } else {
-          next = prev.filter((e) => !idSet.has(e.id) && !touchedFps.has(e.fingerprint));
+          next = prev.filter(
+            (e) =>
+              !idSet.has(e.id) &&
+              !(e.alt_ids || []).some((aid) => idSet.has(aid)) &&
+              !touchedFps.has(e.fingerprint) &&
+              !(e.role_key && touchedRoleKeys.has(e.role_key))
+          );
         }
         saveSkippedLog(next);
         return next;
       });
     },
-    [data]
+    [data, tracking, markFps]
   );
 
   const handleTrackingChange = useCallback(
@@ -329,45 +399,55 @@ export default function App() {
 
   const handleRestoreSkipped = useCallback(
     (entry: SkippedJobEntry) => {
+      const jobsList = data?.jobs || [];
+      const restoreIds = new Set<string>([entry.id, ...(entry.alt_ids || [])].filter(Boolean));
+      for (const job of jobsList) {
+        if (
+          restoreIds.has(job.id) ||
+          (job.alt_ids || []).some((aid) => restoreIds.has(aid)) ||
+          (entry.role_key && job.role_key === entry.role_key) ||
+          (entry.fingerprint && jobFingerprint(job.company, job.title) === entry.fingerprint)
+        ) {
+          restoreIds.add(job.id);
+        }
+      }
+
+      const updated = applyMarkChange(tracking, markFps, jobsList, Array.from(restoreIds), 'new');
+      setTracking(updated.marks);
+      setMarkFps(updated.markFps);
+      saveTrackingMap(updated.marks);
+      saveMarkFps(updated.markFps);
+
       setSkippedLog((prev) => {
         const next = prev.filter(
-          (e) => e.id !== entry.id && (!entry.fingerprint || e.fingerprint !== entry.fingerprint)
+          (e) =>
+            !restoreIds.has(e.id) &&
+            !(entry.role_key && e.role_key === entry.role_key) &&
+            (!entry.fingerprint || e.fingerprint !== entry.fingerprint)
         );
         saveSkippedLog(next);
         return next;
       });
-      setTracking((prev) => {
-        const updated = { ...prev };
-        if (entry.id && updated[entry.id] === 'skipped') delete updated[entry.id];
-        if (entry.fingerprint && data) {
-          for (const job of data.jobs) {
-            if (
-              jobFingerprint(job.company, job.title) === entry.fingerprint &&
-              updated[job.id] === 'skipped'
-            ) {
-              delete updated[job.id];
-            }
-          }
-        }
-        saveTrackingMap(updated);
-        return updated;
-      });
     },
-    [data]
+    [data, tracking, markFps]
   );
 
   const handleClearSkippedLog = useCallback(() => {
     setSkippedLog([]);
     saveSkippedLog([]);
-    setTracking((prev) => {
-      const updated = { ...prev };
-      for (const [id, st] of Object.entries(updated)) {
-        if (st === 'skipped') delete updated[id];
-      }
-      saveTrackingMap(updated);
-      return updated;
-    });
-  }, []);
+    const nextMarks = { ...tracking };
+    for (const [id, st] of Object.entries(nextMarks)) {
+      if (st === 'skipped') delete nextMarks[id];
+    }
+    const nextFps = { ...markFps };
+    for (const [fp, st] of Object.entries(nextFps)) {
+      if (st === 'skipped') delete nextFps[fp];
+    }
+    setTracking(nextMarks);
+    setMarkFps(nextFps);
+    saveTrackingMap(nextMarks);
+    saveMarkFps(nextFps);
+  }, [tracking, markFps]);
 
   const handleStartScan = useCallback(async (mode: 'quick' | 'ats' | 'full') => {
     const resp = await fetch('/api/scan', {
@@ -434,8 +514,15 @@ export default function App() {
 
   const qualifiedCount = useMemo(() => {
     if (!data) return 0;
-    return data.jobs.filter((j) => !j.excluded && !j.closed && j.score).length;
-  }, [data]);
+    const nowMs = Date.now();
+    return data.jobs.filter((j) => {
+      if (j.closed || !j.score) return false;
+      const live = evaluateLiveJob(j, data.config.scoring, nowMs);
+      if (live.live_excluded) return false;
+      const st = effectiveTracking[j.id] || 'new';
+      return st !== 'skipped' && st !== 'applied';
+    }).length;
+  }, [data, effectiveTracking]);
 
   const scanBadge: ScanBadgeInfo = useMemo(() => {
     if (scanProgress.running) {

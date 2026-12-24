@@ -248,6 +248,492 @@ export function isDirectJobUrl(rawUrl: string | null | undefined): boolean {
   return false;
 }
 
+const TRACKING_QUERY_PARAMS = new Set([
+  'trk',
+  'refid',
+  'trackingid',
+  'position',
+  'pagenum',
+  'currentpage',
+  'source',
+]);
+
+/**
+ * Normalizes a job posting / apply URL by stripping fragments, tracking query
+ * parameters, and all query strings on LinkedIn /jobs/view/ URLs.
+ */
+export function normalizeSourceUrl(rawUrl: string | null | undefined): string {
+  if (!rawUrl || typeof rawUrl !== 'string') return '';
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return '';
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    return trimmed.split('#')[0].trim();
+  }
+  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return '';
+  parsed.hash = '';
+  const host = parsed.hostname.toLowerCase();
+  parsed.hostname = host;
+
+  if (host === 'linkedin.com' || host.endsWith('.linkedin.com')) {
+    const liMatch = parsed.pathname.match(/^\/(?:comm\/)?jobs\/view\/(\d+)\/?$/i);
+    if (liMatch) {
+      return `https://www.linkedin.com/jobs/view/${liMatch[1]}`;
+    }
+  }
+
+  const keysToDelete: string[] = [];
+  parsed.searchParams.forEach((_, key) => {
+    const low = key.toLowerCase();
+    if (low.startsWith('utm_') || TRACKING_QUERY_PARAMS.has(low)) {
+      keysToDelete.push(key);
+    }
+  });
+  for (const key of keysToDelete) {
+    parsed.searchParams.delete(key);
+  }
+
+  const entries = Array.from(parsed.searchParams.entries()).sort((a, b) =>
+    a[0] === b[0] ? a[1].localeCompare(b[1]) : a[0].localeCompare(b[0])
+  );
+  parsed.search = '';
+  for (const [k, v] of entries) {
+    parsed.searchParams.append(k, v);
+  }
+
+  const pathname = parsed.pathname.length > 1 ? parsed.pathname.replace(/\/+$/, '') : parsed.pathname;
+  return `${parsed.protocol}//${parsed.host}${pathname}${parsed.search}`;
+}
+
+const GENERIC_GRADE_TITLE_RE =
+  /^(?:(?:senior|staff|principal|lead|chief|associate|assistant|deputy|group|junior|executive|managing|global|regional|head|of|the|and|or)\s+)*(?:manager|analyst|associate|consultant|specialist|expert|lead|officer|advisor|architect|director|vice president|assistant vice president|partner|engineer|developer|coordinator|scientist)(?:\s+(?:i|ii|iii|iv|v|1|2|3|4|5))?$/i;
+
+/**
+ * Returns true when a title is only a generic grade label (e.g. "Manager",
+ * "Senior Analyst", "Lead Expert") with no domain or functional qualifier.
+ */
+export function isGenericGradeTitle(title: string | null | undefined): boolean {
+  const t = normTitle(title);
+  if (!t) return true;
+  if (GENERIC_GRADE_TITLE_RE.test(t)) return true;
+  return false;
+}
+
+/**
+ * Computes the canonical role_key for deduplication & cross-scan skip persistence.
+ * Generic grade titles require >=60 normalized description chars to be mergeable.
+ */
+export function computeRoleKey(job: {
+  id?: string;
+  company?: string | null;
+  title?: string | null;
+  description?: string | null;
+  excerpt?: string | null;
+}): { role_key: string; mergeable: boolean } {
+  const companyKey = normCompany(job.company);
+  const titleKey = normTitle(job.title);
+  if (!isGenericGradeTitle(job.title)) {
+    return {
+      role_key: `${companyKey}|${titleKey}`,
+      mergeable: Boolean(companyKey && titleKey),
+    };
+  }
+  const descNorm = norm(job.description || job.excerpt || '');
+  if (descNorm.length >= 60) {
+    return {
+      role_key: `${companyKey}|generic|${stableId(descNorm.slice(0, 180))}`,
+      mergeable: Boolean(companyKey),
+    };
+  }
+  const uniquePart = job.id || stableId(companyKey, titleKey, 'generic');
+  return {
+    role_key: `${companyKey}|generic|id:${uniquePart}`,
+    mergeable: false,
+  };
+}
+
+/**
+ * Computes a location-independent canonical job ID.
+ * Never hashes city/location into the job ID.
+ */
+export function canonicalJobId(
+  company: string,
+  title: string,
+  description = '',
+  uniqueFallback = ''
+): string {
+  const companyKey = normCompany(company);
+  const titleKey = normTitle(title);
+  if (!isGenericGradeTitle(title)) {
+    return stableId(companyKey, titleKey);
+  }
+  const descNorm = norm(description);
+  if (descNorm.length >= 60) {
+    return stableId(companyKey, 'generic', descNorm.slice(0, 180));
+  }
+  return stableId(companyKey, titleKey, uniqueFallback || 'generic');
+}
+
+/**
+ * Extracts unique, human-readable city/region entries from merged raw locations.
+ */
+export function extractCities(locations: Array<string | null | undefined>): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of locations) {
+    if (!raw || typeof raw !== 'string') continue;
+    const parts = raw.split(/\s*[;|]\s*/);
+    for (const part of parts) {
+      const cleaned = part
+        .replace(/^\s*remote\s*[·\-/:]\s*/i, '')
+        .replace(/\(\s*remote\s*\)/gi, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (!cleaned) continue;
+      if (/^(?:remote|unspecified|n\/a|unknown|global|worldwide|anywhere)$/i.test(cleaned)) {
+        const key = cleaned.toLowerCase();
+        if (key === 'global' || key === 'worldwide' || key === 'anywhere') {
+          if (!seen.has(key)) {
+            seen.add(key);
+            out.push(cleaned);
+          }
+        }
+        continue;
+      }
+      const key = cleaned.toLowerCase();
+      if (!seen.has(key)) {
+        seen.add(key);
+        out.push(cleaned);
+      }
+    }
+  }
+  return out;
+}
+
+/**
+ * Picks the highest-priority primary display location across merged locations.
+ */
+export function pickPrimaryLocation(
+  locations: Array<string | null | undefined>,
+  title = '',
+  description = ''
+): string {
+  const cleaned = Array.from(
+    new Set(locations.map((l) => (l || '').trim()).filter(Boolean))
+  );
+  if (cleaned.length === 0) return 'Unspecified';
+  let best = cleaned[0];
+  let bestRank = -1;
+  for (const loc of cleaned) {
+    const isNonRemote = hasHybridOrOnsiteSignal(title, loc, '');
+    const isRem = /\bremote\b|\bwfh\b|\banywhere\b/i.test(loc) && !isNonRemote;
+    const isIndia = INDIA_LOC_RE.test(loc);
+    const isGlobal = GLOBAL_LOC_RE.test(loc);
+    let rank = 0;
+    if (isRem && isIndia) rank = 4;
+    else if (isRem && isGlobal) rank = 3;
+    else if (isRem) rank = 2;
+    else if (isIndia) rank = 1;
+    if (rank > bestRank) {
+      bestRank = rank;
+      best = loc;
+    }
+  }
+  void description;
+  return best;
+}
+
+function parseTimestampMs(raw: string | null | undefined): number | null {
+  if (!raw || typeof raw !== 'string') return null;
+  const ms = Date.parse(raw);
+  return Number.isNaN(ms) ? null : ms;
+}
+
+const ATS_PLATFORMS = new Set([
+  'workday',
+  'oracle',
+  'greenhouse',
+  'lever',
+  'smartrecruiters',
+  'ashby',
+]);
+
+/**
+ * Detects LinkedIn reposts (>24h apart) and old ATS/portal jobs reposted on
+ * LinkedIn (>14 days older). Returns the truthful earliest posting date when reposted.
+ */
+export function bestPostedAndRepost(job: RawJobInput): {
+  posted_at: string | null;
+  original_posted_at: string | null;
+  reposted: boolean;
+  precision: RawJobInput['precision'];
+} {
+  const DAY_MS = 86_400_000;
+  const liTimes: number[] = [];
+  const atsTimes: number[] = [];
+  const allTimes: number[] = [];
+  let sourceReposted = Boolean(job.reposted);
+
+  const pushTime = (arr: number[], raw: string | null | undefined) => {
+    const ms = parseTimestampMs(raw);
+    if (ms !== null) {
+      arr.push(ms);
+      allTimes.push(ms);
+    }
+  };
+
+  for (const src of job.sources || []) {
+    if (src.reposted) sourceReposted = true;
+    const plat = (src.platform || '').toLowerCase();
+    const rawTs = src.posted_at || src.posted_earliest || src.posted_latest;
+    if (plat === 'linkedin') {
+      pushTime(liTimes, rawTs);
+    } else if (ATS_PLATFORMS.has(plat) || (plat && plat !== 'linkedin')) {
+      pushTime(atsTimes, rawTs);
+    } else {
+      pushTime(allTimes, rawTs);
+    }
+  }
+
+  const jobPostedMs = parseTimestampMs(job.posted_at);
+  if (jobPostedMs !== null) allTimes.push(jobPostedMs);
+  const origMs = parseTimestampMs(job.original_posted_at);
+  if (origMs !== null) allTimes.push(origMs);
+  const earliestFieldMs = parseTimestampMs(job.posted_earliest);
+  if (earliestFieldMs !== null) allTimes.push(earliestFieldMs);
+
+  let reposted = sourceReposted;
+  let chosenPostedMs: number | null = jobPostedMs;
+
+  const minLi = liTimes.length > 0 ? Math.min(...liTimes) : null;
+  const maxLi = liTimes.length > 0 ? Math.max(...liTimes) : null;
+  if (minLi !== null && maxLi !== null && maxLi - minLi > DAY_MS) {
+    reposted = true;
+    chosenPostedMs = minLi;
+  }
+
+  const minAts = atsTimes.length > 0 ? Math.min(...atsTimes) : null;
+  if (minAts !== null && maxLi !== null && maxLi - minAts > 14 * DAY_MS) {
+    reposted = true;
+    if (chosenPostedMs === null || minAts < chosenPostedMs) {
+      // Keep earliest LinkedIn date if it's already earlier; original_posted_at stores ATS date
+      chosenPostedMs = minLi !== null ? minLi : minAts;
+    }
+  }
+
+  if (chosenPostedMs === null && allTimes.length > 0) {
+    chosenPostedMs = Math.min(...allTimes);
+  }
+  const earliestAll = allTimes.length > 0 ? Math.min(...allTimes) : chosenPostedMs;
+
+  return {
+    posted_at: chosenPostedMs !== null ? new Date(chosenPostedMs).toISOString() : job.posted_at ?? null,
+    original_posted_at:
+      earliestAll !== null ? new Date(earliestAll).toISOString() : job.original_posted_at ?? job.posted_at ?? null,
+    reposted,
+    precision: job.precision ?? 'day',
+  };
+}
+
+function mergeSources(existing: RawJobInput['sources'], incoming: RawJobInput['sources']): RawJobInput['sources'] {
+  const out: RawJobInput['sources'] = [];
+  const byKey = new Map<string, number>();
+
+  for (const rawSrc of [...(existing || []), ...(incoming || [])]) {
+    if (!rawSrc) continue;
+    const plat = (rawSrc.platform || '').toLowerCase();
+    const normUrl = normalizeSourceUrl(rawSrc.url) || rawSrc.url || '';
+    const src: RawJobInput['sources'][number] = {
+      ...rawSrc,
+      platform: plat || rawSrc.platform,
+      url: normUrl,
+      via: Array.from(new Set(rawSrc.via || [])),
+    };
+    const key = src.job_id
+      ? `id:${src.platform}:${src.job_id}`
+      : `url:${src.platform}:${normUrl}`;
+    const idx = byKey.get(key);
+    if (idx === undefined) {
+      byKey.set(key, out.length);
+      out.push(src);
+    } else {
+      const prev = out[idx];
+      prev.via = Array.from(new Set([...(prev.via || []), ...(src.via || [])]));
+      if (src.reposted) prev.reposted = true;
+      const pMs = parseTimestampMs(prev.posted_at);
+      const sMs = parseTimestampMs(src.posted_at);
+      if (sMs !== null && (pMs === null || sMs < pMs)) {
+        prev.posted_at = src.posted_at;
+        prev.posted_text = src.posted_text || prev.posted_text;
+      }
+      if (!prev.job_id && src.job_id) prev.job_id = src.job_id;
+    }
+  }
+  return out;
+}
+
+/**
+ * Deduplicates an archive map in order by:
+ *   1. source ID (platform:job_id)
+ *   2. normalized source URL
+ *   3. mergeable role_key
+ * Keeps the earliest first_seen ID as canonical, tracks merged IDs in alt_ids,
+ * merges locations/cities/sources/skill_hits, keeps longest description, and remaps touched.
+ */
+export function dedupArchiveJobs(
+  jobsMap: Record<string, RawJobInput>,
+  touched?: Set<string>
+): { jobs: Record<string, RawJobInput>; mergedCount: number; remappedIds: Record<string, string> } {
+  const entries = Object.values(jobsMap).sort((a, b) => {
+    const aMs = parseTimestampMs(a.first_seen) ?? Number.MAX_SAFE_INTEGER;
+    const bMs = parseTimestampMs(b.first_seen) ?? Number.MAX_SAFE_INTEGER;
+    if (aMs !== bMs) return aMs - bMs;
+    return a.id.localeCompare(b.id);
+  });
+
+  const out: Record<string, RawJobInput> = {};
+  const bySourceId = new Map<string, string>();
+  const bySourceUrl = new Map<string, string>();
+  const byRoleKey = new Map<string, string>();
+  const remappedIds: Record<string, string> = {};
+  let mergedCount = 0;
+
+  const indexJob = (job: RawJobInput) => {
+    for (const src of job.sources || []) {
+      const plat = (src.platform || '').toLowerCase();
+      if (src.job_id) bySourceId.set(`${plat}:${src.job_id}`, job.id);
+      const nu = normalizeSourceUrl(src.url);
+      if (nu && isDirectJobUrl(nu)) bySourceUrl.set(nu, job.id);
+    }
+    const appNu = normalizeSourceUrl(job.apply_url);
+    if (appNu && isDirectJobUrl(appNu)) bySourceUrl.set(appNu, job.id);
+    const rk = computeRoleKey(job);
+    if (rk.mergeable) byRoleKey.set(rk.role_key, job.id);
+  };
+
+  const findMatch = (job: RawJobInput): string | null => {
+    // 1. Source ID (platform:job_id)
+    for (const src of job.sources || []) {
+      const plat = (src.platform || '').toLowerCase();
+      if (src.job_id) {
+        const hit = bySourceId.get(`${plat}:${src.job_id}`);
+        if (hit && out[hit]) return hit;
+      }
+    }
+    // 2. Normalized source URL
+    for (const src of job.sources || []) {
+      const nu = normalizeSourceUrl(src.url);
+      if (nu && isDirectJobUrl(nu)) {
+        const hit = bySourceUrl.get(nu);
+        if (hit && out[hit]) return hit;
+      }
+    }
+    const appNu = normalizeSourceUrl(job.apply_url);
+    if (appNu && isDirectJobUrl(appNu)) {
+      const hit = bySourceUrl.get(appNu);
+      if (hit && out[hit]) return hit;
+    }
+    // 3. Mergeable role_key
+    const rk = computeRoleKey(job);
+    if (rk.mergeable) {
+      const hit = byRoleKey.get(rk.role_key);
+      if (hit && out[hit]) return hit;
+    }
+    return null;
+  };
+
+  for (const raw of entries) {
+    const rk = computeRoleKey(raw);
+    const normalizedJob: RawJobInput = {
+      ...raw,
+      alt_ids: Array.from(new Set((raw.alt_ids || []).filter((aid) => aid && aid !== raw.id))),
+      locations: Array.from(new Set([raw.location, ...(raw.locations || [])].filter((l) => Boolean(l && l.trim())))),
+      sources: mergeSources([], raw.sources || []),
+      apply_url: raw.apply_url ? normalizeSourceUrl(raw.apply_url) || raw.apply_url : raw.apply_url,
+      role_key: rk.role_key,
+    };
+    const matchId = findMatch(normalizedJob);
+    if (!matchId) {
+      const postedMeta = bestPostedAndRepost(normalizedJob);
+      normalizedJob.cities = extractCities(normalizedJob.locations || []);
+      normalizedJob.location = pickPrimaryLocation(normalizedJob.locations || [], normalizedJob.title, normalizedJob.description || '');
+      normalizedJob.posted_at = postedMeta.posted_at;
+      normalizedJob.original_posted_at = postedMeta.original_posted_at;
+      normalizedJob.reposted = postedMeta.reposted;
+      out[normalizedJob.id] = normalizedJob;
+      indexJob(normalizedJob);
+      continue;
+    }
+
+    const canon = out[matchId];
+    mergedCount += 1;
+    remappedIds[normalizedJob.id] = canon.id;
+    if (touched && touched.has(normalizedJob.id)) {
+      touched.delete(normalizedJob.id);
+      touched.add(canon.id);
+    }
+
+    canon.alt_ids = Array.from(
+      new Set([
+        ...(canon.alt_ids || []),
+        normalizedJob.id,
+        ...(normalizedJob.alt_ids || []),
+      ].filter((aid) => aid && aid !== canon.id))
+    );
+    canon.locations = Array.from(
+      new Set([...(canon.locations || []), ...(normalizedJob.locations || [])].filter(Boolean))
+    );
+    canon.cities = extractCities(canon.locations);
+    canon.sources = mergeSources(canon.sources, normalizedJob.sources);
+    canon.platforms = Array.from(new Set([...(canon.platforms || []), ...(normalizedJob.platforms || [])]));
+    canon.skill_hits = Array.from(new Set([...(canon.skill_hits || []), ...(normalizedJob.skill_hits || [])]));
+
+    if ((normalizedJob.description?.length ?? 0) > (canon.description?.length ?? 0)) {
+      canon.description = normalizedJob.description;
+      canon.excerpt = normalizedJob.excerpt || normalizedJob.description?.slice(0, 680);
+      canon.desc_chars = normalizedJob.description?.length ?? 0;
+    }
+    canon.location = pickPrimaryLocation(canon.locations, canon.title, canon.description || '');
+    canon.is_remote_flag = Boolean(canon.is_remote_flag || normalizedJob.is_remote_flag);
+    canon.in_latest_scan = Boolean(canon.in_latest_scan || normalizedJob.in_latest_scan);
+    canon.closed = Boolean(canon.closed && normalizedJob.closed);
+
+    const cFirst = parseTimestampMs(canon.first_seen);
+    const nFirst = parseTimestampMs(normalizedJob.first_seen);
+    if (nFirst !== null && (cFirst === null || nFirst < cFirst)) canon.first_seen = normalizedJob.first_seen;
+    const cLast = parseTimestampMs(canon.last_seen);
+    const nLast = parseTimestampMs(normalizedJob.last_seen);
+    if (nLast !== null && (cLast === null || nLast > cLast)) canon.last_seen = normalizedJob.last_seen;
+
+    const mergedApply = resolveDirectApplyUrl({
+      apply_url: canon.apply_url,
+      sources: [...canon.sources, ...(normalizedJob.apply_url ? [{ url: normalizedJob.apply_url }] : [])],
+    });
+    if (mergedApply) canon.apply_url = normalizeSourceUrl(mergedApply) || mergedApply;
+
+    if (typeof normalizedJob.applicants_n === 'number') {
+      canon.applicants_n = typeof canon.applicants_n === 'number'
+        ? Math.max(canon.applicants_n, normalizedJob.applicants_n)
+        : normalizedJob.applicants_n;
+    }
+    if (!canon.applicants_text && normalizedJob.applicants_text) canon.applicants_text = normalizedJob.applicants_text;
+    if (!canon.seniority_level && normalizedJob.seniority_level) canon.seniority_level = normalizedJob.seniority_level;
+    if (!canon.employment_type && normalizedJob.employment_type) canon.employment_type = normalizedJob.employment_type;
+    if (!canon.industries && normalizedJob.industries) canon.industries = normalizedJob.industries;
+
+    const postedMeta = bestPostedAndRepost(canon);
+    canon.posted_at = postedMeta.posted_at;
+    canon.original_posted_at = postedMeta.original_posted_at;
+    canon.reposted = postedMeta.reposted;
+    canon.role_key = computeRoleKey(canon).role_key;
+    indexJob(canon);
+  }
+
+  return { jobs: out, mergedCount, remappedIds };
+}
+
 /**
  * Resolves the best verified direct job apply/posting URL for a job record.
  * Prefers direct external/ATS apply URLs over LinkedIn view URLs when both exist.
@@ -260,11 +746,11 @@ export function resolveDirectApplyUrl(job: {
 
   const candidates: string[] = [];
   if (job.apply_url && isDirectJobUrl(job.apply_url)) {
-    candidates.push(job.apply_url.trim());
+    candidates.push(normalizeSourceUrl(job.apply_url) || job.apply_url.trim());
   }
   for (const src of job.sources || []) {
     if (src?.url && isDirectJobUrl(src.url)) {
-      candidates.push(src.url.trim());
+      candidates.push(normalizeSourceUrl(src.url) || src.url.trim());
     }
   }
   if (candidates.length === 0) return null;
@@ -736,7 +1222,21 @@ export class RemoteCreditRiskScorer {
     const emp = this.matchEmployer(job.company);
     const title = job.title || '';
     const desc = job.description || job.excerpt || '';
-    const remoteInfo = this.classifyRemote(job.location, title, desc, Boolean(job.is_remote_flag));
+    const allLocations = Array.from(
+      new Set([job.location, ...(job.locations || [])].filter((l) => Boolean(l && l.trim())))
+    );
+    const primaryLocation = pickPrimaryLocation(allLocations, title, desc);
+    const cities = extractCities(allLocations);
+    const postedMeta = bestPostedAndRepost(job);
+    const roleKeyInfo = computeRoleKey(job);
+    const altIds = Array.from(new Set((job.alt_ids || []).filter((aid) => aid && aid !== job.id)));
+
+    const remoteInfo = this.classifyRemote(
+      allLocations.length > 1 ? allLocations.join(' ; ') : primaryLocation,
+      title,
+      desc,
+      Boolean(job.is_remote_flag)
+    );
     const verticalInfo = this.classifyVerticals(title, desc);
     const { cls } = this.roleFit(title);
 
@@ -748,6 +1248,14 @@ export class RemoteCreditRiskScorer {
     if (!cls) {
       return {
         ...job,
+        location: primaryLocation,
+        locations: allLocations,
+        cities,
+        role_key: roleKeyInfo.role_key,
+        alt_ids: altIds,
+        posted_at: postedMeta.posted_at,
+        original_posted_at: postedMeta.original_posted_at,
+        reposted: postedMeta.reposted,
         employer_id: emp?.id ?? null,
         category: emp?.category ?? null,
         tier: emp?.tier ?? null,
@@ -821,7 +1329,7 @@ export class RemoteCreditRiskScorer {
       cap = Math.min(cap, this.cfg.junior_title_cap);
     }
 
-    const age = ageHours(job.posted_at, nowMs);
+    const age = ageHours(postedMeta.posted_at, nowMs);
     const freshPts = this.freshnessPoints(age, job.applicants_n);
     const base = rolePts + extracted.toolPoints + domainPts + empPts + senPts + remoteInfo.points;
     const total = Math.min(cap, Math.round(base + freshPts));
@@ -867,6 +1375,14 @@ export class RemoteCreditRiskScorer {
 
     return {
       ...job,
+      location: primaryLocation,
+      locations: allLocations,
+      cities,
+      role_key: roleKeyInfo.role_key,
+      alt_ids: altIds,
+      posted_at: postedMeta.posted_at,
+      original_posted_at: postedMeta.original_posted_at,
+      reposted: postedMeta.reposted,
       apply_url: directUrl,
       employer_id: emp?.id ?? null,
       category: emp?.category ?? null,

@@ -6,14 +6,13 @@ import type {
   SkillQueryDef,
 } from '../scanner/types';
 import {
+  canonicalJobId,
   hasHybridOrOnsiteSignal,
   hasNonIndiaGeoRestriction,
   hasPositiveRemoteSignal,
   isDirectJobUrl,
-  normCompany,
-  normTitle,
+  normalizeSourceUrl,
   parseRelativeBounds,
-  stableId,
 } from '../scanner/scoring';
 
 const LINKEDIN_SEARCH_API =
@@ -669,16 +668,19 @@ export async function scanLinkedinBatch(options: {
         ? new Date(card.postedDate).toISOString()
         : nowIso;
 
-    const externalApply = detail?.apply_url && isDirectJobUrl(detail.apply_url) ? detail.apply_url : undefined;
-    const finalApplyUrl = externalApply || viewUrl;
+    const externalApply = detail?.apply_url && isDirectJobUrl(detail.apply_url) ? normalizeSourceUrl(detail.apply_url) : undefined;
+    const normViewUrl = normalizeSourceUrl(viewUrl) || viewUrl;
+    const finalApplyUrl = externalApply || normViewUrl;
     const fullDesc = rawDesc || `${card.title} at ${card.company} (${card.location || 'Unspecified'}).`;
-    const id = stableId(normCompany(card.company), normTitle(card.title), 'remote');
+    const id = canonicalJobId(card.company, card.title, rawDesc, `linkedin:${card.jobId}`);
 
     rows.push({
       id,
       title: card.title,
       company: card.company,
       location: card.location || 'Unspecified',
+      locations: card.location ? [card.location] : [],
+      alt_ids: [],
       is_remote_flag: false,
       description: fullDesc.slice(0, 4000),
       excerpt: fullDesc.slice(0, 680),
@@ -698,7 +700,7 @@ export async function scanLinkedinBatch(options: {
         {
           platform: 'linkedin',
           job_id: card.jobId,
-          url: viewUrl,
+          url: normViewUrl,
           posted_text: postedText,
           posted_at: postedIso,
           via: card.via,

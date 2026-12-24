@@ -127,6 +127,18 @@ export function RoleDrawer({
               )}
               <span>·</span>
               <span className="font-mono tabular">{formatAgeHours(ageHours)}</span>
+              {job.reposted && (
+                <span
+                  title={
+                    job.original_posted_at
+                      ? `Originally posted: ${formatUtcAndIst(job.original_posted_at)}`
+                      : 'Detected repost'
+                  }
+                  className="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 text-[10px] font-bold uppercase tracking-wide"
+                >
+                  Repost
+                </span>
+              )}
               {job.applicants_text && (
                 <>
                   <span>·</span>
@@ -331,6 +343,30 @@ export function RoleDrawer({
               </span>{' '}
               ({job.precision || 'day'} precision)
             </div>
+            {job.original_posted_at && job.original_posted_at !== job.posted_at && (
+              <div>
+                Originally posted:{' '}
+                <span className="font-mono tabular text-amber-700 dark:text-amber-400">
+                  {formatUtcAndIst(job.original_posted_at)}
+                </span>
+              </div>
+            )}
+            {(job.cities?.length ?? 0) > 1 && (
+              <div>
+                Merged cities ({job.cities.length}):{' '}
+                <span className="text-slate-700 dark:text-slate-300 font-medium">
+                  {job.cities.join(' · ')}
+                </span>
+              </div>
+            )}
+            {(job.alt_ids?.length ?? 0) > 0 && (
+              <div>
+                Merged duplicate IDs:{' '}
+                <span className="font-mono tabular text-slate-700 dark:text-slate-300">
+                  {job.alt_ids.length}
+                </span>
+              </div>
+            )}
             <div>
               Platforms:{' '}
               <span className="text-slate-700 dark:text-slate-300 font-medium">{job.platforms.join(' · ')}</span>

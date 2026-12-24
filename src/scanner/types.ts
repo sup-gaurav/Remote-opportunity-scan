@@ -308,6 +308,12 @@ export interface RawJobInput {
   company: string;
   company_raw?: string | null;
   location: string;
+  locations?: string[];
+  cities?: string[];
+  role_key?: string;
+  alt_ids?: string[];
+  original_posted_at?: string | null;
+  skill_hits?: string[];
   is_remote_flag?: boolean;
   description?: string;
   excerpt?: string;
@@ -337,6 +343,12 @@ export interface RawJobInput {
 }
 
 export interface ScoredJobRecord extends RawJobInput {
+  role_key: string;
+  alt_ids: string[];
+  locations: string[];
+  cities: string[];
+  original_posted_at: string | null;
+  reposted: boolean;
   employer_id: string | null;
   category: string | null;
   tier: string | null;

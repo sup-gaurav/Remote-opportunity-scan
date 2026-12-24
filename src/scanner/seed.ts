@@ -509,8 +509,24 @@ export function buildSeedRawJobs(nowMs: number = Date.now()): RawJobInput[] {
 export function buildDigestMarkdown(jobs: ScoredJobRecord[], status: ScanStatus, config: SiteConfig): string {
   const qualified = jobs
     .filter((j) => !j.excluded && !j.closed && j.score)
-    .sort((a, b) => (b.score?.total ?? 0) - (a.score?.total ?? 0));
-  const top10 = qualified.slice(0, 10);
+    .sort((a, b) => {
+      const repostDiff = Number(Boolean(a.reposted)) - Number(Boolean(b.reposted));
+      if (repostDiff !== 0) return repostDiff;
+      const scoreDiff = (b.score?.total ?? 0) - (a.score?.total ?? 0);
+      if (scoreDiff !== 0) return scoreDiff;
+      const aMs = a.posted_at ? Date.parse(a.posted_at) : 0;
+      const bMs = b.posted_at ? Date.parse(b.posted_at) : 0;
+      return bMs - aMs;
+    });
+  const seenRoleKeys = new Set<string>();
+  const top10: ScoredJobRecord[] = [];
+  for (const j of qualified) {
+    const rk = j.role_key || `${j.company.toLowerCase()}|${j.title.toLowerCase()}`;
+    if (seenRoleKeys.has(rk)) continue;
+    seenRoleKeys.add(rk);
+    top10.push(j);
+    if (top10.length >= 10) break;
+  }
   const verticalMap = new Map(config.verticals.map((v) => [v.id, v.name]));
 
   const lines = [

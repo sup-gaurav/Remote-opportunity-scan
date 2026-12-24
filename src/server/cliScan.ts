@@ -19,6 +19,13 @@ async function main() {
 
   const repo = new ScannerRepository();
 
+  if (process.argv.includes('--rescore')) {
+    const res = repo.rescore();
+    const stats = res.rescore_stats;
+    console.log('Rescore complete:', JSON.stringify(stats));
+    return;
+  }
+
   if (mergeDirArg) {
     const mergeDir = path.resolve(process.cwd(), mergeDirArg);
     const files = fs.existsSync(mergeDir)

@@ -7,6 +7,9 @@
     "dev": "tsx server.ts",
     "start": "node server.ts",
     "build": "vite build",
+    "test": "tsx --test src/scanner/scoring.test.ts",
+    "rescore": "tsx src/server/cliScan.ts --rescore",
+    "test:browser": "node tests/browser-regression.mjs",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit"
@@ -30,6 +33,7 @@
     "autoprefixer": "^10.4.21",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.21.0",
+    "playwright-core": "^1.50.0",
     "typescript": "^7.0.2",
     "@types/express": "^4.17.21"
   }

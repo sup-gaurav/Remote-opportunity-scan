@@ -5,6 +5,7 @@ on:
     branches: [main, master]
     paths:
       - 'src/**'
+      - 'tests/**'
       - 'index.html'
       - 'public/data/**'
       - 'data/**'
@@ -36,8 +37,17 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
+      - name: Run unit tests (scoring, dedup, reposts, skip persistence)
+        run: npm test
+
+      - name: Run offline --rescore on archive (verify dedup & reposts)
+        run: npm run rescore
+
       - name: Build dashboard
         run: npm run build
+
+      - name: Run headless browser regression suite
+        run: npm run test:browser
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6

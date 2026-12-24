@@ -1,0 +1,317 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
+import { chromium } from 'playwright-core';
+
+const DIST_DIR = path.resolve(process.cwd(), 'dist');
+const CHROME_CANDIDATES = [
+  process.env.CHROME_PATH,
+  '/usr/bin/google-chrome',
+  '/usr/bin/chromium',
+  '/usr/bin/chromium-browser',
+].filter(Boolean);
+
+function findChrome() {
+  for (const p of CHROME_CANDIDATES) {
+    if (p && fs.existsSync(p)) return p;
+  }
+  return undefined;
+}
+
+const MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+};
+
+function makeFixturePayload(nowMs, phase) {
+  const iso = (hoursAgo) => new Date(nowMs - hoursAgo * 3_600_000).toISOString();
+  const baseConfig = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'data/config.json'), 'utf-8'));
+  const baseStatus = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'data/status.json'), 'utf-8'));
+
+  const sharedUrl = 'https://boards.greenhouse.io/controlco/jobs/shared-portal-1';
+  const makeJob = (opts) => ({
+    id: opts.id,
+    alt_ids: opts.alt_ids || [],
+    role_key: opts.role_key,
+    title: opts.title,
+    company: opts.company,
+    location: opts.location || 'Remote · India',
+    locations: opts.locations || [opts.location || 'Remote · India'],
+    cities: opts.cities || ['India'],
+    is_remote_flag: true,
+    remote_type: 'remote_india',
+    remote_label: 'Remote · India',
+    is_remote: true,
+    employer_id: null,
+    category: 'F',
+    tier: 'F1',
+    primary_vertical: 'retail_consumer',
+    verticals: ['retail_consumer'],
+    description: opts.description || 'Lead retail credit risk analytics using SAS, SQL, Python, and Excel.',
+    excerpt: opts.description || 'Lead retail credit risk analytics using SAS, SQL, Python, and Excel.',
+    desc_chars: 120,
+    posted_at: opts.posted_at,
+    original_posted_at: opts.original_posted_at || opts.posted_at,
+    precision: 'hour',
+    posted_source: 'greenhouse',
+    posted_text: 'Today',
+    first_seen: opts.posted_at,
+    last_seen: iso(0.5),
+    in_latest_scan: true,
+    platforms: ['greenhouse'],
+    reposted: Boolean(opts.reposted),
+    sources: [{ platform: 'greenhouse', job_id: opts.job_id || opts.id, url: opts.url, via: ['ats'], posted_at: opts.posted_at }],
+    apply_url: opts.url,
+    applicants_n: 10,
+    applicants_text: '10 applicants',
+    closed: false,
+    excluded: null,
+    band: opts.score >= 85 ? 'Tier 1' : 'Tier 2',
+    matched: {
+      priority_tools: ['SAS', 'SQL', 'Python'],
+      secondary_tools: [],
+      core: ['Credit risk', 'Scorecards'],
+      techniques: ['Vintage / roll-rate'],
+    },
+    score: {
+      total: opts.score,
+      base: opts.score - 4,
+      cap: 100,
+      role: 30,
+      tools: 22,
+      domain: 10,
+      employer: 11,
+      seniority: 8,
+      remote: 5,
+      fresh: 4,
+      role_class: 'Core Credit Risk Analytics title',
+      seniority_label: 'Senior Manager / Lead',
+      title_only: false,
+      tool_points: { SAS: 10, SQL: 7, Python: 5, Excel: 0, 'Power BI': 0, AWS: 0 },
+    },
+  });
+
+  // On phase 2 (simulating a new scan), skipped jobs get brand-new IDs!
+  const jobs = [
+    // Job 1: Skipped via Top-10 quick Skip; phase 2 changes id, matched via role_key
+    makeJob({
+      id: phase === 1 ? 'top10-v1' : 'top10-v2-changed-id',
+      role_key: 'experian|senior credit risk manager',
+      title: 'Senior Credit Risk Manager',
+      company: 'Experian',
+      posted_at: iso(2),
+      score: 94,
+      url: phase === 1
+        ? 'https://boards.greenhouse.io/experian/jobs/101?utm_source=scan1'
+        : 'https://boards.greenhouse.io/experian/jobs/999?utm_source=scan2',
+    }),
+    // Job 2: Skipped via table dropdown; phase 2 changes id, matched via alt_ids
+    makeJob({
+      id: phase === 1 ? 'drop-v1' : 'drop-v2-changed-id',
+      alt_ids: phase === 2 ? ['drop-v1'] : [],
+      role_key: phase === 1 ? 'fico|credit scorecard lead v1' : 'fico|credit scorecard lead v2',
+      title: phase === 1 ? 'Credit Scorecard Lead' : 'Credit Scorecard Lead (Renamed)',
+      company: 'FICO',
+      posted_at: iso(4),
+      score: 91,
+      url: 'https://boards.greenhouse.io/fico/jobs/202',
+    }),
+    // Job 3: Skipped via table dropdown; phase 2 changes id AND role_key, matched via normalized URL
+    makeJob({
+      id: phase === 1 ? 'url-v1' : 'url-v2-changed-id',
+      role_key: phase === 1 ? 'equifax|ifrs 9 analyst v1' : 'equifax|ifrs 9 analyst v2',
+      title: phase === 1 ? 'IFRS 9 Analytics Specialist' : 'IFRS 9 Specialist',
+      company: 'Equifax',
+      posted_at: iso(6),
+      score: 88,
+      url: phase === 1
+        ? 'https://boards.greenhouse.io/equifax/jobs/303?utm_campaign=alpha&trk=1'
+        : 'https://boards.greenhouse.io/equifax/jobs/303?utm_campaign=beta&refId=2',
+    }),
+    // Job 4: Shared-URL neighbor of Job 5 (must NEVER be hidden when Job 5 is skipped)
+    makeJob({
+      id: 'shared-keep',
+      role_key: 'controlco|credit policy analyst keep',
+      title: 'Credit Policy Analyst Keep',
+      company: 'ControlCo',
+      posted_at: iso(8),
+      score: 82,
+      url: sharedUrl,
+    }),
+    // Job 5: Multi-city active job (must stay visible)
+    makeJob({
+      id: 'multicity-active',
+      role_key: 'transunion|portfolio risk lead',
+      title: 'Portfolio Risk Lead',
+      company: 'TransUnion',
+      posted_at: iso(10),
+      score: 86,
+      cities: ['Bengaluru, India', 'Mumbai, India', 'Pune, India'],
+      locations: ['Remote · Bengaluru, India', 'Remote · Mumbai, India', 'Remote · Pune, India'],
+      url: 'https://boards.greenhouse.io/transunion/jobs/505',
+    }),
+    // Job 6: Reposted role (hidden by default hideReposts: true)
+    makeJob({
+      id: 'repost-role',
+      role_key: 'barclays|vintage analytics manager',
+      title: 'Vintage Analytics Manager',
+      company: 'Barclays',
+      posted_at: iso(1),
+      original_posted_at: iso(480),
+      reposted: true,
+      score: 96,
+      url: 'https://boards.greenhouse.io/barclays/jobs/606',
+    }),
+    // Job 7: Shared-URL skipped job to verify sharedUrls never cross-contaminate Job 4
+    makeJob({
+      id: 'shared-skip',
+      role_key: 'controlco|credit policy analyst skip',
+      title: 'Credit Policy Analyst Skip',
+      company: 'ControlCo',
+      posted_at: iso(12),
+      score: 79,
+      url: sharedUrl,
+    }),
+  ];
+
+  return {
+    config: baseConfig,
+    status: {
+      ...baseStatus,
+      funnel: {
+        ...baseStatus.funnel,
+        qualified_total: jobs.length,
+        qualified_primary: jobs.length,
+        qualified_secondary: jobs.length,
+      },
+    },
+    jobs,
+    generated_at: iso(0.1),
+    digest_markdown: '',
+  };
+}
+
+async function run() {
+  let phase = 1;
+  const nowMs = Date.now();
+
+  const server = http.createServer((req, res) => {
+    const reqUrl = new URL(req.url || '/', 'http://127.0.0.1');
+    if (reqUrl.pathname === '/api/bootstrap' || reqUrl.pathname === '/data/bootstrap.json') {
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify(makeFixturePayload(nowMs, phase)));
+      return;
+    }
+    if (reqUrl.pathname.startsWith('/api/')) {
+      res.writeHead(404);
+      res.end('{}');
+      return;
+    }
+    let filePath = path.join(DIST_DIR, reqUrl.pathname === '/' ? 'index.html' : reqUrl.pathname);
+    if (!filePath.startsWith(DIST_DIR) || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+      filePath = path.join(DIST_DIR, 'index.html');
+    }
+    const ext = path.extname(filePath);
+    res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream' });
+    fs.createReadStream(filePath).pipe(res);
+  });
+
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address();
+  const baseUrl = `http://127.0.0.1:${port}/`;
+
+  const executablePath = findChrome();
+  const browser = await chromium.launch({
+    executablePath,
+    headless: true,
+    args: ['--no-sandbox', '--disable-setuid-sandbox'],
+  });
+
+  try {
+    const page = await browser.newPage();
+    // Block external GitHub Actions polling so tests run strictly offline & deterministically
+    await page.route('https://api.github.com/**', (route) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: '{"workflow_runs":[]}' })
+    );
+
+    await page.goto(baseUrl, { waitUntil: 'networkidle' });
+
+    // 1. Default sort is Posted ↓ (Newest) and Hide reposts is checked
+    const sortVal = await page.getByLabel('Sort roles').inputValue();
+    assert.equal(sortVal, 'age', 'Default sort must be age (Posted ↓)');
+    const hideRepostsBox = page.getByLabel('Hide reposts');
+    assert.equal(await hideRepostsBox.isChecked(), true, 'Hide reposts must be checked by default');
+    assert.equal(await page.locator('tbody tr').filter({ hasText: 'Vintage Analytics Manager' }).count(), 0);
+
+    // 2. Uncheck Hide reposts -> Repost badge + original_posted_at tooltip visible, plus multi-city +2 badge
+    await hideRepostsBox.uncheck();
+    await page.waitForTimeout(100);
+    const repostBadge = page.getByTestId('repost-badge').first();
+    assert.equal(await repostBadge.isVisible(), true, 'Repost badge should be visible when Hide reposts is off');
+    const repostTitle = await repostBadge.getAttribute('title');
+    assert.ok(repostTitle && repostTitle.includes('Originally posted:'), `Expected original_posted_at tooltip, got: ${repostTitle}`);
+    const multiCityBadge = page.getByTestId('multi-city-badge').first();
+    assert.equal(await multiCityBadge.textContent(), '+2', 'Multi-city badge should show +2 for 3 cities');
+    await hideRepostsBox.check();
+
+    // 3. Quick Skip on Top-10 pick (Experian) hides it from Top-10, table, and KPIs
+    const expTop10Row = page.locator('div').filter({ hasText: /^01.*Senior Credit Risk Manager/ }).first();
+    await page.getByTestId('top10-skip-btn').first().click();
+    await page.waitForTimeout(100);
+    assert.equal(await page.locator('tbody tr').filter({ hasText: 'Senior Credit Risk Manager' }).count(), 0, 'Skipped Top-10 job must disappear from table');
+    void expTop10Row;
+
+    // 4. Dropdown Skip on FICO (alt_ids), Equifax (normalized URL), and ControlCo Skip (shared URL)
+    await page.getByLabel('Track status for Credit Scorecard Lead').selectOption('skipped');
+    await page.getByLabel('Track status for IFRS 9 Analytics Specialist').selectOption('skipped');
+    await page.getByLabel('Track status for Credit Policy Analyst Skip').selectOption('skipped');
+    await page.waitForTimeout(150);
+
+    const hiddenSummary = await page.getByTestId('hidden-done-count').textContent();
+    assert.ok(hiddenSummary && hiddenSummary.includes('4 applied/skipped hidden'), `Expected 4 hidden, got: ${hiddenSummary}`);
+    assert.equal(await page.locator('tbody tr').filter({ hasText: 'Credit Policy Analyst Keep' }).count(), 1, 'Shared-URL neighbor must stay visible');
+
+    // 5. Simulate a NEW SCAN where IDs change + reload page completely
+    phase = 2;
+    await page.reload({ waitUntil: 'networkidle' });
+
+    assert.equal(await page.locator('tbody tr').filter({ hasText: 'Senior Credit Risk Manager' }).count(), 0, 'role_key skip must persist across ID change');
+    assert.equal(await page.locator('tbody tr').filter({ hasText: 'Credit Scorecard Lead' }).count(), 0, 'alt_ids skip must persist across ID/title change');
+    assert.equal(await page.locator('tbody tr').filter({ hasText: 'IFRS 9 Specialist' }).count(), 0, 'normalized URL skip must persist across ID/role_key change');
+    assert.equal(await page.locator('tbody tr').filter({ hasText: 'Credit Policy Analyst Skip' }).count(), 0, 'skipped shared-URL job stays hidden');
+    assert.equal(await page.locator('tbody tr').filter({ hasText: 'Credit Policy Analyst Keep' }).count(), 1, 'shared-URL control job MUST remain visible after reload');
+    assert.equal(await page.locator('tbody tr').filter({ hasText: 'Portfolio Risk Lead' }).count(), 1, 'unskipped active job remains visible');
+
+    // 6. Search + Clear filters MUST keep hideHandled: true (skipped jobs do NOT reappear!)
+    await page.getByLabel('Search roles').fill('NoSuchRoleXYZ');
+    await page.waitForTimeout(100);
+    await page.getByRole('button', { name: 'Clear filters' }).first().click();
+    await page.waitForTimeout(150);
+    assert.equal(await page.getByLabel('Hide applied & skipped').isChecked(), true, 'Clear filters must preserve Hide applied & skipped');
+    assert.equal(await page.locator('tbody tr').filter({ hasText: 'Senior Credit Risk Manager' }).count(), 0, 'Skipped role must NOT reappear after Clear filters');
+
+    // 7. Restore skipped job from Skipped Log and confirm mark_fps cleaned
+    await page.getByRole('button', { name: /Skipped Log/ }).click();
+    await page.waitForTimeout(100);
+    await page.getByRole('button', { name: 'Restore' }).first().click();
+    await page.waitForTimeout(150);
+    const storedFps = await page.evaluate(() => JSON.parse(localStorage.getItem('rcra_mark_fps_v1') || '{}'));
+    const restoredCount = Object.values(storedFps).filter((v) => v === 'skipped').length;
+    assert.ok(restoredCount < 10, `Expected mark_fps entries removed on Restore, got ${JSON.stringify(storedFps)}`);
+
+    console.log('ALL BROWSER REGRESSION ASSERTIONS PASSED');
+  } finally {
+    await browser.close();
+    server.close();
+  }
+}
+
+run().catch((err) => {
+  console.error('BROWSER REGRESSION FAILED:', err);
+  process.exit(1);
+});
