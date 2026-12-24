@@ -663,11 +663,51 @@ describe('Canonical Deduplication, Generic Titles & Repost Detection', () => {
     const descDiff =
       'Own commercial wholesale obligor rating models, counterparty credit exposure reporting, and Basel III regulatory capital optimization using Python and AWS.';
 
-    const g1 = makeJob({ id: 'gen-1', company: 'Barclays', title: 'Manager', description: descSame, first_seen: '2026-12-22T01:00:00Z' });
-    const g2 = makeJob({ id: 'gen-2', company: 'Barclays', title: 'Senior Analyst', description: descSame, first_seen: '2026-12-22T02:00:00Z' });
-    const g3 = makeJob({ id: 'gen-3', company: 'Barclays', title: 'Manager', description: descDiff, first_seen: '2026-12-22T03:00:00Z' });
-    const gShort1 = makeJob({ id: 'gen-s1', company: 'Barclays', title: 'Lead Expert', description: 'Short generic text.', first_seen: '2026-12-22T04:00:00Z' });
-    const gShort2 = makeJob({ id: 'gen-s2', company: 'Barclays', title: 'Lead Expert', description: 'Short generic text.', first_seen: '2026-12-22T05:00:00Z' });
+    const g1 = makeJob({
+      id: 'gen-1',
+      company: 'Barclays',
+      title: 'Manager',
+      description: descSame,
+      first_seen: '2026-12-22T01:00:00Z',
+      apply_url: 'https://www.linkedin.com/jobs/view/9001',
+      sources: [{ platform: 'linkedin', job_id: '9001', url: 'https://www.linkedin.com/jobs/view/9001', via: ['V1-01'] }],
+    });
+    const g2 = makeJob({
+      id: 'gen-2',
+      company: 'Barclays',
+      title: 'Senior Analyst',
+      description: descSame,
+      first_seen: '2026-12-22T02:00:00Z',
+      apply_url: 'https://www.linkedin.com/jobs/view/9002',
+      sources: [{ platform: 'linkedin', job_id: '9002', url: 'https://www.linkedin.com/jobs/view/9002', via: ['V1-01'] }],
+    });
+    const g3 = makeJob({
+      id: 'gen-3',
+      company: 'Barclays',
+      title: 'Manager',
+      description: descDiff,
+      first_seen: '2026-12-22T03:00:00Z',
+      apply_url: 'https://www.linkedin.com/jobs/view/9003',
+      sources: [{ platform: 'linkedin', job_id: '9003', url: 'https://www.linkedin.com/jobs/view/9003', via: ['V1-01'] }],
+    });
+    const gShort1 = makeJob({
+      id: 'gen-s1',
+      company: 'Barclays',
+      title: 'Lead Expert',
+      description: 'Short generic text.',
+      first_seen: '2026-12-22T04:00:00Z',
+      apply_url: 'https://www.linkedin.com/jobs/view/9004',
+      sources: [{ platform: 'linkedin', job_id: '9004', url: 'https://www.linkedin.com/jobs/view/9004', via: ['V1-01'] }],
+    });
+    const gShort2 = makeJob({
+      id: 'gen-s2',
+      company: 'Barclays',
+      title: 'Lead Expert',
+      description: 'Short generic text.',
+      first_seen: '2026-12-22T05:00:00Z',
+      apply_url: 'https://www.linkedin.com/jobs/view/9005',
+      sources: [{ platform: 'linkedin', job_id: '9005', url: 'https://www.linkedin.com/jobs/view/9005', via: ['V1-01'] }],
+    });
 
     assert.equal(computeRoleKey(g1).role_key, computeRoleKey(g2).role_key);
     assert.notEqual(computeRoleKey(g1).role_key, computeRoleKey(g3).role_key);
