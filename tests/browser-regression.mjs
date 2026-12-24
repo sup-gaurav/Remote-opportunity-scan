@@ -227,13 +227,17 @@ async function run() {
 
   const executablePath = findChrome();
   const browser = await chromium.launch({
-    executablePath,
+    ...(executablePath ? { executablePath } : {}),
     headless: true,
     args: ['--no-sandbox', '--disable-setuid-sandbox'],
   });
 
   try {
     const page = await browser.newPage();
+    page.on('pageerror', (err) => console.error('PAGEERROR:', err.message));
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') console.error('CONSOLE ERROR:', msg.text());
+    });
     // Block external GitHub Actions polling so tests run strictly offline & deterministically
     await page.route('https://api.github.com/**', (route) =>
       route.fulfill({ status: 200, contentType: 'application/json', body: '{"workflow_runs":[]}' })
@@ -296,13 +300,22 @@ async function run() {
     assert.equal(await page.locator('tbody tr').filter({ hasText: 'Senior Credit Risk Manager' }).count(), 0, 'Skipped role must NOT reappear after Clear filters');
 
     // 7. Restore skipped job from Skipped Log and confirm mark_fps cleaned
+    const fpsBefore = await page.evaluate(() => JSON.parse(localStorage.getItem('rcra_mark_fps_v1') || '{}'));
+    const skippedCountBefore = Object.values(fpsBefore).filter((v) => v === 'skipped').length;
+    const rowsBefore = await page.locator('tbody tr').count();
     await page.getByRole('button', { name: /Skipped Log/ }).click();
     await page.waitForTimeout(100);
     await page.getByRole('button', { name: 'Restore' }).first().click();
     await page.waitForTimeout(150);
-    const storedFps = await page.evaluate(() => JSON.parse(localStorage.getItem('rcra_mark_fps_v1') || '{}'));
-    const restoredCount = Object.values(storedFps).filter((v) => v === 'skipped').length;
-    assert.ok(restoredCount < 10, `Expected mark_fps entries removed on Restore, got ${JSON.stringify(storedFps)}`);
+    const fpsAfter = await page.evaluate(() => JSON.parse(localStorage.getItem('rcra_mark_fps_v1') || '{}'));
+    const skippedCountAfter = Object.values(fpsAfter).filter((v) => v === 'skipped').length;
+    const rowsAfter = await page.locator('tbody tr').count();
+    assert.ok(
+      skippedCountAfter < skippedCountBefore,
+      `Expected mark_fps skipped entries to decrease on Restore (${skippedCountBefore} -> ${skippedCountAfter})`
+    );
+    assert.equal(fpsAfter['id:shared-skip'], undefined, 'Restored job id must be removed from mark_fps');
+    assert.equal(rowsAfter, rowsBefore + 1, `Expected restored job row to reappear (${rowsBefore} -> ${rowsAfter})`);
 
     console.log('ALL BROWSER REGRESSION ASSERTIONS PASSED');
   } finally {
