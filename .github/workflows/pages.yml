@@ -41,7 +41,10 @@ jobs:
         run: npm test
 
       - name: Run offline --rescore on archive (verify dedup & reposts)
-        run: npm run rescore
+        run: |
+          OUT=$(npm run --silent rescore)
+          echo "$OUT"
+          echo "::notice title=Rescore Archive Stats::${OUT//$'\n'/ | }"
 
       - name: Build dashboard
         run: npm run build

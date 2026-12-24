@@ -299,13 +299,14 @@ async function run() {
     assert.equal(await page.getByLabel('Hide applied & skipped').isChecked(), true, 'Clear filters must preserve Hide applied & skipped');
     assert.equal(await page.locator('tbody tr').filter({ hasText: 'Senior Credit Risk Manager' }).count(), 0, 'Skipped role must NOT reappear after Clear filters');
 
-    // 7. Restore skipped job from Skipped Log and confirm mark_fps cleaned
+    // 7. Restore skipped job ('Credit Policy Analyst Skip') from Skipped Log and confirm mark_fps cleaned
     const fpsBefore = await page.evaluate(() => JSON.parse(localStorage.getItem('rcra_mark_fps_v1') || '{}'));
     const skippedCountBefore = Object.values(fpsBefore).filter((v) => v === 'skipped').length;
     const rowsBefore = await page.locator('tbody tr').count();
     await page.getByRole('button', { name: /Skipped Log/ }).click();
     await page.waitForTimeout(100);
-    await page.getByRole('button', { name: 'Restore' }).first().click();
+    const sharedSkipEntry = page.locator('div').filter({ hasText: 'Credit Policy Analyst Skip' }).filter({ has: page.getByRole('button', { name: 'Restore' }) }).last();
+    await sharedSkipEntry.getByRole('button', { name: 'Restore' }).click();
     await page.waitForTimeout(150);
     const fpsAfter = await page.evaluate(() => JSON.parse(localStorage.getItem('rcra_mark_fps_v1') || '{}'));
     const skippedCountAfter = Object.values(fpsAfter).filter((v) => v === 'skipped').length;
@@ -317,7 +318,7 @@ async function run() {
     assert.equal(fpsAfter['id:shared-skip'], undefined, 'Restored job id must be removed from mark_fps');
     assert.equal(rowsAfter, rowsBefore + 1, `Expected restored job row to reappear (${rowsBefore} -> ${rowsAfter})`);
 
-    console.log('ALL BROWSER REGRESSION ASSERTIONS PASSED');
+    console.log('::notice title=Browser Regression::ALL BROWSER REGRESSION ASSERTIONS PASSED');
   } finally {
     await browser.close();
     server.close();
@@ -325,6 +326,8 @@ async function run() {
 }
 
 run().catch((err) => {
+  const msg = String(err?.stack || err?.message || err).replace(/\r?\n/g, ' | ');
+  console.log(`::error title=Browser Regression::${msg}`);
   console.error('BROWSER REGRESSION FAILED:', err);
   process.exit(1);
 });

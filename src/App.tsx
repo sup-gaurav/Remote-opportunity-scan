@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { BootstrapPayload, PriorityToolKey, ScoredJobRecord } from './scanner/types';
 import type { LiveScanProgress } from './server/liveScanner';
-import { evaluateLiveJob, resolveDirectApplyUrl } from './scanner/scoring';
+import { evaluateLiveJob, normalizeSourceUrl, resolveDirectApplyUrl } from './scanner/scoring';
 import {
   STORAGE_KEYS,
   applyMarkChange,
@@ -297,15 +297,36 @@ export default function App() {
   useEffect(() => {
     if (!data) return;
     setSkippedLog((prev) => {
-      const existingIds = new Set(prev.map((e) => e.id).filter(Boolean));
-      const existingFps = new Set(prev.map((e) => e.fingerprint).filter(Boolean));
+      const existingIds = new Set<string>();
+      const existingRoleKeys = new Set<string>();
+      const existingUrls = new Set<string>();
+      const existingFps = new Set<string>();
+      const sharedUrls = computeSharedUrls(data.jobs);
+      for (const e of prev) {
+        if (e.id) existingIds.add(e.id);
+        for (const aid of e.alt_ids || []) if (aid) existingIds.add(aid);
+        if (e.role_key) existingRoleKeys.add(e.role_key);
+        if (e.fingerprint) existingFps.add(e.fingerprint);
+        const nu = normalizeSourceUrl(e.apply_url);
+        if (nu && !sharedUrls.has(nu)) existingUrls.add(nu);
+      }
       const additions: SkippedJobEntry[] = [];
       const nowIso = new Date().toISOString();
       for (const job of data.jobs) {
         if (effectiveTracking[job.id] !== 'skipped') continue;
         const fp = jobFingerprint(job.company, job.title);
-        if (existingIds.has(job.id) || existingFps.has(fp)) continue;
+        const jobNormUrl = normalizeSourceUrl(resolveDirectApplyUrl(job));
+        const alreadyLogged =
+          existingIds.has(job.id) ||
+          (job.alt_ids || []).some((aid) => existingIds.has(aid)) ||
+          Boolean(job.role_key && existingRoleKeys.has(job.role_key)) ||
+          Boolean(jobNormUrl && !sharedUrls.has(jobNormUrl) && existingUrls.has(jobNormUrl)) ||
+          existingFps.has(fp);
+        if (alreadyLogged) continue;
         existingIds.add(job.id);
+        for (const aid of job.alt_ids || []) if (aid) existingIds.add(aid);
+        if (job.role_key) existingRoleKeys.add(job.role_key);
+        if (jobNormUrl && !sharedUrls.has(jobNormUrl)) existingUrls.add(jobNormUrl);
         existingFps.add(fp);
         additions.push({
           id: job.id,
