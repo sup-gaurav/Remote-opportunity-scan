@@ -8,6 +8,7 @@ import {
   buildLinkedinRemoteUrl,
   canonicalJobId,
   computeRoleKey,
+  decodeHtmlEntities,
   dedupArchiveJobs,
   evaluateLiveJob,
   isDirectJobUrl,
@@ -17,6 +18,7 @@ import {
   normalizeSourceUrl,
   parseRelativeBounds,
   resolveDirectApplyUrl,
+  separateHtmlBlockTags,
   stableId,
 } from './scoring.ts';
 import { buildDigestMarkdown, buildSeedDataset } from './seed.ts';
@@ -835,5 +837,100 @@ describe('Canonical Deduplication, Generic Titles & Repost Detection', () => {
     assert.equal(reset.markFps[`role:${job1Rescanned.role_key}`], undefined);
     assert.equal(reset.markFps['url:https://boards.greenhouse.io/experian/jobs/unique-1'], undefined);
     assert.equal(reset.marks['shared-a'], 'skipped', 'Other skipped jobs remain untouched');
+  });
+});
+
+describe('v6.0 Reachability, HTML Boundary Separation & Remote Phrasing', () => {
+  const scorer = new RemoteCreditRiskScorer(DEFAULT_SCORING_CONFIG, EMPLOYERS, VERTICALS);
+
+  it('decodes HTML entities in titles and descriptions so Data &amp; Analytics qualifies', () => {
+    assert.equal(decodeHtmlEntities('Director, Data &amp; Analytics &#8211; Remote'), 'Director, Data & Analytics - Remote');
+    const dirJob = scorer.score(
+      makeJob({
+        title: 'Director, Data &amp; Analytics',
+        location: 'Remote · Worldwide',
+        is_remote_flag: false,
+        description:
+          'Lead global analytics and BI dashboards across SQL, Python, Power BI, and AWS. This role is permanently remote anywhere in the world.',
+      })
+    );
+    assert.equal(dirJob.title, 'Director, Data & Analytics');
+    assert.equal(dirJob.excluded, null);
+    assert.equal(dirJob.is_remote, true);
+    assert.equal(dirJob.remote_type, 'remote_global');
+  });
+
+  it('separates adjacent HTML block tags so word boundaries on AWS, SQL, Python, and 100% Remote survive', () => {
+    const html = '<p>Preferred Qualifications</p><p>AWS Certified</p><ul><li>SQL</li><li>Python</li><li>SAS</li></ul><div>Location</div><div>100% Remote</div>';
+    const spaced = separateHtmlBlockTags(html).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+    assert.ok(/\baws\b/i.test(spaced), `Expected AWS boundary in: ${spaced}`);
+    assert.ok(/\bsql\b/i.test(spaced), `Expected SQL boundary in: ${spaced}`);
+    assert.ok(/\bpython\b/i.test(spaced), `Expected Python boundary in: ${spaced}`);
+    assert.ok(/\bsas\b/i.test(spaced), `Expected SAS boundary in: ${spaced}`);
+    assert.ok(/\b100%\s*remote\b/i.test(spaced), `Expected 100% Remote boundary in: ${spaced}`);
+  });
+
+  it('recognizes unambiguous remote phrasing (Home based - Worldwide, working remotely, distributed team) while keeping strict disqualifiers', () => {
+    const homeBased = scorer.score(
+      makeJob({
+        title: 'Senior Data Engineer',
+        location: 'Home based - Worldwide',
+        is_remote_flag: false,
+        description: 'Build cloud ETL pipelines using Python, SQL, and AWS. 8+ years experience.',
+      })
+    );
+    assert.equal(homeBased.is_remote, true);
+    assert.equal(homeBased.remote_type, 'remote_global');
+    assert.equal(homeBased.excluded, null);
+
+    const distTeam = scorer.score(
+      makeJob({
+        title: 'Senior PowerBI Developer',
+        location: 'India',
+        is_remote_flag: false,
+        description:
+          'Ability to work independently in a remote, globally distributed team. Build Power BI dashboards, SQL queries, and Python automation. 8+ years experience.',
+      })
+    );
+    assert.equal(distTeam.is_remote, true);
+    assert.equal(distTeam.remote_type, 'remote_india');
+    assert.equal(distTeam.excluded, null);
+
+    const stillHybrid = scorer.score(
+      makeJob({
+        title: 'Senior Data Engineer',
+        location: 'Home based - Worldwide',
+        is_remote_flag: false,
+        description: 'This is a hybrid role requiring 2 days a week in the office. Python, SQL, AWS.',
+      })
+    );
+    assert.equal(stillHybrid.is_remote, false);
+    assert.equal(stillHybrid.excluded, 'non_remote');
+  });
+
+  it('rescues genuine senior analytics, DS, data eng, and credit roles while preserving exclusions', () => {
+    const cases = [
+      { title: 'Sr. Product Analyst', desc: 'Remote India product analytics role using SQL, Python, and A/B testing experimentation. 8+ years experience.' },
+      { title: 'Data / Financial Analyst', desc: 'Remote Worldwide financial analytics using SQL, Excel, and Power BI dashboards. 8+ years experience.' },
+      { title: 'Fabric Data Engineer', desc: 'Remote India Microsoft Fabric, Azure Data Factory, SQL, Python, and Power BI pipelines. 8+ years experience.' },
+      { title: 'Head of Data Science', desc: 'Remote India leadership role driving predictive modeling, SQL, Python, and AWS ML pipelines.' },
+      { title: 'Credit Officer', desc: 'Remote India wholesale credit risk underwriting, IFRS 9, SQL, and Excel portfolio monitoring. 8+ years experience.' },
+    ];
+    for (const tc of cases) {
+      const scored = scorer.score(makeJob({ title: tc.title, location: 'Remote · India', description: tc.desc }));
+      assert.equal(scored.excluded, null, `Expected ${tc.title} to qualify, got excluded=${scored.excluded}`);
+    }
+  });
+
+  it('verifies v6.0 expanded catalog, ATS feeds, remote board shards, skill queries & direct URLs', () => {
+    assert.ok(EMPLOYERS.length >= 500, `Expected >= 500 employers, got ${EMPLOYERS.length}`);
+    assert.ok(EMPLOYERS.filter((e) => Boolean(e.ats)).length >= 210, 'Expected >= 210 live ATS feeds');
+    assert.ok(REMOTE_BOARD_SOURCES.length >= 18, `Expected >= 18 remote boards, got ${REMOTE_BOARD_SOURCES.length}`);
+    assert.ok(SKILL_QUERIES.length >= 110, `Expected >= 110 skill queries, got ${SKILL_QUERIES.length}`);
+    for (const expected of ['himalayas_india', 'himalayas_worldwide', 'remotefirstjobs', 'fourdayweek'] as const) {
+      assert.ok(REMOTE_BOARD_SOURCES.some((s) => s.id === expected), `Missing board: ${expected}`);
+    }
+    assert.equal(isDirectJobUrl('https://4dayweek.io/remote-job/senior-data-engineer-at-acme-12345'), true);
+    assert.equal(isDirectJobUrl('https://remotefirstjobs.com/companies/acme/jobs/senior-data-analyst-906159'), true);
   });
 });

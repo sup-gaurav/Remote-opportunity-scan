@@ -28,8 +28,11 @@ import {
   loadShortlistFilters,
   safeExternalUrl,
   saveShortlistFilters,
+  type DomainGroupFilter,
   type ShortlistFilterPrefs,
+  type ShortlistSortKey,
   type SkippedJobEntry,
+  type SourcePlatformFilter,
   type TrackingStatus,
 } from '../utils/format';
 
@@ -48,9 +51,32 @@ interface ShortlistViewProps {
 
 type WindowFilter = '24' | '30' | '72' | '168' | 'all';
 type ToolFilter = 'all' | 'SAS' | 'SQL' | 'Python' | 'Excel' | 'Power BI' | 'AWS' | 'SAS+SQL';
-type SortKey = 'score' | 'age' | 'tools' | 'company';
+type SortKey = ShortlistSortKey;
 
 const PRIORITY_TOOLS: PriorityToolKey[] = ['SAS', 'SQL', 'Python', 'Excel', 'Power BI', 'AWS'];
+const CREDIT_RISK_VERTICALS: Set<VerticalId> = new Set([
+  'retail_consumer',
+  'wholesale_corporate',
+  'regulatory_ifrs9',
+  'portfolio_strategy',
+  'model_risk_validation',
+]);
+const ATS_PLATFORM_SET = new Set(['workday', 'oracle', 'greenhouse', 'lever', 'smartrecruiters', 'ashby']);
+
+function matchesSourceFilter(platforms: string[], sourceFilter: SourcePlatformFilter): boolean {
+  if (sourceFilter === 'all') return true;
+  if (sourceFilter === 'linkedin') return platforms.includes('linkedin');
+  if (sourceFilter === 'himalayas') return platforms.includes('himalayas');
+  if (sourceFilter === 'ats') return platforms.some((p) => ATS_PLATFORM_SET.has(p));
+  return platforms.some((p) => p !== 'linkedin' && p !== 'himalayas' && !ATS_PLATFORM_SET.has(p));
+}
+
+function matchesDomainGroup(verticals: VerticalId[], group: DomainGroupFilter): boolean {
+  if (group === 'all') return true;
+  if (group === 'credit_risk') return verticals.some((v) => CREDIT_RISK_VERTICALS.has(v));
+  if (group === 'data_bi') return verticals.includes('data_bi_analytics');
+  return verticals.includes('data_engineering');
+}
 
 export function ShortlistView({
   config,
@@ -67,6 +93,8 @@ export function ShortlistView({
   const [initialFilters] = useState<ShortlistFilterPrefs>(() => loadShortlistFilters());
   const [windowFilter, setWindowFilter] = useState<WindowFilter>(initialFilters.windowFilter);
   const [verticalFilter, setVerticalFilter] = useState<VerticalId | 'all'>(initialFilters.verticalFilter);
+  const [domainGroup, setDomainGroup] = useState<DomainGroupFilter>(initialFilters.domainGroup);
+  const [sourceFilter, setSourceFilter] = useState<SourcePlatformFilter>(initialFilters.sourceFilter);
   const [toolFilter, setToolFilter] = useState<ToolFilter>(initialFilters.toolFilter);
   const [tierFilter, setTierFilter] = useState<string>(initialFilters.tierFilter);
   const [remoteScope, setRemoteScope] = useState<'all' | 'remote_india' | 'remote_global'>(initialFilters.remoteScope);
@@ -76,7 +104,8 @@ export function ShortlistView({
   const [onlyNew, setOnlyNew] = useState(initialFilters.onlyNew);
   const [showExcluded, setShowExcluded] = useState(initialFilters.showExcluded);
   const [sortBy, setSortBy] = useState<SortKey>(initialFilters.sortBy);
-  const [visibleLimit, setVisibleLimit] = useState(20);
+  const [visibleLimit, setVisibleLimit] = useState(50);
+  const [topCountLimit, setTopCountLimit] = useState<10 | 25>(10);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [showTop10, setShowTop10] = useState(initialFilters.showTop10);
   const [showSkippedLog, setShowSkippedLog] = useState(false);
@@ -86,6 +115,8 @@ export function ShortlistView({
     saveShortlistFilters({
       windowFilter,
       verticalFilter,
+      domainGroup,
+      sourceFilter,
       toolFilter,
       tierFilter,
       remoteScope,
@@ -99,6 +130,8 @@ export function ShortlistView({
   }, [
     windowFilter,
     verticalFilter,
+    domainGroup,
+    sourceFilter,
     toolFilter,
     tierFilter,
     remoteScope,
@@ -195,6 +228,12 @@ export function ShortlistView({
         if (verticalFilter !== 'all' && !item.job.verticals.includes(verticalFilter)) {
           return false;
         }
+        if (!matchesDomainGroup(item.job.verticals, domainGroup)) {
+          return false;
+        }
+        if (!matchesSourceFilter(item.job.platforms || [], sourceFilter)) {
+          return false;
+        }
         if (tierFilter !== 'all' && item.liveBand !== tierFilter) {
           return false;
         }
@@ -215,7 +254,7 @@ export function ShortlistView({
           if (st === 'applied' || st === 'skipped') return false;
         }
         if (q) {
-          const hay = `${item.job.title} ${item.job.company} ${item.job.location} ${(item.job.cities || []).join(' ')} ${item.job.excerpt || ''} ${item.job.matched.priority_tools.join(' ')} ${item.job.matched.core.join(' ')}`.toLowerCase();
+          const hay = `${item.job.title} ${item.job.company} ${item.job.location} ${(item.job.cities || []).join(' ')} ${(item.job.platforms || []).join(' ')} ${item.job.excerpt || ''} ${item.job.matched.priority_tools.join(' ')} ${item.job.matched.core.join(' ')}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -227,8 +266,19 @@ export function ShortlistView({
         if (sortBy === 'age') {
           return (a.ageHours ?? 9999) - (b.ageHours ?? 9999) || b.liveTotal - a.liveTotal;
         }
+        if (sortBy === 'best_fresh') {
+          const aRank = a.liveTotal + Math.max(0, 24 - (a.ageHours ?? 168) / 7);
+          const bRank = b.liveTotal + Math.max(0, 24 - (b.ageHours ?? 168) / 7);
+          return bRank - aRank || (a.ageHours ?? 9999) - (b.ageHours ?? 9999);
+        }
         if (sortBy === 'tools') {
           return (b.job.score?.tools ?? 0) - (a.job.score?.tools ?? 0) || b.liveTotal - a.liveTotal;
+        }
+        if (sortBy === 'applicants') {
+          return (a.job.applicants_n ?? 99999) - (b.job.applicants_n ?? 99999) || b.liveTotal - a.liveTotal;
+        }
+        if (sortBy === 'employer_tier') {
+          return (b.job.score?.employer ?? 0) - (a.job.score?.employer ?? 0) || b.liveTotal - a.liveTotal;
         }
         if (sortBy === 'company') {
           return a.job.company.localeCompare(b.job.company);
@@ -242,6 +292,8 @@ export function ShortlistView({
     onlyNew,
     windowFilter,
     verticalFilter,
+    domainGroup,
+    sourceFilter,
     tierFilter,
     remoteScope,
     toolFilter,
@@ -257,6 +309,8 @@ export function ShortlistView({
       .filter((item) => (onlyNew ? item.ageHours !== null && item.ageHours <= 24 && !item.job.reposted : true))
       .filter((item) => (remoteScope === 'all' ? true : item.job.remote_type === remoteScope))
       .filter((item) => (verticalFilter === 'all' ? true : item.job.verticals.includes(verticalFilter)))
+      .filter((item) => matchesDomainGroup(item.job.verticals, domainGroup))
+      .filter((item) => matchesSourceFilter(item.job.platforms || [], sourceFilter))
       .sort((a, b) => {
         const repostDiff = Number(Boolean(a.job.reposted)) - Number(Boolean(b.job.reposted));
         if (repostDiff !== 0) return repostDiff;
@@ -271,7 +325,7 @@ export function ShortlistView({
         if (seen.has(rk)) continue;
         seen.add(rk);
         out.push(item);
-        if (out.length >= 10) break;
+        if (out.length >= topCountLimit) break;
       }
       return out;
     };
@@ -285,7 +339,7 @@ export function ShortlistView({
       }
     }
     return { items: [] as typeof base, effectiveHours: maxH };
-  }, [activeQualified, hideReposts, onlyNew, remoteScope, verticalFilter, windowFilter]);
+  }, [activeQualified, hideReposts, onlyNew, remoteScope, verticalFilter, domainGroup, sourceFilter, windowFilter, topCountLimit]);
   const top10 = top10Result.items;
   const top10Hours = top10Result.effectiveHours;
 
@@ -330,6 +384,8 @@ export function ShortlistView({
   const resetFilters = () => {
     setWindowFilter('168');
     setVerticalFilter('all');
+    setDomainGroup('all');
+    setSourceFilter('all');
     setToolFilter('all');
     setTierFilter('all');
     setRemoteScope('all');
@@ -343,6 +399,8 @@ export function ShortlistView({
   const hasActiveFilters =
     windowFilter !== '168' ||
     verticalFilter !== 'all' ||
+    domainGroup !== 'all' ||
+    sourceFilter !== 'all' ||
     toolFilter !== 'all' ||
     tierFilter !== 'all' ||
     remoteScope !== 'all' ||
@@ -491,13 +549,31 @@ export function ShortlistView({
               Freshness-capped (≤7d) · Credit Risk, Analytics &amp; Data Engineering (8+ yrs) · SAS &gt; SQL &gt; Python &gt; Excel &ge; Power BI &gt; AWS
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => setShowTop10((v) => !v)}
-            className="text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white shrink-0"
-          >
-            {showTop10 ? 'Collapse' : 'Expand'}
-          </button>
+          <div className="flex items-center gap-3 shrink-0">
+            <div className="inline-flex rounded border border-slate-200 dark:border-slate-700 overflow-hidden text-[11px] font-semibold">
+              {([10, 25] as const).map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  onClick={() => setTopCountLimit(n)}
+                  className={`px-2 py-0.5 transition-colors ${
+                    topCountLimit === n
+                      ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-950'
+                      : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+                  }`}
+                >
+                  Top {n}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowTop10((v) => !v)}
+              className="text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white shrink-0"
+            >
+              {showTop10 ? 'Collapse' : 'Expand'}
+            </button>
+          </div>
         </div>
 
         {showTop10 && (
@@ -742,6 +818,44 @@ export function ShortlistView({
               />
             </div>
 
+            {/* Domain Group Quick Filter Chips */}
+            <div className="inline-flex rounded-md border border-slate-200 dark:border-slate-700 overflow-hidden">
+              {(
+                [
+                  ['all', 'All Domains'],
+                  ['credit_risk', 'Credit Risk (5)'],
+                  ['data_bi', 'Data & BI'],
+                  ['data_eng', 'Data Eng'],
+                ] as const
+              ).map(([val, label]) => (
+                <button
+                  key={val}
+                  type="button"
+                  onClick={() => setDomainGroup(val)}
+                  className={`h-8 px-2.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+                    domainGroup === val
+                      ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-950'
+                      : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            <select
+              aria-label="Filter by source"
+              value={sourceFilter}
+              onChange={(e) => setSourceFilter(e.target.value as SourcePlatformFilter)}
+              className="h-8 px-2.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-700 dark:text-slate-200"
+            >
+              <option value="all">All Sources</option>
+              <option value="linkedin">LinkedIn Remote</option>
+              <option value="himalayas">Himalayas</option>
+              <option value="ats">Direct ATS Feeds</option>
+              <option value="boards">Other Remote Boards</option>
+            </select>
+
             <select
               aria-label="Filter by vertical"
               value={verticalFilter}
@@ -788,8 +902,11 @@ export function ShortlistView({
                 className="h-8 px-2.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-700 dark:text-slate-200"
               >
                 <option value="age">Sort: Posted ↓ (Newest)</option>
-                <option value="score">Sort: Composite Score</option>
-                <option value="tools">Sort: Tool Priority Points</option>
+                <option value="best_fresh">Sort: Best Fresh Match (Score + Recency)</option>
+                <option value="score">Sort: Composite Score ↓</option>
+                <option value="tools">Sort: Tool Priority Points ↓</option>
+                <option value="applicants">Sort: Fewest Applicants ↑</option>
+                <option value="employer_tier">Sort: Employer Tier ↓</option>
                 <option value="company">Sort: Employer A–Z</option>
               </select>
             </div>
@@ -1233,13 +1350,20 @@ export function ShortlistView({
         </div>
 
         {filtered.length > visibleLimit && (
-          <div className="p-3 border-t border-slate-200 dark:border-slate-800 text-center">
+          <div className="p-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-center gap-4">
             <button
               type="button"
-              onClick={() => setVisibleLimit((n) => n + 25)}
+              onClick={() => setVisibleLimit((n) => n + 50)}
               className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline"
             >
-              Show more ({filtered.length - visibleLimit} remaining)
+              Show 50 more ({filtered.length - visibleLimit} remaining)
+            </button>
+            <button
+              type="button"
+              onClick={() => setVisibleLimit(filtered.length)}
+              className="text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white hover:underline"
+            >
+              Show all ({filtered.length})
             </button>
           </div>
         )}

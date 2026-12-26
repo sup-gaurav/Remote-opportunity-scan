@@ -23,6 +23,7 @@ import {
   bestPostedAndRepost,
   canonicalJobId,
   computeRoleKey,
+  decodeHtmlEntities,
   dedupArchiveJobs,
   extractCities,
   hasHybridOrOnsiteSignal,
@@ -34,6 +35,7 @@ import {
   parseRelativeBounds,
   pickPrimaryLocation,
   resolveDirectApplyUrl,
+  separateHtmlBlockTags,
 } from '../scanner/scoring';
 import { buildDigestMarkdown, buildSeedDataset, computeFunnel } from '../scanner/seed';
 import { scanLinkedinBatch } from './linkedinScanner';
@@ -93,6 +95,8 @@ const ALLOWED_EXACT_HOSTS = new Set([
   'www.python.org',
   'landing.jobs',
   'hasjob.co',
+  'remotefirstjobs.com',
+  '4dayweek.io',
 ]);
 
 function isAllowedExternalUrl(rawUrl: string): boolean {
@@ -160,7 +164,7 @@ async function safeFetchWithRetry(
 }
 
 const RELEVANT_TITLE_RE =
-  /credit|risk|model|quant|ifrs|basel|\becl\b|cecl|ccar|scorecard|analytics|analyst|data scien|business intelligence|\bbi\b|power ?bi|\bsas\b|\bsql\b|impairment|stress|portfolio|policy|insights|reporting|forecasting|decision scien|data engineer|analytics engineer|bi engineer|bi developer|etl|data warehouse|data platform|big data|pyspark|snowflake|databricks|data architect|sql developer|sas developer|sas programmer|reporting engineer/i;
+  /credit|risk|model|quant|ifrs|basel|\becl\b|cecl|ccar|scorecard|analytics|analyst|data scien|business intelligence|\bbi\b|power ?bi|powerbi|\bsas\b|\bsql\b|impairment|stress|portfolio|policy|insights|reporting|forecasting|decision scien|data engineer|analytics engineer|bi engineer|bi developer|etl|data warehouse|data platform|big data|pyspark|snowflake|databricks|data architect|sql developer|sas developer|sas programmer|reporting engineer|statistician|econometric|data & ai|data and ai|data ingestion|fabric data|data migration|head of data|director of data|vp of data|credit officer|head of credit|credit underwrit|revops|revenue operations|financial analyst|product analyst|business analyst|marketing analyst|operations analyst|reporting analyst|analytics consultant|data consultant|database engineer|sql server|data governance|data quality|data modeler|data specialist|bi specialist|bi consultant|azure data|gcp data|ml data|ai data/i;
 const WORKPLACE_NON_REMOTE_RE = /hybrid|on[- ]?site|in[- ]?office|in[- ]?person/i;
 const ARCHIVE_SCHEMA = 3;
 const LEGACY_POLLUTED_PLATFORMS = new Set([
@@ -185,8 +189,8 @@ function isRelevantRemoteBoardJob(title: string, description: string): boolean {
 
 function cleanHtmlText(html: string): string {
   if (!html) return '';
-  const $ = cheerio.load(html);
-  return $.text().replace(/\s+/g, ' ').trim();
+  const $ = cheerio.load(separateHtmlBlockTags(html));
+  return decodeHtmlEntities($.text()).replace(/\s+/g, ' ').trim();
 }
 
 function parseIsoSafe(raw: unknown, fallbackIso: string): string {
@@ -392,8 +396,20 @@ export class ScannerRepository {
 
   private persist(scoredJobs: ScoredJobRecord[], config: SiteConfig): void {
     const generatedAt = new Date().toISOString();
+    // Keep full 16KB JDs in state/archive.json for accurate offline --rescore,
+    // while keeping published payloads compact for fast GitHub Pages loads.
+    const publishedJobs = scoredJobs.map((j) => {
+      const desc = j.description || '';
+      const limit = j.excluded ? 1200 : 12000;
+      if (desc.length <= limit) return j;
+      return {
+        ...j,
+        description: desc.slice(0, limit),
+        desc_chars: j.desc_chars ?? desc.length,
+      };
+    });
     writeJson(this.archivePath, this.store);
-    writeJson(this.jobsPath, { generated_at: generatedAt, jobs: scoredJobs });
+    writeJson(this.jobsPath, { generated_at: generatedAt, jobs: publishedJobs });
     writeJson(this.statusPath, this.store.status);
     writeJson(this.configPath, config);
 
@@ -403,7 +419,7 @@ export class ScannerRepository {
     writeJson(safePath(publicDataDir, 'bootstrap.json'), {
       config,
       status: this.store.status,
-      jobs: scoredJobs,
+      jobs: publishedJobs,
       generated_at: generatedAt,
       digest_markdown: this.store.digest,
     });
@@ -507,8 +523,8 @@ export class ScannerRepository {
     const root = `https://${cleanHost}/wday/cxs/${encodeURIComponent(tenant)}/${encodeURIComponent(site)}`;
     const terms = quickMode
       ? ['remote credit risk']
-      : ['remote credit risk', 'credit risk', 'risk analytics', 'data analytics', 'data engineer'];
-    const singlePageTerms = new Set(['data analytics', 'data engineer']);
+      : ['remote credit risk', 'credit risk', 'risk analytics', 'data analytics', 'data engineer', 'data analyst', 'business intelligence', 'power bi', 'data scientist'];
+    const singlePageTerms = new Set(['data analytics', 'data engineer', 'data analyst', 'business intelligence', 'power bi', 'data scientist']);
     const wdHeaders: Record<string, string> = {
       Accept: 'application/json',
       Origin: `https://${cleanHost}`,
@@ -655,6 +671,8 @@ export class ScannerRepository {
         }
       }
 
+      const wdAge = ageHours(postedIso, nowMs);
+      if (wdAge !== null && wdAge > 168) continue;
       const finalApplyUrl = isDirectJobUrl(url) ? url : isDirectJobUrl(directWdUrl) ? directWdUrl : null;
       if (!finalApplyUrl) continue;
 
@@ -669,11 +687,11 @@ export class ScannerRepository {
       const id = canonicalJobId(emp.name, item.title, finalDesc, `workday:${item.reqId}`);
       rows.push({
         id,
-        title: item.title,
+        title: decodeHtmlEntities(item.title),
         company: emp.name,
         location: isRemote && !/\bremote\b/i.test(loc) ? `Remote · ${loc || 'Global'}` : loc || 'Unspecified',
         is_remote_flag: isRemote,
-        description: finalDesc.slice(0, 4000),
+        description: finalDesc.slice(0, 16000),
         excerpt: finalDesc.slice(0, 680),
         desc_chars: finalDesc.length,
         posted_at: postedIso,
@@ -704,11 +722,12 @@ export class ScannerRepository {
     const baseHost = rawHost.startsWith('https://') ? rawHost.replace(/\/+$/, '') : `https://${rawHost.replace(/^http:\/\//i, '').replace(/\/+$/, '')}`;
     const terms = quickMode
       ? ['remote credit risk']
-      : ['remote credit risk', 'credit risk', 'risk analytics', 'model validation', 'data analytics', 'data engineer'];
+      : ['remote credit risk', 'credit risk', 'risk analytics', 'model validation', 'data analytics', 'data engineer', 'data analyst', 'business intelligence', 'power bi', 'data scientist'];
 
     const rows: RawJobInput[] = [];
     const seenIds = new Set<string>();
-    const nowIso = new Date().toISOString();
+    const nowMs = Date.now();
+    const nowIso = new Date(nowMs).toISOString();
     let okResponses = 0;
     let lastError: string | undefined;
 
@@ -758,17 +777,19 @@ export class ScannerRepository {
           hasPositiveRemoteSignal(title, loc, shortDesc);
         const isRemote = oraPositiveRemote && !oraNonRemote;
         const postedIso = parseIsoSafe(req.PostedDate, nowIso);
+        const oraAge = ageHours(postedIso, nowMs);
+        if (oraAge !== null && oraAge > 168) continue;
         const url = `${baseHost}/hcmUI/CandidateExperience/en/sites/${encodeURIComponent(site)}/job/${encodeURIComponent(rid)}`;
         if (!isDirectJobUrl(url)) continue;
         const finalDesc = shortDesc || `${title} at ${emp.name}. Location: ${loc || 'Unspecified'}.`;
         const id = canonicalJobId(emp.name, title, finalDesc, `oracle:${rid}`);
         rows.push({
           id,
-          title,
+          title: decodeHtmlEntities(title),
           company: emp.name,
           location: isRemote && !/\bremote\b/i.test(loc) ? `Remote · ${loc || 'Global'}` : loc || 'Unspecified',
           is_remote_flag: isRemote,
-          description: finalDesc.slice(0, 4000),
+          description: finalDesc.slice(0, 16000),
           excerpt: finalDesc.slice(0, 680),
           desc_chars: finalDesc.length,
           posted_at: postedIso,
@@ -802,16 +823,19 @@ export class ScannerRepository {
     if (!resp.ok) return { rows: [], state: resp.status === 429 ? 'throttled' : `http_${resp.status}`, error: `HTTP ${resp.status}` };
     const data = (await resp.json()) as { jobs?: Array<Record<string, unknown>> };
     const rows: RawJobInput[] = [];
-    const nowIso = new Date().toISOString();
+    const nowMs = Date.now();
+    const nowIso = new Date(nowMs).toISOString();
     for (const job of data.jobs || []) {
-      const title = String(job.title || '');
+      const title = decodeHtmlEntities(String(job.title || ''));
       const loc = String((job.location as { name?: string } | undefined)?.name || '');
       const content = cleanHtmlText(String(job.content || ''));
       if (!RELEVANT_TITLE_RE.test(title)) continue;
+      const postedIso = typeof job.first_published === 'string' ? job.first_published : typeof job.updated_at === 'string' ? job.updated_at : nowIso;
+      const ghAge = ageHours(postedIso, nowMs);
+      if (ghAge !== null && ghAge > 168) continue;
       const isRemote =
         hasPositiveRemoteSignal(title, loc, content) &&
         !hasHybridOrOnsiteSignal(title, loc, content);
-      const postedIso = typeof job.first_published === 'string' ? job.first_published : typeof job.updated_at === 'string' ? job.updated_at : nowIso;
       const url = typeof job.absolute_url === 'string' ? job.absolute_url : '';
       if (!isDirectJobUrl(url)) continue;
       const id = canonicalJobId(emp.name, title, content, `greenhouse:${String(job.id || '')}`);
@@ -821,7 +845,7 @@ export class ScannerRepository {
         company: emp.name,
         location: loc || (isRemote ? 'Remote' : 'Unspecified'),
         is_remote_flag: isRemote,
-        description: content.slice(0, 4000),
+        description: content.slice(0, 16000),
         excerpt: content.slice(0, 680),
         desc_chars: content.length,
         posted_at: postedIso,
@@ -850,10 +874,14 @@ export class ScannerRepository {
     if (!resp.ok) return { rows: [], state: resp.status === 429 ? 'throttled' : `http_${resp.status}`, error: `HTTP ${resp.status}` };
     const items = (await resp.json()) as Array<Record<string, unknown>>;
     const rows: RawJobInput[] = [];
-    const nowIso = new Date().toISOString();
+    const nowMs = Date.now();
+    const nowIso = new Date(nowMs).toISOString();
     for (const job of Array.isArray(items) ? items : []) {
-      const title = String(job.text || '');
+      const title = decodeHtmlEntities(String(job.text || ''));
       if (!RELEVANT_TITLE_RE.test(title)) continue;
+      const created = typeof job.createdAt === 'number' ? new Date(job.createdAt).toISOString() : nowIso;
+      const lvAge = ageHours(created, nowMs);
+      if (lvAge !== null && lvAge > 168) continue;
       const cats = (job.categories as { location?: string } | undefined) || {};
       const loc = String(cats.location || '');
       const workplace = String(job.workplaceType || '');
@@ -865,7 +893,6 @@ export class ScannerRepository {
         workplace.toLowerCase() === 'remote' ||
         hasPositiveRemoteSignal(title, loc, desc);
       const isRemote = lvPositiveRemote && !lvNonRemote;
-      const created = typeof job.createdAt === 'number' ? new Date(job.createdAt).toISOString() : nowIso;
       const hostedUrl = typeof job.hostedUrl === 'string' && isDirectJobUrl(job.hostedUrl) ? job.hostedUrl : '';
       const applyUrl = typeof job.applyUrl === 'string' && isDirectJobUrl(job.applyUrl) ? job.applyUrl : '';
       const finalUrl = applyUrl || hostedUrl;
@@ -877,7 +904,7 @@ export class ScannerRepository {
         company: emp.name,
         location: isRemote && !/\bremote\b/i.test(loc) ? `Remote · ${loc || 'Global'}` : loc || 'Unspecified',
         is_remote_flag: isRemote,
-        description: desc.slice(0, 4000),
+        description: desc.slice(0, 16000),
         excerpt: desc.slice(0, 680),
         desc_chars: desc.length,
         posted_at: created,
@@ -900,7 +927,7 @@ export class ScannerRepository {
   private async fetchSmartRecruiters(emp: EmployerRecord): Promise<{ rows: RawJobInput[]; state: string; error?: string }> {
     const company = emp.ats?.company;
     if (!company) return { rows: [], state: 'no_adapter' };
-    const terms = ['credit risk', 'risk analytics', 'credit analytics', 'model validation', 'data analytics', 'data engineer'];
+    const terms = ['credit risk', 'risk analytics', 'credit analytics', 'model validation', 'data analytics', 'data engineer', 'data analyst', 'business intelligence', 'power bi', 'data scientist'];
     const seen = new Set<string>();
     const pending: Array<Record<string, unknown>> = [];
     let okResponses = 0;
@@ -933,10 +960,14 @@ export class ScannerRepository {
     }
 
     const rows: RawJobInput[] = [];
-    const nowIso = new Date().toISOString();
+    const nowMs = Date.now();
+    const nowIso = new Date(nowMs).toISOString();
     for (let i = 0; i < pending.length; i += 1) {
       const job = pending[i];
-      const title = String(job.name || '');
+      const postedIso = typeof job.releasedDate === 'string' ? job.releasedDate : nowIso;
+      const srAge = ageHours(postedIso, nowMs);
+      if (srAge !== null && srAge > 168) continue;
+      const title = decodeHtmlEntities(String(job.name || ''));
       const locObj =
         (job.location as { city?: string; country?: string; remote?: boolean; hybrid?: boolean } | undefined) || {};
       const place = [locObj.city, locObj.country].filter(Boolean).join(', ');
@@ -971,7 +1002,6 @@ export class ScannerRepository {
         Boolean(locObj.remote) ||
         hasPositiveRemoteSignal(title, place, desc);
       const isRemote = srPositiveRemote && !srNonRemote;
-      const postedIso = typeof job.releasedDate === 'string' ? job.releasedDate : nowIso;
       const jidStr = String(job.id || '');
       if (!jidStr) continue;
       const url = `https://jobs.smartrecruiters.com/${company}/${jidStr}`;
@@ -984,7 +1014,7 @@ export class ScannerRepository {
         company: emp.name,
         location: isRemote && !/\bremote\b/i.test(place) ? `Remote · ${place || 'Global'}` : place || 'Unspecified',
         is_remote_flag: isRemote,
-        description: finalDesc.slice(0, 4000),
+        description: finalDesc.slice(0, 16000),
         excerpt: finalDesc.slice(0, 680),
         desc_chars: finalDesc.length,
         posted_at: postedIso,
@@ -1013,10 +1043,14 @@ export class ScannerRepository {
     if (!resp.ok) return { rows: [], state: resp.status === 429 ? 'throttled' : `http_${resp.status}`, error: `HTTP ${resp.status}` };
     const data = (await resp.json()) as { jobs?: Array<Record<string, unknown>> };
     const rows: RawJobInput[] = [];
-    const nowIso = new Date().toISOString();
+    const nowMs = Date.now();
+    const nowIso = new Date(nowMs).toISOString();
     for (const job of data.jobs || []) {
-      const title = String(job.title || '');
+      const title = decodeHtmlEntities(String(job.title || ''));
       if (!RELEVANT_TITLE_RE.test(title)) continue;
+      const postedIso = typeof job.publishedAt === 'string' ? job.publishedAt : nowIso;
+      const ashAge = ageHours(postedIso, nowMs);
+      if (ashAge !== null && ashAge > 168) continue;
       const loc = String(job.location || '');
       const workplaceType = String(job.workplaceType || '');
       const desc = cleanHtmlText(String(job.descriptionPlain || job.descriptionHtml || ''));
@@ -1028,7 +1062,6 @@ export class ScannerRepository {
         (!workplaceType && Boolean(job.isRemote)) ||
         hasPositiveRemoteSignal(title, loc, desc);
       const isRemote = ashbyPositiveRemote && !ashbyNonRemote;
-      const postedIso = typeof job.publishedAt === 'string' ? job.publishedAt : nowIso;
       const jobUrl = typeof job.jobUrl === 'string' && isDirectJobUrl(job.jobUrl) ? job.jobUrl : '';
       const applyUrl = typeof job.applyUrl === 'string' && isDirectJobUrl(job.applyUrl) ? job.applyUrl : '';
       const finalUrl = applyUrl || jobUrl;
@@ -1040,7 +1073,7 @@ export class ScannerRepository {
         company: emp.name,
         location: isRemote && !/\bremote\b/i.test(loc) ? `Remote · ${loc || 'Global'}` : loc || 'Unspecified',
         is_remote_flag: isRemote,
-        description: desc.slice(0, 4000),
+        description: desc.slice(0, 16000),
         excerpt: desc.slice(0, 680),
         desc_chars: desc.length,
         posted_at: postedIso,
@@ -1074,7 +1107,7 @@ export class ScannerRepository {
   }
 
   // =========================================================================
-  // 14 ESTABLISHED NON-LINKEDIN REMOTE JOB PUBLISHING ADAPTERS (FRESH-FIRST)
+  // 18 ESTABLISHED NON-LINKEDIN REMOTE JOB PUBLISHING ADAPTERS (FRESH-FIRST)
   // =========================================================================
 
   private async fetchRemotive(source: RemoteBoardSourceDef): Promise<{ rows: RawJobInput[]; state: string; error?: string }> {
@@ -1125,7 +1158,7 @@ export class ScannerRepository {
             company,
             location: hybridOrOnsite ? loc : /\bremote\b/i.test(loc) ? loc : `Remote · ${loc || 'Global'}`,
             is_remote_flag: !hybridOrOnsite,
-            description: desc.slice(0, 4000),
+            description: desc.slice(0, 16000),
             excerpt: desc.slice(0, 680),
             desc_chars: desc.length,
             posted_at: postedIso,
@@ -1159,13 +1192,15 @@ export class ScannerRepository {
     let lastError: string | undefined;
 
     const feedUrls = [
-      { url: `${source.url}?count=50&geo=india`, label: 'geo:india' },
-      { url: `${source.url}?count=50&geo=apac`, label: 'geo:apac' },
-      { url: `${source.url}?count=50&geo=anywhere`, label: 'geo:anywhere' },
-      { url: `${source.url}?count=50&industry=engineering`, label: 'industry:engineering' },
-      { url: `${source.url}?count=50&industry=finance`, label: 'industry:finance' },
-      { url: `${source.url}?count=50&industry=data-science`, label: 'industry:data-science' },
-      ...tags.map((tag) => ({ url: `${source.url}?count=50&tag=${encodeURIComponent(tag)}`, label: tag })),
+      { url: `${source.url}?count=100&geo=india`, label: 'geo:india' },
+      { url: `${source.url}?count=100&geo=apac`, label: 'geo:apac' },
+      { url: `${source.url}?count=100&geo=anywhere`, label: 'geo:anywhere' },
+      { url: `${source.url}?count=100&industry=engineering`, label: 'industry:engineering' },
+      { url: `${source.url}?count=100&industry=finance`, label: 'industry:finance' },
+      { url: `${source.url}?count=100&industry=data-science`, label: 'industry:data-science' },
+      { url: `${source.url}?count=100&industry=business`, label: 'industry:business' },
+      { url: `${source.url}?count=100&industry=dev`, label: 'industry:dev' },
+      ...tags.map((tag) => ({ url: `${source.url}?count=100&tag=${encodeURIComponent(tag)}`, label: tag })),
     ];
 
     for (const feed of feedUrls) {
@@ -1184,10 +1219,10 @@ export class ScannerRepository {
           const postedIso = parseIsoSafe(job.pubDate, nowIso);
           const age = ageHours(postedIso, nowMs);
           if (age !== null && age > 168) continue;
-          const title = String(job.jobTitle || '');
+          const title = decodeHtmlEntities(String(job.jobTitle || ''));
           const desc = cleanHtmlText(String(job.jobDescription || job.jobExcerpt || ''));
           if (!isRelevantRemoteBoardJob(title, desc)) continue;
-          const company = String(job.companyName || 'Unknown');
+          const company = decodeHtmlEntities(String(job.companyName || 'Unknown'));
           const loc = String(job.jobGeo || 'Global');
           const url = typeof job.url === 'string' ? job.url : '';
           if (!isDirectJobUrl(url)) continue;
@@ -1199,7 +1234,7 @@ export class ScannerRepository {
             company,
             location: hybridOrOnsite ? loc : /\bremote\b/i.test(loc) ? loc : `Remote · ${loc || 'Global'}`,
             is_remote_flag: !hybridOrOnsite,
-            description: desc.slice(0, 4000),
+            description: desc.slice(0, 16000),
             excerpt: desc.slice(0, 680),
             desc_chars: desc.length,
             posted_at: postedIso,
@@ -1266,7 +1301,7 @@ export class ScannerRepository {
           company,
           location: hybridOrOnsite ? loc : /\bremote\b/i.test(loc) ? loc : `Remote · ${loc || 'Global'}`,
           is_remote_flag: !hybridOrOnsite,
-          description: desc.slice(0, 4000),
+          description: desc.slice(0, 16000),
           excerpt: desc.slice(0, 680),
           desc_chars: desc.length,
           posted_at: postedIso,
@@ -1286,8 +1321,8 @@ export class ScannerRepository {
       return { oldestHours, newestHours };
     };
 
-    // Phase A: Chronological newest-first firehose (up to 400 freshest postings)
-    for (let offset = 0; offset <= 380; offset += 20) {
+    // Phase A: Chronological newest-first firehose (up to 1,000 freshest postings)
+    for (let offset = 0; offset <= 980; offset += 20) {
       try {
         const resp = await safeFetchWithRetry(
           `https://himalayas.app/jobs/api?limit=20&offset=${offset}`,
@@ -1357,22 +1392,119 @@ export class ScannerRepository {
     return ok > 0 ? { rows, state: 'ok' } : { rows: [], state: 'error', error: lastError };
   }
 
+  private async fetchHimalayasUnfiltered(
+    source: RemoteBoardSourceDef,
+    geoParam: 'country=IN' | 'worldwide=true',
+    maxPages: number,
+    viaTag: string
+  ): Promise<{ rows: RawJobInput[]; state: string; error?: string }> {
+    const seen = new Set<string>();
+    const rows: RawJobInput[] = [];
+    const nowMs = Date.now();
+    const nowIso = new Date(nowMs).toISOString();
+    let ok = 0;
+    let lastError: string | undefined;
+
+    for (let page = 1; page <= maxPages; page += 1) {
+      try {
+        const resp = await safeFetchWithRetry(
+          `${source.url}?${geoParam}&sort=recent&page=${page}`,
+          { timeoutMs: 12_000 },
+          1
+        );
+        if (!resp.ok) {
+          lastError = `HTTP ${resp.status}`;
+          break;
+        }
+        ok += 1;
+        const data = (await resp.json()) as {
+          totalCount?: number;
+          jobs?: Array<Record<string, unknown>>;
+        };
+        const pageJobs = data.jobs || [];
+        if (pageJobs.length === 0) break;
+        let oldestHours: number | null = null;
+        for (const job of pageJobs) {
+          const postedIso = parseIsoSafe(job.pubDate, nowIso);
+          const age = ageHours(postedIso, nowMs);
+          if (age !== null && (oldestHours === null || age > oldestHours)) oldestHours = age;
+          const guid = String(job.guid || job.applicationLink || '');
+          if (guid && seen.has(guid)) continue;
+          if (guid) seen.add(guid);
+          if (age !== null && age > 168) continue;
+          const title = decodeHtmlEntities(String(job.title || ''));
+          const desc = cleanHtmlText(String(job.description || job.excerpt || ''));
+          if (!isRelevantRemoteBoardJob(title, desc)) continue;
+          const company = decodeHtmlEntities(String(job.companyName || 'Unknown'));
+          const locs = Array.isArray(job.locationRestrictions) ? job.locationRestrictions.map(String).filter(Boolean) : [];
+          const loc = locs.length > 0 ? locs.join(', ') : geoParam === 'country=IN' ? 'India' : 'Global';
+          const url = typeof job.applicationLink === 'string' && isDirectJobUrl(job.applicationLink)
+            ? job.applicationLink
+            : typeof job.guid === 'string' && isDirectJobUrl(job.guid)
+              ? job.guid
+              : '';
+          if (!url) continue;
+          const hybridOrOnsite = hasHybridOrOnsiteSignal(title, loc, desc);
+          const id = canonicalJobId(company, title, desc, `himalayas:${guid}`);
+          rows.push({
+            id,
+            title,
+            company,
+            location: hybridOrOnsite ? loc : /\bremote\b/i.test(loc) ? loc : `Remote · ${loc || 'Global'}`,
+            is_remote_flag: !hybridOrOnsite,
+            description: desc.slice(0, 16000),
+            excerpt: desc.slice(0, 680),
+            desc_chars: desc.length,
+            posted_at: postedIso,
+            precision: 'hour',
+            posted_source: 'himalayas',
+            posted_text: 'Himalayas API',
+            first_seen: nowIso,
+            last_seen: nowIso,
+            in_latest_scan: true,
+            platforms: ['himalayas'],
+            ats_only: false,
+            new_to_source: true,
+            sources: [{ platform: 'himalayas', job_id: guid || id, url, via: [`board:${source.id}`, viaTag], posted_at: postedIso }],
+            apply_url: url,
+          });
+        }
+        if (
+          pageJobs.length < 20 ||
+          (oldestHours !== null && oldestHours > 168) ||
+          (typeof data.totalCount === 'number' && page * 20 >= data.totalCount)
+        ) {
+          break;
+        }
+        await sleep(180);
+      } catch (err) {
+        lastError = err instanceof Error ? err.message.slice(0, 120) : 'Network error';
+        break;
+      }
+    }
+
+    return ok > 0 ? { rows, state: 'ok' } : { rows: [], state: 'error', error: lastError };
+  }
+
   private async fetchWorkingNomads(source: RemoteBoardSourceDef): Promise<{ rows: RawJobInput[]; state: string; error?: string }> {
     const resp = await safeFetch(source.url, { timeoutMs: 12_000 });
     if (!resp.ok) return { rows: [], state: resp.status === 429 ? 'throttled' : `http_${resp.status}`, error: `HTTP ${resp.status}` };
     const items = (await resp.json()) as Array<Record<string, unknown>>;
     const rows: RawJobInput[] = [];
-    const nowIso = new Date().toISOString();
+    const nowMs = Date.now();
+    const nowIso = new Date(nowMs).toISOString();
     for (const job of Array.isArray(items) ? items : []) {
-      const title = String(job.title || '');
+      const postedIso = parseIsoSafe(job.pub_date, nowIso);
+      const wnAge = ageHours(postedIso, nowMs);
+      if (wnAge !== null && wnAge > 168) continue;
+      const title = decodeHtmlEntities(String(job.title || ''));
       const desc = cleanHtmlText(String(job.description || ''));
       if (!isRelevantRemoteBoardJob(title, desc)) continue;
-      const company = String(job.company_name || 'Unknown');
+      const company = decodeHtmlEntities(String(job.company_name || 'Unknown'));
       const loc = String(job.location || 'Global');
       const url = typeof job.url === 'string' ? job.url : '';
       if (!isDirectJobUrl(url)) continue;
       const hybridOrOnsite = hasHybridOrOnsiteSignal(title, loc, desc);
-      const postedIso = parseIsoSafe(job.pub_date, nowIso);
       const id = canonicalJobId(company, title, desc, `workingnomads:${url}`);
       rows.push({
         id,
@@ -1380,7 +1512,7 @@ export class ScannerRepository {
         company,
         location: hybridOrOnsite ? loc : /\bremote\b/i.test(loc) ? loc : `Remote · ${loc || 'Global'}`,
         is_remote_flag: !hybridOrOnsite,
-        description: desc.slice(0, 4000),
+        description: desc.slice(0, 16000),
         excerpt: desc.slice(0, 680),
         desc_chars: desc.length,
         posted_at: postedIso,
@@ -1401,53 +1533,80 @@ export class ScannerRepository {
   }
 
   private async fetchRemoteOk(source: RemoteBoardSourceDef): Promise<{ rows: RawJobInput[]; state: string; error?: string }> {
-    const resp = await safeFetch(source.url, { timeoutMs: 12_000 });
-    if (!resp.ok) return { rows: [], state: resp.status === 429 ? 'throttled' : `http_${resp.status}`, error: `HTTP ${resp.status}` };
-    const items = (await resp.json()) as Array<Record<string, unknown>>;
+    const feedUrls = [
+      { url: source.url, tag: 'all' },
+      { url: `${source.url}?tag=data`, tag: 'tag:data' },
+      { url: `${source.url}?tag=analytics`, tag: 'tag:analytics' },
+      { url: `${source.url}?tag=python`, tag: 'tag:python' },
+      { url: `${source.url}?tag=finance`, tag: 'tag:finance' },
+    ];
+    const seenIds = new Set<string>();
     const rows: RawJobInput[] = [];
-    const nowIso = new Date().toISOString();
-    // Index 0 is the legal metadata notice
-    for (const job of Array.isArray(items) ? items.slice(1) : []) {
-      const title = String(job.position || job.title || '');
-      if (!title) continue;
-      const tags = Array.isArray(job.tags) ? job.tags.map(String).join(' ') : '';
-      const desc = cleanHtmlText(`${String(job.description || '')} ${tags}`);
-      if (!isRelevantRemoteBoardJob(title, desc)) continue;
-      const company = String(job.company || 'Unknown');
-      const loc = String(job.location || 'Global');
-      const url = typeof job.apply_url === 'string' && isDirectJobUrl(job.apply_url)
-        ? job.apply_url
-        : typeof job.url === 'string' && isDirectJobUrl(job.url)
-          ? job.url
-          : '';
-      if (!url) continue;
-      const hybridOrOnsite = hasHybridOrOnsiteSignal(title, loc, desc);
-      const postedIso = parseIsoSafe(job.date ?? job.epoch, nowIso);
-      const id = canonicalJobId(company, title, desc, `remoteok:${String(job.id || url)}`);
-      rows.push({
-        id,
-        title,
-        company,
-        location: hybridOrOnsite ? loc : /\bremote\b/i.test(loc) ? loc : `Remote · ${loc || 'Global'}`,
-        is_remote_flag: !hybridOrOnsite,
-        description: desc.slice(0, 4000),
-        excerpt: desc.slice(0, 680),
-        desc_chars: desc.length,
-        posted_at: postedIso,
-        precision: 'hour',
-        posted_source: 'remoteok',
-        posted_text: 'RemoteOK API',
-        first_seen: nowIso,
-        last_seen: nowIso,
-        in_latest_scan: true,
-        platforms: ['remoteok'],
-        ats_only: false,
-        new_to_source: true,
-        sources: [{ platform: 'remoteok', job_id: String(job.id || id), url, via: ['board:remoteok'], posted_at: postedIso }],
-        apply_url: url,
-      });
+    const nowMs = Date.now();
+    const nowIso = new Date(nowMs).toISOString();
+    let ok = 0;
+    let lastError: string | undefined;
+
+    for (const feed of feedUrls) {
+      try {
+        const resp = await safeFetch(feed.url, { timeoutMs: 12_000 });
+        if (!resp.ok) {
+          lastError = `HTTP ${resp.status}`;
+          continue;
+        }
+        ok += 1;
+        const items = (await resp.json()) as Array<Record<string, unknown>>;
+        // Index 0 is the legal metadata notice
+        for (const job of Array.isArray(items) ? items.slice(1) : []) {
+          const rawId = String(job.id || job.url || '');
+          if (rawId && seenIds.has(rawId)) continue;
+          if (rawId) seenIds.add(rawId);
+          const postedIso = parseIsoSafe(job.date ?? job.epoch, nowIso);
+          const roAge = ageHours(postedIso, nowMs);
+          if (roAge !== null && roAge > 168) continue;
+          const title = decodeHtmlEntities(String(job.position || job.title || ''));
+          if (!title) continue;
+          const tags = Array.isArray(job.tags) ? job.tags.map(String).join(' ') : '';
+          const desc = cleanHtmlText(`${String(job.description || '')} ${tags}`);
+          if (!isRelevantRemoteBoardJob(title, desc)) continue;
+          const company = decodeHtmlEntities(String(job.company || 'Unknown'));
+          const loc = String(job.location || 'Global');
+          const url = typeof job.apply_url === 'string' && isDirectJobUrl(job.apply_url)
+            ? job.apply_url
+            : typeof job.url === 'string' && isDirectJobUrl(job.url)
+              ? job.url
+              : '';
+          if (!url) continue;
+          const hybridOrOnsite = hasHybridOrOnsiteSignal(title, loc, desc);
+          const id = canonicalJobId(company, title, desc, `remoteok:${String(job.id || url)}`);
+          rows.push({
+            id,
+            title,
+            company,
+            location: hybridOrOnsite ? loc : /\bremote\b/i.test(loc) ? loc : `Remote · ${loc || 'Global'}`,
+            is_remote_flag: !hybridOrOnsite,
+            description: desc.slice(0, 16000),
+            excerpt: desc.slice(0, 680),
+            desc_chars: desc.length,
+            posted_at: postedIso,
+            precision: 'hour',
+            posted_source: 'remoteok',
+            posted_text: 'RemoteOK API',
+            first_seen: nowIso,
+            last_seen: nowIso,
+            in_latest_scan: true,
+            platforms: ['remoteok'],
+            ats_only: false,
+            new_to_source: true,
+            sources: [{ platform: 'remoteok', job_id: String(job.id || id), url, via: ['board:remoteok', feed.tag], posted_at: postedIso }],
+            apply_url: url,
+          });
+        }
+      } catch (err) {
+        lastError = err instanceof Error ? err.message.slice(0, 120) : 'Network error';
+      }
     }
-    return { rows, state: 'ok' };
+    return ok > 0 ? { rows, state: 'ok' } : { rows: [], state: 'error', error: lastError };
   }
 
   private async fetchWeWorkRemotely(source: RemoteBoardSourceDef): Promise<{ rows: RawJobInput[]; state: string; error?: string }> {
@@ -1461,7 +1620,8 @@ export class ScannerRepository {
     ];
     const seenLinks = new Set<string>();
     const rows: RawJobInput[] = [];
-    const nowIso = new Date().toISOString();
+    const nowMs = Date.now();
+    const nowIso = new Date(nowMs).toISOString();
     let ok = 0;
     let lastError: string | undefined;
 
@@ -1480,7 +1640,11 @@ export class ScannerRepository {
           const link = $(el).find('link').first().text().trim();
           if (!link || seenLinks.has(link) || !isDirectJobUrl(link)) return;
           seenLinks.add(link);
-          const rawTitle = $(el).find('title').first().text().trim();
+          const pubDate = $(el).find('pubDate').first().text().trim();
+          const postedIso = parseIsoSafe(pubDate, nowIso);
+          const wwrAge = ageHours(postedIso, nowMs);
+          if (wwrAge !== null && wwrAge > 168) return;
+          const rawTitle = decodeHtmlEntities($(el).find('title').first().text().trim());
           const colonIdx = rawTitle.indexOf(':');
           const company = colonIdx > 0 ? rawTitle.slice(0, colonIdx).trim() : 'Remote Employer';
           const title = colonIdx > 0 ? rawTitle.slice(colonIdx + 1).trim() : rawTitle;
@@ -1489,8 +1653,6 @@ export class ScannerRepository {
           if (!isRelevantRemoteBoardJob(title, desc)) return;
           const region = $(el).find('region').first().text().trim() || 'Global';
           const hybridOrOnsite = hasHybridOrOnsiteSignal(title, region, desc);
-          const pubDate = $(el).find('pubDate').first().text().trim();
-          const postedIso = parseIsoSafe(pubDate, nowIso);
           const id = canonicalJobId(company, title, desc, `weworkremotely:${link}`);
           rows.push({
             id,
@@ -1498,7 +1660,7 @@ export class ScannerRepository {
             company,
             location: hybridOrOnsite ? region : /\bremote\b/i.test(region) ? region : `Remote · ${region || 'Global'}`,
             is_remote_flag: !hybridOrOnsite,
-            description: desc.slice(0, 4000),
+            description: desc.slice(0, 16000),
             excerpt: desc.slice(0, 680),
             desc_chars: desc.length,
             posted_at: postedIso,
@@ -1531,7 +1693,7 @@ export class ScannerRepository {
     let ok = 0;
     let lastError: string | undefined;
 
-    for (let page = 1; page <= 4; page += 1) {
+    for (let page = 1; page <= 10; page += 1) {
       try {
         const resp = await safeFetch(`${source.url}?page=${page}`, { timeoutMs: 12_000 });
         if (!resp.ok) {
@@ -1568,7 +1730,7 @@ export class ScannerRepository {
             company,
             location: hybridOrOnsite ? loc : /\bremote\b/i.test(loc) ? loc : `Remote · ${loc || 'Global'}`,
             is_remote_flag: !hybridOrOnsite,
-            description: desc.slice(0, 4000),
+            description: desc.slice(0, 16000),
             excerpt: desc.slice(0, 680),
             desc_chars: desc.length,
             posted_at: postedIso,
@@ -1600,10 +1762,15 @@ export class ScannerRepository {
     const xml = await resp.text();
     const $ = cheerio.load(xml, { xmlMode: true });
     const rows: RawJobInput[] = [];
-    const nowIso = new Date().toISOString();
+    const nowMs = Date.now();
+    const nowIso = new Date(nowMs).toISOString();
 
     $('item').each((_, el) => {
-      const rawTitle = $(el).find('title').first().text().trim();
+      const pubDate = $(el).find('pubDate').first().text().trim();
+      const postedIso = parseIsoSafe(pubDate, nowIso);
+      const rwAge = ageHours(postedIso, nowMs);
+      if (rwAge !== null && rwAge > 168) return;
+      const rawTitle = decodeHtmlEntities($(el).find('title').first().text().trim());
       const atMatch = rawTitle.match(/^(.+?)\s+at\s+(.+)$/i);
       const title = atMatch ? atMatch[1].trim() : rawTitle;
       const company = atMatch ? atMatch[2].trim() : 'Remote Employer';
@@ -1613,8 +1780,6 @@ export class ScannerRepository {
       const link = $(el).find('link').first().text().trim() || $(el).find('guid').first().text().trim();
       if (!isDirectJobUrl(link)) return;
       const hybridOrOnsite = hasHybridOrOnsiteSignal(title, 'Remote · Worldwide', desc);
-      const pubDate = $(el).find('pubDate').first().text().trim();
-      const postedIso = parseIsoSafe(pubDate, nowIso);
       const id = canonicalJobId(company, title, desc, `rwfa:${link}`);
       rows.push({
         id,
@@ -1622,7 +1787,7 @@ export class ScannerRepository {
         company,
         location: hybridOrOnsite ? 'Unspecified' : 'Remote · Worldwide',
         is_remote_flag: !hybridOrOnsite,
-        description: desc.slice(0, 4000),
+        description: desc.slice(0, 16000),
         excerpt: desc.slice(0, 680),
         desc_chars: desc.length,
         posted_at: postedIso,
@@ -1649,10 +1814,15 @@ export class ScannerRepository {
     const xml = await resp.text();
     const $ = cheerio.load(xml, { xmlMode: true });
     const rows: RawJobInput[] = [];
-    const nowIso = new Date().toISOString();
+    const nowMs = Date.now();
+    const nowIso = new Date(nowMs).toISOString();
 
     $('item').each((_, el) => {
-      const title = $(el).find('title').first().text().trim();
+      const pubDate = $(el).find('pubDate').first().text().trim();
+      const postedIso = parseIsoSafe(pubDate, nowIso);
+      const jpAge = ageHours(postedIso, nowMs);
+      if (jpAge !== null && jpAge > 168) return;
+      const title = decodeHtmlEntities($(el).find('title').first().text().trim());
       if (!title) return;
       const desc = cleanHtmlText($(el).find('description').first().text());
       if (!isRelevantRemoteBoardJob(title, desc)) return;
@@ -1663,8 +1833,6 @@ export class ScannerRepository {
       const link = $(el).find('link').first().text().trim();
       if (!isDirectJobUrl(link)) return;
       const hybridOrOnsite = hasHybridOrOnsiteSignal(title, rawLoc, desc);
-      const pubDate = $(el).find('pubDate').first().text().trim();
-      const postedIso = parseIsoSafe(pubDate, nowIso);
       const id = canonicalJobId(company, title, desc, `jobspresso:${link}`);
       rows.push({
         id,
@@ -1672,7 +1840,7 @@ export class ScannerRepository {
         company,
         location: hybridOrOnsite ? rawLoc : /\bremote\b/i.test(rawLoc) ? rawLoc : `Remote · ${rawLoc}`,
         is_remote_flag: !hybridOrOnsite,
-        description: desc.slice(0, 4000),
+        description: desc.slice(0, 16000),
         excerpt: desc.slice(0, 680),
         desc_chars: desc.length,
         posted_at: postedIso,
@@ -1699,10 +1867,15 @@ export class ScannerRepository {
     const xml = await resp.text();
     const $ = cheerio.load(xml, { xmlMode: true });
     const rows: RawJobInput[] = [];
-    const nowIso = new Date().toISOString();
+    const nowMs = Date.now();
+    const nowIso = new Date(nowMs).toISOString();
 
     $('item').each((_, el) => {
-      const rawTitle = $(el).find('title').first().text().trim();
+      const pubDate = $(el).find('pubDate').first().text().trim();
+      const postedIso = parseIsoSafe(pubDate, nowIso);
+      const ndAge = ageHours(postedIso, nowMs);
+      if (ndAge !== null && ndAge > 168) return;
+      const rawTitle = decodeHtmlEntities($(el).find('title').first().text().trim());
       const atMatch = rawTitle.match(/^(.+?)\s+at\s+(.+)$/i);
       const title = atMatch ? atMatch[1].trim() : rawTitle;
       const company = atMatch ? atMatch[2].trim() : 'Remote Employer';
@@ -1712,8 +1885,6 @@ export class ScannerRepository {
       const link = $(el).find('link').first().text().trim() || $(el).find('guid').first().text().trim();
       if (!isDirectJobUrl(link)) return;
       const hybridOrOnsite = hasHybridOrOnsiteSignal(title, 'Remote · Worldwide', desc);
-      const pubDate = $(el).find('pubDate').first().text().trim();
-      const postedIso = parseIsoSafe(pubDate, nowIso);
       const id = canonicalJobId(company, title, desc, `nodesk:${link}`);
       rows.push({
         id,
@@ -1721,7 +1892,7 @@ export class ScannerRepository {
         company,
         location: hybridOrOnsite ? 'Unspecified' : 'Remote · Worldwide',
         is_remote_flag: !hybridOrOnsite,
-        description: desc.slice(0, 4000),
+        description: desc.slice(0, 16000),
         excerpt: desc.slice(0, 680),
         desc_chars: desc.length,
         posted_at: postedIso,
@@ -1799,7 +1970,7 @@ export class ScannerRepository {
             company,
             location: hybridOrOnsite ? locParts.join(', ') || 'Unspecified' : loc,
             is_remote_flag: !hybridOrOnsite,
-            description: desc.slice(0, 4000),
+            description: desc.slice(0, 16000),
             excerpt: desc.slice(0, 680),
             desc_chars: desc.length,
             posted_at: postedIso,
@@ -1860,7 +2031,7 @@ export class ScannerRepository {
         company,
         location: rawLoc || 'Unspecified',
         is_remote_flag: false,
-        description: desc.slice(0, 4000),
+        description: desc.slice(0, 16000),
         excerpt: desc.slice(0, 680),
         desc_chars: desc.length,
         posted_at: postedIso,
@@ -1947,7 +2118,7 @@ export class ScannerRepository {
         company,
         location: hybridOrOnsite ? loc.replace(/^Remote · /, '') : loc,
         is_remote_flag: !hybridOrOnsite,
-        description: desc.slice(0, 4000),
+        description: desc.slice(0, 16000),
         excerpt: desc.slice(0, 680),
         desc_chars: desc.length,
         posted_at: postedIso,
@@ -2007,7 +2178,7 @@ export class ScannerRepository {
         company,
         location: finalLoc,
         is_remote_flag: false,
-        description: desc.slice(0, 4000),
+        description: desc.slice(0, 16000),
         excerpt: desc.slice(0, 680),
         desc_chars: desc.length,
         posted_at: postedIso,
@@ -2028,6 +2199,146 @@ export class ScannerRepository {
     return { rows, state: 'ok' };
   }
 
+  private async fetchRemoteFirstJobs(source: RemoteBoardSourceDef): Promise<{ rows: RawJobInput[]; state: string; error?: string }> {
+    const resp = await safeFetch(source.url, { timeoutMs: 14_000 });
+    if (!resp.ok) return { rows: [], state: resp.status === 429 ? 'throttled' : `http_${resp.status}`, error: `HTTP ${resp.status}` };
+    const xml = await resp.text();
+    const $ = cheerio.load(xml, { xmlMode: true });
+    const rows: RawJobInput[] = [];
+    const nowMs = Date.now();
+    const nowIso = new Date(nowMs).toISOString();
+
+    $('item').each((_, el) => {
+      const pubDate = $(el).find('pubDate').first().text().trim();
+      const postedIso = parseIsoSafe(pubDate, nowIso);
+      const rfjAge = ageHours(postedIso, nowMs);
+      if (rfjAge !== null && rfjAge > 168) return;
+      const rawTitle = decodeHtmlEntities($(el).find('title').first().text().trim());
+      const atMatch = rawTitle.match(/^(.+?)\s+at\s+(.+)$/i);
+      const title = atMatch ? atMatch[1].trim() : rawTitle;
+      const company = atMatch ? atMatch[2].trim().replace(/\.$/, '') : 'Remote Employer';
+      if (!title) return;
+      const desc = cleanHtmlText($(el).find('description').first().text());
+      if (!isRelevantRemoteBoardJob(title, desc)) return;
+      const link = $(el).find('link').first().text().trim() || $(el).find('guid').first().text().trim();
+      if (!isDirectJobUrl(link)) return;
+      const hybridOrOnsite = hasHybridOrOnsiteSignal(title, 'Remote', desc);
+      const id = canonicalJobId(company, title, desc, `remotefirstjobs:${link}`);
+      rows.push({
+        id,
+        title,
+        company,
+        location: hybridOrOnsite ? 'Unspecified' : 'Remote · Worldwide',
+        is_remote_flag: !hybridOrOnsite,
+        description: desc.slice(0, 16000),
+        excerpt: desc.slice(0, 680),
+        desc_chars: desc.length,
+        posted_at: postedIso,
+        precision: 'hour',
+        posted_source: 'remotefirstjobs',
+        posted_text: 'RemoteFirstJobs RSS',
+        first_seen: nowIso,
+        last_seen: nowIso,
+        in_latest_scan: true,
+        platforms: ['remotefirstjobs'],
+        ats_only: false,
+        new_to_source: true,
+        sources: [{ platform: 'remotefirstjobs', job_id: id, url: link, via: ['board:remotefirstjobs'], posted_at: postedIso }],
+        apply_url: link,
+      });
+    });
+
+    return { rows, state: 'ok' };
+  }
+
+  private async fetchFourDayWeek(source: RemoteBoardSourceDef): Promise<{ rows: RawJobInput[]; state: string; error?: string }> {
+    const feedUrls = [
+      { url: source.url, tag: 'all' },
+      { url: `${source.url}&category=data`, tag: 'cat:data' },
+      { url: `${source.url}&category=engineering`, tag: 'cat:engineering' },
+      { url: `${source.url}&category=finance`, tag: 'cat:finance' },
+      { url: `${source.url}&category=business`, tag: 'cat:business' },
+    ];
+    const seen = new Set<string>();
+    const rows: RawJobInput[] = [];
+    const nowMs = Date.now();
+    const nowIso = new Date(nowMs).toISOString();
+    let ok = 0;
+    let lastError: string | undefined;
+
+    for (const feed of feedUrls) {
+      try {
+        const resp = await safeFetch(feed.url, { timeoutMs: 12_000 });
+        if (!resp.ok) {
+          lastError = `HTTP ${resp.status}`;
+          continue;
+        }
+        ok += 1;
+        const data = (await resp.json()) as { jobs?: Array<Record<string, unknown>> };
+        for (const job of data.jobs || []) {
+          if (job.is_expired === true) continue;
+          const workArr = String(job.work_arrangement || '').toLowerCase();
+          if (workArr !== 'remote') continue;
+          const jid = String(job.id || job.slug || '');
+          if (jid && seen.has(jid)) continue;
+          if (jid) seen.add(jid);
+          const postedIso = parseIsoSafe(job.posted ?? job.inserted, nowIso);
+          const fdwAge = ageHours(postedIso, nowMs);
+          if (fdwAge !== null && fdwAge > 168) continue;
+          const title = decodeHtmlEntities(String(job.title || ''));
+          if (!title) continue;
+          const slug = String(job.slug || '');
+          if (!slug) continue;
+          const url = `https://4dayweek.io/remote-job/${encodeURIComponent(slug)}`;
+          if (!isDirectJobUrl(url)) continue;
+          const compObj = (job.company as { name?: string; hires_worldwide?: boolean } | undefined) || {};
+          const company = decodeHtmlEntities(String(job.company_name || compObj.name || 'Remote Employer'));
+          const locArr = Array.isArray(job.locations)
+            ? (job.locations as Array<{ city?: string; country?: string; work_arrangement?: string }>)
+            : [];
+          if (locArr.some((l) => /hybrid|on[- ]?site|office/i.test(String(l?.work_arrangement || '')))) continue;
+          const countries = Array.from(new Set(locArr.map((l) => String(l?.country || '').trim()).filter(Boolean)));
+          const loc = compObj.hires_worldwide
+            ? 'Remote · Worldwide'
+            : countries.length > 0
+              ? `Remote · ${countries.join(', ')}`
+              : 'Remote · Worldwide';
+          const level = String(job.level || '');
+          const cat = String(job.category || '');
+          const desc = `${title} at ${company}. Remote ${cat} (${level}) role. Location: ${loc}.`.trim();
+          if (!isRelevantRemoteBoardJob(title, `${cat} ${desc}`)) continue;
+          const id = canonicalJobId(company, title, desc, `fourdayweek:${jid}`);
+          rows.push({
+            id,
+            title,
+            company,
+            location: loc,
+            is_remote_flag: true,
+            description: desc.slice(0, 16000),
+            excerpt: desc.slice(0, 680),
+            desc_chars: desc.length,
+            posted_at: postedIso,
+            precision: 'hour',
+            posted_source: 'fourdayweek',
+            posted_text: '4dayweek Remote API',
+            first_seen: nowIso,
+            last_seen: nowIso,
+            in_latest_scan: true,
+            platforms: ['fourdayweek'],
+            ats_only: false,
+            new_to_source: true,
+            sources: [{ platform: 'fourdayweek', job_id: jid || id, url, via: ['board:fourdayweek', feed.tag], posted_at: postedIso }],
+            apply_url: url,
+          });
+        }
+      } catch (err) {
+        lastError = err instanceof Error ? err.message.slice(0, 120) : 'Network error';
+      }
+    }
+
+    return ok > 0 ? { rows, state: 'ok' } : { rows: [], state: 'error', error: lastError };
+  }
+
   private async fetchRemoteBoard(source: RemoteBoardSourceDef): Promise<{ rows: RawJobInput[]; state: string; error?: string }> {
     switch (source.kind) {
       case 'remotive':
@@ -2036,6 +2347,10 @@ export class ScannerRepository {
         return this.fetchJobicy(source);
       case 'himalayas':
         return this.fetchHimalayas(source);
+      case 'himalayas_india':
+        return this.fetchHimalayasUnfiltered(source, 'country=IN', 25, 'unfiltered:IN');
+      case 'himalayas_worldwide':
+        return this.fetchHimalayasUnfiltered(source, 'worldwide=true', 12, 'unfiltered:WW');
       case 'workingnomads':
         return this.fetchWorkingNomads(source);
       case 'remoteok':
@@ -2058,16 +2373,20 @@ export class ScannerRepository {
         return this.fetchLandingJobs(source);
       case 'hasjob':
         return this.fetchHasJob(source);
+      case 'remotefirstjobs':
+        return this.fetchRemoteFirstJobs(source);
+      case 'fourdayweek':
+        return this.fetchFourDayWeek(source);
     }
   }
 
   // =========================================================================
-  // MULTI-BATCH CONCURRENT SCAN EXECUTION & MERGE (6 batches in CI)
+  // MULTI-BATCH CONCURRENT SCAN EXECUTION & MERGE (12 batches in CI)
   // =========================================================================
 
   async runBatchScan(
     batch: number,
-    totalBatches = 6,
+    totalBatches = 12,
     mode: 'quick' | 'ats' | 'full' = 'full',
     trigger = 'schedule_6h'
   ): Promise<BatchScanOutput> {
@@ -2430,25 +2749,35 @@ export class ScannerRepository {
   }
 
   private pruneArchiveIfOversized(scoredJobs: ScoredJobRecord[], retainDays: number): void {
-    const MAX_ARCHIVE = 2500;
-    if (Object.keys(this.store.jobs).length <= MAX_ARCHIVE) return;
+    const MAX_ARCHIVE = 4500;
+    const MAX_EXCLUDED = 1500;
     const cutoffMs = Date.now() - retainDays * 86_400_000;
+
+    // Never prune qualified roles (!j.excluded). Cap excluded rows so irrelevant/geo_restricted
+    // noise never crowds out qualified roles or slows down GitHub Pages loads.
+    const exclusionPriority = (reason: string | null): number => {
+      if (reason === 'irrelevant' || reason === 'stale_posting') return 0;
+      if (reason === 'geo_restricted') return 1;
+      return 2; // Preserve non_remote / below_threshold audit samples longer
+    };
     const candidates = scoredJobs
       .filter((j) => Boolean(j.excluded))
-      .sort((a, b) => Date.parse(a.last_seen || a.first_seen) - Date.parse(b.last_seen || b.first_seen));
+      .sort((a, b) => {
+        const pDiff = exclusionPriority(a.excluded) - exclusionPriority(b.excluded);
+        if (pDiff !== 0) return pDiff;
+        return Date.parse(a.last_seen || a.first_seen) - Date.parse(b.last_seen || b.first_seen);
+      });
 
+    let excludedCount = candidates.length;
     for (const j of candidates) {
-      if (Object.keys(this.store.jobs).length <= MAX_ARCHIVE) break;
+      const totalCount = Object.keys(this.store.jobs).length;
+      if (totalCount <= MAX_ARCHIVE && excludedCount <= MAX_EXCLUDED) break;
       const seenMs = Date.parse(j.last_seen || j.first_seen);
-      if (Number.isNaN(seenMs) || seenMs < cutoffMs) {
-        delete this.store.jobs[j.id];
-      }
-    }
-    // If still oversized, trim oldest excluded regardless of retainDays
-    if (Object.keys(this.store.jobs).length > MAX_ARCHIVE) {
-      for (const j of candidates) {
-        if (Object.keys(this.store.jobs).length <= MAX_ARCHIVE) break;
-        delete this.store.jobs[j.id];
+      if (Number.isNaN(seenMs) || seenMs < cutoffMs || excludedCount > MAX_EXCLUDED || totalCount > MAX_ARCHIVE) {
+        if (this.store.jobs[j.id]) {
+          delete this.store.jobs[j.id];
+          excludedCount -= 1;
+        }
       }
     }
   }
@@ -2545,13 +2874,13 @@ export class ScannerRepository {
         queries: queryRecords.length,
         completed: allLiOk,
         attempted: queryRecords.length,
-        window_hours: 48,
+        window_hours: 168,
         descriptions: totalLiDetails,
         note: `${totalLiDetails.read} full LinkedIn JDs read (${totalLiThrottle} throttle events)`,
       },
       {
         id: 2,
-        name: 'Established Remote Job Boards (Himalayas, Remotive, Jobicy, WWR, RemoteOK, GetOnBoard, Python.org, Landing.jobs, HasJob, etc.)',
+        name: 'Established Remote Job Boards (Himalayas India/WW Unfiltered, Jobicy 100, WWR, RemoteOK Tags, RemoteFirstJobs, 4dayweek, etc.)',
         state: allBoardsOk === allBoardsTotal ? 'ok' : allBoardsOk > 0 ? 'partial' : 'failed',
         started: startedIso,
         portals: allBoardsTotal,

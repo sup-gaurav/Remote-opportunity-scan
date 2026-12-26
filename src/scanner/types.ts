@@ -71,6 +71,7 @@ export interface SkillQueryDef {
   location: string;
   remote_filter: boolean;
   tool_focus: PriorityToolKey[];
+  skip_remote_text_wrapper?: boolean;
 }
 
 export interface NaukriSearchDef {
@@ -96,6 +97,8 @@ export type RemoteBoardKind =
   | 'remotive'
   | 'jobicy'
   | 'himalayas'
+  | 'himalayas_india'
+  | 'himalayas_worldwide'
   | 'workingnomads'
   | 'remoteok'
   | 'weworkremotely'
@@ -106,7 +109,9 @@ export type RemoteBoardKind =
   | 'getonboard'
   | 'pythonorg'
   | 'landingjobs'
-  | 'hasjob';
+  | 'hasjob'
+  | 'remotefirstjobs'
+  | 'fourdayweek';
 
 export interface RemoteBoardSourceDef {
   id: string;

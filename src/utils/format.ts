@@ -9,9 +9,23 @@ import {
 
 export type TrackingStatus = 'new' | 'saved' | 'applied' | 'skipped';
 
+export type ShortlistSortKey =
+  | 'age'
+  | 'best_fresh'
+  | 'score'
+  | 'tools'
+  | 'applicants'
+  | 'employer_tier'
+  | 'company';
+
+export type SourcePlatformFilter = 'all' | 'linkedin' | 'himalayas' | 'ats' | 'boards';
+export type DomainGroupFilter = 'all' | 'credit_risk' | 'data_bi' | 'data_eng';
+
 export interface ShortlistFilterPrefs {
   windowFilter: '24' | '30' | '72' | '168' | 'all';
   verticalFilter: VerticalId | 'all';
+  domainGroup: DomainGroupFilter;
+  sourceFilter: SourcePlatformFilter;
   toolFilter: 'all' | 'SAS' | 'SQL' | 'Python' | 'Excel' | 'Power BI' | 'AWS' | 'SAS+SQL';
   tierFilter: string;
   remoteScope: 'all' | 'remote_india' | 'remote_global';
@@ -19,13 +33,15 @@ export interface ShortlistFilterPrefs {
   hideReposts: boolean;
   onlyNew: boolean;
   showExcluded: boolean;
-  sortBy: 'score' | 'age' | 'tools' | 'company';
+  sortBy: ShortlistSortKey;
   showTop10: boolean;
 }
 
 export const DEFAULT_SHORTLIST_FILTERS: ShortlistFilterPrefs = {
   windowFilter: '168',
   verticalFilter: 'all',
+  domainGroup: 'all',
+  sourceFilter: 'all',
   toolFilter: 'all',
   tierFilter: 'all',
   remoteScope: 'all',
@@ -153,7 +169,9 @@ export function saveManualChecks(map: Record<string, string>): void {
 const VALID_WINDOWS = new Set(['24', '30', '72', '168', 'all']);
 const VALID_TOOLS = new Set(['all', 'SAS', 'SQL', 'Python', 'Excel', 'Power BI', 'AWS', 'SAS+SQL']);
 const VALID_SCOPES = new Set(['all', 'remote_india', 'remote_global']);
-const VALID_SORTS = new Set(['score', 'age', 'tools', 'company']);
+const VALID_SORTS = new Set(['age', 'best_fresh', 'score', 'tools', 'applicants', 'employer_tier', 'company']);
+const VALID_SOURCES = new Set(['all', 'linkedin', 'himalayas', 'ats', 'boards']);
+const VALID_DOMAINS = new Set(['all', 'credit_risk', 'data_bi', 'data_eng']);
 
 export function loadShortlistFilters(): ShortlistFilterPrefs {
   try {
@@ -172,6 +190,14 @@ export function loadShortlistFilters(): ShortlistFilterPrefs {
         typeof parsed.verticalFilter === 'string' && parsed.verticalFilter
           ? (parsed.verticalFilter as ShortlistFilterPrefs['verticalFilter'])
           : DEFAULT_SHORTLIST_FILTERS.verticalFilter,
+      domainGroup:
+        typeof parsed.domainGroup === 'string' && VALID_DOMAINS.has(parsed.domainGroup)
+          ? (parsed.domainGroup as DomainGroupFilter)
+          : DEFAULT_SHORTLIST_FILTERS.domainGroup,
+      sourceFilter:
+        typeof parsed.sourceFilter === 'string' && VALID_SOURCES.has(parsed.sourceFilter)
+          ? (parsed.sourceFilter as SourcePlatformFilter)
+          : DEFAULT_SHORTLIST_FILTERS.sourceFilter,
       toolFilter:
         typeof parsed.toolFilter === 'string' && VALID_TOOLS.has(parsed.toolFilter)
           ? (parsed.toolFilter as ShortlistFilterPrefs['toolFilter'])

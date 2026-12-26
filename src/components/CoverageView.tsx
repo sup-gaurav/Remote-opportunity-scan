@@ -36,7 +36,7 @@ export function CoverageView({ status }: CoverageViewProps) {
         <section className="border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-lg overflow-hidden">
           <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800">
             <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              3-Batch Parallel Execution Summary
+              {batches.length}-Batch Parallel Execution Summary
             </h2>
           </div>
           <div className="overflow-x-auto">

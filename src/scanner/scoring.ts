@@ -18,6 +18,57 @@ export function norm(text: string | null | undefined): string {
     .trim();
 }
 
+const NAMED_HTML_ENTITIES: Record<string, string> = {
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  apos: "'",
+  nbsp: ' ',
+  ndash: '-',
+  mdash: '-',
+  lsquo: "'",
+  rsquo: "'",
+  ldquo: '"',
+  rdquo: '"',
+  hellip: '...',
+  bull: ' ',
+  middot: '·',
+};
+
+/**
+ * Decodes common named and numeric HTML entities cleanly so titles like
+ * "Director, Data &amp; Analytics" match keyword patterns accurately.
+ */
+export function decodeHtmlEntities(text: string | null | undefined): string {
+  if (!text) return '';
+  return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (full, ent: string) => {
+    const low = ent.toLowerCase();
+    if (low in NAMED_HTML_ENTITIES) return NAMED_HTML_ENTITIES[low];
+    if (low.startsWith('#x')) {
+      const code = parseInt(low.slice(2), 16);
+      return Number.isFinite(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : full;
+    }
+    if (low.startsWith('#')) {
+      const code = parseInt(low.slice(1), 10);
+      return Number.isFinite(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : full;
+    }
+    return full;
+  });
+}
+
+/**
+ * Inserts spaces where HTML block/break/table tags appear so stripping markup
+ * never smashes adjacent words together (e.g. "QualificationsAWS", "Location100% Remote").
+ */
+export function separateHtmlBlockTags(html: string | null | undefined): string {
+  if (!html) return '';
+  return html.replace(
+    /<\/?(?:p|div|li|br|h[1-6]|tr|td|th|section|article|header|footer|ul|ol|dd|dt|blockquote|hr)\b[^>]*>/gi,
+    ' '
+  );
+}
+
 const COMPANY_SUFFIX_RE =
   /\b(private|pvt|limited|ltd|inc|llc|llp|plc|corp|corporation|india|services|solutions|technologies|global|group|bank|holdings|financial)\b/g;
 
@@ -242,6 +293,11 @@ export function isDirectJobUrl(rawUrl: string | null | undefined): boolean {
 
   // Accept HasJob direct posting paths (hasjob.co/company/shortid)
   if (host === 'hasjob.co' && /^\/[^/]+\/[a-z0-9]{4,}\/?$/i.test(pathname)) {
+    return true;
+  }
+
+  // Accept 4dayweek.io direct remote job posting paths
+  if ((host === '4dayweek.io' || host.endsWith('.4dayweek.io')) && /^\/remote-job\/[^/]+/i.test(pathname)) {
     return true;
   }
 
@@ -788,7 +844,7 @@ const WFH_PERK_BOILERPLATE_RE =
   /\b(?:work(?:ing)?\s+from\s+home|wfh)\s+(?:equipment|stipend|allowance|reimbursement|budget|setup|kit)\b/gi;
 
 const HEAD_REMOTE_RE =
-  /\bremote\b|\bwork(?:ing)?\s+from\s+home\b|\bwfh\b|\bwork(?:ing)?\s+from\s+anywhere\b|\bwfa\b|\btelecommut(?:e|ing)?\b/i;
+  /\bremote\b|\bwork(?:ing)?\s+from\s+home\b|\bwfh\b|\bwork(?:ing)?\s+from\s+anywhere\b|\bwfa\b|\btelecommut(?:e|ing)?\b|\bhome[- ]based\b/i;
 
 const DEFAULT_ONSITE_RE = rx(DEFAULT_SCORING_CONFIG.remote.onsite_only_pattern);
 const DEFAULT_REMOTE_RE = rx(DEFAULT_SCORING_CONFIG.remote.remote_pattern);
@@ -1049,7 +1105,7 @@ export class RemoteCreditRiskScorer {
       };
     }
 
-    const strippedLoc = loc.replace(/^\s*remote\s*[·|/\-,]\s*/i, '').trim();
+    const strippedLoc = loc.replace(/^\s*(?:remote|home[- ]based)\s*[·|/\-,]\s*/i, '').trim();
     if (
       !strippedLoc ||
       GLOBAL_LOC_RE.test(head) ||
@@ -1219,16 +1275,22 @@ export class RemoteCreditRiskScorer {
   }
 
   score(job: RawJobInput, nowMs: number = Date.now()): ScoredJobRecord {
-    const emp = this.matchEmployer(job.company);
-    const title = job.title || '';
-    const desc = job.description || job.excerpt || '';
+    const title = decodeHtmlEntities(job.title || '').replace(/\s+/g, ' ').trim();
+    const company = decodeHtmlEntities(job.company || '').replace(/\s+/g, ' ').trim();
+    const desc = decodeHtmlEntities(job.description || job.excerpt || '');
+    const emp = this.matchEmployer(company);
     const allLocations = Array.from(
-      new Set([job.location, ...(job.locations || [])].filter((l) => Boolean(l && l.trim())))
+      new Set(
+        [job.location, ...(job.locations || [])]
+          .map((l) => decodeHtmlEntities(l || '').replace(/\s+/g, ' ').trim())
+          .filter(Boolean)
+      )
     );
     const primaryLocation = pickPrimaryLocation(allLocations, title, desc);
     const cities = extractCities(allLocations);
     const postedMeta = bestPostedAndRepost(job);
-    const roleKeyInfo = computeRoleKey(job);
+    const normalizedForKey = { ...job, title, company, description: desc };
+    const roleKeyInfo = computeRoleKey(normalizedForKey);
     const altIds = Array.from(new Set((job.alt_ids || []).filter((aid) => aid && aid !== job.id)));
 
     const remoteInfo = this.classifyRemote(
@@ -1248,6 +1310,8 @@ export class RemoteCreditRiskScorer {
     if (!cls) {
       return {
         ...job,
+        title,
+        company,
         location: primaryLocation,
         locations: allLocations,
         cities,
@@ -1375,6 +1439,8 @@ export class RemoteCreditRiskScorer {
 
     return {
       ...job,
+      title,
+      company,
       location: primaryLocation,
       locations: allLocations,
       cities,
