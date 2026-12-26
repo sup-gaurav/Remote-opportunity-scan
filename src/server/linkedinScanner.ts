@@ -25,6 +25,9 @@ const LINKEDIN_DETAIL_API =
 const RELEVANT_TITLE_RE =
   /credit|risk|model|quant|ifrs|basel|\becl\b|cecl|ccar|scorecard|analytics|analyst|data scien|business intelligence|\bbi\b|power ?bi|powerbi|\bsas\b|\bsql\b|impairment|stress|portfolio|policy|insights|reporting|forecasting|decision scien|data engineer|analytics engineer|bi engineer|bi developer|etl|data warehouse|data platform|big data|pyspark|snowflake|databricks|data architect|sql developer|sas developer|sas programmer|reporting engineer|statistician|econometric|data & ai|data and ai|data ingestion|fabric data|data migration|head of data|director of data|vp of data|credit officer|head of credit|credit underwrit|revops|revenue operations|financial analyst|product analyst|business analyst|marketing analyst|operations analyst|reporting analyst|analytics consultant|data consultant|database engineer|sql server|data governance|data quality|data modeler|data specialist|bi specialist|bi consultant|azure data|gcp data|ml data|ai data|statistical programmer|database administrator|sql dba|data lead|lead data|valuation analyst|reporting, insights|insights & analytics|insights and analytics/i;
 
+const CREDIT_OR_SAS_PRIORITY_RE =
+  /credit|ifrs|basel|\becl\b|cecl|scorecard|model risk|model validation|\bsas\b|statistical programmer|underwrit|loss forecast|portfolio risk/i;
+
 function isAllowedLinkedinUrl(rawUrl: string): boolean {
   try {
     const parsed = new URL(rawUrl);
@@ -219,7 +222,8 @@ async function fetchLinkedinPaginatedQuery(
   location: string,
   queryId: string,
   hours: number,
-  maxPages: number
+  maxPages: number,
+  startOffset = 0
 ): Promise<{
   cards: LinkedinCard[];
   state: string;
@@ -229,7 +233,7 @@ async function fetchLinkedinPaginatedQuery(
 }> {
   const cards: LinkedinCard[] = [];
   const seenIds = new Set<string>();
-  let start = 0;
+  let start = Math.max(0, startOffset);
   let pages = 0;
   let capped = false;
   let state = 'ok';
@@ -270,6 +274,7 @@ async function fetchLinkedinPaginatedQuery(
 
     pages += 1;
     if (resp.status === 400 && start > 0) {
+      if (pages === 1) state = 'ok';
       break; // LinkedIn returns 400 past the final page
     }
     if (resp.status === 429) {
@@ -420,6 +425,9 @@ export async function scanLinkedinBatch(options: {
       .filter((c) => !hasHybridOrOnsiteSignal(c.title, c.location, ''))
       .filter((c) => !hasNonIndiaGeoRestriction(c.title, c.location, ''))
       .sort((a, b) => {
+        const aCrit = CREDIT_OR_SAS_PRIORITY_RE.test(a.title) ? 1 : 0;
+        const bCrit = CREDIT_OR_SAS_PRIORITY_RE.test(b.title) ? 1 : 0;
+        if (bCrit !== aCrit) return bCrit - aCrit;
         const aRem = hasPositiveRemoteSignal(a.title, a.location, '') ? 1 : 0;
         const bRem = hasPositiveRemoteSignal(b.title, b.location, '') ? 1 : 0;
         if (bRem !== aRem) return bRem - aRem;
@@ -431,7 +439,7 @@ export async function scanLinkedinBatch(options: {
     let detailConsecutiveThrottles = 0;
     let detailAborted = false;
     let nextIdx = 0;
-    const workerCount = Math.min(2, targets.length);
+    const workerCount = Math.min(3, targets.length);
     await Promise.all(
       Array.from({ length: workerCount }, async () => {
         while (!detailAborted) {
@@ -456,7 +464,7 @@ export async function scanLinkedinBatch(options: {
               }
             }
           }
-          await sleep(320);
+          await sleep(420);
         }
       })
     );
@@ -490,7 +498,8 @@ export async function scanLinkedinBatch(options: {
       sq.location,
       sq.id,
       verticalWindowHours,
-      verticalMaxPages
+      verticalMaxPages,
+      sq.start_offset ?? 0
     );
     if (res.state === 'ok' || res.state === 'partial') {
       ok += 1;
@@ -531,7 +540,7 @@ export async function scanLinkedinBatch(options: {
 
   // Phase B: IMMEDIATELY read full JDs for Skill-Query cards on a fresh, unthrottled IP
   //          BEFORE company queries consume LinkedIn's per-IP rate limit!
-  const skillDetailCap = quickMode ? 35 : 420;
+  const skillDetailCap = quickMode ? 35 : 480;
   const skillDetailTargets = rankRelevantCards(Array.from(cardByJobId.values())).slice(0, skillDetailCap);
   await fetchDetailsForCards(skillDetailTargets);
 
@@ -624,10 +633,12 @@ export async function scanLinkedinBatch(options: {
     location: string;
     windowHours: number;
     maxPages: number;
+    startOffset: number;
   }> = [];
   for (let i = 0; i < queries.length; i += 1) {
     const q = queries[i];
     if (q.state === 'throttled' || q.state === 'skipped_rate_limit') {
+      const sqDef = q.kind === 'skill' ? skillQueries.find((s) => s.id === q.id) : undefined;
       retryQueue.push({
         idx: i,
         qid: q.id,
@@ -635,6 +646,7 @@ export async function scanLinkedinBatch(options: {
         location: q.location || 'Worldwide',
         windowHours: q.window_hours || companyWindowHours,
         maxPages: q.kind === 'skill' ? Math.min(4, verticalMaxPages) : Math.min(2, companyMaxPages),
+        startOffset: sqDef?.start_offset ?? 0,
       });
     }
   }
@@ -649,7 +661,8 @@ export async function scanLinkedinBatch(options: {
         item.location,
         item.qid,
         item.windowHours,
-        item.maxPages
+        item.maxPages,
+        item.startOffset
       );
       if (res.state === 'ok' || res.state === 'partial') {
         ok += 1;
@@ -672,7 +685,7 @@ export async function scanLinkedinBatch(options: {
 
   // Phase D: Read full JDs for newly discovered company/retry cards not already fetched in Phase B
   const relevantCards = rankRelevantCards(Array.from(cardByJobId.values()));
-  const companyDetailCap = quickMode ? 10 : 180;
+  const companyDetailCap = quickMode ? 10 : 140;
   const remainingTargets = relevantCards
     .filter((c) => !detailByJobId.has(c.jobId))
     .slice(0, companyDetailCap);

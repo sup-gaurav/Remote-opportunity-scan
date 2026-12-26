@@ -390,7 +390,7 @@ const EMPLOYER_SEEDS: Seed[] = [
   { id: 'current', name: 'Current', cat: 'G', tier: 'G3', focus: 'Consumer Fintech Credit & Risk Analytics', url: 'https://current.com/careers/', ats: gh('current'), remote: true },
   { id: 'figure-lending', name: 'Figure Lending', cat: 'G', tier: 'G2', focus: 'Remote HELOC & Consumer Credit Risk Analytics', url: 'https://www.figure.com/careers/', ats: gh('figure'), remote: true, q: 'Figure' },
   { id: 'sezzle', name: 'Sezzle', cat: 'G', tier: 'G2', focus: 'Remote-First BNPL Credit Policy & Loss Forecasting', url: 'https://sezzle.com/careers', ats: gh('sezzle'), remote: true },
-  { id: 'deel', name: 'Deel', cat: 'G', tier: 'G2', focus: '100% Remote Global Payroll Credit & Risk Analytics', url: 'https://www.deel.com/careers', ats: ash('deel'), remote: true },
+  { id: 'deel', name: 'Deel', cat: 'G', tier: 'G2', focus: '100% Remote Global Payroll Credit & Risk Analytics', url: 'https://www.deel.com/careers', remote: true },
   { id: 'oyster', name: 'Oyster', cat: 'G', tier: 'G2', focus: '100% Distributed Global Employment Risk Analytics', url: 'https://www.oysterhr.com/careers', ats: ash('oyster'), remote: true },
   { id: 'capchase', name: 'Capchase', cat: 'G', tier: 'G2', focus: 'Remote B2B SaaS Credit Underwriting & Portfolio Risk', url: 'https://www.capchase.com/careers', ats: ash('capchase'), remote: true },
   { id: 'column', name: 'Column', cat: 'G', tier: 'G3', focus: 'Infrastructure Bank Credit & Risk Analytics', url: 'https://column.com/careers', ats: ash('column'), remote: true },

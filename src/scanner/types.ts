@@ -71,6 +71,8 @@ export interface SkillQueryDef {
   location: string;
   remote_filter: boolean;
   tool_focus: PriorityToolKey[];
+  start_offset?: number;
+  batch_slot?: number;
 }
 
 export interface NaukriSearchDef {
@@ -112,7 +114,8 @@ export type RemoteBoardKind =
   | 'remotefirstjobs'
   | 'fourdayweek'
   | 'workable_india'
-  | 'workable_global';
+  | 'workable_global'
+  | 'workable_analytics';
 
 export interface RemoteBoardSourceDef {
   id: string;

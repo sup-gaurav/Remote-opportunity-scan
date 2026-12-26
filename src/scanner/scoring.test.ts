@@ -1040,10 +1040,15 @@ describe('v7.0 Remote Precision, Unicode Bold Normalization & Workable API', () 
   it('verifies v7.0 catalog, ATS feeds, Workable boards & explicit-remote query counts', () => {
     assert.ok(EMPLOYERS.length >= 520, `Expected >= 520 employers, got ${EMPLOYERS.length}`);
     assert.ok(EMPLOYERS.filter((e) => Boolean(e.ats)).length >= 225, 'Expected >= 225 live ATS feeds');
-    assert.ok(REMOTE_BOARD_SOURCES.length >= 20, `Expected >= 20 remote boards, got ${REMOTE_BOARD_SOURCES.length}`);
+    assert.ok(REMOTE_BOARD_SOURCES.length >= 21, `Expected >= 21 remote boards, got ${REMOTE_BOARD_SOURCES.length}`);
     assert.ok(REMOTE_BOARD_SOURCES.some((s) => s.id === 'workable_india'), 'Missing workable_india');
     assert.ok(REMOTE_BOARD_SOURCES.some((s) => s.id === 'workable_global'), 'Missing workable_global');
-    assert.ok(SKILL_QUERIES.length >= 145, `Expected >= 145 explicit-remote skill queries, got ${SKILL_QUERIES.length}`);
+    assert.ok(REMOTE_BOARD_SOURCES.some((s) => s.id === 'workable_analytics'), 'Missing workable_analytics');
+    assert.ok(SKILL_QUERIES.length >= 200, `Expected >= 200 explicit-remote skill queries, got ${SKILL_QUERIES.length}`);
+    const deepOffsets = SKILL_QUERIES.filter((q) => (q.start_offset ?? 0) >= 80).length;
+    assert.ok(deepOffsets >= 35, `Expected >= 35 deep-offset LinkedIn queries, got ${deepOffsets}`);
+    const slots = new Set(SKILL_QUERIES.map((q) => q.batch_slot).filter(Boolean));
+    assert.equal(slots.size, 16, `Expected all 16 batch_slot values covered, got ${slots.size}`);
   });
 
   it('blocks foreign location leaks even when title mentions Global/APAC/Worldwide and collapses YC company cohorts', () => {

@@ -1612,6 +1612,9 @@ export class ScannerRepository {
       { url: `${source.url}?tag=analytics`, tag: 'tag:analytics' },
       { url: `${source.url}?tag=python`, tag: 'tag:python' },
       { url: `${source.url}?tag=finance`, tag: 'tag:finance' },
+      { url: `${source.url}?tag=bi`, tag: 'tag:bi' },
+      { url: `${source.url}?tag=analyst`, tag: 'tag:analyst' },
+      { url: `${source.url}?tag=sql`, tag: 'tag:sql' },
     ];
     const seenIds = new Set<string>();
     const rows: RawJobInput[] = [];
@@ -2617,6 +2620,8 @@ export class ScannerRepository {
         return this.fetchWorkable(source, true);
       case 'workable_global':
         return this.fetchWorkable(source, false);
+      case 'workable_analytics':
+        return this.fetchWorkable(source, false);
     }
   }
 
@@ -2626,7 +2631,7 @@ export class ScannerRepository {
 
   async runBatchScan(
     batch: number,
-    totalBatches = 12,
+    totalBatches = 16,
     mode: 'quick' | 'ats' | 'full' = 'full',
     trigger = 'schedule_6h'
   ): Promise<BatchScanOutput> {
@@ -2665,9 +2670,10 @@ export class ScannerRepository {
       );
     }
 
-    const batchSkillQueries = config.search.linkedin.skill_queries.filter(
-      (_, idx) => (idx % totalBatches) + 1 === batch
-    );
+    const batchSkillQueries = config.search.linkedin.skill_queries.filter((sq, idx) => {
+      const slot = sq.batch_slot ? ((sq.batch_slot - 1) % totalBatches) + 1 : (idx % totalBatches) + 1;
+      return slot === batch;
+    });
     const batchAtsEmployers = batchEmployers.filter((e) => Boolean(e.ats));
 
     const observations: RawJobInput[] = [];
@@ -2989,8 +2995,8 @@ export class ScannerRepository {
   }
 
   private pruneArchiveIfOversized(scoredJobs: ScoredJobRecord[], retainDays: number): void {
-    const MAX_ARCHIVE = 4500;
-    const MAX_EXCLUDED = 1500;
+    const MAX_ARCHIVE = 8000;
+    const MAX_EXCLUDED = 2000;
     const cutoffMs = Date.now() - retainDays * 86_400_000;
 
     // Never prune qualified roles (!j.excluded). Cap excluded rows so irrelevant/geo_restricted
