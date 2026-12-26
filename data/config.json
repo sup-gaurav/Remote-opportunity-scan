@@ -221,7 +221,17 @@
         "executive reporting",
         "\\binsights\\b",
         "forecasting",
-        "sql analytics"
+        "sql analytics",
+        "product analyst",
+        "financial analyst",
+        "bi analyst",
+        "reporting analyst",
+        "revenue operations",
+        "data scien",
+        "a/b test",
+        "experimentation",
+        "statistician",
+        "powerbi"
       ],
       "keyFocus": [
         "Power BI & Dashboards",
@@ -260,7 +270,19 @@
         "data pipeline",
         "aws glue",
         "lakehouse",
-        "\\bkafka\\b"
+        "\\bkafka\\b",
+        "fabric data engineer",
+        "microsoft fabric",
+        "azure data engineer",
+        "gcp data engineer",
+        "data ingestion",
+        "data migration",
+        "data & ai engineer",
+        "data and ai engineer",
+        "ml data engineer",
+        "database engineer",
+        "data modeler",
+        "powerbi developer"
       ],
       "keyFocus": [
         "Data & ETL Pipelines",
@@ -4433,10 +4455,14 @@
         "Palantir"
       ],
       "careers_url": "https://www.palantir.com/careers/",
-      "ats": null,
+      "ats": {
+        "type": "lever",
+        "company": "palantir",
+        "verified": true
+      },
       "remote_friendly": true,
-      "batch": 2,
-      "ats_type": null,
+      "batch": 1,
+      "ats_type": "lever",
       "linkedin_keywords": "\"Palantir\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
     {
@@ -4454,7 +4480,7 @@
       "careers_url": "https://c3.ai/careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"C3 AI\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -4473,7 +4499,7 @@
       "careers_url": "https://www.datarobot.com/careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"DataRobot\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -4492,7 +4518,7 @@
       "careers_url": "https://h2o.ai/company/careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"H2O.ai\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -4684,7 +4710,7 @@
       "careers_url": "https://careers.moodys.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Moody's\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -4733,7 +4759,7 @@
       "careers_url": "https://careers.thefitchgroup.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"Fitch\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -4777,7 +4803,7 @@
       "careers_url": "https://www.msci.com/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"MSCI\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -4796,7 +4822,7 @@
       "careers_url": "https://www.factset.com/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"FactSet\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -4841,7 +4867,7 @@
       "careers_url": "https://www.bloomberg.com/company/careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"Bloomberg\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -4886,7 +4912,7 @@
       "careers_url": "https://www.verisk.com/careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"Verisk Analytics\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -4905,7 +4931,7 @@
       "careers_url": "https://www.dnb.com/about-us/careers.html",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Dun & Bradstreet\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -4925,7 +4951,7 @@
       "careers_url": "https://www.crif.com/careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"CRIF High Mark\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -4944,7 +4970,7 @@
       "careers_url": "https://www.icra.in/Home/Careers",
       "ats": null,
       "remote_friendly": false,
-      "batch": 2,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"ICRA\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -4963,7 +4989,7 @@
       "careers_url": "https://www.careratings.com/careers",
       "ats": null,
       "remote_friendly": false,
-      "batch": 3,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"CARE Ratings\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -4982,7 +5008,7 @@
       "careers_url": "https://www.indiaratings.co.in/careers",
       "ats": null,
       "remote_friendly": false,
-      "batch": 1,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"India Ratings & Research\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -5099,7 +5125,7 @@
       "careers_url": "https://www.ssctech.com/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"SS&C Technologies\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -5144,7 +5170,7 @@
       "careers_url": "https://jobs.cmegroup.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"CME Group\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -5165,7 +5191,7 @@
       "careers_url": "https://www.ice.com/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"ICE\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -5184,7 +5210,7 @@
       "careers_url": "https://careers.cboe.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"Cboe Global Markets\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -5203,7 +5229,7 @@
       "careers_url": "https://www.tradeweb.com/careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Tradeweb\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -5222,7 +5248,7 @@
       "careers_url": "https://www.marketaxess.com/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"MarketAxess\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -5264,7 +5290,7 @@
       "careers_url": "https://pitchbook.com/about/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"PitchBook\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -5283,7 +5309,7 @@
       "careers_url": "https://www.preqin.com/about/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Preqin\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -5302,7 +5328,7 @@
       "careers_url": "https://www.nice.com/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"NICE Actimize\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -5321,7 +5347,7 @@
       "careers_url": "https://careers.wolterskluwer.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"Wolters Kluwer\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -5340,7 +5366,7 @@
       "careers_url": "https://careers.finastra.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Finastra\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -5359,7 +5385,7 @@
       "careers_url": "https://www.temenos.com/careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"Temenos\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -5378,7 +5404,7 @@
       "careers_url": "https://www.ncino.com/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"nCino\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -5397,7 +5423,7 @@
       "careers_url": "https://mambu.com/company/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Mambu\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -5416,7 +5442,7 @@
       "careers_url": "https://www.thoughtmachine.net/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"Thought Machine\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -5435,7 +5461,7 @@
       "careers_url": "https://www.q2.com/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"Q2\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -5454,7 +5480,7 @@
       "careers_url": "https://careers.jackhenry.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Jack Henry\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -5519,7 +5545,7 @@
       "careers_url": "https://www.provenir.com/careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"Provenir\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -5699,7 +5725,7 @@
       "careers_url": "https://www.quantexa.com/careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"Quantexa\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -5718,7 +5744,7 @@
       "careers_url": "https://www.fenergo.com/careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Fenergo\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -5737,7 +5763,7 @@
       "careers_url": "https://www.highradius.com/about/careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"HighRadius\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -5779,7 +5805,7 @@
       "careers_url": "https://www.kbra.com/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"KBRA\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -5798,7 +5824,7 @@
       "careers_url": "https://www.novacredit.com/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Nova Credit\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -5818,7 +5844,7 @@
       "careers_url": "https://aexp.eightfold.ai/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 3,
       "note": "Flagship remote/flexible credit risk strategy & SAS/SQL analytics employer",
       "ats_type": null,
       "linkedin_keywords": "\"American Express\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
@@ -5839,7 +5865,7 @@
       "careers_url": "https://www.synchronycareers.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 1,
       "note": "Permanent remote-first credit card & retail lending analytics organization",
       "ats_type": null,
       "linkedin_keywords": "\"Synchrony\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
@@ -5861,7 +5887,7 @@
       "careers_url": "https://jobs.discover.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Discover Financial\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -5905,7 +5931,7 @@
       "careers_url": "https://www.visa.co.in/careers.html",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"Visa\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -5976,7 +6002,7 @@
       "careers_url": "https://jobs.intuit.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"Credit Karma\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -6137,7 +6163,7 @@
       "careers_url": "https://plaid.com/careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Plaid\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -6271,7 +6297,7 @@
       "careers_url": "https://www.klarna.com/careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"Klarna\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -6474,7 +6500,7 @@
       "careers_url": "https://www.revolut.com/careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"Revolut\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -6493,7 +6519,7 @@
       "careers_url": "https://www.starlingbank.com/careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Starling Bank\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -6512,7 +6538,7 @@
       "careers_url": "https://oaknorth.com/careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"OakNorth\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -6531,7 +6557,7 @@
       "careers_url": "https://www.fundingcircle.com/careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"Funding Circle\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -6550,7 +6576,7 @@
       "careers_url": "https://www.iwoca.co.uk/careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"iwoca\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -6964,7 +6990,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": "lever",
       "linkedin_keywords": "\"Wealthfront\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -6987,7 +7013,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 3,
       "ats_type": "lever",
       "linkedin_keywords": "\"Prosper\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -7010,7 +7036,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 1,
       "ats_type": "lever",
       "linkedin_keywords": "\"Paytm\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -7033,7 +7059,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": "lever",
       "linkedin_keywords": "\"CRED\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -7099,7 +7125,7 @@
       "careers_url": "https://www.airwallex.com/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"Airwallex\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -7118,7 +7144,7 @@
       "careers_url": "https://www.remitly.com/us/en/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"Remitly\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -7137,7 +7163,7 @@
       "careers_url": "https://www.flywire.com/company/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Flywire\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -7156,7 +7182,7 @@
       "careers_url": "https://www.marqeta.com/company/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"Marqeta\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -7175,7 +7201,7 @@
       "careers_url": "https://careers.breadfinancial.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"Bread Financial\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -7194,7 +7220,7 @@
       "careers_url": "https://www.omf.com/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"OneMain Financial\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -7213,7 +7239,7 @@
       "careers_url": "https://www.lendingclub.com/company/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"LendingClub\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -7232,7 +7258,7 @@
       "careers_url": "https://www.myrocketcareer.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"Rocket Companies\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -7251,7 +7277,7 @@
       "careers_url": "https://www.mrcooper.com/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Mr. Cooper\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -7270,7 +7296,7 @@
       "careers_url": "https://careers.pennymac.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"PennyMac\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -7289,7 +7315,7 @@
       "careers_url": "https://www.salliemae.com/about/careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"Sallie Mae\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -7308,7 +7334,7 @@
       "careers_url": "https://careers.navient.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Navient\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -7327,7 +7353,7 @@
       "careers_url": "https://www.creditacceptance.com/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"Credit Acceptance\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -7346,7 +7372,7 @@
       "careers_url": "https://santanderconsumerusa.com/careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"Santander Consumer USA\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -7365,7 +7391,7 @@
       "careers_url": "https://careers.gmfinancial.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"GM Financial\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -7384,7 +7410,7 @@
       "careers_url": "https://corporate.ford.com/careers.html",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"Ford Motor Credit\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -7403,7 +7429,7 @@
       "careers_url": "https://www.toyotafinancial.com/us/en/careers.html",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"Toyota Financial Services\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -7422,7 +7448,7 @@
       "careers_url": "https://www.avant.com/careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Avant\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -7441,7 +7467,7 @@
       "careers_url": "https://www.enova.com/careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"Enova International\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -7460,7 +7486,7 @@
       "careers_url": "https://oportun.com/careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"Oportun\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -7479,7 +7505,7 @@
       "careers_url": "https://tala.co/careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Tala\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -7498,7 +7524,7 @@
       "careers_url": "https://www.bluevine.com/careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"Bluevine\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -7517,7 +7543,7 @@
       "careers_url": "https://fundbox.com/careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"Fundbox\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -7536,7 +7562,7 @@
       "careers_url": "https://pipe.com/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Pipe\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -7555,7 +7581,7 @@
       "careers_url": "https://wayflyer.com/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"Wayflyer\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -7574,7 +7600,7 @@
       "careers_url": "https://clear.co/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"Clearco\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -7593,7 +7619,7 @@
       "careers_url": "https://corporate.payu.com/careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"PayU\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -7612,7 +7638,7 @@
       "careers_url": "https://www.phonepe.com/careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"PhonePe\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -7631,7 +7657,7 @@
       "careers_url": "https://bharatpe.com/careers",
       "ats": null,
       "remote_friendly": false,
-      "batch": 2,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"BharatPe\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -7648,10 +7674,14 @@
         "Groww"
       ],
       "careers_url": "https://groww.in/careers",
-      "ats": null,
-      "remote_friendly": false,
-      "batch": 3,
-      "ats_type": null,
+      "ats": {
+        "type": "greenhouse",
+        "board": "groww",
+        "verified": true
+      },
+      "remote_friendly": true,
+      "batch": 1,
+      "ats_type": "greenhouse",
       "linkedin_keywords": "\"Groww\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
     {
@@ -7669,7 +7699,7 @@
       "careers_url": "https://jupiter.money/careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Jupiter\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -7688,7 +7718,7 @@
       "careers_url": "https://www.kreditbee.in/careers",
       "ats": null,
       "remote_friendly": false,
-      "batch": 2,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"KreditBee\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -7707,7 +7737,7 @@
       "careers_url": "https://navi.com/careers",
       "ats": null,
       "remote_friendly": false,
-      "batch": 3,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"Navi\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -7726,7 +7756,7 @@
       "careers_url": "https://fi.money/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Fi Money\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -7745,7 +7775,7 @@
       "careers_url": "https://www.nium.com/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"Nium\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -7764,7 +7794,7 @@
       "careers_url": "https://www.xendit.co/en/careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"Xendit\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -7783,7 +7813,7 @@
       "careers_url": "https://grab.careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Grab Financial\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -7802,7 +7832,7 @@
       "careers_url": "https://www.checkout.com/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"Checkout.com\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -7821,7 +7851,7 @@
       "careers_url": "https://jobs.worldline.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"Worldline\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -7840,7 +7870,7 @@
       "careers_url": "https://careers.westernunion.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Western Union\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -7859,7 +7889,7 @@
       "careers_url": "https://www.upgrade.com/careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"Upgrade\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -7878,7 +7908,7 @@
       "careers_url": "https://www.zopa.com/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"Zopa\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -7897,7 +7927,7 @@
       "careers_url": "https://www.bunq.com/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"bunq\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -7916,7 +7946,7 @@
       "careers_url": "https://clear.bank/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"ClearBank\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -7935,7 +7965,7 @@
       "careers_url": "https://dlocal.com/careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"dLocal\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -7954,7 +7984,7 @@
       "careers_url": "https://www.flexport.com/careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Flexport\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -8097,7 +8127,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": "greenhouse",
       "linkedin_keywords": "\"Point72\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -8120,7 +8150,7 @@
         "verified": true
       },
       "remote_friendly": false,
-      "batch": 2,
+      "batch": 3,
       "ats_type": "greenhouse",
       "linkedin_keywords": "\"Jane Street\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -8139,7 +8169,7 @@
       "careers_url": "https://www.citadel.com/careers/",
       "ats": null,
       "remote_friendly": false,
-      "batch": 2,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"Citadel\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -8158,7 +8188,7 @@
       "careers_url": "https://www.twosigma.com/careers/",
       "ats": null,
       "remote_friendly": false,
-      "batch": 3,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"Two Sigma\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -8177,7 +8207,7 @@
       "careers_url": "https://www.deshaw.com/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"D. E. Shaw\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -8196,7 +8226,7 @@
       "careers_url": "https://www.aqr.com/Careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"AQR Capital Management\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -8215,7 +8245,7 @@
       "careers_url": "https://www.mlp.com/careers/",
       "ats": null,
       "remote_friendly": false,
-      "batch": 3,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"Millennium Management\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -8234,7 +8264,7 @@
       "careers_url": "https://www.worldquant.com/careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"WorldQuant\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -8253,7 +8283,7 @@
       "careers_url": "https://www.pimco.com/en-us/our-firm/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"PIMCO\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -8272,7 +8302,7 @@
       "careers_url": "https://www.invesco.com/corporate/en/careers.html",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"Invesco\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -8291,7 +8321,7 @@
       "careers_url": "https://careers.franklintempleton.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Franklin Templeton\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -8310,7 +8340,7 @@
       "careers_url": "https://www.apollo.com/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"Apollo Global Management\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -8329,7 +8359,7 @@
       "careers_url": "https://www.kkr.com/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"KKR\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -8348,7 +8378,7 @@
       "careers_url": "https://www.carlyle.com/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Carlyle Group\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -8367,7 +8397,7 @@
       "careers_url": "https://www.aresmgmt.com/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"Ares Management\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -8386,7 +8416,7 @@
       "careers_url": "https://www.oaktreecapital.com/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"Oaktree Capital\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -8405,7 +8435,7 @@
       "careers_url": "https://www.brookfield.com/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Brookfield Asset Management\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -8424,7 +8454,7 @@
       "careers_url": "https://www.wellington.com/en/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"Wellington Management\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -8443,7 +8473,7 @@
       "careers_url": "https://www.schroders.com/en/careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"Schroders\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -8462,7 +8492,7 @@
       "careers_url": "https://careers.legalandgeneral.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Legal & General\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -8481,7 +8511,7 @@
       "careers_url": "https://jobs.amundi.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"Amundi\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -8500,7 +8530,7 @@
       "careers_url": "https://www.ameriprise.com/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"Ameriprise Financial\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -8519,7 +8549,7 @@
       "careers_url": "https://jobs.raymondjames.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Raymond James\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -8538,7 +8568,7 @@
       "careers_url": "https://careers.edwardjones.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"Edward Jones\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -8557,7 +8587,7 @@
       "careers_url": "https://careers.tiaa.org/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"TIAA\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -8577,7 +8607,7 @@
       "careers_url": "https://careers.chubb.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Chubb\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -8862,7 +8892,7 @@
       "careers_url": "https://jobs.prudential.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"Prudential Financial\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -8881,7 +8911,7 @@
       "careers_url": "https://www.metlifecareers.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"MetLife\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -8900,7 +8930,7 @@
       "careers_url": "https://jobs.libertymutualgroup.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Liberty Mutual\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -8919,7 +8949,7 @@
       "careers_url": "https://www.progressive.com/careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"Progressive\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -8938,7 +8968,7 @@
       "careers_url": "https://www.principal.com/about-us/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"Principal Financial\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -8957,7 +8987,7 @@
       "careers_url": "https://jobs.lincolnfinancial.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Lincoln Financial\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -8976,7 +9006,7 @@
       "careers_url": "https://www.voya.com/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"Voya Financial\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -8995,7 +9025,7 @@
       "careers_url": "https://careers.aflac.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"Aflac\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -9014,7 +9044,7 @@
       "careers_url": "https://careers.allianz.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Allianz\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -9033,7 +9063,7 @@
       "careers_url": "https://careers.axa.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"AXA\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -9052,7 +9082,7 @@
       "careers_url": "https://www.zurich.com/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"Zurich Insurance\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -9071,7 +9101,7 @@
       "careers_url": "https://careers.swissre.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Swiss Re\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -9090,7 +9120,7 @@
       "careers_url": "https://www.munichre.com/en/careers.html",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"Munich Re\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -9109,7 +9139,7 @@
       "careers_url": "https://www.aon.com/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"Aon\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -9129,7 +9159,7 @@
       "careers_url": "https://careers.wtwco.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Willis Towers Watson\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -9148,7 +9178,7 @@
       "careers_url": "https://www.cna.com/web/guest/cna/about/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"CNA Insurance\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -9167,7 +9197,7 @@
       "careers_url": "https://www.archgroup.com/careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"Arch Capital\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -9186,7 +9216,7 @@
       "careers_url": "https://www.markel.com/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Markel\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -9209,7 +9239,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 1,
       "ats_type": "greenhouse",
       "linkedin_keywords": "\"Coalition\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -9232,7 +9262,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": "greenhouse",
       "linkedin_keywords": "\"At-Bay\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -9255,7 +9285,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 3,
       "ats_type": "greenhouse",
       "linkedin_keywords": "\"Oscar Health\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -9278,7 +9308,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 1,
       "ats_type": "greenhouse",
       "linkedin_keywords": "\"Clover Health\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -9370,7 +9400,7 @@
       "careers_url": "https://careers.elevancehealth.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"Elevance Health\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -9390,7 +9420,7 @@
       "careers_url": "https://careers.unitedhealthgroup.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"UnitedHealth Group / Optum\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -9409,7 +9439,7 @@
       "careers_url": "https://www.iciciprulife.com/about-us/careers.html",
       "ats": null,
       "remote_friendly": false,
-      "batch": 1,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"ICICI Prudential\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -9504,7 +9534,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": "greenhouse",
       "linkedin_keywords": "\"MongoDB\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -9527,7 +9557,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 3,
       "ats_type": "greenhouse",
       "linkedin_keywords": "\"Datadog\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -9550,7 +9580,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 1,
       "ats_type": "greenhouse",
       "linkedin_keywords": "\"Elastic\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -9573,7 +9603,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": "greenhouse",
       "linkedin_keywords": "\"Cloudflare\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -9596,7 +9626,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 3,
       "ats_type": "greenhouse",
       "linkedin_keywords": "\"Okta\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -9619,7 +9649,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 1,
       "ats_type": "greenhouse",
       "linkedin_keywords": "\"Twilio\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -9642,7 +9672,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": "greenhouse",
       "linkedin_keywords": "\"GitLab\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -9761,7 +9791,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 3,
       "ats_type": "greenhouse",
       "linkedin_keywords": "\"Squarespace\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -9876,7 +9906,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 1,
       "ats_type": "greenhouse",
       "linkedin_keywords": "\"Canonical\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -9899,7 +9929,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": "greenhouse",
       "linkedin_keywords": "\"Grafana Labs\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -9922,7 +9952,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 3,
       "ats_type": "greenhouse",
       "linkedin_keywords": "\"Mixpanel\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -9945,7 +9975,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 1,
       "ats_type": "greenhouse",
       "linkedin_keywords": "\"Dropbox\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -9968,7 +9998,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": "greenhouse",
       "linkedin_keywords": "\"Reddit\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -9991,7 +10021,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 3,
       "ats_type": "greenhouse",
       "linkedin_keywords": "\"Discord\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -10014,7 +10044,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 1,
       "ats_type": "greenhouse",
       "linkedin_keywords": "\"Figma\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -10037,7 +10067,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": "greenhouse",
       "linkedin_keywords": "\"Airtable\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -10060,7 +10090,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 3,
       "ats_type": "greenhouse",
       "linkedin_keywords": "\"Pinterest\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -10083,7 +10113,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 1,
       "ats_type": "greenhouse",
       "linkedin_keywords": "\"Instacart\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -10106,7 +10136,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": "greenhouse",
       "linkedin_keywords": "\"Turing\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -10129,7 +10159,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 3,
       "ats_type": "greenhouse",
       "linkedin_keywords": "\"InMobi\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     },
@@ -10270,12 +10300,886 @@
       "batch": 3,
       "ats_type": "ashby",
       "linkedin_keywords": "\"Buffer\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
+    },
+    {
+      "n": 477,
+      "id": "druva",
+      "name": "Druva",
+      "category": "H",
+      "tier": "H",
+      "focus": "India & Global Cloud Data Security Analytics & Engineering",
+      "conditional": false,
+      "query": "Druva",
+      "aliases": [
+        "Druva"
+      ],
+      "careers_url": "https://www.druva.com/about/careers/",
+      "ats": {
+        "type": "greenhouse",
+        "board": "druva",
+        "verified": true
+      },
+      "remote_friendly": true,
+      "batch": 1,
+      "ats_type": "greenhouse",
+      "linkedin_keywords": "\"Druva\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
+    },
+    {
+      "n": 478,
+      "id": "rubrik",
+      "name": "Rubrik",
+      "category": "H",
+      "tier": "H",
+      "focus": "India & Global Data Platform, BI & Analytics Engineering",
+      "conditional": false,
+      "query": "Rubrik",
+      "aliases": [
+        "Rubrik"
+      ],
+      "careers_url": "https://www.rubrik.com/company/careers",
+      "ats": {
+        "type": "greenhouse",
+        "board": "rubrik",
+        "verified": true
+      },
+      "remote_friendly": true,
+      "batch": 2,
+      "ats_type": "greenhouse",
+      "linkedin_keywords": "\"Rubrik\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
+    },
+    {
+      "n": 479,
+      "id": "sigma-computing",
+      "name": "Sigma Computing",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Cloud BI, SQL Analytics & Data Engineering",
+      "conditional": false,
+      "query": "Sigma Computing",
+      "aliases": [
+        "Sigma Computing"
+      ],
+      "careers_url": "https://www.sigmacomputing.com/careers",
+      "ats": {
+        "type": "greenhouse",
+        "board": "sigmacomputing",
+        "verified": true
+      },
+      "remote_friendly": true,
+      "batch": 3,
+      "ats_type": "greenhouse",
+      "linkedin_keywords": "\"Sigma Computing\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
+    },
+    {
+      "n": 480,
+      "id": "collibra",
+      "name": "Collibra",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Data Governance, Quality & Enterprise Data Engineering",
+      "conditional": false,
+      "query": "Collibra",
+      "aliases": [
+        "Collibra"
+      ],
+      "careers_url": "https://www.collibra.com/us/en/company/careers",
+      "ats": {
+        "type": "greenhouse",
+        "board": "collibra",
+        "verified": true
+      },
+      "remote_friendly": true,
+      "batch": 1,
+      "ats_type": "greenhouse",
+      "linkedin_keywords": "\"Collibra\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
+    },
+    {
+      "n": 481,
+      "id": "celonis",
+      "name": "Celonis",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Process Intelligence, Data Engineering & BI Analytics",
+      "conditional": false,
+      "query": "Celonis",
+      "aliases": [
+        "Celonis"
+      ],
+      "careers_url": "https://www.celonis.com/careers/",
+      "ats": {
+        "type": "greenhouse",
+        "board": "celonis",
+        "verified": true
+      },
+      "remote_friendly": true,
+      "batch": 2,
+      "ats_type": "greenhouse",
+      "linkedin_keywords": "\"Celonis\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
+    },
+    {
+      "n": 482,
+      "id": "braze",
+      "name": "Braze",
+      "category": "H",
+      "tier": "H",
+      "focus": "Customer Data Platform, SQL/Python Analytics & BI",
+      "conditional": false,
+      "query": "Braze",
+      "aliases": [
+        "Braze"
+      ],
+      "careers_url": "https://www.braze.com/company/careers",
+      "ats": {
+        "type": "greenhouse",
+        "board": "braze",
+        "verified": true
+      },
+      "remote_friendly": true,
+      "batch": 3,
+      "ats_type": "greenhouse",
+      "linkedin_keywords": "\"Braze\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
+    },
+    {
+      "n": 483,
+      "id": "intercom",
+      "name": "Intercom",
+      "category": "H",
+      "tier": "H",
+      "focus": "Product Analytics, Data Science & Data Engineering",
+      "conditional": false,
+      "query": "Intercom",
+      "aliases": [
+        "Intercom"
+      ],
+      "careers_url": "https://www.intercom.com/careers",
+      "ats": {
+        "type": "greenhouse",
+        "board": "intercom",
+        "verified": true
+      },
+      "remote_friendly": true,
+      "batch": 1,
+      "ats_type": "greenhouse",
+      "linkedin_keywords": "\"Intercom\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
+    },
+    {
+      "n": 484,
+      "id": "asana",
+      "name": "Asana",
+      "category": "H",
+      "tier": "H",
+      "focus": "Product Analytics, BI & Cloud Data Engineering",
+      "conditional": false,
+      "query": "Asana",
+      "aliases": [
+        "Asana"
+      ],
+      "careers_url": "https://asana.com/jobs",
+      "ats": {
+        "type": "greenhouse",
+        "board": "asana",
+        "verified": true
+      },
+      "remote_friendly": true,
+      "batch": 2,
+      "ats_type": "greenhouse",
+      "linkedin_keywords": "\"Asana\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
+    },
+    {
+      "n": 485,
+      "id": "calendly",
+      "name": "Calendly",
+      "category": "H",
+      "tier": "H",
+      "focus": "Remote-First Product Analytics & Data Engineering",
+      "conditional": false,
+      "query": "Calendly",
+      "aliases": [
+        "Calendly"
+      ],
+      "careers_url": "https://calendly.com/careers",
+      "ats": {
+        "type": "greenhouse",
+        "board": "calendly",
+        "verified": true
+      },
+      "remote_friendly": true,
+      "batch": 3,
+      "ats_type": "greenhouse",
+      "linkedin_keywords": "\"Calendly\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
+    },
+    {
+      "n": 486,
+      "id": "contentful",
+      "name": "Contentful",
+      "category": "H",
+      "tier": "H",
+      "focus": "Data Platform, BI & Analytics Engineering",
+      "conditional": false,
+      "query": "Contentful",
+      "aliases": [
+        "Contentful"
+      ],
+      "careers_url": "https://www.contentful.com/careers/",
+      "ats": {
+        "type": "greenhouse",
+        "board": "contentful",
+        "verified": true
+      },
+      "remote_friendly": true,
+      "batch": 1,
+      "ats_type": "greenhouse",
+      "linkedin_keywords": "\"Contentful\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
+    },
+    {
+      "n": 487,
+      "id": "tailscale",
+      "name": "Tailscale",
+      "category": "H",
+      "tier": "H",
+      "focus": "Remote-First Data & Analytics Engineering",
+      "conditional": false,
+      "query": "Tailscale",
+      "aliases": [
+        "Tailscale"
+      ],
+      "careers_url": "https://tailscale.com/careers",
+      "ats": {
+        "type": "greenhouse",
+        "board": "tailscale",
+        "verified": true
+      },
+      "remote_friendly": true,
+      "batch": 2,
+      "ats_type": "greenhouse",
+      "linkedin_keywords": "\"Tailscale\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
+    },
+    {
+      "n": 488,
+      "id": "planetscale",
+      "name": "PlanetScale",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Remote-First SQL Database & Data Engineering",
+      "conditional": false,
+      "query": "PlanetScale",
+      "aliases": [
+        "PlanetScale"
+      ],
+      "careers_url": "https://planetscale.com/careers",
+      "ats": {
+        "type": "greenhouse",
+        "board": "planetscale",
+        "verified": true
+      },
+      "remote_friendly": true,
+      "batch": 3,
+      "ats_type": "greenhouse",
+      "linkedin_keywords": "\"PlanetScale\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
+    },
+    {
+      "n": 489,
+      "id": "cockroach-labs",
+      "name": "Cockroach Labs",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Distributed SQL Database & Analytics Engineering",
+      "conditional": false,
+      "query": "Cockroach Labs",
+      "aliases": [
+        "Cockroach Labs"
+      ],
+      "careers_url": "https://www.cockroachlabs.com/careers/",
+      "ats": {
+        "type": "greenhouse",
+        "board": "cockroachlabs",
+        "verified": true
+      },
+      "remote_friendly": true,
+      "batch": 1,
+      "ats_type": "greenhouse",
+      "linkedin_keywords": "\"Cockroach Labs\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
+    },
+    {
+      "n": 490,
+      "id": "starburst",
+      "name": "Starburst",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Remote-First Trino Data Lakehouse & SQL Analytics",
+      "conditional": false,
+      "query": "Starburst",
+      "aliases": [
+        "Starburst"
+      ],
+      "careers_url": "https://www.starburst.io/careers/",
+      "ats": {
+        "type": "greenhouse",
+        "board": "starburst",
+        "verified": true
+      },
+      "remote_friendly": true,
+      "batch": 2,
+      "ats_type": "greenhouse",
+      "linkedin_keywords": "\"Starburst\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
+    },
+    {
+      "n": 491,
+      "id": "dremio",
+      "name": "Dremio",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Remote-First Data Lakehouse & SQL Analytics Engine",
+      "conditional": false,
+      "query": "Dremio",
+      "aliases": [
+        "Dremio"
+      ],
+      "careers_url": "https://www.dremio.com/careers/",
+      "ats": {
+        "type": "greenhouse",
+        "board": "dremio",
+        "verified": true
+      },
+      "remote_friendly": true,
+      "batch": 3,
+      "ats_type": "greenhouse",
+      "linkedin_keywords": "\"Dremio\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
+    },
+    {
+      "n": 492,
+      "id": "slice",
+      "name": "slice",
+      "category": "G",
+      "tier": "G2",
+      "focus": "Consumer Credit Cards, Lending Risk & Data Analytics",
+      "conditional": false,
+      "query": "slice",
+      "aliases": [
+        "slice"
+      ],
+      "careers_url": "https://www.sliceit.com/careers",
+      "ats": {
+        "type": "greenhouse",
+        "board": "slice",
+        "verified": true
+      },
+      "remote_friendly": true,
+      "batch": 1,
+      "ats_type": "greenhouse",
+      "linkedin_keywords": "\"slice\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
+    },
+    {
+      "n": 493,
+      "id": "commvault",
+      "name": "Commvault",
+      "category": "H",
+      "tier": "H",
+      "focus": "India & Global Cloud Data Platform & BI Analytics",
+      "conditional": false,
+      "query": "Commvault",
+      "aliases": [
+        "Commvault"
+      ],
+      "careers_url": "https://careers.commvault.com/",
+      "ats": {
+        "type": "greenhouse",
+        "board": "commvault",
+        "verified": true
+      },
+      "remote_friendly": true,
+      "batch": 2,
+      "ats_type": "greenhouse",
+      "linkedin_keywords": "\"Commvault\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
+    },
+    {
+      "n": 494,
+      "id": "zscaler",
+      "name": "Zscaler",
+      "category": "H",
+      "tier": "H",
+      "focus": "India & Global Data Science, BI & Data Engineering",
+      "conditional": false,
+      "query": "Zscaler",
+      "aliases": [
+        "Zscaler"
+      ],
+      "careers_url": "https://www.zscaler.com/careers",
+      "ats": {
+        "type": "greenhouse",
+        "board": "zscaler",
+        "verified": true
+      },
+      "remote_friendly": true,
+      "batch": 3,
+      "ats_type": "greenhouse",
+      "linkedin_keywords": "\"Zscaler\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
+    },
+    {
+      "n": 495,
+      "id": "pendo",
+      "name": "Pendo",
+      "category": "H",
+      "tier": "H",
+      "focus": "Product Analytics, BI & Data Engineering",
+      "conditional": false,
+      "query": "Pendo",
+      "aliases": [
+        "Pendo"
+      ],
+      "careers_url": "https://www.pendo.io/careers/",
+      "ats": {
+        "type": "greenhouse",
+        "board": "pendo",
+        "verified": true
+      },
+      "remote_friendly": true,
+      "batch": 1,
+      "ats_type": "greenhouse",
+      "linkedin_keywords": "\"Pendo\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
+    },
+    {
+      "n": 496,
+      "id": "motherduck",
+      "name": "MotherDuck",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Cloud DuckDB SQL Analytics & Data Engineering",
+      "conditional": false,
+      "query": "MotherDuck",
+      "aliases": [
+        "MotherDuck"
+      ],
+      "careers_url": "https://motherduck.com/careers/",
+      "ats": {
+        "type": "ashby",
+        "board": "motherduck",
+        "verified": true
+      },
+      "remote_friendly": true,
+      "batch": 1,
+      "ats_type": "ashby",
+      "linkedin_keywords": "\"MotherDuck\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
+    },
+    {
+      "n": 497,
+      "id": "prefect",
+      "name": "Prefect",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Remote Data Workflow Orchestration & Data Engineering",
+      "conditional": false,
+      "query": "Prefect",
+      "aliases": [
+        "Prefect"
+      ],
+      "careers_url": "https://www.prefect.io/careers",
+      "ats": {
+        "type": "ashby",
+        "board": "prefect",
+        "verified": true
+      },
+      "remote_friendly": true,
+      "batch": 2,
+      "ats_type": "ashby",
+      "linkedin_keywords": "\"Prefect\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
+    },
+    {
+      "n": 498,
+      "id": "hightouch",
+      "name": "Hightouch",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Reverse ETL, SQL & Analytics Engineering",
+      "conditional": false,
+      "query": "Hightouch",
+      "aliases": [
+        "Hightouch"
+      ],
+      "careers_url": "https://hightouch.com/careers",
+      "ats": {
+        "type": "ashby",
+        "board": "hightouch",
+        "verified": true
+      },
+      "remote_friendly": true,
+      "batch": 3,
+      "ats_type": "ashby",
+      "linkedin_keywords": "\"Hightouch\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
+    },
+    {
+      "n": 499,
+      "id": "omni",
+      "name": "Omni",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Modern BI, SQL & Analytics Engineering",
+      "conditional": false,
+      "query": "Omni",
+      "aliases": [
+        "Omni"
+      ],
+      "careers_url": "https://omni.co/careers",
+      "ats": {
+        "type": "ashby",
+        "board": "omni",
+        "verified": true
+      },
+      "remote_friendly": true,
+      "batch": 1,
+      "ats_type": "ashby",
+      "linkedin_keywords": "\"Omni\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
+    },
+    {
+      "n": 500,
+      "id": "lightdash",
+      "name": "Lightdash",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Remote-First Open-Source BI & dbt Analytics",
+      "conditional": false,
+      "query": "Lightdash",
+      "aliases": [
+        "Lightdash"
+      ],
+      "careers_url": "https://www.lightdash.com/careers",
+      "ats": {
+        "type": "ashby",
+        "board": "lightdash",
+        "verified": true
+      },
+      "remote_friendly": true,
+      "batch": 2,
+      "ats_type": "ashby",
+      "linkedin_keywords": "\"Lightdash\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
+    },
+    {
+      "n": 501,
+      "id": "cube",
+      "name": "Cube",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Semantic Layer, BI & Analytics Engineering",
+      "conditional": false,
+      "query": "Cube",
+      "aliases": [
+        "Cube"
+      ],
+      "careers_url": "https://cube.dev/careers",
+      "ats": {
+        "type": "ashby",
+        "board": "cube",
+        "verified": true
+      },
+      "remote_friendly": true,
+      "batch": 3,
+      "ats_type": "ashby",
+      "linkedin_keywords": "\"Cube\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
+    },
+    {
+      "n": 502,
+      "id": "clickhouse",
+      "name": "ClickHouse",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Remote-First Real-Time OLAP Analytics Database",
+      "conditional": false,
+      "query": "ClickHouse",
+      "aliases": [
+        "ClickHouse"
+      ],
+      "careers_url": "https://clickhouse.com/company/careers",
+      "ats": {
+        "type": "ashby",
+        "board": "clickhouse",
+        "verified": true
+      },
+      "remote_friendly": true,
+      "batch": 1,
+      "ats_type": "ashby",
+      "linkedin_keywords": "\"ClickHouse\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
+    },
+    {
+      "n": 503,
+      "id": "neon",
+      "name": "Neon",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Remote-First Serverless Postgres & SQL Data Platform",
+      "conditional": false,
+      "query": "Neon",
+      "aliases": [
+        "Neon"
+      ],
+      "careers_url": "https://neon.tech/careers",
+      "ats": {
+        "type": "ashby",
+        "board": "neon",
+        "verified": true
+      },
+      "remote_friendly": true,
+      "batch": 2,
+      "ats_type": "ashby",
+      "linkedin_keywords": "\"Neon\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
+    },
+    {
+      "n": 504,
+      "id": "render",
+      "name": "Render",
+      "category": "H",
+      "tier": "H",
+      "focus": "Remote-First Cloud Platform & Data Analytics",
+      "conditional": false,
+      "query": "Render",
+      "aliases": [
+        "Render"
+      ],
+      "careers_url": "https://render.com/careers",
+      "ats": {
+        "type": "ashby",
+        "board": "render",
+        "verified": true
+      },
+      "remote_friendly": true,
+      "batch": 3,
+      "ats_type": "ashby",
+      "linkedin_keywords": "\"Render\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
+    },
+    {
+      "n": 505,
+      "id": "mercor",
+      "name": "Mercor",
+      "category": "E",
+      "tier": "E1",
+      "focus": "Global Remote AI, Data Science & Analytics Roles",
+      "conditional": false,
+      "query": "Mercor",
+      "aliases": [
+        "Mercor"
+      ],
+      "careers_url": "https://mercor.com/careers",
+      "ats": {
+        "type": "ashby",
+        "board": "mercor",
+        "verified": true
+      },
+      "remote_friendly": true,
+      "batch": 1,
+      "ats_type": "ashby",
+      "linkedin_keywords": "\"Mercor\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
+    },
+    {
+      "n": 506,
+      "id": "phantom",
+      "name": "Phantom",
+      "category": "G",
+      "tier": "G3",
+      "focus": "Remote-First Fintech Risk & Data Engineering",
+      "conditional": false,
+      "query": "Phantom",
+      "aliases": [
+        "Phantom"
+      ],
+      "careers_url": "https://phantom.app/careers",
+      "ats": {
+        "type": "ashby",
+        "board": "phantom",
+        "verified": true
+      },
+      "remote_friendly": true,
+      "batch": 2,
+      "ats_type": "ashby",
+      "linkedin_keywords": "\"Phantom\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
+    },
+    {
+      "n": 507,
+      "id": "ashby-hq",
+      "name": "Ashby",
+      "category": "H",
+      "tier": "H",
+      "focus": "Remote-First Recruiting Analytics & Data Engineering",
+      "conditional": false,
+      "query": "Ashby",
+      "aliases": [
+        "Ashby"
+      ],
+      "careers_url": "https://www.ashbyhq.com/careers",
+      "ats": {
+        "type": "ashby",
+        "board": "ashby",
+        "verified": true
+      },
+      "remote_friendly": true,
+      "batch": 3,
+      "ats_type": "ashby",
+      "linkedin_keywords": "\"Ashby\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
+    },
+    {
+      "n": 508,
+      "id": "unit",
+      "name": "Unit",
+      "category": "G",
+      "tier": "G3",
+      "focus": "Embedded Banking Credit Risk & SQL Analytics",
+      "conditional": false,
+      "query": "Unit",
+      "aliases": [
+        "Unit"
+      ],
+      "careers_url": "https://www.unit.co/careers",
+      "ats": {
+        "type": "ashby",
+        "board": "unit",
+        "verified": true
+      },
+      "remote_friendly": true,
+      "batch": 1,
+      "ats_type": "ashby",
+      "linkedin_keywords": "\"Unit\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
+    },
+    {
+      "n": 509,
+      "id": "clerk",
+      "name": "Clerk",
+      "category": "H",
+      "tier": "H",
+      "focus": "Remote-First Platform Risk & Data Analytics",
+      "conditional": false,
+      "query": "Clerk",
+      "aliases": [
+        "Clerk"
+      ],
+      "careers_url": "https://clerk.com/careers",
+      "ats": {
+        "type": "ashby",
+        "board": "clerk",
+        "verified": true
+      },
+      "remote_friendly": true,
+      "batch": 2,
+      "ats_type": "ashby",
+      "linkedin_keywords": "\"Clerk\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
+    },
+    {
+      "n": 510,
+      "id": "resend",
+      "name": "Resend",
+      "category": "H",
+      "tier": "H",
+      "focus": "Remote-First Trust, Data & Analytics Engineering",
+      "conditional": false,
+      "query": "Resend",
+      "aliases": [
+        "Resend"
+      ],
+      "careers_url": "https://resend.com/careers",
+      "ats": {
+        "type": "ashby",
+        "board": "resend",
+        "verified": true
+      },
+      "remote_friendly": true,
+      "batch": 3,
+      "ats_type": "ashby",
+      "linkedin_keywords": "\"Resend\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
+    },
+    {
+      "n": 511,
+      "id": "meesho",
+      "name": "Meesho",
+      "category": "G",
+      "tier": "G2",
+      "focus": "India Data Science, Credit/Risk & Analytics Engineering",
+      "conditional": false,
+      "query": "Meesho",
+      "aliases": [
+        "Meesho"
+      ],
+      "careers_url": "https://www.meesho.io/jobs",
+      "ats": {
+        "type": "lever",
+        "company": "meesho",
+        "verified": true
+      },
+      "remote_friendly": true,
+      "batch": 3,
+      "ats_type": "lever",
+      "linkedin_keywords": "\"Meesho\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
+    },
+    {
+      "n": 512,
+      "id": "binance",
+      "name": "Binance",
+      "category": "G",
+      "tier": "G1",
+      "focus": "Remote Global Risk, Credit & Data Analytics",
+      "conditional": false,
+      "query": "Binance",
+      "aliases": [
+        "Binance"
+      ],
+      "careers_url": "https://www.binance.com/en/careers",
+      "ats": {
+        "type": "lever",
+        "company": "binance",
+        "verified": true
+      },
+      "remote_friendly": true,
+      "batch": 1,
+      "ats_type": "lever",
+      "linkedin_keywords": "\"Binance\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
+    },
+    {
+      "n": 513,
+      "id": "crypto-com",
+      "name": "Crypto.com",
+      "category": "G",
+      "tier": "G1",
+      "focus": "Global Fintech Risk, BI & Data Engineering",
+      "conditional": false,
+      "query": "Crypto.com",
+      "aliases": [
+        "Crypto.com"
+      ],
+      "careers_url": "https://crypto.com/careers",
+      "ats": {
+        "type": "lever",
+        "company": "crypto",
+        "verified": true
+      },
+      "remote_friendly": true,
+      "batch": 2,
+      "ats_type": "lever",
+      "linkedin_keywords": "\"Crypto.com\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
+    },
+    {
+      "n": 514,
+      "id": "coupa",
+      "name": "Coupa",
+      "category": "H",
+      "tier": "H",
+      "focus": "India & Global Spend Risk, BI & Data Engineering",
+      "conditional": false,
+      "query": "Coupa",
+      "aliases": [
+        "Coupa"
+      ],
+      "careers_url": "https://careers.coupa.com/",
+      "ats": {
+        "type": "lever",
+        "company": "coupa",
+        "verified": true
+      },
+      "remote_friendly": true,
+      "batch": 3,
+      "ats_type": "lever",
+      "linkedin_keywords": "\"Coupa\" AND (\"credit risk analytics\" OR \"credit analytics\" OR \"credit risk\" OR \"portfolio risk\" OR \"IFRS 9\" OR \"model validation\" OR \"credit strategy\" OR \"SAS credit\" OR \"data analytics\" OR \"data engineer\" OR \"analytics engineer\" OR \"power bi\" OR \"business intelligence\")"
     }
   ],
   "scoring": {
-    "version": "5.0-fresh-analytics-data-eng",
+    "version": "6.0-high-recall-12batch",
     "remote_only": true,
-    "note": "Freshness-first (<=7d hard gate) India Remote & Worldwide-Only Credit Risk + Analytics + Data Engineering scoring model (8+ yrs focus) with JD Tool Priority (SAS 10 > SQL 7 > Python 5 > Excel 3 >= Power BI 3 > AWS 2) and 7 verticals.",
+    "note": "Freshness-first (<=7d hard gate) India Remote & Worldwide-Only Credit Risk + Analytics + Data Engineering scoring model (8+ yrs focus) with JD Tool Priority (SAS 10 > SQL 7 > Python 5 > Excel 3 >= Power BI 3 > AWS 2), 7 verticals, 12 concurrent batches, full 16KB JD parsing, and HTML entity/boundary normalization.",
     "weights": {
       "role": 30,
       "tools": 25,
@@ -10483,7 +11387,49 @@
           "sas developer",
           "sas programmer",
           "data architect",
-          "reporting engineer"
+          "reporting engineer",
+          "product analyst",
+          "financial analyst",
+          "bi analyst",
+          "reporting analyst",
+          "revenue operations analyst",
+          "revops analyst",
+          "analytics consultant",
+          "data consultant",
+          "statistician",
+          "data & ai engineer",
+          "data and ai engineer",
+          "data ingestion engineer",
+          "fabric data engineer",
+          "azure data engineer",
+          "gcp data engineer",
+          "ml data engineer",
+          "ai data engineer",
+          "data migration engineer",
+          "database engineer",
+          "data governance",
+          "data modeler",
+          "head of data",
+          "director of data",
+          "vp of data",
+          "lead data scientist",
+          "senior data scientist",
+          "sr\\.? data scientist",
+          "principal data scientist",
+          "staff data scientist",
+          "head of credit",
+          "director of credit",
+          "vp of credit",
+          "credit underwriting",
+          "powerbi",
+          "senior analytics",
+          "lead analyst",
+          "principal analyst",
+          "staff analyst",
+          "analytics specialist",
+          "data specialist",
+          "bi specialist",
+          "bi consultant"
         ],
         "cap": 100
       },
@@ -10507,7 +11453,13 @@
           "business intelligence",
           "data analyst",
           "credit analyst",
-          "\\brisk\\b"
+          "\\brisk\\b",
+          "business analyst",
+          "marketing analyst",
+          "operations analyst",
+          "data management",
+          "quantitative researcher",
+          "credit officer"
         ],
         "cap": 72,
         "boost_cap": 88,
@@ -10557,7 +11509,11 @@
           "Data Modeling & ETL": "data model|\\betl\\b|\\belt\\b|data pipeline|data transformation",
           "Customer & Revenue Analytics": "customer analytics|retention|churn|revenue analytics|cohort|funnel analytics",
           "Data Engineering & Pipelines": "data engineer|analytics engineer|airflow|\\bdbt\\b|\\bkafka\\b|data pipeline|lakehouse|medallion|data ingestion|streaming pipeline",
-          "Modern Data Stack": "databricks|pyspark|spark sql|delta lake|iceberg|parquet|teradata|oracle sql|aws glue|\\bemr\\b|kinesis"
+          "Modern Data Stack": "databricks|pyspark|spark sql|delta lake|iceberg|parquet|teradata|oracle sql|aws glue|\\bemr\\b|kinesis",
+          "Statistical & Predictive Modeling": "predictive model|statistical model|machine learning|regression|classification|time[- ]?series",
+          "Experimentation & A/B Testing": "a/b test|experimentation|hypothesis test|causal inference|uplift",
+          "Database & Query Engineering": "sql server|stored procedure|query optimization|data warehousing|schema design",
+          "Microsoft Fabric & Azure Data": "microsoft fabric|azure data factory|synapse|azure databricks|\\badf\\b|\\bdax\\b"
         }
       },
       "techniques": {
@@ -10678,7 +11634,7 @@
       "remote_india_points": 5,
       "remote_global_points": 5,
       "remote_regional_points": 4,
-      "remote_pattern": "\\b100%\\s*remote\\b|\\bfully\\s*remote\\b|\\bremote[- ]only\\b|\\bremote[- ]first\\b|\\bwork(?:ing)?\\s+from\\s+home\\b|\\bwfh\\b|\\bwork(?:ing)?\\s+from\\s+anywhere\\b|\\bwfa\\b|\\btelecommut(?:e|ing)?\\b|\\bremote\\s+(?:position|role|opportunity|job|employment|work(?:ing)?|eligible|location|anywhere|us|usa|u\\.s\\.|uk|u\\.k\\.|india|emea|apac|global|worldwide|within|across)\\b|\\b(?:location|workplace|work\\s+type|work\\s+location|work\\s+arrangement)\\s*:\\s*remote\\b|\\(\\s*remote\\s*\\)|\\[\\s*remote\\s*\\]|\\bpan[- ]?india\\s+remote\\b|\\banywhere\\s+in\\s+(?:india|the\\s+us|the\\s+u\\.s\\.|the\\s+uk|europe|canada|north\\s+america)\\b",
+      "remote_pattern": "\\b100%\\s*remote\\b|\\bfully\\s*remote\\b|\\bremote[- ]only\\b|\\bremote[- ]first\\b|\\bwork(?:ing)?\\s+from\\s+home\\b|\\bwfh\\b|\\bwork(?:ing)?\\s+from\\s+anywhere\\b|\\bwfa\\b|\\btelecommut(?:e|ing)?\\b|\\bremote\\s+(?:position|role|opportunity|job|employment|work(?:ing)?|eligible|location|anywhere|us|usa|u\\.s\\.|uk|u\\.k\\.|india|emea|apac|global|worldwide|within|across)\\b|\\b(?:location|workplace|work\\s+type|work\\s+location|work\\s+arrangement)\\s*:\\s*remote\\b|\\(\\s*remote\\s*\\)|\\[\\s*remote\\s*\\]|\\bpan[- ]?india\\s+remote\\b|\\banywhere\\s+in\\s+(?:india|the\\s+us|the\\s+u\\.s\\.|the\\s+uk|europe|canada|north\\s+america)\\b|\\bhome[- ]based\\b|\\bwork(?:ing)?\\s+remotely\\b|\\bcomplete(?:ly)?\\s+remote\\b|\\bpermanently\\s+remote\\b|\\bentirely\\s+remote\\b|\\bfull[- ]?time\\s+remote\\b|\\bremote[- ]based\\b|\\b(?:role|position|job|opportunity|team)\\s+is\\s+(?:fully\\s+|100%\\s+)?remote\\b|\\bcan\\s+be\\s+(?:performed|done|worked)\\s+remotely\\b|\\bremote(?:,\\s*|\\s+)(?:globally\\s+)?distributed\\s+team\\b|\\bfully\\s+distributed\\s+(?:team|company|organization)\\b|\\bremote\\s+from\\s+(?:home|anywhere|india)\\b",
       "onsite_only_pattern": "\\bhybrid\\s+(?:work(?:ing|place|style)?|role|position|job|opportunity|schedule|arrangement|environment|operating\\s+model|flexibility|policy|setup|setting|location|office|culture|approach\\s+to\\s+work|expectation|requirement|model\\s+(?:of\\s+work|with|requiring|combining))\\b|\\b(?:work(?:ing|place)?|location|schedule|arrangement|position|role|status|policy|type)\\s*(?::|-|is|are|offers?|embraces?|follows?)?\\s*(?:a\\s+)?hybrid\\b|\\(\\s*hybrid\\s*\\)|\\[\\s*hybrid\\s*\\]|\\bon[- ]?site\\s+(?:role|position|job|work(?:ing)?|only|required|requirement|presence|attendance|location|opportunity|schedule|expectation|office|days?|basis)\\b|\\b(?:work(?:ing|place)?|role|position|location|status|type)\\s*(?::|-|is)?\\s*on[- ]?site\\b|\\(\\s*on[- ]?site\\s*\\)|\\[\\s*on[- ]?site\\s*\\]|\\bin[- ]?office\\s+(?:work(?:ing)?|days?|presence|attendance|requirement|required|expectation|schedule|role|position|collaboration|policy|perks|every\\s+week|weekly)\\b|\\b(?:work(?:ing)?|required|expected|based|spend|be)\\s+(?:in|at|from)\\s+(?:the\\s+|our\\s+|an?\\s+)?office\\b|\\b(?:[1-5]|one|two|three|four|five)\\s*(?:to\\s*(?:[2-5]|two|three|four|five)\\s*|-\\s*[2-5]\\s*|\\+\\s*)?days?\\s*(?:a\\s*week|per\\s*week|\\/\\s*week|weekly)?\\s*(?:in|at|from)?\\s*(?:the\\s+|our\\s+)?(?:office|on[- ]?site|in[- ]?person|in[- ]?office)\\b|\\b(?:in[- ]?office|on[- ]?site|in\\s+(?:the\\s+|our\\s+)?office|at\\s+(?:the\\s+|our\\s+)?office)\\s+(?:for\\s+)?(?:at\\s+least\\s+)?(?:[1-5]|one|two|three|four|five)\\s*(?:to\\s*[2-5]\\s*|-\\s*[2-5]\\s*|\\+\\s*)?(?:days?|times?)\\s*(?:a|per|\\/)\\s*week\\b|\\bwork\\s+from\\s+(?:the\\s+)?office\\b|\\bwfo\\b|\\boffice[- ]based\\b|\\bon[- ]?premise\\b|\\bin[- ]?office\\s+and\\s+(?:work\\s+from\\s+home|remote)\\b|\\b(?:remote|work\\s+from\\s+home)\\s+and\\s+in[- ]?office\\b|\\bin[- ]?person\\s+(?:role|position|work(?:ing)?|attendance|requirement|required|days?|office|schedule|every\\s+week|weekly)\\b|\\b(?:must|required\\s+to)\\s+(?:relocate|commute|work\\s+(?:in|from|at)\\s+(?:the\\s+|our\\s+)?office)\\b|\\brelocation\\s+required\\b|\\bcommutable\\s+distance\\b|\\bnot\\s+(?:a\\s+)?remote\\b|\\bno\\s+remote\\b|\\bnon[- ]?remote\\b|\\bnot\\s+remote[- ]only\\b|\\bremote\\s+(?:work\\s+)?(?:is\\s+)?not\\s+(?:available|offered|eligible|permitted|an\\s+option)\\b",
       "india_pattern": "\\bindia\\b|ist timezone|pan[- ]?india|mumbai|bengaluru|bangalore|pune|gurugram|gurgaon|hyderabad|chennai|noida|delhi|kolkata",
       "global_pattern": "global|worldwide|anywhere|apac|emea|international|work from anywhere|distributed"
@@ -10754,7 +11710,7 @@
         "id": "engineering",
         "label": "Software / DevOps / QA engineering role without analytics component",
         "title": "software engineer|\\bdeveloper\\b|devops|full[- ]?stack|\\bjava\\b|\\b\\.net\\b|\\bsre\\b|\\bqa\\b|test engineer|automation engineer|platform engineer|cloud engineer|scrum|\\bpmo\\b",
-        "unless_title": "analytics|model|quant|data scien|strateg|scorecard|sas|credit risk|data engineer|analytics engineer|bi engineer|bi developer|power ?bi|etl|sql developer|sas developer|data warehouse|data platform|big data|pyspark|snowflake|databricks|data architect",
+        "unless_title": "analytics|model|quant|data scien|strateg|scorecard|sas|credit risk|data engineer|analytics engineer|bi engineer|bi developer|power ?bi|powerbi|etl|sql developer|sas developer|data warehouse|data platform|big data|pyspark|snowflake|databricks|data architect|data & ai|data and ai|data ingestion|fabric data|data migration|azure data|gcp data|ml data|ai data|database engineer",
         "kept_when": "Kept when the title includes analytics, SAS, modeling, quant, credit risk, data/analytics/BI engineering, or ETL/warehouse."
       },
       {
@@ -11772,6 +12728,695 @@
             "SAS",
             "SQL"
           ]
+        },
+        {
+          "id": "CR-01",
+          "vertical": "retail_consumer",
+          "set": "Credit Risk High-Yield (v6)",
+          "label": "Credit Risk + SAS / SQL / Python (India f_WT=2)",
+          "keywords": "\"credit risk\" AND (SAS OR SQL OR Python)",
+          "location": "India",
+          "remote_filter": true,
+          "skip_remote_text_wrapper": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ]
+        },
+        {
+          "id": "CR-02",
+          "vertical": "retail_consumer",
+          "set": "Credit Risk High-Yield (v6)",
+          "label": "Credit Risk + SAS / SQL / Python (Worldwide f_WT=2)",
+          "keywords": "\"credit risk\" AND (SAS OR SQL OR Python)",
+          "location": "Worldwide",
+          "remote_filter": true,
+          "skip_remote_text_wrapper": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ]
+        },
+        {
+          "id": "CR-03",
+          "vertical": "portfolio_strategy",
+          "set": "Credit Risk High-Yield (v6)",
+          "label": "Credit Risk Analytics / Credit Analytics (India f_WT=2)",
+          "keywords": "\"credit risk analytics\" OR \"credit analytics\"",
+          "location": "India",
+          "remote_filter": true,
+          "skip_remote_text_wrapper": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ]
+        },
+        {
+          "id": "CR-04",
+          "vertical": "portfolio_strategy",
+          "set": "Credit Risk High-Yield (v6)",
+          "label": "Credit Risk Analytics / Credit Analytics (Worldwide f_WT=2)",
+          "keywords": "\"credit risk analytics\" OR \"credit analytics\"",
+          "location": "Worldwide",
+          "remote_filter": true,
+          "skip_remote_text_wrapper": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ]
+        },
+        {
+          "id": "CR-05",
+          "vertical": "regulatory_ifrs9",
+          "set": "Credit Risk High-Yield (v6)",
+          "label": "IFRS 9 / CECL / Expected Credit Loss (India f_WT=2)",
+          "keywords": "\"IFRS 9\" OR \"CECL\" OR \"Expected Credit Loss\"",
+          "location": "India",
+          "remote_filter": true,
+          "skip_remote_text_wrapper": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ]
+        },
+        {
+          "id": "CR-06",
+          "vertical": "regulatory_ifrs9",
+          "set": "Credit Risk High-Yield (v6)",
+          "label": "IFRS 9 / CECL / Expected Credit Loss (Worldwide f_WT=2)",
+          "keywords": "\"IFRS 9\" OR \"CECL\" OR \"Expected Credit Loss\"",
+          "location": "Worldwide",
+          "remote_filter": true,
+          "skip_remote_text_wrapper": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ]
+        },
+        {
+          "id": "CR-07",
+          "vertical": "model_risk_validation",
+          "set": "Credit Risk High-Yield (v6)",
+          "label": "Model Validation Credit / SAS / Python (India f_WT=2)",
+          "keywords": "\"model validation\" AND (credit OR risk OR SAS OR Python)",
+          "location": "India",
+          "remote_filter": true,
+          "skip_remote_text_wrapper": true,
+          "tool_focus": [
+            "SAS",
+            "Python",
+            "SQL"
+          ]
+        },
+        {
+          "id": "CR-08",
+          "vertical": "model_risk_validation",
+          "set": "Credit Risk High-Yield (v6)",
+          "label": "Model Validation Credit / SAS / Python (Worldwide f_WT=2)",
+          "keywords": "\"model validation\" AND (credit OR risk OR SAS OR Python)",
+          "location": "Worldwide",
+          "remote_filter": true,
+          "skip_remote_text_wrapper": true,
+          "tool_focus": [
+            "SAS",
+            "Python",
+            "SQL"
+          ]
+        },
+        {
+          "id": "CR-09",
+          "vertical": "retail_consumer",
+          "set": "Credit Risk High-Yield (v6)",
+          "label": "Credit / Bureau / Risk Scorecard (India f_WT=2)",
+          "keywords": "\"credit scorecard\" OR \"bureau scorecard\" OR \"risk scorecard\"",
+          "location": "India",
+          "remote_filter": true,
+          "skip_remote_text_wrapper": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ]
+        },
+        {
+          "id": "CR-10",
+          "vertical": "retail_consumer",
+          "set": "Credit Risk High-Yield (v6)",
+          "label": "Credit / Bureau / Risk Scorecard (Worldwide f_WT=2)",
+          "keywords": "\"credit scorecard\" OR \"bureau scorecard\" OR \"risk scorecard\"",
+          "location": "Worldwide",
+          "remote_filter": true,
+          "skip_remote_text_wrapper": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ]
+        },
+        {
+          "id": "CR-11",
+          "vertical": "portfolio_strategy",
+          "set": "Credit Risk High-Yield (v6)",
+          "label": "Credit Policy / Strategy / Portfolio Risk (India f_WT=2)",
+          "keywords": "\"credit policy\" OR \"credit strategy\" OR \"portfolio risk\"",
+          "location": "India",
+          "remote_filter": true,
+          "skip_remote_text_wrapper": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Excel"
+          ]
+        },
+        {
+          "id": "CR-12",
+          "vertical": "portfolio_strategy",
+          "set": "Credit Risk High-Yield (v6)",
+          "label": "Credit Policy / Strategy / Portfolio Risk (Worldwide f_WT=2)",
+          "keywords": "\"credit policy\" OR \"credit strategy\" OR \"portfolio risk\"",
+          "location": "Worldwide",
+          "remote_filter": true,
+          "skip_remote_text_wrapper": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Excel"
+          ]
+        },
+        {
+          "id": "CR-13",
+          "vertical": "regulatory_ifrs9",
+          "set": "Credit Risk High-Yield (v6)",
+          "label": "Stress Testing Credit Risk (India f_WT=2)",
+          "keywords": "\"stress testing\" AND credit",
+          "location": "India",
+          "remote_filter": true,
+          "skip_remote_text_wrapper": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ]
+        },
+        {
+          "id": "CR-14",
+          "vertical": "regulatory_ifrs9",
+          "set": "Credit Risk High-Yield (v6)",
+          "label": "Stress Testing Credit Risk (Worldwide f_WT=2)",
+          "keywords": "\"stress testing\" AND credit",
+          "location": "Worldwide",
+          "remote_filter": true,
+          "skip_remote_text_wrapper": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ]
+        },
+        {
+          "id": "CR-15",
+          "vertical": "regulatory_ifrs9",
+          "set": "Credit Risk High-Yield (v6)",
+          "label": "Basel Credit Risk / RWA / IRB (India f_WT=2)",
+          "keywords": "\"Basel\" AND (\"credit risk\" OR RWA OR IRB)",
+          "location": "India",
+          "remote_filter": true,
+          "skip_remote_text_wrapper": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Excel"
+          ]
+        },
+        {
+          "id": "CR-16",
+          "vertical": "regulatory_ifrs9",
+          "set": "Credit Risk High-Yield (v6)",
+          "label": "Basel Credit Risk / RWA / IRB (Worldwide f_WT=2)",
+          "keywords": "\"Basel\" AND (\"credit risk\" OR RWA OR IRB)",
+          "location": "Worldwide",
+          "remote_filter": true,
+          "skip_remote_text_wrapper": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Excel"
+          ]
+        },
+        {
+          "id": "CR-17",
+          "vertical": "portfolio_strategy",
+          "set": "Credit Risk High-Yield (v6)",
+          "label": "Underwriting / Collections / Loss Forecasting (India f_WT=2)",
+          "keywords": "\"underwriting analytics\" OR \"collections analytics\" OR \"loss forecasting\"",
+          "location": "India",
+          "remote_filter": true,
+          "skip_remote_text_wrapper": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ]
+        },
+        {
+          "id": "CR-18",
+          "vertical": "portfolio_strategy",
+          "set": "Credit Risk High-Yield (v6)",
+          "label": "Underwriting / Collections / Loss Forecasting (Worldwide f_WT=2)",
+          "keywords": "\"underwriting analytics\" OR \"collections analytics\" OR \"loss forecasting\"",
+          "location": "Worldwide",
+          "remote_filter": true,
+          "skip_remote_text_wrapper": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ]
+        },
+        {
+          "id": "CR-19",
+          "vertical": "wholesale_corporate",
+          "set": "Credit Risk High-Yield (v6)",
+          "label": "Senior Credit Risk Manager / Lead / VP (India f_WT=2)",
+          "keywords": "\"credit risk\" AND (manager OR lead OR AVP OR VP OR director)",
+          "location": "India",
+          "remote_filter": true,
+          "skip_remote_text_wrapper": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ]
+        },
+        {
+          "id": "CR-20",
+          "vertical": "wholesale_corporate",
+          "set": "Credit Risk High-Yield (v6)",
+          "label": "Senior Credit Risk Manager / Lead / VP (Worldwide f_WT=2)",
+          "keywords": "\"credit risk\" AND (manager OR lead OR AVP OR VP OR director)",
+          "location": "Worldwide",
+          "remote_filter": true,
+          "skip_remote_text_wrapper": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ]
+        },
+        {
+          "id": "DT-01",
+          "vertical": "all_verticals",
+          "set": "Direct Priority Tools (v6)",
+          "label": "SAS + Analytics / Risk / SQL (India f_WT=2)",
+          "keywords": "SAS AND (analytics OR risk OR SQL)",
+          "location": "India",
+          "remote_filter": true,
+          "skip_remote_text_wrapper": true,
+          "tool_focus": [
+            "SAS",
+            "SQL"
+          ]
+        },
+        {
+          "id": "DT-02",
+          "vertical": "all_verticals",
+          "set": "Direct Priority Tools (v6)",
+          "label": "SAS + Analytics / Risk / SQL (Worldwide f_WT=2)",
+          "keywords": "SAS AND (analytics OR risk OR SQL)",
+          "location": "Worldwide",
+          "remote_filter": true,
+          "skip_remote_text_wrapper": true,
+          "tool_focus": [
+            "SAS",
+            "SQL"
+          ]
+        },
+        {
+          "id": "DT-03",
+          "vertical": "data_bi_analytics",
+          "set": "Direct Priority Tools (v6)",
+          "label": "Power BI + SQL (India f_WT=2)",
+          "keywords": "\"Power BI\" AND SQL",
+          "location": "India",
+          "remote_filter": true,
+          "skip_remote_text_wrapper": true,
+          "tool_focus": [
+            "Power BI",
+            "SQL"
+          ]
+        },
+        {
+          "id": "DT-04",
+          "vertical": "data_bi_analytics",
+          "set": "Direct Priority Tools (v6)",
+          "label": "Power BI + SQL (Worldwide f_WT=2)",
+          "keywords": "\"Power BI\" AND SQL",
+          "location": "Worldwide",
+          "remote_filter": true,
+          "skip_remote_text_wrapper": true,
+          "tool_focus": [
+            "Power BI",
+            "SQL"
+          ]
+        },
+        {
+          "id": "DT-05",
+          "vertical": "data_bi_analytics",
+          "set": "Direct Priority Tools (v6)",
+          "label": "Power BI Senior / Lead / Manager / Developer (India f_WT=2)",
+          "keywords": "\"Power BI\" AND (Senior OR Lead OR Manager OR Developer)",
+          "location": "India",
+          "remote_filter": true,
+          "skip_remote_text_wrapper": true,
+          "tool_focus": [
+            "Power BI",
+            "SQL"
+          ]
+        },
+        {
+          "id": "DT-06",
+          "vertical": "data_engineering",
+          "set": "Direct Priority Tools (v6)",
+          "label": "AWS Data Engineer / Data Analyst / Analytics (India f_WT=2)",
+          "keywords": "AWS AND (\"Data Engineer\" OR \"Data Analyst\" OR \"Analytics\")",
+          "location": "India",
+          "remote_filter": true,
+          "skip_remote_text_wrapper": true,
+          "tool_focus": [
+            "AWS",
+            "SQL",
+            "Python"
+          ]
+        },
+        {
+          "id": "DT-07",
+          "vertical": "data_engineering",
+          "set": "Direct Priority Tools (v6)",
+          "label": "AWS Data Engineer / Data Analyst / Analytics (Worldwide f_WT=2)",
+          "keywords": "AWS AND (\"Data Engineer\" OR \"Data Analyst\" OR \"Analytics\")",
+          "location": "Worldwide",
+          "remote_filter": true,
+          "skip_remote_text_wrapper": true,
+          "tool_focus": [
+            "AWS",
+            "SQL",
+            "Python"
+          ]
+        },
+        {
+          "id": "DT-08",
+          "vertical": "data_bi_analytics",
+          "set": "Direct Priority Tools (v6)",
+          "label": "Excel + SQL Senior / Manager / Financial Analyst (India f_WT=2)",
+          "keywords": "Excel AND SQL AND (\"Senior Analyst\" OR \"Analytics Manager\" OR \"Financial Analyst\")",
+          "location": "India",
+          "remote_filter": true,
+          "skip_remote_text_wrapper": true,
+          "tool_focus": [
+            "Excel",
+            "SQL"
+          ]
+        },
+        {
+          "id": "DA-01",
+          "vertical": "data_bi_analytics",
+          "set": "Data & BI High-Yield (v6)",
+          "label": "Senior Data Analyst SQL / Python / Power BI (India f_WT=2)",
+          "keywords": "\"Senior Data Analyst\" AND (SQL OR Python OR \"Power BI\")",
+          "location": "India",
+          "remote_filter": true,
+          "skip_remote_text_wrapper": true,
+          "tool_focus": [
+            "SQL",
+            "Python",
+            "Power BI"
+          ]
+        },
+        {
+          "id": "DA-02",
+          "vertical": "data_bi_analytics",
+          "set": "Data & BI High-Yield (v6)",
+          "label": "Senior Data Analyst SQL / Python / Power BI (Worldwide f_WT=2)",
+          "keywords": "\"Senior Data Analyst\" AND (SQL OR Python OR \"Power BI\")",
+          "location": "Worldwide",
+          "remote_filter": true,
+          "skip_remote_text_wrapper": true,
+          "tool_focus": [
+            "SQL",
+            "Python",
+            "Power BI"
+          ]
+        },
+        {
+          "id": "DA-03",
+          "vertical": "data_bi_analytics",
+          "set": "Data & BI High-Yield (v6)",
+          "label": "Lead / Principal / Staff Data Analyst (India f_WT=2)",
+          "keywords": "\"Lead Data Analyst\" OR \"Principal Data Analyst\" OR \"Staff Data Analyst\"",
+          "location": "India",
+          "remote_filter": true,
+          "skip_remote_text_wrapper": true,
+          "tool_focus": [
+            "SQL",
+            "Python"
+          ]
+        },
+        {
+          "id": "DA-04",
+          "vertical": "data_bi_analytics",
+          "set": "Data & BI High-Yield (v6)",
+          "label": "BI Analyst / Business Intelligence Analyst (India f_WT=2)",
+          "keywords": "\"BI Analyst\" OR \"Business Intelligence Analyst\"",
+          "location": "India",
+          "remote_filter": true,
+          "skip_remote_text_wrapper": true,
+          "tool_focus": [
+            "Power BI",
+            "SQL"
+          ]
+        },
+        {
+          "id": "DA-05",
+          "vertical": "data_bi_analytics",
+          "set": "Data & BI High-Yield (v6)",
+          "label": "Product Analyst SQL / Python (India f_WT=2)",
+          "keywords": "\"Product Analyst\" AND (SQL OR Python)",
+          "location": "India",
+          "remote_filter": true,
+          "skip_remote_text_wrapper": true,
+          "tool_focus": [
+            "SQL",
+            "Python"
+          ]
+        },
+        {
+          "id": "DA-06",
+          "vertical": "data_bi_analytics",
+          "set": "Data & BI High-Yield (v6)",
+          "label": "Financial Analyst SQL / Python / Power BI (India f_WT=2)",
+          "keywords": "\"Financial Analyst\" AND (SQL OR Python OR \"Power BI\")",
+          "location": "India",
+          "remote_filter": true,
+          "skip_remote_text_wrapper": true,
+          "tool_focus": [
+            "SQL",
+            "Excel",
+            "Power BI"
+          ]
+        },
+        {
+          "id": "DA-07",
+          "vertical": "data_bi_analytics",
+          "set": "Data & BI High-Yield (v6)",
+          "label": "Senior Data Scientist Python / SQL (India f_WT=2)",
+          "keywords": "\"Senior Data Scientist\" AND (Python OR SQL)",
+          "location": "India",
+          "remote_filter": true,
+          "skip_remote_text_wrapper": true,
+          "tool_focus": [
+            "Python",
+            "SQL"
+          ]
+        },
+        {
+          "id": "DA-08",
+          "vertical": "data_bi_analytics",
+          "set": "Data & BI High-Yield (v6)",
+          "label": "Senior Data Scientist Python / SQL (Worldwide f_WT=2)",
+          "keywords": "\"Senior Data Scientist\" AND (Python OR SQL)",
+          "location": "Worldwide",
+          "remote_filter": true,
+          "skip_remote_text_wrapper": true,
+          "tool_focus": [
+            "Python",
+            "SQL"
+          ]
+        },
+        {
+          "id": "DA-09",
+          "vertical": "data_bi_analytics",
+          "set": "Data & BI High-Yield (v6)",
+          "label": "Lead Data Scientist / Head of Data / Director of Data (India f_WT=2)",
+          "keywords": "\"Lead Data Scientist\" OR \"Head of Data\" OR \"Director of Data\"",
+          "location": "India",
+          "remote_filter": true,
+          "skip_remote_text_wrapper": true,
+          "tool_focus": [
+            "Python",
+            "SQL",
+            "AWS"
+          ]
+        },
+        {
+          "id": "DA-10",
+          "vertical": "data_bi_analytics",
+          "set": "Data & BI High-Yield (v6)",
+          "label": "RevOps / Reporting Analyst (India f_WT=2)",
+          "keywords": "\"Revenue Operations Analyst\" OR \"Reporting Analyst\"",
+          "location": "India",
+          "remote_filter": true,
+          "skip_remote_text_wrapper": true,
+          "tool_focus": [
+            "SQL",
+            "Excel",
+            "Power BI"
+          ]
+        },
+        {
+          "id": "DA-11",
+          "vertical": "data_bi_analytics",
+          "set": "Data & BI High-Yield (v6)",
+          "label": "Business Analyst SQL + Power BI / Python (India f_WT=2)",
+          "keywords": "\"Business Analyst\" AND SQL AND (\"Power BI\" OR Python)",
+          "location": "India",
+          "remote_filter": true,
+          "skip_remote_text_wrapper": true,
+          "tool_focus": [
+            "SQL",
+            "Power BI",
+            "Python"
+          ]
+        },
+        {
+          "id": "DE-01",
+          "vertical": "data_engineering",
+          "set": "Data Engineering High-Yield (v6)",
+          "label": "Data Engineer Python + SQL (India f_WT=2)",
+          "keywords": "\"Data Engineer\" AND Python AND SQL",
+          "location": "India",
+          "remote_filter": true,
+          "skip_remote_text_wrapper": true,
+          "tool_focus": [
+            "Python",
+            "SQL"
+          ]
+        },
+        {
+          "id": "DE-02",
+          "vertical": "data_engineering",
+          "set": "Data Engineering High-Yield (v6)",
+          "label": "Databricks Data Engineer / PySpark (India f_WT=2)",
+          "keywords": "\"Databricks\" AND (\"Data Engineer\" OR PySpark)",
+          "location": "India",
+          "remote_filter": true,
+          "skip_remote_text_wrapper": true,
+          "tool_focus": [
+            "Python",
+            "SQL"
+          ]
+        },
+        {
+          "id": "DE-03",
+          "vertical": "data_engineering",
+          "set": "Data Engineering High-Yield (v6)",
+          "label": "Snowflake Data / Analytics Engineer (India f_WT=2)",
+          "keywords": "\"Snowflake\" AND (\"Data Engineer\" OR \"Analytics Engineer\")",
+          "location": "India",
+          "remote_filter": true,
+          "skip_remote_text_wrapper": true,
+          "tool_focus": [
+            "SQL",
+            "Python"
+          ]
+        },
+        {
+          "id": "DE-04",
+          "vertical": "data_engineering",
+          "set": "Data Engineering High-Yield (v6)",
+          "label": "Microsoft Fabric / Azure Data Engineer (India f_WT=2)",
+          "keywords": "\"Microsoft Fabric\" OR \"Fabric Data Engineer\" OR \"Azure Data Engineer\"",
+          "location": "India",
+          "remote_filter": true,
+          "skip_remote_text_wrapper": true,
+          "tool_focus": [
+            "SQL",
+            "Power BI",
+            "Python"
+          ]
+        },
+        {
+          "id": "DE-05",
+          "vertical": "data_engineering",
+          "set": "Data Engineering High-Yield (v6)",
+          "label": "dbt Analytics / Data Engineer (Worldwide f_WT=2)",
+          "keywords": "\"dbt\" AND (\"Analytics Engineer\" OR \"Data Engineer\")",
+          "location": "Worldwide",
+          "remote_filter": true,
+          "skip_remote_text_wrapper": true,
+          "tool_focus": [
+            "SQL",
+            "Python"
+          ]
+        },
+        {
+          "id": "DE-06",
+          "vertical": "data_engineering",
+          "set": "Data Engineering High-Yield (v6)",
+          "label": "Airflow Data Engineer / Python (India f_WT=2)",
+          "keywords": "\"Airflow\" AND (\"Data Engineer\" OR Python)",
+          "location": "India",
+          "remote_filter": true,
+          "skip_remote_text_wrapper": true,
+          "tool_focus": [
+            "Python",
+            "SQL"
+          ]
+        },
+        {
+          "id": "DE-07",
+          "vertical": "data_engineering",
+          "set": "Data Engineering High-Yield (v6)",
+          "label": "PySpark AWS / Databricks / SQL (Worldwide f_WT=2)",
+          "keywords": "\"PySpark\" AND (AWS OR Databricks OR SQL)",
+          "location": "Worldwide",
+          "remote_filter": true,
+          "skip_remote_text_wrapper": true,
+          "tool_focus": [
+            "Python",
+            "AWS",
+            "SQL"
+          ]
+        },
+        {
+          "id": "DE-08",
+          "vertical": "data_engineering",
+          "set": "Data Engineering High-Yield (v6)",
+          "label": "Data & AI Engineer / AI Data Engineer (India f_WT=2)",
+          "keywords": "\"Data & AI Engineer\" OR \"AI Data Engineer\"",
+          "location": "India",
+          "remote_filter": true,
+          "skip_remote_text_wrapper": true,
+          "tool_focus": [
+            "Python",
+            "SQL",
+            "AWS"
+          ]
         }
       ]
     },
@@ -12199,6 +13844,38 @@
         "url": "https://hasjob.co/feed",
         "batch": 1,
         "description": "Premier Indian tech & data job board Atom feed strictly filtered to verified India Remote / WFH roles."
+      },
+      {
+        "id": "himalayas_india",
+        "name": "Himalayas India Unfiltered",
+        "kind": "himalayas_india",
+        "url": "https://himalayas.app/jobs/api/search",
+        "batch": 2,
+        "description": "Complete unfiltered country=IN&sort=recent feed (up to 25 pages / 7d) eliminating keyword blindspots."
+      },
+      {
+        "id": "himalayas_worldwide",
+        "name": "Himalayas Worldwide Unfiltered",
+        "kind": "himalayas_worldwide",
+        "url": "https://himalayas.app/jobs/api/search",
+        "batch": 3,
+        "description": "Complete unfiltered worldwide=true&sort=recent feed (up to 12 pages / 7d) for true Work-From-Anywhere roles."
+      },
+      {
+        "id": "remotefirstjobs",
+        "name": "RemoteFirstJobs RSS",
+        "kind": "remotefirstjobs",
+        "url": "https://remotefirstjobs.com/remote-jobs.rss",
+        "batch": 2,
+        "description": "Live 100-item remote-first job RSS feed filtered to <=7d relevant analytics, risk, and data roles."
+      },
+      {
+        "id": "fourdayweek",
+        "name": "4dayweek Remote API",
+        "kind": "fourdayweek",
+        "url": "https://4dayweek.io/api/jobs?remote=true",
+        "batch": 3,
+        "description": "Public JSON API across data, engineering, finance, and business strictly filtered to work_arrangement=remote."
       }
     ],
     "schedule": {
