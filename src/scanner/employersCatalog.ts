@@ -361,7 +361,7 @@ const EMPLOYER_SEEDS: Seed[] = [
   { id: 'upstart', name: 'Upstart', cat: 'G', tier: 'G2', focus: 'Remote-First AI Lending Credit Analytics & Model Risk', url: 'https://www.upstart.com/careers', ats: gh('upstart'), remote: true, aliases: ['Upstart', 'Upstart Network'] },
   { id: 'brex', name: 'Brex', cat: 'G', tier: 'G2', focus: 'Corporate Card Credit Risk Policy & Portfolio Analytics', url: 'https://www.brex.com/careers', ats: gh('brex'), remote: true },
   { id: 'ramp', name: 'Ramp', cat: 'G', tier: 'G2', focus: 'SMB & Corporate Credit Underwriting Analytics (SQL/Python)', url: 'https://ramp.com/careers', ats: ash('ramp'), remote: true, aliases: ['Ramp', 'Ramp Financial'] },
-  { id: 'plaid', name: 'Plaid', cat: 'G', tier: 'G2', focus: 'Cash-Flow Credit Risk Analytics & Scoring', url: 'https://plaid.com/careers/', remote: true },
+  { id: 'plaid', name: 'Plaid', cat: 'G', tier: 'G2', focus: 'Cash-Flow Credit Risk Analytics & Scoring', url: 'https://plaid.com/careers/', ats: ash('plaid'), remote: true },
   { id: 'razorpay', name: 'Razorpay', cat: 'G', tier: 'G1', focus: 'Merchant & SME Credit Risk Analytics (India Remote/Flex)', url: 'https://razorpay.com/jobs/', ats: gh('razorpaysoftwareprivatelimited'), remote: true },
   { id: 'coinbase', name: 'Coinbase', cat: 'G', tier: 'G1', focus: 'Remote-First Crypto & Counterparty Credit Risk Analytics', url: 'https://www.coinbase.com/careers', ats: gh('coinbase'), remote: true },
   { id: 'robinhood', name: 'Robinhood', cat: 'G', tier: 'G2', focus: 'Credit Card, Margin Lending & Portfolio Risk Analytics', url: 'https://careers.robinhood.com/', ats: gh('robinhood'), remote: true },
@@ -601,6 +601,15 @@ const EMPLOYER_SEEDS: Seed[] = [
   { id: 'binance', name: 'Binance', cat: 'G', tier: 'G1', focus: 'Remote Global Risk, Credit & Data Analytics', url: 'https://www.binance.com/en/careers', ats: lv('binance'), remote: true },
   { id: 'crypto-com', name: 'Crypto.com', cat: 'G', tier: 'G1', focus: 'Global Fintech Risk, BI & Data Engineering', url: 'https://crypto.com/careers', ats: lv('crypto'), remote: true },
   { id: 'coupa', name: 'Coupa', cat: 'H', tier: 'H', focus: 'India & Global Spend Risk, BI & Data Engineering', url: 'https://careers.coupa.com/', ats: lv('coupa'), remote: true },
+  // v7.0 Live-verified HTTP 200 Remote-First Data / Cloud / Fintech ATS boards
+  { id: 'klaviyo', name: 'Klaviyo', cat: 'H', tier: 'H', focus: 'Remote-Friendly Customer Data Platform, BI & Data Engineering', url: 'https://www.klaviyo.com/careers', ats: gh('klaviyo'), remote: true },
+  { id: 'samsara', name: 'Samsara', cat: 'H', tier: 'H', focus: 'Remote-Friendly IoT Data Engineering, BI & Analytics', url: 'https://www.samsara.com/company/careers', ats: gh('samsara'), remote: true },
+  { id: 'pagerduty', name: 'PagerDuty', cat: 'H', tier: 'H', focus: 'Remote-First Enterprise Data Analytics & Engineering', url: 'https://www.pagerduty.com/careers/', ats: gh('pagerduty'), remote: true },
+  { id: 'algolia', name: 'Algolia', cat: 'E', tier: 'E1', focus: 'Remote-First Search Analytics, SQL & Data Engineering', url: 'https://www.algolia.com/careers/', ats: gh('algolia'), remote: true },
+  { id: 'wikimedia-foundation', name: 'Wikimedia Foundation', cat: 'H', tier: 'H', focus: '100% Remote Worldwide Data Science, Analytics & Data Engineering', url: 'https://wikimediafoundation.org/about/jobs/', ats: gh('wikimedia'), remote: true, aliases: ['Wikimedia Foundation', 'Wikimedia'] },
+  { id: 'deliveroo', name: 'Deliveroo', cat: 'H', tier: 'H', focus: 'India & Global Data Science, BI & Analytics Engineering', url: 'https://careers.deliveroo.co.uk/', ats: ash('deliveroo'), remote: true },
+  { id: 'hevo-data', name: 'Hevo Data', cat: 'E', tier: 'E1', focus: 'India & Global Automated Data Pipeline, ETL & Analytics Engineering', url: 'https://hevodata.com/careers/', ats: lv('hevodata'), remote: true },
+  { id: 'zeta-tech', name: 'Zeta', cat: 'G', tier: 'G2', focus: 'India & Global Banking Tech, Credit Card Risk & Data Engineering', url: 'https://careers.zeta.tech/', ats: lv('zeta'), remote: true, aliases: ['Zeta', 'Zeta Tech'] },
 ];
 
 function buildEmployersCatalog(seeds: Seed[]): EmployerRecord[] {

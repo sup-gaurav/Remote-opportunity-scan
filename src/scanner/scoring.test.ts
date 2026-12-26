@@ -489,10 +489,18 @@ describe('Expanded Employer Catalog, ATS Coverage & 3-Batch Distribution', () =>
       assert.ok(REMOTE_BOARD_SOURCES.some((s) => s.batch === b), `No remote job board assigned to batch ${b}`);
     }
     assert.ok(SKILL_QUERIES.length >= 70, `Expected >= 70 skill queries, got ${SKILL_QUERIES.length}`);
+    const queryIds = new Set<string>();
+    const explicitRemoteRe = /\bremote\b|remotely|work from home|\bwfh\b|work from anywhere|home[- ]based/i;
     for (const q of SKILL_QUERIES) {
+      assert.ok(!queryIds.has(q.id), `Duplicate skill query ID: ${q.id}`);
+      queryIds.add(q.id);
       assert.ok(
-        q.location === 'India' || q.location === 'Worldwide',
-        `Query ${q.id} should only target India or Worldwide, got ${q.location}`
+        q.location === 'India' || q.location === 'Worldwide' || q.location.endsWith(', India'),
+        `Query ${q.id} should only target India, India metro hubs, or Worldwide, got ${q.location}`
+      );
+      assert.ok(
+        explicitRemoteRe.test(q.keywords),
+        `Query ${q.id} must include an explicit remote keyword (LinkedIn guest API ignores f_WT=2): ${q.keywords}`
       );
     }
     for (const v of ['retail_consumer', 'wholesale_corporate', 'regulatory_ifrs9', 'portfolio_strategy', 'model_risk_validation', 'data_bi_analytics'] as const) {
@@ -932,5 +940,108 @@ describe('v6.0 Reachability, HTML Boundary Separation & Remote Phrasing', () => 
     }
     assert.equal(isDirectJobUrl('https://4dayweek.io/remote-job/senior-data-engineer-at-acme-12345'), true);
     assert.equal(isDirectJobUrl('https://remotefirstjobs.com/companies/acme/jobs/senior-data-analyst-906159'), true);
+  });
+});
+
+describe('v7.0 Remote Precision, Unicode Bold Normalization & Workable API', () => {
+  const scorer = new RemoteCreditRiskScorer(DEFAULT_SCORING_CONFIG, EMPLOYERS, VERTICALS);
+
+  it('normalizes Unicode Mathematical Bold/Italic text so tool and remote signals match, while still rejecting bold Hybrid', () => {
+    const boldRemote = scorer.score(
+      makeJob({
+        title: '𝐇𝐞𝐚𝐝 𝐨𝐟 𝐃𝐚𝐭𝐚 𝐒𝐜𝐢𝐞𝐧𝐜𝐞',
+        location: 'India',
+        is_remote_flag: false,
+        description:
+          'Lead enterprise analytics and ML pipelines using 𝐒𝐐𝐋, 𝐏𝐲𝐭𝐡𝐨𝐧, and 𝐀𝐖𝐒. This is a 𝟏𝟎𝟎% 𝐑𝐞𝐦𝐨𝐭𝐞 position with 8+ years experience.',
+      })
+    );
+    assert.equal(boldRemote.title, 'Head of Data Science');
+    assert.equal(boldRemote.is_remote, true);
+    assert.equal(boldRemote.remote_type, 'remote_india');
+    assert.equal(boldRemote.excluded, null);
+    assert.ok(boldRemote.matched.priority_tools.includes('SQL'));
+    assert.ok(boldRemote.matched.priority_tools.includes('Python'));
+    assert.ok(boldRemote.matched.priority_tools.includes('AWS'));
+
+    const boldHybrid = scorer.score(
+      makeJob({
+        title: 'Senior Data Engineer',
+        location: 'Remote · India',
+        is_remote_flag: true,
+        description: 'Build data pipelines in Python and SQL. 𝐇𝐲𝐛𝐫𝐢𝐝 𝐰𝐨𝐫𝐤 requiring 2 days in office per week.',
+      })
+    );
+    assert.equal(boldHybrid.is_remote, false);
+    assert.equal(boldHybrid.excluded, 'non_remote');
+  });
+
+  it('validates Workable direct job apply URLs and rejects generic Workable pages', () => {
+    assert.equal(
+      isDirectJobUrl('https://jobs.workable.com/view/phgkboNQMktUS2w3bWB2bB/remote-valuation-analyst-in-new-delhi-at-world-business-lenders'),
+      true
+    );
+    assert.equal(isDirectJobUrl('https://jobs.workable.com/'), false);
+    assert.equal(isDirectJobUrl('https://jobs.workable.com/api/v1/jobs'), false);
+  });
+
+  it('rescues genuine remote India/Global roles while keeping engineering & US-only exclusions intact', () => {
+    const cases = [
+      {
+        title: 'Senior Statistical Programmer',
+        company: 'Acme BioAnalytics',
+        desc: 'Remote India statistical programming role using SAS, PROC SQL, and Python. 8+ years experience.',
+      },
+      {
+        title: 'Senior Python Engineer (PySpark & Azure)',
+        company: 'BairesDev',
+        desc: '100% remote worldwide role building PySpark, SQL, and Python data pipelines. 8+ years experience.',
+      },
+      {
+        title: 'Data Scientist II',
+        company: 'Wikimedia Foundation',
+        desc: 'Remote worldwide data science role analyzing metrics and experimentation using SQL, Python, and Excel.',
+      },
+      {
+        title: 'Expert Opportunity - Model Risk Manager',
+        company: 'Begun',
+        desc: 'Remote India model risk management and independent credit model validation role. 8+ years experience.',
+      },
+      {
+        title: 'RevTech Data Lead',
+        company: 'Acme SaaS',
+        desc: 'Remote India revenue operations analytics, Power BI dashboards, SQL, and Python reporting. 8+ years experience.',
+      },
+    ];
+    for (const tc of cases) {
+      const scored = scorer.score(
+        makeJob({ title: tc.title, company: tc.company, location: 'Remote · India', description: tc.desc })
+      );
+      assert.equal(scored.excluded, null, `Expected ${tc.title} (${tc.company}) to qualify, got excluded=${scored.excluded}`);
+    }
+
+    const javaRisk = scorer.score(makeJob({ title: 'Senior Java Software Engineer - Risk Platform' }));
+    assert.equal(javaRisk.excluded, 'engineering');
+
+    const usWorkable = scorer.score(
+      makeJob({
+        title: 'Senior Data Engineer',
+        company: 'Northramp LLC',
+        location: 'Remote · United States',
+        apply_url: 'https://jobs.workable.com/view/abc123/remote-senior-data-engineer',
+        sources: [{ platform: 'workable', job_id: 'abc123', url: 'https://jobs.workable.com/view/abc123/remote-senior-data-engineer', via: ['board:workable_global'] }],
+        description: 'Remote US data engineering role using Python, SQL, and AWS.',
+      })
+    );
+    assert.equal(usWorkable.excluded, 'geo_restricted');
+  });
+
+  it('verifies v7.0 catalog, ATS feeds, Workable boards & explicit-remote query counts', () => {
+    assert.ok(EMPLOYERS.length >= 520, `Expected >= 520 employers, got ${EMPLOYERS.length}`);
+    assert.ok(EMPLOYERS.filter((e) => Boolean(e.ats)).length >= 225, 'Expected >= 225 live ATS feeds');
+    assert.ok(REMOTE_BOARD_SOURCES.length >= 20, `Expected >= 20 remote boards, got ${REMOTE_BOARD_SOURCES.length}`);
+    assert.ok(REMOTE_BOARD_SOURCES.some((s) => s.id === 'workable_india'), 'Missing workable_india');
+    assert.ok(REMOTE_BOARD_SOURCES.some((s) => s.id === 'workable_global'), 'Missing workable_global');
+    assert.ok(SKILL_QUERIES.length >= 145, `Expected >= 145 explicit-remote skill queries, got ${SKILL_QUERIES.length}`);
   });
 });

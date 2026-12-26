@@ -67,8 +67,9 @@ function matchesSourceFilter(platforms: string[], sourceFilter: SourcePlatformFi
   if (sourceFilter === 'all') return true;
   if (sourceFilter === 'linkedin') return platforms.includes('linkedin');
   if (sourceFilter === 'himalayas') return platforms.includes('himalayas');
+  if (sourceFilter === 'workable') return platforms.includes('workable');
   if (sourceFilter === 'ats') return platforms.some((p) => ATS_PLATFORM_SET.has(p));
-  return platforms.some((p) => p !== 'linkedin' && p !== 'himalayas' && !ATS_PLATFORM_SET.has(p));
+  return platforms.some((p) => p !== 'linkedin' && p !== 'himalayas' && p !== 'workable' && !ATS_PLATFORM_SET.has(p));
 }
 
 function matchesDomainGroup(verticals: VerticalId[], group: DomainGroupFilter): boolean {
@@ -104,7 +105,8 @@ export function ShortlistView({
   const [onlyNew, setOnlyNew] = useState(initialFilters.onlyNew);
   const [showExcluded, setShowExcluded] = useState(initialFilters.showExcluded);
   const [sortBy, setSortBy] = useState<SortKey>(initialFilters.sortBy);
-  const [visibleLimit, setVisibleLimit] = useState(50);
+  const [pageSize, setPageSize] = useState<50 | 100 | 'all'>(50);
+  const [currentPage, setCurrentPage] = useState(1);
   const [topCountLimit, setTopCountLimit] = useState<10 | 25>(10);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [showTop10, setShowTop10] = useState(initialFilters.showTop10);
@@ -343,7 +345,30 @@ export function ShortlistView({
   const top10 = top10Result.items;
   const top10Hours = top10Result.effectiveHours;
 
-  const visibleRows = filtered.slice(0, visibleLimit);
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [
+    windowFilter,
+    verticalFilter,
+    domainGroup,
+    sourceFilter,
+    toolFilter,
+    tierFilter,
+    remoteScope,
+    searchQuery,
+    hideHandled,
+    hideReposts,
+    onlyNew,
+    showExcluded,
+    sortBy,
+    pageSize,
+  ]);
+
+  const totalPages = pageSize === 'all' ? 1 : Math.max(1, Math.ceil(filtered.length / pageSize));
+  const safePage = Math.min(currentPage, totalPages);
+  const startIdx = filtered.length === 0 ? 0 : pageSize === 'all' ? 1 : (safePage - 1) * pageSize + 1;
+  const endIdx = filtered.length === 0 ? 0 : pageSize === 'all' ? filtered.length : Math.min(filtered.length, safePage * pageSize);
+  const visibleRows = pageSize === 'all' ? filtered : filtered.slice(startIdx - 1, endIdx);
   const allVisibleSelected =
     visibleRows.length > 0 && visibleRows.every((r) => selectedIds.has(r.job.id));
 
@@ -852,6 +877,7 @@ export function ShortlistView({
               <option value="all">All Sources</option>
               <option value="linkedin">LinkedIn Remote</option>
               <option value="himalayas">Himalayas</option>
+              <option value="workable">Workable Remote</option>
               <option value="ats">Direct ATS Feeds</option>
               <option value="boards">Other Remote Boards</option>
             </select>
@@ -955,7 +981,7 @@ export function ShortlistView({
 
             <div className="flex items-center gap-3">
               <span data-testid="row-count-summary" className="font-mono tabular text-slate-500 dark:text-slate-400">
-                Showing {visibleRows.length} of {filtered.length} matching
+                Showing {filtered.length === 0 ? '0 of 0' : `${startIdx}–${endIdx} of ${filtered.length}`} matching
                 {hideHandled && hiddenDoneCount > 0 && (
                   <span data-testid="hidden-done-count" className="ml-1.5 text-slate-400">
                     · {hiddenDoneCount} applied/skipped hidden
@@ -1349,22 +1375,50 @@ export function ShortlistView({
           </table>
         </div>
 
-        {filtered.length > visibleLimit && (
-          <div className="p-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-center gap-4">
-            <button
-              type="button"
-              onClick={() => setVisibleLimit((n) => n + 50)}
-              className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline"
-            >
-              Show 50 more ({filtered.length - visibleLimit} remaining)
-            </button>
-            <button
-              type="button"
-              onClick={() => setVisibleLimit(filtered.length)}
-              className="text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white hover:underline"
-            >
-              Show all ({filtered.length})
-            </button>
+        {filtered.length > 0 && (
+          <div className="px-4 py-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
+              <span>Per page:</span>
+              <div className="inline-flex rounded border border-slate-200 dark:border-slate-700 overflow-hidden font-semibold">
+                {([50, 100, 'all'] as const).map((sz) => (
+                  <button
+                    key={String(sz)}
+                    type="button"
+                    onClick={() => setPageSize(sz)}
+                    className={`px-2 py-1 transition-colors ${
+                      pageSize === sz
+                        ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-950'
+                        : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    {sz === 'all' ? `All (${filtered.length})` : sz}
+                  </button>
+                ))}
+              </div>
+            </div>
+            {totalPages > 1 && (
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={safePage <= 1}
+                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                  className="h-7 px-2.5 rounded border border-slate-200 dark:border-slate-700 font-semibold text-slate-700 dark:text-slate-200 disabled:opacity-40 hover:bg-slate-50 dark:hover:bg-slate-800"
+                >
+                  Prev
+                </button>
+                <span className="font-mono tabular text-slate-600 dark:text-slate-300 px-1">
+                  Page {safePage} of {totalPages}
+                </span>
+                <button
+                  type="button"
+                  disabled={safePage >= totalPages}
+                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                  className="h-7 px-2.5 rounded border border-slate-200 dark:border-slate-700 font-semibold text-slate-700 dark:text-slate-200 disabled:opacity-40 hover:bg-slate-50 dark:hover:bg-slate-800"
+                >
+                  Next
+                </button>
+              </div>
+            )}
           </div>
         )}
       </section>

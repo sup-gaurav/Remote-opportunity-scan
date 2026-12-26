@@ -23,7 +23,7 @@ const LINKEDIN_DETAIL_API =
   'https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/';
 
 const RELEVANT_TITLE_RE =
-  /credit|risk|model|quant|ifrs|basel|\becl\b|cecl|ccar|scorecard|analytics|analyst|data scien|business intelligence|\bbi\b|power ?bi|powerbi|\bsas\b|\bsql\b|impairment|stress|portfolio|policy|insights|reporting|forecasting|decision scien|data engineer|analytics engineer|bi engineer|bi developer|etl|data warehouse|data platform|big data|pyspark|snowflake|databricks|data architect|sql developer|sas developer|sas programmer|reporting engineer|statistician|econometric|data & ai|data and ai|data ingestion|fabric data|data migration|head of data|director of data|vp of data|credit officer|head of credit|credit underwrit|revops|revenue operations|financial analyst|product analyst|business analyst|marketing analyst|operations analyst|reporting analyst|analytics consultant|data consultant|database engineer|sql server|data governance|data quality|data modeler|data specialist|bi specialist|bi consultant|azure data|gcp data|ml data|ai data/i;
+  /credit|risk|model|quant|ifrs|basel|\becl\b|cecl|ccar|scorecard|analytics|analyst|data scien|business intelligence|\bbi\b|power ?bi|powerbi|\bsas\b|\bsql\b|impairment|stress|portfolio|policy|insights|reporting|forecasting|decision scien|data engineer|analytics engineer|bi engineer|bi developer|etl|data warehouse|data platform|big data|pyspark|snowflake|databricks|data architect|sql developer|sas developer|sas programmer|reporting engineer|statistician|econometric|data & ai|data and ai|data ingestion|fabric data|data migration|head of data|director of data|vp of data|credit officer|head of credit|credit underwrit|revops|revenue operations|financial analyst|product analyst|business analyst|marketing analyst|operations analyst|reporting analyst|analytics consultant|data consultant|database engineer|sql server|data governance|data quality|data modeler|data specialist|bi specialist|bi consultant|azure data|gcp data|ml data|ai data|statistical programmer|database administrator|sql dba|data lead|lead data|valuation analyst|reporting, insights|insights & analytics|insights and analytics/i;
 
 function isAllowedLinkedinUrl(rawUrl: string): boolean {
   try {
@@ -219,8 +219,7 @@ async function fetchLinkedinPaginatedQuery(
   location: string,
   queryId: string,
   hours: number,
-  maxPages: number,
-  skipRemoteTextWrapper = false
+  maxPages: number
 ): Promise<{
   cards: LinkedinCard[];
   state: string;
@@ -236,14 +235,15 @@ async function fetchLinkedinPaginatedQuery(
   let state = 'ok';
   let throttled = false;
 
-  // For standard queries, reinforce remote keywords alongside f_WT=2 because
-  // LinkedIn's guest API can mix non-remote results. Crisp v6 queries may pass
-  // skipRemoteTextWrapper=true while STILL strictly verifying remote-only proof
-  // on the full 16KB JD body before accepting any job.
+  // LinkedIn's logged-out guest API ignores f_WT=2 and returns identical on-site
+  // cards unless an explicit remote term appears in `keywords`. Always keep the
+  // wrapper crisp so LinkedIn's search parser never drops or truncates the query.
   const remoteKeywords =
-    skipRemoteTextWrapper || /\bremote\b|remotely|work from home|\bwfh\b|work from anywhere|home[- ]based/i.test(keywords)
+    /\bremote\b|remotely|work from home|\bwfh\b|work from anywhere|home[- ]based/i.test(keywords)
       ? keywords
-      : `(${keywords}) AND (remote OR remotely OR "work from home" OR WFH OR "work from anywhere" OR "home-based")`;
+      : location.toLowerCase().includes('worldwide')
+        ? `(${keywords}) remote`
+        : `(${keywords}) (remote OR "work from home")`;
 
   while (pages < maxPages) {
     const params = new URLSearchParams({
@@ -345,6 +345,12 @@ export interface LinkedinBatchScanResult {
   detailsRead: number;
   detailsFailed: number;
   throttleEvents: number;
+  dropped: {
+    closed: number;
+    hybrid: number;
+    geo: number;
+    noRemote: number;
+  };
 }
 
 export async function scanLinkedinBatch(options: {
@@ -362,6 +368,7 @@ export async function scanLinkedinBatch(options: {
       detailsRead: 0,
       detailsFailed: 0,
       throttleEvents: 0,
+      dropped: { closed: 0, hybrid: 0, geo: 0, noRemote: 0 },
     };
   }
 
@@ -483,8 +490,7 @@ export async function scanLinkedinBatch(options: {
       sq.location,
       sq.id,
       verticalWindowHours,
-      verticalMaxPages,
-      Boolean(sq.skip_remote_text_wrapper)
+      verticalMaxPages
     );
     if (res.state === 'ok' || res.state === 'partial') {
       ok += 1;
@@ -525,7 +531,7 @@ export async function scanLinkedinBatch(options: {
 
   // Phase B: IMMEDIATELY read full JDs for Skill-Query cards on a fresh, unthrottled IP
   //          BEFORE company queries consume LinkedIn's per-IP rate limit!
-  const skillDetailCap = quickMode ? 35 : 220;
+  const skillDetailCap = quickMode ? 35 : 420;
   const skillDetailTargets = rankRelevantCards(Array.from(cardByJobId.values())).slice(0, skillDetailCap);
   await fetchDetailsForCards(skillDetailTargets);
 
@@ -537,9 +543,15 @@ export async function scanLinkedinBatch(options: {
   const companyTargets = mode === 'full' ? companyEmployers : [];
   for (const emp of companyTargets) {
     const qid = `C${String(emp.n).padStart(3, '0')}`;
-    const kw = emp.linkedin_keywords || `"${emp.query}" AND ("credit risk analytics" OR "credit risk" OR "analytics manager" OR "data analytics" OR "data engineer" OR "power bi")`;
-    // Target India for GCCs, banks, Big 4, NBFCs & risk KPOs; Worldwide for global fintechs/bureaus
-    const empLoc = ['A', 'B', 'C', 'D', 'E'].includes(emp.category) ? 'India' : 'Worldwide';
+    const kw = emp.linkedin_keywords || `"${emp.query}" (credit OR risk OR analytics OR "data engineer" OR "data analyst" OR "power bi" OR SAS)`;
+    // Target India for GCCs, banks, Big 4, NBFCs, risk KPOs & India-focused firms; Worldwide otherwise
+    const empLoc =
+      ['A', 'B', 'C', 'D', 'E'].includes(emp.category) ||
+      /\bindia\b|\bmumbai\b|\bbengaluru\b|\bbangalore\b|\bhyderabad\b|\bpune\b|\bgurugram\b|\bchennai\b|\bnoida\b|\bnbfc\b/i.test(
+        `${emp.focus} ${emp.note || ''} ${emp.name}`
+      )
+        ? 'India'
+        : 'Worldwide';
     if (searchAborted) {
       queries.push({
         id: qid,
@@ -612,12 +624,10 @@ export async function scanLinkedinBatch(options: {
     location: string;
     windowHours: number;
     maxPages: number;
-    skipRemoteWrapper: boolean;
   }> = [];
   for (let i = 0; i < queries.length; i += 1) {
     const q = queries[i];
     if (q.state === 'throttled' || q.state === 'skipped_rate_limit') {
-      const sqDef = q.kind === 'skill' ? skillQueries.find((s) => s.id === q.id) : undefined;
       retryQueue.push({
         idx: i,
         qid: q.id,
@@ -625,7 +635,6 @@ export async function scanLinkedinBatch(options: {
         location: q.location || 'Worldwide',
         windowHours: q.window_hours || companyWindowHours,
         maxPages: q.kind === 'skill' ? Math.min(4, verticalMaxPages) : Math.min(2, companyMaxPages),
-        skipRemoteWrapper: Boolean(sqDef?.skip_remote_text_wrapper),
       });
     }
   }
@@ -640,8 +649,7 @@ export async function scanLinkedinBatch(options: {
         item.location,
         item.qid,
         item.windowHours,
-        item.maxPages,
-        item.skipRemoteWrapper
+        item.maxPages
       );
       if (res.state === 'ok' || res.state === 'partial') {
         ok += 1;
@@ -664,7 +672,7 @@ export async function scanLinkedinBatch(options: {
 
   // Phase D: Read full JDs for newly discovered company/retry cards not already fetched in Phase B
   const relevantCards = rankRelevantCards(Array.from(cardByJobId.values()));
-  const companyDetailCap = quickMode ? 10 : 140;
+  const companyDetailCap = quickMode ? 10 : 180;
   const remainingTargets = relevantCards
     .filter((c) => !detailByJobId.has(c.jobId))
     .slice(0, companyDetailCap);
@@ -673,22 +681,35 @@ export async function scanLinkedinBatch(options: {
   const nowMs = Date.now();
   const nowIso = new Date(nowMs).toISOString();
   const rows: RawJobInput[] = [];
+  const dropped = { closed: 0, hybrid: 0, geo: 0, noRemote: 0 };
 
   for (const card of relevantCards) {
     const viewUrl = `https://www.linkedin.com/jobs/view/${card.jobId}`;
     if (!isDirectJobUrl(viewUrl)) continue;
 
     const detail = detailByJobId.get(card.jobId);
-    if (detail?.closed) continue;
+    if (detail?.closed) {
+      dropped.closed += 1;
+      continue;
+    }
 
     const rawDesc = detail?.description || '';
     // Strictly reject any LinkedIn posting with hybrid/onsite/in-office evidence
-    if (hasHybridOrOnsiteSignal(card.title, card.location, rawDesc)) continue;
+    if (hasHybridOrOnsiteSignal(card.title, card.location, rawDesc)) {
+      dropped.hybrid += 1;
+      continue;
+    }
     // Strictly reject any non-India country-restricted remote posting (US/UK/CA/EU-only)
-    if (hasNonIndiaGeoRestriction(card.title, card.location, rawDesc)) continue;
+    if (hasNonIndiaGeoRestriction(card.title, card.location, rawDesc)) {
+      dropped.geo += 1;
+      continue;
+    }
     // Strictly require positive remote-work proof (title, raw location, or full JD).
     // NEVER forge "Remote · " or hardcode is_remote_flag: true on LinkedIn cards.
-    if (!hasPositiveRemoteSignal(card.title, card.location, rawDesc)) continue;
+    if (!hasPositiveRemoteSignal(card.title, card.location, rawDesc)) {
+      dropped.noRemote += 1;
+      continue;
+    }
 
     const postedText = detail?.posted_text || card.postedText || 'Recent';
     const rel = parseRelativeBounds(postedText);
@@ -757,5 +778,6 @@ export async function scanLinkedinBatch(options: {
     detailsRead,
     detailsFailed,
     throttleEvents,
+    dropped,
   };
 }

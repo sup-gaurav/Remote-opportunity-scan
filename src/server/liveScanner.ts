@@ -97,6 +97,7 @@ const ALLOWED_EXACT_HOSTS = new Set([
   'hasjob.co',
   'remotefirstjobs.com',
   '4dayweek.io',
+  'jobs.workable.com',
 ]);
 
 function isAllowedExternalUrl(rawUrl: string): boolean {
@@ -164,7 +165,7 @@ async function safeFetchWithRetry(
 }
 
 const RELEVANT_TITLE_RE =
-  /credit|risk|model|quant|ifrs|basel|\becl\b|cecl|ccar|scorecard|analytics|analyst|data scien|business intelligence|\bbi\b|power ?bi|powerbi|\bsas\b|\bsql\b|impairment|stress|portfolio|policy|insights|reporting|forecasting|decision scien|data engineer|analytics engineer|bi engineer|bi developer|etl|data warehouse|data platform|big data|pyspark|snowflake|databricks|data architect|sql developer|sas developer|sas programmer|reporting engineer|statistician|econometric|data & ai|data and ai|data ingestion|fabric data|data migration|head of data|director of data|vp of data|credit officer|head of credit|credit underwrit|revops|revenue operations|financial analyst|product analyst|business analyst|marketing analyst|operations analyst|reporting analyst|analytics consultant|data consultant|database engineer|sql server|data governance|data quality|data modeler|data specialist|bi specialist|bi consultant|azure data|gcp data|ml data|ai data/i;
+  /credit|risk|model|quant|ifrs|basel|\becl\b|cecl|ccar|scorecard|analytics|analyst|data scien|business intelligence|\bbi\b|power ?bi|powerbi|\bsas\b|\bsql\b|impairment|stress|portfolio|policy|insights|reporting|forecasting|decision scien|data engineer|analytics engineer|bi engineer|bi developer|etl|data warehouse|data platform|big data|pyspark|snowflake|databricks|data architect|sql developer|sas developer|sas programmer|reporting engineer|statistician|econometric|data & ai|data and ai|data ingestion|fabric data|data migration|head of data|director of data|vp of data|credit officer|head of credit|credit underwrit|revops|revenue operations|financial analyst|product analyst|business analyst|marketing analyst|operations analyst|reporting analyst|analytics consultant|data consultant|database engineer|sql server|data governance|data quality|data modeler|data specialist|bi specialist|bi consultant|azure data|gcp data|ml data|ai data|statistical programmer|database administrator|sql dba|data lead|lead data|valuation analyst|reporting, insights|insights & analytics|insights and analytics/i;
 const WORKPLACE_NON_REMOTE_RE = /hybrid|on[- ]?site|in[- ]?office|in[- ]?person/i;
 const ARCHIVE_SCHEMA = 3;
 const LEGACY_POLLUTED_PLATFORMS = new Set([
@@ -1255,6 +1256,78 @@ export class ScannerRepository {
         lastError = err instanceof Error ? err.message.slice(0, 120) : 'Network error';
       }
     }
+    // Phase C: Jobicy Unified Cursor-Paginated API (captures beyond v2's 100-item cap)
+    let cursor: string | null = null;
+    for (let page = 1; page <= 6; page += 1) {
+      try {
+        const uniUrl = cursor
+          ? `https://jobicy.com/api/jobs?count=100&cursor=${encodeURIComponent(cursor)}`
+          : 'https://jobicy.com/api/jobs?count=100';
+        const resp = await safeFetch(uniUrl, { timeoutMs: 12_000 });
+        if (!resp.ok) {
+          lastError = `HTTP ${resp.status}`;
+          break;
+        }
+        ok += 1;
+        const data = (await resp.json()) as {
+          jobs?: Array<Record<string, unknown>>;
+          hasMore?: boolean;
+          nextCursor?: string | null;
+        };
+        const pageJobs = data.jobs || [];
+        if (pageJobs.length === 0) break;
+        let oldestHours: number | null = null;
+        for (const job of pageJobs) {
+          const jid = String(job.id || '');
+          if (jid && seen.has(jid)) continue;
+          if (jid) seen.add(jid);
+          const postedIso = parseIsoSafe(job.pubDate, nowIso);
+          const age = ageHours(postedIso, nowMs);
+          if (age !== null && (oldestHours === null || age > oldestHours)) oldestHours = age;
+          if (age !== null && age > 168) continue;
+          const title = decodeHtmlEntities(String(job.jobTitle || ''));
+          const desc = cleanHtmlText(String(job.jobDescription || job.jobExcerpt || ''));
+          if (!isRelevantRemoteBoardJob(title, desc)) continue;
+          const company = decodeHtmlEntities(String(job.companyName || 'Unknown'));
+          const loc = String(job.jobGeo || 'Global');
+          const url = typeof job.url === 'string' ? job.url : '';
+          if (!isDirectJobUrl(url)) continue;
+          const hybridOrOnsite = hasHybridOrOnsiteSignal(title, loc, desc);
+          const id = canonicalJobId(company, title, desc, `jobicy:${jid}`);
+          rows.push({
+            id,
+            title,
+            company,
+            location: hybridOrOnsite ? loc : /\bremote\b/i.test(loc) ? loc : `Remote · ${loc || 'Global'}`,
+            is_remote_flag: !hybridOrOnsite,
+            description: desc.slice(0, 16000),
+            excerpt: desc.slice(0, 680),
+            desc_chars: desc.length,
+            posted_at: postedIso,
+            precision: 'hour',
+            posted_source: 'jobicy',
+            posted_text: 'Jobicy Unified API',
+            first_seen: nowIso,
+            last_seen: nowIso,
+            in_latest_scan: true,
+            platforms: ['jobicy'],
+            ats_only: false,
+            new_to_source: true,
+            sources: [{ platform: 'jobicy', job_id: jid || id, url, via: ['board:jobicy', `unified:p${page}`], posted_at: postedIso }],
+            apply_url: url,
+          });
+        }
+        if (!data.hasMore || !data.nextCursor || (oldestHours !== null && oldestHours > 168)) {
+          break;
+        }
+        cursor = data.nextCursor;
+        await sleep(220);
+      } catch (err) {
+        lastError = err instanceof Error ? err.message.slice(0, 120) : 'Network error';
+        break;
+      }
+    }
+
     return ok > 0 ? { rows, state: 'ok' } : { rows: [], state: 'error', error: lastError };
   }
 
@@ -1617,6 +1690,7 @@ export class ScannerRepository {
       'https://weworkremotely.com/categories/remote-devops-sysadmin-jobs.rss',
       'https://weworkremotely.com/categories/remote-back-end-programming-jobs.rss',
       'https://weworkremotely.com/categories/remote-full-stack-programming-jobs.rss',
+      'https://weworkremotely.com/categories/remote-product-jobs.rss',
     ];
     const seenLinks = new Set<string>();
     const rows: RawJobInput[] = [];
@@ -1693,7 +1767,7 @@ export class ScannerRepository {
     let ok = 0;
     let lastError: string | undefined;
 
-    for (let page = 1; page <= 10; page += 1) {
+    for (let page = 1; page <= 20; page += 1) {
       try {
         const resp = await safeFetch(`${source.url}?page=${page}`, { timeoutMs: 12_000 });
         if (!resp.ok) {
@@ -2260,7 +2334,18 @@ export class ScannerRepository {
       { url: `${source.url}&category=business`, tag: 'cat:business' },
     ];
     const seen = new Set<string>();
-    const rows: RawJobInput[] = [];
+    const candidates: Array<{
+      jid: string;
+      slug: string;
+      url: string;
+      title: string;
+      company: string;
+      loc: string;
+      level: string;
+      cat: string;
+      tag: string;
+      postedIso: string;
+    }> = [];
     const nowMs = Date.now();
     const nowIso = new Date(nowMs).toISOString();
     let ok = 0;
@@ -2305,34 +2390,185 @@ export class ScannerRepository {
               : 'Remote · Worldwide';
           const level = String(job.level || '');
           const cat = String(job.category || '');
-          const desc = `${title} at ${company}. Remote ${cat} (${level}) role. Location: ${loc}.`.trim();
-          if (!isRelevantRemoteBoardJob(title, `${cat} ${desc}`)) continue;
-          const id = canonicalJobId(company, title, desc, `fourdayweek:${jid}`);
-          rows.push({
-            id,
-            title,
-            company,
-            location: loc,
-            is_remote_flag: true,
-            description: desc.slice(0, 16000),
-            excerpt: desc.slice(0, 680),
-            desc_chars: desc.length,
-            posted_at: postedIso,
-            precision: 'hour',
-            posted_source: 'fourdayweek',
-            posted_text: '4dayweek Remote API',
-            first_seen: nowIso,
-            last_seen: nowIso,
-            in_latest_scan: true,
-            platforms: ['fourdayweek'],
-            ats_only: false,
-            new_to_source: true,
-            sources: [{ platform: 'fourdayweek', job_id: jid || id, url, via: ['board:fourdayweek', feed.tag], posted_at: postedIso }],
-            apply_url: url,
-          });
+          if (!RELEVANT_TITLE_RE.test(title) && !/data|finance|business|engineering/i.test(cat)) continue;
+          candidates.push({ jid, slug, url, title, company, loc, level, cat, tag: feed.tag, postedIso });
         }
       } catch (err) {
         lastError = err instanceof Error ? err.message.slice(0, 120) : 'Network error';
+      }
+    }
+
+    const targets = candidates.slice(0, 35);
+    const enriched = await runWithConcurrency(targets, 3, async (c): Promise<RawJobInput | null> => {
+      let fullDesc = `${c.title} at ${c.company}. Remote ${c.cat} (${c.level}) role. Location: ${c.loc}.`.trim();
+      let loc = c.loc;
+      try {
+        const dResp = await safeFetch(`https://4dayweek.io/api/jobs/${encodeURIComponent(c.slug)}`, { timeoutMs: 10_000 });
+        if (dResp.ok) {
+          const dJson = (await dResp.json()) as { job?: Record<string, unknown> };
+          const dJob = dJson.job || {};
+          const rawBody = String(dJob.description || dJob.description_html || '');
+          const extras = ['stack', 'skills', 'tools']
+            .map((k) => (Array.isArray(dJob[k]) ? (dJob[k] as unknown[]).map(String).join(' ') : String(dJob[k] || '')))
+            .filter(Boolean)
+            .join(' ');
+          const cleaned = cleanHtmlText(`${rawBody} ${extras}`);
+          if (cleaned.length > 40) fullDesc = cleaned;
+          const locRaw = String(dJob.location_raw || '').trim();
+          if (locRaw && c.loc === 'Remote · Worldwide' && !/worldwide|anywhere|global/i.test(locRaw)) {
+            loc = /\bremote\b/i.test(locRaw) ? locRaw : `Remote · ${locRaw}`;
+          }
+        }
+      } catch {
+        // Keep stub description on transient detail error
+      }
+      if (hasHybridOrOnsiteSignal(c.title, loc, fullDesc)) return null;
+      if (!isRelevantRemoteBoardJob(c.title, `${c.cat} ${fullDesc}`)) return null;
+      const id = canonicalJobId(c.company, c.title, fullDesc, `fourdayweek:${c.jid}`);
+      return {
+        id,
+        title: c.title,
+        company: c.company,
+        location: loc,
+        is_remote_flag: true,
+        description: fullDesc.slice(0, 16000),
+        excerpt: fullDesc.slice(0, 680),
+        desc_chars: fullDesc.length,
+        posted_at: c.postedIso,
+        precision: 'hour',
+        posted_source: 'fourdayweek',
+        posted_text: '4dayweek Remote API',
+        first_seen: nowIso,
+        last_seen: nowIso,
+        in_latest_scan: true,
+        platforms: ['fourdayweek'],
+        ats_only: false,
+        new_to_source: true,
+        sources: [{ platform: 'fourdayweek', job_id: c.jid || id, url: c.url, via: ['board:fourdayweek', c.tag], posted_at: c.postedIso }],
+        apply_url: c.url,
+      };
+    });
+
+    const rows = enriched.filter((r): r is RawJobInput => r !== null);
+    return ok > 0 ? { rows, state: 'ok' } : { rows: [], state: 'error', error: lastError };
+  }
+
+  private async fetchWorkable(
+    source: RemoteBoardSourceDef,
+    indiaOnly: boolean
+  ): Promise<{ rows: RawJobInput[]; state: string; error?: string }> {
+    const seen = new Set<string>();
+    const rows: RawJobInput[] = [];
+    const nowMs = Date.now();
+    const nowIso = new Date(nowMs).toISOString();
+    let ok = 0;
+    let lastError: string | undefined;
+
+    const feeds: Array<{ params: string; maxPages: number; tag: string }> = indiaOnly
+      ? [
+          { params: 'location=India&workplace=remote&day_range=7', maxPages: 10, tag: 'IN:location' },
+          { params: 'query=India&workplace=remote&day_range=7', maxPages: 10, tag: 'IN:query' },
+          { params: 'location=Bengaluru&workplace=remote&day_range=7', maxPages: 3, tag: 'IN:BLR' },
+          { params: 'location=Mumbai&workplace=remote&day_range=7', maxPages: 3, tag: 'IN:MUM' },
+          { params: 'location=Hyderabad&workplace=remote&day_range=7', maxPages: 3, tag: 'IN:HYD' },
+          { params: 'location=Pune&workplace=remote&day_range=7', maxPages: 3, tag: 'IN:PNQ' },
+        ]
+      : (source.queries || ['credit risk', 'data engineer', 'data analyst', 'power bi', 'analytics']).map((q) => ({
+          params: `query=${encodeURIComponent(q)}&workplace=remote&day_range=7`,
+          maxPages: 5,
+          tag: `WW:${q}`,
+        }));
+
+    for (const feed of feeds) {
+      let pageToken: string | null = null;
+      for (let page = 1; page <= feed.maxPages; page += 1) {
+        try {
+          const url = pageToken
+            ? `${source.url}?${feed.params}&pageToken=${encodeURIComponent(pageToken)}`
+            : `${source.url}?${feed.params}`;
+          const resp = await safeFetchWithRetry(url, { timeoutMs: 12_000 }, 1);
+          if (!resp.ok) {
+            lastError = `HTTP ${resp.status}`;
+            break;
+          }
+          ok += 1;
+          const data = (await resp.json()) as {
+            nextPageToken?: string | null;
+            jobs?: Array<Record<string, unknown>>;
+          };
+          const pageJobs = data.jobs || [];
+          if (pageJobs.length === 0) break;
+
+          for (const job of pageJobs) {
+            const jid = String(job.id || job.url || '');
+            if (jid && seen.has(jid)) continue;
+            if (jid) seen.add(jid);
+            if (String(job.workplace || '').toLowerCase() !== 'remote') continue;
+            const postedIso = parseIsoSafe(job.created || job.updated, nowIso);
+            const age = ageHours(postedIso, nowMs);
+            if (age !== null && age > 168) continue;
+            const title = decodeHtmlEntities(String(job.title || ''));
+            if (!title) continue;
+            const compObj = (job.company as { title?: string } | undefined) || {};
+            const company = decodeHtmlEntities(String(compObj.title || 'Remote Employer'));
+            const desc = cleanHtmlText(
+              [job.description, job.requirementsSection, job.benefitsSection]
+                .map((p) => String(p || ''))
+                .filter(Boolean)
+                .join(' ')
+            );
+            if (!isRelevantRemoteBoardJob(title, desc)) continue;
+            const jobUrl = typeof job.url === 'string' ? job.url : '';
+            if (!isDirectJobUrl(jobUrl)) continue;
+
+            const locObj = (job.location as { city?: string; subregion?: string; countryName?: string } | undefined) || {};
+            const countryName = String(locObj.countryName || '').trim();
+            const city = String(locObj.city || '').trim();
+            const rawLocs = Array.isArray(job.locations)
+              ? job.locations.map((l) => String(l || '').trim()).filter((l) => l && l.toUpperCase() !== 'TELECOMMUTE')
+              : [];
+            const hasIndia = /\bindia\b/i.test(countryName) || rawLocs.some((l) => /\bindia\b/i.test(l));
+            let loc: string;
+            if (hasIndia) {
+              loc = city && !/\bindia\b/i.test(city) ? `Remote · ${city}, India` : 'Remote · India';
+            } else if (!countryName && rawLocs.length === 0) {
+              loc = 'Remote · Worldwide';
+            } else {
+              loc = `Remote · ${countryName || rawLocs.join(', ')}`;
+            }
+            const hybridOrOnsite = hasHybridOrOnsiteSignal(title, loc, desc);
+            const id = canonicalJobId(company, title, desc, `workable:${jid}`);
+            rows.push({
+              id,
+              title,
+              company,
+              location: hybridOrOnsite ? loc.replace(/^Remote · /, '') : loc,
+              is_remote_flag: !hybridOrOnsite,
+              description: desc.slice(0, 16000),
+              excerpt: desc.slice(0, 680),
+              desc_chars: desc.length,
+              posted_at: postedIso,
+              precision: 'hour',
+              posted_source: 'workable',
+              posted_text: 'Workable API',
+              first_seen: nowIso,
+              last_seen: nowIso,
+              in_latest_scan: true,
+              platforms: ['workable'],
+              ats_only: false,
+              new_to_source: true,
+              sources: [{ platform: 'workable', job_id: jid || id, url: jobUrl, via: [`board:${source.id}`, feed.tag], posted_at: postedIso }],
+              apply_url: jobUrl,
+            });
+          }
+
+          if (!data.nextPageToken) break;
+          pageToken = data.nextPageToken;
+          await sleep(220);
+        } catch (err) {
+          lastError = err instanceof Error ? err.message.slice(0, 120) : 'Network error';
+          break;
+        }
       }
     }
 
@@ -2348,9 +2584,9 @@ export class ScannerRepository {
       case 'himalayas':
         return this.fetchHimalayas(source);
       case 'himalayas_india':
-        return this.fetchHimalayasUnfiltered(source, 'country=IN', 25, 'unfiltered:IN');
+        return this.fetchHimalayasUnfiltered(source, 'country=IN', 35, 'unfiltered:IN');
       case 'himalayas_worldwide':
-        return this.fetchHimalayasUnfiltered(source, 'worldwide=true', 12, 'unfiltered:WW');
+        return this.fetchHimalayasUnfiltered(source, 'worldwide=true', 18, 'unfiltered:WW');
       case 'workingnomads':
         return this.fetchWorkingNomads(source);
       case 'remoteok':
@@ -2377,6 +2613,10 @@ export class ScannerRepository {
         return this.fetchRemoteFirstJobs(source);
       case 'fourdayweek':
         return this.fetchFourDayWeek(source);
+      case 'workable_india':
+        return this.fetchWorkable(source, true);
+      case 'workable_global':
+        return this.fetchWorkable(source, false);
     }
   }
 
@@ -2584,7 +2824,7 @@ export class ScannerRepository {
     };
 
     console.log(
-      `[Batch ${batch}/${totalBatches} · ${trigger}] employers=${batchEmployers.length} ats=${atsOk}/${atsTargets.length} boards=${boardsOk}/${batchRemoteBoards.length} li=${liOk}/${liAttempted} liDetails=${liResult.detailsRead} obs=${observations.length} duration=${batchSummary.duration_seconds}s`
+      `[Batch ${batch}/${totalBatches} · ${trigger}] employers=${batchEmployers.length} ats=${atsOk}/${atsTargets.length} boards=${boardsOk}/${batchRemoteBoards.length} li=${liOk}/${liAttempted} liDetails=${liResult.detailsRead} liKept=${liResult.rows.length} liDrop=${liResult.dropped.hybrid}h/${liResult.dropped.geo}g/${liResult.dropped.noRemote}nr obs=${observations.length} duration=${batchSummary.duration_seconds}s`
     );
 
     return {
@@ -2880,7 +3120,7 @@ export class ScannerRepository {
       },
       {
         id: 2,
-        name: 'Established Remote Job Boards (Himalayas India/WW Unfiltered, Jobicy 100, WWR, RemoteOK Tags, RemoteFirstJobs, 4dayweek, etc.)',
+        name: 'Established Remote Job Boards (Workable India/Global, Himalayas Unfiltered, Jobicy Unified, WWR, RemoteOK, 4dayweek Full-JD, etc.)',
         state: allBoardsOk === allBoardsTotal ? 'ok' : allBoardsOk > 0 ? 'partial' : 'failed',
         started: startedIso,
         portals: allBoardsTotal,

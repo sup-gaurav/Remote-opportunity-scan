@@ -42,7 +42,7 @@ const NAMED_HTML_ENTITIES: Record<string, string> = {
  */
 export function decodeHtmlEntities(text: string | null | undefined): string {
   if (!text) return '';
-  return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (full, ent: string) => {
+  const decoded = text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (full, ent: string) => {
     const low = ent.toLowerCase();
     if (low in NAMED_HTML_ENTITIES) return NAMED_HTML_ENTITIES[low];
     if (low.startsWith('#x')) {
@@ -55,6 +55,9 @@ export function decodeHtmlEntities(text: string | null | undefined): string {
     }
     return full;
   });
+  return decoded
+    .replace(/[\u{1D400}-\u{1D7FF}\uFF01-\uFF5E]/gu, (ch) => ch.normalize('NFKD'))
+    .replace(/\u00a0/g, ' ');
 }
 
 /**
@@ -298,6 +301,11 @@ export function isDirectJobUrl(rawUrl: string | null | undefined): boolean {
 
   // Accept 4dayweek.io direct remote job posting paths
   if ((host === '4dayweek.io' || host.endsWith('.4dayweek.io')) && /^\/remote-job\/[^/]+/i.test(pathname)) {
+    return true;
+  }
+
+  // Accept Workable public job posting view paths (jobs.workable.com/view/<token>/<slug>)
+  if (host === 'jobs.workable.com' && /^\/view\/[^/]+/i.test(pathname)) {
     return true;
   }
 
@@ -859,9 +867,9 @@ export function hasHybridOrOnsiteSignal(
   description: string,
   onsiteRe: RegExp = DEFAULT_ONSITE_RE
 ): boolean {
-  const head = `${title || ''} ${location || ''}`;
+  const head = `${decodeHtmlEntities(title)} ${decodeHtmlEntities(location)}`;
   if (HEAD_NON_REMOTE_RE.test(head)) return true;
-  return onsiteRe.test(`${head}\n${description || ''}`);
+  return onsiteRe.test(`${head}\n${decodeHtmlEntities(description)}`);
 }
 
 /**
@@ -874,11 +882,11 @@ export function hasPositiveRemoteSignal(
   description: string,
   remoteRe: RegExp = DEFAULT_REMOTE_RE
 ): boolean {
-  const cleanHead = `${title || ''} ${location || ''}`
+  const cleanHead = `${decodeHtmlEntities(title)} ${decodeHtmlEntities(location)}`
     .replace(NEGATIVE_REMOTE_RE, ' ')
     .replace(WFH_PERK_BOILERPLATE_RE, ' ');
   if (HEAD_REMOTE_RE.test(cleanHead)) return true;
-  const cleanFull = `${cleanHead}\n${description || ''}`
+  const cleanFull = `${cleanHead}\n${decodeHtmlEntities(description)}`
     .replace(NEGATIVE_REMOTE_RE, ' ')
     .replace(WFH_PERK_BOILERPLATE_RE, ' ');
   return remoteRe.test(cleanFull);
@@ -915,14 +923,14 @@ export function hasNonIndiaGeoRestriction(
   location: string,
   description: string
 ): boolean {
-  const head = `${title || ''} ${location || ''}`;
+  const head = `${decodeHtmlEntities(title)} ${decodeHtmlEntities(location)}`;
   if (INDIA_LOC_RE.test(head)) return false;
 
   if (FOREIGN_LOC_RE.test(head) && !GLOBAL_LOC_RE.test(head)) {
     return true;
   }
 
-  const desc = description || '';
+  const desc = decodeHtmlEntities(description);
   if (
     desc &&
     FOREIGN_JD_LOCK_RE.test(desc) &&

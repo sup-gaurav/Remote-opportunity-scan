@@ -113,7 +113,7 @@ export function CoverageView({ status }: CoverageViewProps) {
                   </td>
                   <td className="py-2.5 px-3 text-slate-600 dark:text-slate-300">
                     {p.queries !== undefined && `${p.completed ?? 0}/${p.queries} queries ok`}
-                    {p.portals !== undefined && `${p.responded ?? 0}/${p.portals} ATS feeds responded`}
+                    {p.portals !== undefined && `${p.responded ?? 0}/${p.portals} feeds responded`}
                     {p.unique_roles !== undefined && `${p.unique_roles} deduplicated roles`}
                     {p.reason && ` ${p.reason}`}
                     {p.note && ` · ${p.note}`}

@@ -18,7 +18,7 @@ export type ShortlistSortKey =
   | 'employer_tier'
   | 'company';
 
-export type SourcePlatformFilter = 'all' | 'linkedin' | 'himalayas' | 'ats' | 'boards';
+export type SourcePlatformFilter = 'all' | 'linkedin' | 'himalayas' | 'workable' | 'ats' | 'boards';
 export type DomainGroupFilter = 'all' | 'credit_risk' | 'data_bi' | 'data_eng';
 
 export interface ShortlistFilterPrefs {
@@ -170,7 +170,7 @@ const VALID_WINDOWS = new Set(['24', '30', '72', '168', 'all']);
 const VALID_TOOLS = new Set(['all', 'SAS', 'SQL', 'Python', 'Excel', 'Power BI', 'AWS', 'SAS+SQL']);
 const VALID_SCOPES = new Set(['all', 'remote_india', 'remote_global']);
 const VALID_SORTS = new Set(['age', 'best_fresh', 'score', 'tools', 'applicants', 'employer_tier', 'company']);
-const VALID_SOURCES = new Set(['all', 'linkedin', 'himalayas', 'ats', 'boards']);
+const VALID_SOURCES = new Set(['all', 'linkedin', 'himalayas', 'workable', 'ats', 'boards']);
 const VALID_DOMAINS = new Set(['all', 'credit_risk', 'data_bi', 'data_eng']);
 
 export function loadShortlistFilters(): ShortlistFilterPrefs {
