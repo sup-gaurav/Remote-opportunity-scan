@@ -634,6 +634,7 @@ export default function App() {
 
   const handleRestoreSkipped = useCallback(
     (entry: SkippedJobEntry) => {
+      pushUndoSnapshot(`Restore "${entry.title}"`);
       const jobsList = data?.jobs || [];
       const restoreIds = new Set<string>([entry.id, ...(entry.alt_ids || [])].filter(Boolean));
       for (const job of jobsList) {
@@ -663,8 +664,9 @@ export default function App() {
         saveSkippedLog(next);
         return next;
       });
-      handleUpdateWorkspace((prev) => recordActivity(prev, nextStatus, label));
-      showToast(label, true, false);
+      const restoreLabel = `Restored "${entry.title}"`;
+      handleUpdateWorkspace((prev) => recordActivity(prev, 'restore', restoreLabel, { jobId: entry.id, roleKey: entry.role_key }));
+      showToast(restoreLabel, true, false);
     },
     [data, tracking, markFps, pushUndoSnapshot, handleUpdateWorkspace, showToast]
   );
