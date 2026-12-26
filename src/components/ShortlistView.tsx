@@ -1,17 +1,22 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowDownUp,
   Ban,
   Bookmark,
   Check,
+  Columns3,
   Download,
   ExternalLink,
   HelpCircle,
   History,
+  LayoutGrid,
+  Pin,
+  PinOff,
   Plus,
   RotateCcw,
   Search,
   SlidersHorizontal,
+  Table,
   Trash2,
   X,
 } from 'lucide-react';
@@ -54,6 +59,7 @@ import {
   recordActivity,
   stableRoleKey,
   type AdvancedFacets,
+  type ColumnKey,
   type SavedFilterPreset,
   type WorkspaceState,
 } from '../utils/workspaceStore';
@@ -68,6 +74,10 @@ interface ShortlistViewProps {
   onUpdateWorkspace: (updater: (prev: WorkspaceState) => WorkspaceState) => void;
   onMuteCompany: (company: string) => void;
   onUnmuteCompany: (companyKey: string) => void;
+  onTogglePin: (job: ScoredJobRecord) => void;
+  pendingPreset?: { preset: SavedFilterPreset; nonce: number } | null;
+  externalSearch?: { query: string; nonce: number } | null;
+  onOpenShortcuts?: () => void;
   onTrackingChange: (jobId: string, nextStatus: TrackingStatus) => void;
   onBulkTrackingChange: (jobIds: string[], nextStatus: TrackingStatus) => void;
   onRestoreSkipped: (entry: SkippedJobEntry) => void;
@@ -115,6 +125,10 @@ export function ShortlistView({
   onUpdateWorkspace,
   onMuteCompany,
   onUnmuteCompany,
+  onTogglePin,
+  pendingPreset,
+  externalSearch,
+  onOpenShortcuts,
   onTrackingChange,
   onBulkTrackingChange,
   onRestoreSkipped,
@@ -149,6 +163,10 @@ export function ShortlistView({
   const [showPresetsPanel, setShowPresetsPanel] = useState(false);
   const [presetNameInput, setPresetNameInput] = useState('');
   const [muteKeywordInput, setMuteKeywordInput] = useState('');
+  const [showViewOptions, setShowViewOptions] = useState(false);
+  const [focusedRowIdx, setFocusedRowIdx] = useState<number>(-1);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const viewPrefs = workspace.viewPrefs;
 
   // Persist shortlist filter preferences across refreshes and tab switches
   useEffect(() => {
@@ -365,6 +383,11 @@ export function ShortlistView({
         if (Boolean(a.liveExcluded) !== Boolean(b.liveExcluded)) {
           return a.liveExcluded ? 1 : -1;
         }
+        if (viewPrefs.pinToTop && pinnedSet.size > 0) {
+          const ap = pinnedSet.has(stableRoleKey(a.job));
+          const bp = pinnedSet.has(stableRoleKey(b.job));
+          if (ap !== bp) return ap ? -1 : 1;
+        }
         if (sortBy === 'age') {
           return (a.ageHours ?? 9999) - (b.ageHours ?? 9999) || b.liveTotal - a.liveTotal;
         }
@@ -410,6 +433,7 @@ export function ShortlistView({
     tracking,
     parsedQuery,
     sortBy,
+    viewPrefs.pinToTop,
   ]);
 
   const top10Result = useMemo(() => {
@@ -591,6 +615,84 @@ export function ShortlistView({
     setSearchQuery(preset.searchQuery || '');
     setAdvancedFacets({ ...DEFAULT_ADVANCED_FACETS, ...(preset.advancedFacets || {}) });
     setShowPresetsPanel(false);
+  };
+
+  useEffect(() => {
+    if (pendingPreset?.preset) {
+      handleApplyPreset(pendingPreset.preset);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingPreset?.nonce]);
+
+  useEffect(() => {
+    if (externalSearch) {
+      setSearchQuery(externalSearch.query);
+    }
+  }, [externalSearch]);
+
+  // Keyboard-first table triage (j/k/o/Enter/s/x/a/p//)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (document.querySelector('dialog[open]')) return;
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName?.toLowerCase() || '';
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || target?.isContentEditable) {
+        return;
+      }
+      const key = e.key;
+      if (key === '/') {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+        return;
+      }
+      if (visibleRows.length === 0) return;
+      if (key === 'j' || key === 'ArrowDown') {
+        e.preventDefault();
+        setFocusedRowIdx((i) => Math.min(visibleRows.length - 1, i + 1));
+      } else if (key === 'k' || key === 'ArrowUp') {
+        e.preventDefault();
+        setFocusedRowIdx((i) => Math.max(0, i <= 0 ? 0 : i - 1));
+      } else if (focusedRowIdx >= 0 && focusedRowIdx < visibleRows.length) {
+        const active = visibleRows[focusedRowIdx];
+        if (!active) return;
+        if (key === 'o' || key === 'Enter') {
+          e.preventDefault();
+          onSelectJob(active.job);
+        } else if (key === 's') {
+          e.preventDefault();
+          onTrackingChange(active.job.id, 'saved');
+        } else if (key === 'x') {
+          e.preventDefault();
+          onTrackingChange(active.job.id, 'skipped');
+        } else if (key === 'a') {
+          e.preventDefault();
+          onTrackingChange(active.job.id, 'applied');
+        } else if (key === 'p') {
+          e.preventDefault();
+          onTogglePin(active.job);
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [visibleRows, focusedRowIdx, onSelectJob, onTrackingChange, onTogglePin]);
+
+  const setViewPref = (patch: Partial<typeof viewPrefs>) => {
+    onUpdateWorkspace((prev) => ({
+      ...prev,
+      viewPrefs: { ...prev.viewPrefs, ...patch },
+    }));
+  };
+
+  const toggleColumn = (col: ColumnKey) => {
+    onUpdateWorkspace((prev) => ({
+      ...prev,
+      viewPrefs: {
+        ...prev.viewPrefs,
+        columns: { ...prev.viewPrefs.columns, [col]: !prev.viewPrefs.columns[col] },
+      },
+    }));
   };
 
   const handleDeletePreset = (id: string) => {
@@ -1043,6 +1145,24 @@ export function ShortlistView({
               </button>
               <button
                 type="button"
+                data-testid="view-options-btn"
+                onClick={() => {
+                  setShowViewOptions((v) => !v);
+                  setShowPresetsPanel(false);
+                  setShowMoreFilters(false);
+                  setShowSyntaxHelp(false);
+                }}
+                className={`h-8 px-2.5 rounded-md border text-xs font-semibold inline-flex items-center gap-1.5 transition-colors ${
+                  showViewOptions
+                    ? 'border-slate-900 bg-slate-900 text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-950'
+                    : 'border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
+                }`}
+              >
+                <Columns3 className="w-3.5 h-3.5" />
+                <span>View</span>
+              </button>
+              <button
+                type="button"
                 onClick={() => setShowSkippedLog((v) => !v)}
                 className={`h-8 px-3 rounded-md border text-xs font-semibold inline-flex items-center gap-1.5 transition-colors ${
                   showSkippedLog
@@ -1069,6 +1189,7 @@ export function ShortlistView({
             <div className="relative flex-1 min-w-[200px]">
               <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
+                ref={searchInputRef}
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -1563,6 +1684,103 @@ export function ShortlistView({
             </div>
           )}
 
+          {/* View Options Popover (Layout, Density, Columns, Pin-to-Top) */}
+          {showViewOptions && (
+            <div
+              data-testid="view-options-panel"
+              className="mt-2 p-3 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/70 text-xs flex flex-wrap items-center justify-between gap-4"
+            >
+              <div className="flex flex-wrap items-center gap-4">
+                <div className="flex items-center gap-1.5">
+                  <span className="font-semibold text-slate-600 dark:text-slate-300">Layout:</span>
+                  <div className="inline-flex rounded border border-slate-200 dark:border-slate-700 overflow-hidden">
+                    <button
+                      type="button"
+                      data-testid="layout-table-btn"
+                      onClick={() => setViewPref({ layout: 'table' })}
+                      className={`h-7 px-2 inline-flex items-center gap-1 font-semibold ${
+                        viewPrefs.layout === 'table'
+                          ? 'bg-emerald-700 text-white'
+                          : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300'
+                      }`}
+                    >
+                      <Table className="w-3 h-3" /> Table
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="layout-cards-btn"
+                      onClick={() => setViewPref({ layout: 'cards' })}
+                      className={`h-7 px-2 inline-flex items-center gap-1 font-semibold ${
+                        viewPrefs.layout === 'cards'
+                          ? 'bg-emerald-700 text-white'
+                          : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300'
+                      }`}
+                    >
+                      <LayoutGrid className="w-3 h-3" /> Cards
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1.5">
+                  <span className="font-semibold text-slate-600 dark:text-slate-300">Density:</span>
+                  <div className="inline-flex rounded border border-slate-200 dark:border-slate-700 overflow-hidden">
+                    {(['comfortable', 'compact'] as const).map((d) => (
+                      <button
+                        key={d}
+                        type="button"
+                        data-testid={`density-${d}-btn`}
+                        onClick={() => setViewPref({ density: d })}
+                        className={`h-7 px-2 capitalize font-semibold ${
+                          viewPrefs.density === d
+                            ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-950'
+                            : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300'
+                        }`}
+                      >
+                        {d}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <span className="font-semibold text-slate-600 dark:text-slate-300">Columns:</span>
+                  {(['vertical', 'tools', 'remote', 'posted'] as ColumnKey[]).map((col) => (
+                    <label key={col} className="inline-flex items-center gap-1 cursor-pointer capitalize">
+                      <input
+                        type="checkbox"
+                        checked={viewPrefs.columns[col]}
+                        onChange={() => toggleColumn(col)}
+                        className="rounded border-slate-300 text-emerald-700"
+                      />
+                      <span>{col}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <label className="inline-flex items-center gap-1.5 cursor-pointer font-medium">
+                  <input
+                    type="checkbox"
+                    checked={viewPrefs.pinToTop}
+                    onChange={(e) => setViewPref({ pinToTop: e.target.checked })}
+                    className="rounded border-slate-300 text-emerald-700"
+                  />
+                  <span>Pin starred to top</span>
+                </label>
+                {onOpenShortcuts && (
+                  <button
+                    type="button"
+                    onClick={onOpenShortcuts}
+                    className="text-emerald-700 dark:text-emerald-400 font-semibold hover:underline"
+                  >
+                    Keys (?)
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+
           {/* Quick Preset Chips (only shown when ≥1 saved preset exists) */}
           {workspace.presets.length > 0 && !showPresetsPanel && (
             <div className="flex flex-wrap items-center gap-1.5 pt-1 text-[11px]">
@@ -1720,7 +1938,107 @@ export function ShortlistView({
           </div>
         )}
 
-        {/* High-Density Data Table */}
+        {/* High-Density Data Table OR Card Grid */}
+        {viewPrefs.layout === 'cards' ? (
+          <div data-testid="cards-grid-view" className="p-4 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+            {visibleRows.length === 0 ? (
+              <div className="col-span-full py-12 text-center text-xs text-slate-500 dark:text-slate-400">
+                No matching roles. Try clearing a filter.
+              </div>
+            ) : (
+              visibleRows.map(({ job, liveTotal, liveBand, liveExcluded, ageHours }) => {
+                const st = tracking[job.id] || 'new';
+                const href = safeExternalUrl(resolveDirectApplyUrl(job));
+                const rk = stableRoleKey(job);
+                const pinned = pinnedSet.has(rk);
+                return (
+                  <div
+                    key={job.id}
+                    className={`p-3.5 rounded-lg border transition-colors space-y-2.5 ${
+                      pinned
+                        ? 'border-amber-400 dark:border-amber-600 bg-amber-50/30 dark:bg-amber-950/15'
+                        : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'
+                    } ${liveExcluded ? 'opacity-60' : ''}`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <button
+                          type="button"
+                          onClick={() => onSelectJob(job)}
+                          className="text-left text-sm font-bold text-slate-900 dark:text-white hover:text-emerald-700 dark:hover:text-emerald-400 line-clamp-2"
+                        >
+                          <HighlightText text={job.title} terms={highlightTerms} />
+                        </button>
+                        <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 flex flex-wrap items-center gap-1.5">
+                          <span className="font-semibold text-slate-700 dark:text-slate-200">
+                            <HighlightText text={job.company} terms={highlightTerms} />
+                          </span>
+                          <span>·</span>
+                          <span className="text-emerald-700 dark:text-emerald-400">{job.remote_label}</span>
+                        </div>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <div className="font-mono tabular text-lg font-bold text-emerald-700 dark:text-emerald-400 leading-none">
+                          {liveTotal}
+                        </div>
+                        <div className="text-[10px] font-mono text-slate-400 mt-0.5">
+                          {liveBand || '—'}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px]">
+                      {PRIORITY_TOOLS.map((tool) => {
+                        const hit = job.matched.priority_tools.includes(tool);
+                        return (
+                          <span
+                            key={tool}
+                            className={`px-1.5 py-0.5 rounded ${
+                              hit
+                                ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 font-bold'
+                                : 'text-slate-300 dark:text-slate-700'
+                            }`}
+                          >
+                            {tool}
+                          </span>
+                        );
+                      })}
+                    </div>
+                    <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 text-xs">
+                      <span className="font-mono tabular text-[11px] text-slate-500">{formatAgeHours(ageHours)}</span>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => onTogglePin(job)}
+                          aria-label={pinned ? `Unpin ${job.title}` : `Pin ${job.title}`}
+                          className={pinned ? 'text-amber-600 dark:text-amber-400' : 'text-slate-400 hover:text-amber-600'}
+                        >
+                          {pinned ? <PinOff className="w-3.5 h-3.5" /> : <Pin className="w-3.5 h-3.5" />}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onTrackingChange(job.id, st === 'skipped' ? 'new' : 'skipped')}
+                          className="text-[11px] font-semibold text-slate-500 hover:text-rose-600"
+                        >
+                          {st === 'skipped' ? 'Undo' : 'Skip'}
+                        </button>
+                        {href && (
+                          <a
+                            href={href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 hover:underline"
+                          >
+                            Apply <ExternalLink className="w-3 h-3" />
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
@@ -1736,10 +2054,10 @@ export function ShortlistView({
                 </th>
                 <th className="py-2.5 px-2 w-16 text-right">Score</th>
                 <th className="py-2.5 px-3">Role &amp; Employer</th>
-                <th className="py-2.5 px-3">Vertical</th>
-                <th className="py-2.5 px-3">JD Tool Priority</th>
-                <th className="py-2.5 px-3">Remote Scope</th>
-                <th className="py-2.5 px-3 text-right">Posted</th>
+                {viewPrefs.columns.vertical && <th className="py-2.5 px-3">Vertical</th>}
+                {viewPrefs.columns.tools && <th className="py-2.5 px-3">JD Tool Priority</th>}
+                {viewPrefs.columns.remote && <th className="py-2.5 px-3">Remote Scope</th>}
+                {viewPrefs.columns.posted && <th className="py-2.5 px-3 text-right">Posted</th>}
                 <th className="py-2.5 pl-2 pr-4 text-right">Track / Link</th>
               </tr>
             </thead>
@@ -1764,18 +2082,26 @@ export function ShortlistView({
                   </td>
                 </tr>
               ) : (
-                visibleRows.map(({ job, liveTotal, liveBand, liveExcluded, ageHours }) => {
+                visibleRows.map(({ job, liveTotal, liveBand, liveExcluded, ageHours }, rowIdx) => {
                   const selected = selectedIds.has(job.id);
+                  const focused = rowIdx === focusedRowIdx;
+                  const rk = stableRoleKey(job);
+                  const pinned = pinnedSet.has(rk);
                   const st = tracking[job.id] || 'new';
                   const href = safeExternalUrl(resolveDirectApplyUrl(job));
+                  const py = viewPrefs.density === 'compact' ? 'py-1.5' : 'py-2.5';
                   return (
                     <tr
                       key={job.id}
+                      data-focused={focused ? 'true' : undefined}
+                      onClick={() => setFocusedRowIdx(rowIdx)}
                       className={`hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors ${
                         liveExcluded ? 'opacity-60' : ''
-                      } ${selected ? 'bg-emerald-50/40 dark:bg-emerald-950/20' : ''}`}
+                      } ${selected ? 'bg-emerald-50/40 dark:bg-emerald-950/20' : ''} ${
+                        pinned ? 'bg-amber-50/30 dark:bg-amber-950/15' : ''
+                      } ${focused ? 'ring-1 ring-inset ring-emerald-500/80' : ''}`}
                     >
-                      <td className="py-2.5 pl-4 pr-2 align-top">
+                      <td className={`${py} pl-4 pr-2 align-top`}>
                         <input
                           type="checkbox"
                           checked={selected}
@@ -1784,7 +2110,7 @@ export function ShortlistView({
                           className="mt-0.5 rounded border-slate-300 text-emerald-700 focus:ring-emerald-600"
                         />
                       </td>
-                      <td className="py-2.5 px-2 text-right align-top">
+                      <td className={`${py} px-2 text-right align-top`}>
                         <div
                           className={`font-mono tabular text-sm font-bold ${
                             liveExcluded
@@ -1802,8 +2128,17 @@ export function ShortlistView({
                           {liveExcluded ? liveExcluded.replace(/_/g, ' ') : liveBand || '—'}
                         </div>
                       </td>
-                      <td className="py-2.5 px-3 align-top max-w-md">
+                      <td className={`${py} px-3 align-top max-w-md`}>
                         <div className="flex flex-wrap items-center gap-1.5">
+                          {pinned && (
+                            <span
+                              data-testid="pinned-badge"
+                              title="Pinned priority role"
+                              className="text-amber-600 dark:text-amber-400 shrink-0"
+                            >
+                              <Pin className="w-3 h-3 fill-current" />
+                            </span>
+                          )}
                           <button
                             type="button"
                             onClick={() => onSelectJob(job)}
@@ -1853,68 +2188,92 @@ export function ShortlistView({
                           <span>{job.platforms.join(' + ')}</span>
                         </div>
                       </td>
-                      <td className="py-2.5 px-3 align-top whitespace-nowrap">
-                        <div className="font-medium text-slate-800 dark:text-slate-200">
-                          {verticalMap.get(job.primary_vertical)?.shortName || job.primary_vertical}
-                        </div>
-                        {job.verticals.length > 1 && (
-                          <div className="text-[10px] text-slate-400">
-                            +{job.verticals.length - 1} cross-vertical
+                      {viewPrefs.columns.vertical && (
+                        <td className={`${py} px-3 align-top whitespace-nowrap`}>
+                          <div className="font-medium text-slate-800 dark:text-slate-200">
+                            {verticalMap.get(job.primary_vertical)?.shortName || job.primary_vertical}
                           </div>
-                        )}
-                      </td>
-                      <td className="py-2.5 px-3 align-top whitespace-nowrap">
-                        <div className="flex items-center gap-1.5 font-mono text-[11px]">
-                          {PRIORITY_TOOLS.map((tool) => {
-                            const hit = job.matched.priority_tools.includes(tool);
-                            return (
+                          {job.verticals.length > 1 && (
+                            <div className="text-[10px] text-slate-400">
+                              +{job.verticals.length - 1} cross-vertical
+                            </div>
+                          )}
+                        </td>
+                      )}
+                      {viewPrefs.columns.tools && (
+                        <td className={`${py} px-3 align-top whitespace-nowrap`}>
+                          <div className="flex items-center gap-1.5 font-mono text-[11px]">
+                            {PRIORITY_TOOLS.map((tool) => {
+                              const hit = job.matched.priority_tools.includes(tool);
+                              return (
+                                <span
+                                  key={tool}
+                                  className={
+                                    hit
+                                      ? 'font-bold text-slate-900 dark:text-white underline decoration-emerald-600 decoration-2 underline-offset-4'
+                                      : 'text-slate-300 dark:text-slate-700'
+                                  }
+                                >
+                                  {tool}
+                                </span>
+                              );
+                            })}
+                          </div>
+                          <div className="mt-0.5 text-[10px] font-mono tabular text-slate-400">
+                            {job.score?.tools ?? 0}/{config.scoring.weights.tools} tool pts
+                          </div>
+                        </td>
+                      )}
+                      {viewPrefs.columns.remote && (
+                        <td className={`${py} px-3 align-top whitespace-nowrap`}>
+                          <div className="inline-flex items-center gap-1.5">
+                            <span
+                              className={
+                                job.is_remote
+                                  ? 'text-emerald-700 dark:text-emerald-400 font-medium'
+                                  : 'text-rose-600 dark:text-rose-400 font-medium'
+                              }
+                            >
+                              {job.remote_label}
+                            </span>
+                            {(job.cities?.length ?? 0) > 1 && (
                               <span
-                                key={tool}
-                                className={
-                                  hit
-                                    ? 'font-bold text-slate-900 dark:text-white underline decoration-emerald-600 decoration-2 underline-offset-4'
-                                    : 'text-slate-300 dark:text-slate-700'
-                                }
+                                data-testid="multi-city-badge"
+                                title={`All cities: ${job.cities.join(', ')}`}
+                                className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] font-mono font-semibold"
                               >
-                                {tool}
+                                +{job.cities.length - 1}
                               </span>
-                            );
-                          })}
-                        </div>
-                        <div className="mt-0.5 text-[10px] font-mono tabular text-slate-400">
-                          {job.score?.tools ?? 0}/{config.scoring.weights.tools} tool pts
-                        </div>
-                      </td>
-                      <td className="py-2.5 px-3 align-top whitespace-nowrap">
-                        <div className="inline-flex items-center gap-1.5">
-                          <span
+                            )}
+                          </div>
+                        </td>
+                      )}
+                      {viewPrefs.columns.posted && (
+                        <td className={`${py} px-3 align-top text-right whitespace-nowrap font-mono tabular text-slate-600 dark:text-slate-300`}>
+                          <div>{formatAgeHours(ageHours)}</div>
+                          {job.applicants_n !== null && job.applicants_n !== undefined && (
+                            <div className="text-[10px] text-slate-400">{job.applicants_n} appl.</div>
+                          )}
+                        </td>
+                      )}
+                      <td className={`${py} pl-2 pr-4 align-top text-right whitespace-nowrap`}>
+                        <div className="inline-flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onTogglePin(job);
+                            }}
+                            aria-label={pinned ? `Unpin ${job.title}` : `Pin ${job.title}`}
+                            title={pinned ? 'Unpin role' : 'Pin priority role to top'}
                             className={
-                              job.is_remote
-                                ? 'text-emerald-700 dark:text-emerald-400 font-medium'
-                                : 'text-rose-600 dark:text-rose-400 font-medium'
+                              pinned
+                                ? 'text-amber-600 dark:text-amber-400'
+                                : 'text-slate-300 dark:text-slate-600 hover:text-amber-600 dark:hover:text-amber-400'
                             }
                           >
-                            {job.remote_label}
-                          </span>
-                          {(job.cities?.length ?? 0) > 1 && (
-                            <span
-                              data-testid="multi-city-badge"
-                              title={`All cities: ${job.cities.join(', ')}`}
-                              className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] font-mono font-semibold"
-                            >
-                              +{job.cities.length - 1}
-                            </span>
-                          )}
-                        </div>
-                      </td>
-                      <td className="py-2.5 px-3 align-top text-right whitespace-nowrap font-mono tabular text-slate-600 dark:text-slate-300">
-                        <div>{formatAgeHours(ageHours)}</div>
-                        {job.applicants_n !== null && job.applicants_n !== undefined && (
-                          <div className="text-[10px] text-slate-400">{job.applicants_n} appl.</div>
-                        )}
-                      </td>
-                      <td className="py-2.5 pl-2 pr-4 align-top text-right whitespace-nowrap">
-                        <div className="inline-flex items-center gap-2">
+                            {pinned ? <PinOff className="w-3.5 h-3.5" /> : <Pin className="w-3.5 h-3.5" />}
+                          </button>
                           <select
                             aria-label={`Track status for ${job.title}`}
                             value={st}
@@ -1964,6 +2323,7 @@ export function ShortlistView({
             </tbody>
           </table>
         </div>
+        )}
 
         {filtered.length > 0 && (
           <div className="px-4 py-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">

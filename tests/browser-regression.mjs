@@ -369,7 +369,52 @@ async function run() {
     assert.equal(await page.locator('tbody tr').filter({ hasText: 'Portfolio Risk Lead' }).count(), 1, 'Unmuted company must reappear');
     await page.getByTestId('more-filters-btn').click();
 
-    // 12. Mobile viewport sanity check (390x844, zero fatal horizontal overflow on document)
+    // 12. Batch 2 — Command Palette (Ctrl+K) & Shortcut Help modal
+    await page.keyboard.press('Control+k');
+    await page.waitForTimeout(100);
+    assert.equal(await page.getByTestId('command-palette').isVisible(), true, 'Ctrl+K should open Command Palette');
+    await page.getByLabel('Command palette search').fill('Shortcuts');
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(100);
+    assert.equal(await page.getByTestId('shortcut-help-modal').isVisible(), true, 'Command Palette action should open Shortcuts modal');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(100);
+
+    // 13. Batch 2 — Keyboard j/x triage skip + Undo Toast restores row
+    const beforeKeyCount = await page.locator('tbody tr').count();
+    await page.keyboard.press('j');
+    await page.waitForTimeout(60);
+    assert.equal(await page.locator('tbody tr[data-focused="true"]').count(), 1, 'Pressing j should focus first row');
+    await page.keyboard.press('x');
+    await page.waitForTimeout(100);
+    assert.equal(await page.locator('tbody tr').count(), beforeKeyCount - 1, 'Pressing x should skip focused row');
+    assert.equal(await page.getByTestId('undo-toast').isVisible(), true, 'Undo toast should appear after skip');
+    await page.getByTestId('toast-undo-btn').click();
+    await page.waitForTimeout(120);
+    assert.equal(await page.locator('tbody tr').count(), beforeKeyCount, 'Undo toast button should restore skipped row');
+
+    // 14. Batch 2 — Pin role floats to top & persists across reload
+    await page.getByLabel('Pin Credit Policy Analyst Keep').click();
+    await page.waitForTimeout(100);
+    const firstRowText = await page.locator('tbody tr').first().textContent();
+    assert.ok(firstRowText && firstRowText.includes('Credit Policy Analyst Keep'), 'Pinned role should float to top of table');
+    await page.reload({ waitUntil: 'networkidle' });
+    const firstRowReloaded = await page.locator('tbody tr').first().textContent();
+    assert.ok(firstRowReloaded && firstRowReloaded.includes('Credit Policy Analyst Keep'), 'Pinned role should persist across reload');
+    await page.getByLabel('Unpin Credit Policy Analyst Keep').click();
+    await page.waitForTimeout(80);
+
+    // 15. Batch 2 — View Options (Card Grid, Compact density, toggle column)
+    await page.getByTestId('view-options-btn').click();
+    await page.getByTestId('density-compact-btn').click();
+    await page.getByTestId('layout-cards-btn').click();
+    await page.waitForTimeout(100);
+    assert.equal(await page.getByTestId('cards-grid-view').isVisible(), true, 'Cards grid view should render');
+    await page.getByTestId('layout-table-btn').click();
+    await page.getByTestId('density-comfortable-btn').click();
+    await page.getByTestId('view-options-btn').click();
+
+    // 16. Mobile viewport sanity check (390x844, zero fatal horizontal overflow on document)
     await page.setViewportSize({ width: 390, height: 844 });
     await page.waitForTimeout(150);
     const mobileOverflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

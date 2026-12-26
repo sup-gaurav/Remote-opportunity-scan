@@ -24,16 +24,29 @@ import { EmployersView } from './components/EmployersView';
 import { LauncherView } from './components/LauncherView';
 import { CoverageView } from './components/CoverageView';
 import { LogicView } from './components/LogicView';
+import { Redo2, Undo2, X } from 'lucide-react';
 import { RoleDrawer } from './components/RoleDrawer';
 import { ScanModal } from './components/ScanModal';
+import { CommandPalette } from './components/CommandPalette';
+import { ShortcutHelpModal } from './components/ShortcutHelpModal';
 import {
   WORKSPACE_STORAGE_KEY,
   loadWorkspaceState,
   normalizeCompanyMuteKey,
   recordActivity,
   saveWorkspaceState,
+  stableRoleKey,
+  type SavedFilterPreset,
   type WorkspaceState,
 } from './utils/workspaceStore';
+
+interface UndoSnapshot {
+  label: string;
+  tracking: Record<string, TrackingStatus>;
+  markFps: Record<string, TrackingStatus>;
+  skippedLog: SkippedJobEntry[];
+  workspace: WorkspaceState;
+}
 
 const DEFAULT_GH_REPO = { owner: 'sup-gaurav', repo: 'Remote-opportunity-scan' };
 
@@ -83,6 +96,14 @@ export default function App() {
   const [workspace, setWorkspace] = useState<WorkspaceState>(() => loadWorkspaceState());
   const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
   const [scanModalOpen, setScanModalOpen] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [pendingPreset, setPendingPreset] = useState<{ preset: SavedFilterPreset; nonce: number } | null>(null);
+  const [externalSearch, setExternalSearch] = useState<{ query: string; nonce: number } | null>(null);
+  const [undoStack, setUndoStack] = useState<UndoSnapshot[]>([]);
+  const [redoStack, setRedoStack] = useState<UndoSnapshot[]>([]);
+  const [toast, setToast] = useState<{ message: string; canUndo: boolean; canRedo: boolean } | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [scanProgress, setScanProgress] = useState<LiveScanProgress>(IDLE_PROGRESS);
   const [ghScan, setGhScan] = useState<ScanBadgeInfo | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -363,6 +384,11 @@ export default function App() {
       if (jobIds.length === 0) return;
       const jobsList = data?.jobs || [];
       const jobById = new Map(jobsList.map((j) => [j.id, j]));
+      const label =
+        jobIds.length === 1
+          ? `Mark "${jobById.get(jobIds[0])?.title || 'role'}" ${nextStatus}`
+          : `Mark ${jobIds.length} roles ${nextStatus}`;
+      pushUndoSnapshot(label);
       const idSet = new Set<string>(jobIds);
       const touchedFps = new Set<string>();
       const touchedRoleKeys = new Set<string>();
@@ -418,9 +444,118 @@ export default function App() {
         saveSkippedLog(next);
         return next;
       });
+      handleUpdateWorkspace((prev) => recordActivity(prev, nextStatus, label));
+      showToast(label, true, false);
     },
-    [data, tracking, markFps]
+    [data, tracking, markFps, pushUndoSnapshot, handleUpdateWorkspace, showToast]
   );
+
+  const showToast = useCallback((message: string, canUndo = true, canRedo = false) => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    setToast({ message, canUndo, canRedo });
+    toastTimerRef.current = setTimeout(() => setToast(null), 5000);
+  }, []);
+
+  const pushUndoSnapshot = useCallback(
+    (label: string) => {
+      const snap: UndoSnapshot = {
+        label,
+        tracking: { ...tracking },
+        markFps: { ...markFps },
+        skippedLog: skippedLog.map((e) => ({ ...e })),
+        workspace,
+      };
+      setUndoStack((prev) => [snap, ...prev].slice(0, 30));
+      setRedoStack([]);
+    },
+    [tracking, markFps, skippedLog, workspace]
+  );
+
+  const handleUndo = useCallback(() => {
+    setUndoStack((prev) => {
+      if (prev.length === 0) return prev;
+      const [latest, ...rest] = prev;
+      const currentSnap: UndoSnapshot = {
+        label: latest.label,
+        tracking: { ...tracking },
+        markFps: { ...markFps },
+        skippedLog: skippedLog.map((e) => ({ ...e })),
+        workspace,
+      };
+      setRedoStack((r) => [currentSnap, ...r].slice(0, 30));
+      setTracking(latest.tracking);
+      setMarkFps(latest.markFps);
+      setSkippedLog(latest.skippedLog);
+      setWorkspace(latest.workspace);
+      saveTrackingMap(latest.tracking);
+      saveMarkFps(latest.markFps);
+      saveSkippedLog(latest.skippedLog);
+      saveWorkspaceState(latest.workspace);
+      showToast(`Undid: ${latest.label}`, rest.length > 0, true);
+      return rest;
+    });
+  }, [tracking, markFps, skippedLog, workspace, showToast]);
+
+  const handleRedo = useCallback(() => {
+    setRedoStack((prev) => {
+      if (prev.length === 0) return prev;
+      const [nextSnap, ...rest] = prev;
+      const currentSnap: UndoSnapshot = {
+        label: nextSnap.label,
+        tracking: { ...tracking },
+        markFps: { ...markFps },
+        skippedLog: skippedLog.map((e) => ({ ...e })),
+        workspace,
+      };
+      setUndoStack((u) => [currentSnap, ...u].slice(0, 30));
+      setTracking(nextSnap.tracking);
+      setMarkFps(nextSnap.markFps);
+      setSkippedLog(nextSnap.skippedLog);
+      setWorkspace(nextSnap.workspace);
+      saveTrackingMap(nextSnap.tracking);
+      saveMarkFps(nextSnap.markFps);
+      saveSkippedLog(nextSnap.skippedLog);
+      saveWorkspaceState(nextSnap.workspace);
+      showToast(`Redid: ${nextSnap.label}`, true, rest.length > 0);
+      return rest;
+    });
+  }, [tracking, markFps, skippedLog, workspace, showToast]);
+
+  // Global keyboard shortcuts: Ctrl/Cmd+K (Command Palette), Ctrl/Cmd+Z (Undo/Redo), ? (Shortcuts)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName?.toLowerCase() || '';
+      const inEditable = tag === 'input' || tag === 'textarea' || tag === 'select' || Boolean(target?.isContentEditable);
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCommandOpen((v) => !v);
+        return;
+      }
+      if (inEditable) return;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+        if (e.shiftKey) {
+          if (redoStack.length > 0) {
+            e.preventDefault();
+            handleRedo();
+          }
+        } else if (undoStack.length > 0) {
+          e.preventDefault();
+          handleUndo();
+        }
+        return;
+      }
+      if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        if (!document.querySelector('dialog[open]')) {
+          e.preventDefault();
+          setShortcutsOpen(true);
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [handleUndo, handleRedo, undoStack.length, redoStack.length]);
 
   const handleUpdateWorkspace = useCallback(
     (updater: (prev: WorkspaceState) => WorkspaceState) => {
@@ -433,10 +568,32 @@ export default function App() {
     []
   );
 
+  const handleTogglePin = useCallback(
+    (job: ScoredJobRecord) => {
+      const rk = stableRoleKey(job);
+      const isPinned = workspace.pinnedRoleKeys.includes(rk);
+      pushUndoSnapshot(isPinned ? `Unpin ${job.title}` : `Pin ${job.title}`);
+      handleUpdateWorkspace((prev) => {
+        const nextPins = isPinned
+          ? prev.pinnedRoleKeys.filter((k) => k !== rk)
+          : [rk, ...prev.pinnedRoleKeys];
+        return recordActivity(
+          { ...prev, pinnedRoleKeys: nextPins },
+          isPinned ? 'unpin' : 'pin',
+          `${isPinned ? 'Unpinned' : 'Pinned'}: ${job.title}`,
+          { jobId: job.id, roleKey: rk }
+        );
+      });
+      showToast(isPinned ? `Unpinned ${job.title}` : `Pinned ${job.title}`);
+    },
+    [workspace.pinnedRoleKeys, pushUndoSnapshot, handleUpdateWorkspace, showToast]
+  );
+
   const handleMuteCompany = useCallback(
     (company: string) => {
       const key = normalizeCompanyMuteKey(company);
       if (!key) return;
+      pushUndoSnapshot(`Mute ${company}`);
       handleUpdateWorkspace((prev) => {
         if (prev.mutedCompanies.includes(key)) return prev;
         const next = {
@@ -446,8 +603,9 @@ export default function App() {
         };
         return recordActivity(next, 'mute', `Muted company: ${company}`);
       });
+      showToast(`Muted ${company}`);
     },
-    [handleUpdateWorkspace]
+    [pushUndoSnapshot, handleUpdateWorkspace, showToast]
   );
 
   const handleUnmuteCompany = useCallback(
@@ -505,8 +663,10 @@ export default function App() {
         saveSkippedLog(next);
         return next;
       });
+      handleUpdateWorkspace((prev) => recordActivity(prev, nextStatus, label));
+      showToast(label, true, false);
     },
-    [data, tracking, markFps]
+    [data, tracking, markFps, pushUndoSnapshot, handleUpdateWorkspace, showToast]
   );
 
   const handleClearSkippedLog = useCallback(() => {
@@ -661,6 +821,7 @@ export default function App() {
         theme={theme}
         onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
         onOpenScanModal={() => void handleOpenScanOrRefresh()}
+        onOpenCommandPalette={() => setCommandOpen(true)}
         isScanning={isAnyScanning}
         isRefreshing={isRefreshing}
         scanBadge={scanBadge}
@@ -705,6 +866,10 @@ export default function App() {
                 onUpdateWorkspace={handleUpdateWorkspace}
                 onMuteCompany={handleMuteCompany}
                 onUnmuteCompany={handleUnmuteCompany}
+                onTogglePin={handleTogglePin}
+                pendingPreset={pendingPreset}
+                externalSearch={externalSearch}
+                onOpenShortcuts={() => setShortcutsOpen(true)}
                 onTrackingChange={handleTrackingChange}
                 onBulkTrackingChange={handleBulkTrackingChange}
                 onRestoreSkipped={handleRestoreSkipped}
@@ -757,7 +922,67 @@ export default function App() {
             onRescore={handleRescore}
             onToggleSchedule={handleToggleSchedule}
           />
+          <CommandPalette
+            open={commandOpen}
+            onClose={() => setCommandOpen(false)}
+            jobs={data.jobs}
+            employers={data.config.employers}
+            presets={workspace.presets}
+            theme={theme}
+            onTabChange={setActiveTab}
+            onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+            onSelectJob={(job) => setSelectedJobId(job.id)}
+            onApplyPreset={(preset) => setPendingPreset({ preset, nonce: Date.now() })}
+            onOpenShortcuts={() => setShortcutsOpen(true)}
+            onOpenScanModal={() => void handleOpenScanOrRefresh()}
+            onSearchCompany={(company) => {
+              setActiveTab('shortlist');
+              setExternalSearch({ query: `company:"${company}"`, nonce: Date.now() });
+            }}
+          />
+          <ShortcutHelpModal open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
         </>
+      )}
+
+      {/* Undo / Redo Action Toast */}
+      {toast && (
+        <div
+          role="status"
+          data-testid="undo-toast"
+          className="fixed bottom-4 right-4 z-50 flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 shadow-xl border border-slate-700 dark:border-slate-300 text-xs font-medium max-w-sm"
+        >
+          <span className="truncate">{toast.message}</span>
+          {toast.canUndo && (
+            <button
+              type="button"
+              data-testid="toast-undo-btn"
+              onClick={handleUndo}
+              className="inline-flex items-center gap-1 font-bold text-emerald-400 dark:text-emerald-700 hover:underline shrink-0"
+            >
+              <Undo2 className="w-3 h-3" />
+              Undo
+            </button>
+          )}
+          {toast.canRedo && (
+            <button
+              type="button"
+              data-testid="toast-redo-btn"
+              onClick={handleRedo}
+              className="inline-flex items-center gap-1 font-bold text-sky-400 dark:text-sky-700 hover:underline shrink-0"
+            >
+              <Redo2 className="w-3 h-3" />
+              Redo
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setToast(null)}
+            aria-label="Dismiss notification"
+            className="text-slate-400 hover:text-white dark:hover:text-slate-950 shrink-0"
+          >
+            <X className="w-3 h-3" />
+          </button>
+        </div>
       )}
     </div>
   );

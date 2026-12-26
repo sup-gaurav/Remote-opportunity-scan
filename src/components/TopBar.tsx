@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Moon, Radar, RefreshCw, Sun } from 'lucide-react';
+import { Command, Moon, Radar, RefreshCw, Sun } from 'lucide-react';
 import { formatAgeHours, formatUtcAndIst, safeExternalUrl } from '../utils/format';
 
 export type NavTab = 'shortlist' | 'employers' | 'launcher' | 'coverage' | 'logic';
@@ -18,6 +18,7 @@ interface TopBarProps {
   theme: 'light' | 'dark';
   onToggleTheme: () => void;
   onOpenScanModal: () => void;
+  onOpenCommandPalette?: () => void;
   isScanning: boolean;
   isRefreshing?: boolean;
   scanBadge: ScanBadgeInfo | null;
@@ -63,6 +64,7 @@ export function TopBar({
   theme,
   onToggleTheme,
   onOpenScanModal,
+  onOpenCommandPalette,
   isScanning,
   isRefreshing = false,
   scanBadge,
@@ -214,9 +216,22 @@ export function TopBar({
           })}
         </nav>
 
-        {/* Zone 3: Live scan status + Theme toggle + Refresh / Scanning CTA */}
-        <div className="flex items-center gap-3 shrink-0">
-          <div className="hidden sm:flex items-center">{renderStatusPill()}</div>
+        {/* Zone 3: Live scan status + Command Palette + Theme toggle + Refresh / Scanning CTA */}
+        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <div className="hidden lg:flex items-center">{renderStatusPill()}</div>
+          {onOpenCommandPalette && (
+            <button
+              type="button"
+              data-testid="cmd-palette-trigger"
+              onClick={onOpenCommandPalette}
+              aria-label="Open command palette"
+              title="Command Palette (Ctrl/⌘ + K)"
+              className="h-8 px-2 rounded-md border border-slate-200 dark:border-slate-800 flex items-center gap-1.5 text-[11px] font-mono text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900 hover:text-slate-900 dark:hover:text-slate-100 transition-colors shrink-0"
+            >
+              <Command className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">K</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={onToggleTheme}
