@@ -7,6 +7,7 @@ import {
   parseSearchQuery,
   splitHighlightSegments,
 } from './searchQuery';
+import { extractJdSignals, findSimilarRoles } from './jdSignals';
 import {
   createDefaultWorkspaceState,
   isJobMuted,
@@ -107,4 +108,51 @@ test('Batch 1: workspace normalization, mute blocklist & activity logging', () =
   });
   assert.equal(st.activityLog.length, 1);
   assert.equal(st.activityLog[0].kind, 'skip');
+});
+
+test('Batch 3: extractJdSignals parses comp, experience, contract & timezone', () => {
+  const sigIn = extractJdSignals(
+    sampleJob({
+      description: 'Full-time role requiring 8+ years experience. Compensation: ₹28-36 LPA. Work IST hours.',
+      excerpt: 'Full-time role requiring 8+ years experience.',
+    })
+  );
+  assert.equal(sigIn.currency, 'INR');
+  assert.ok(sigIn.compensation && sigIn.compensation.includes('28'));
+  assert.equal(sigIn.experience, '8+ yrs');
+  assert.equal(sigIn.employmentType, 'Full-time');
+  assert.equal(sigIn.timezoneHint, 'IST');
+
+  const sigUs = extractJdSignals(
+    sampleJob({
+      description: 'Contract position offering $120k-$150k / yr for 6-9 years of SQL and Python experience with US overlap.',
+      excerpt: '',
+    })
+  );
+  assert.equal(sigUs.currency, 'USD');
+  assert.equal(sigUs.experience, '6–9 yrs');
+  assert.equal(sigUs.employmentType, 'Contract');
+  assert.equal(sigUs.timezoneHint, 'US overlap');
+});
+
+test('Batch 3: findSimilarRoles ranks overlapping tool & vertical roles highest', () => {
+  const target = sampleJob({ id: 'a', role_key: 'a|lead', score: { total: 90 } as ScoredJobRecord['score'] });
+  const close = sampleJob({
+    id: 'b',
+    role_key: 'b|lead',
+    matched: { priority_tools: ['SAS', 'SQL', 'Python'], secondary_tools: [], core: ['IFRS 9'], techniques: ['Vintage'] },
+    score: { total: 86 } as ScoredJobRecord['score'],
+  });
+  const far = sampleJob({
+    id: 'c',
+    role_key: 'c|eng',
+    primary_vertical: 'data_engineering',
+    verticals: ['data_engineering'],
+    remote_type: 'remote_global',
+    matched: { priority_tools: ['AWS'], secondary_tools: [], core: ['ETL'], techniques: [] },
+    score: { total: 60 } as ScoredJobRecord['score'],
+  });
+  const sims = findSimilarRoles(target, [target, far, close], 3);
+  assert.equal(sims[0].job.id, 'b');
+  assert.ok(sims[0].similarityPct > 60);
 });

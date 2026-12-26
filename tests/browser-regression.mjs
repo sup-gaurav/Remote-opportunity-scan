@@ -414,7 +414,34 @@ async function run() {
     await page.getByTestId('density-comfortable-btn').click();
     await page.getByTestId('view-options-btn').click();
 
-    // 16. Mobile viewport sanity check (390x844, zero fatal horizontal overflow on document)
+    // 16. Batch 3 — RoleDrawer tabs (JD & Signals, Notes & Custom Tags, Similar Roles) + reload persistence
+    await page.locator('tbody tr').filter({ hasText: 'Portfolio Risk Lead' }).getByRole('button', { name: 'Portfolio Risk Lead' }).click();
+    await page.waitForTimeout(100);
+    assert.equal(await page.getByTestId('role-drawer').isVisible(), true, 'RoleDrawer should open on title click');
+    assert.equal(await page.getByTestId('similar-roles-list').isVisible(), true, 'Similar roles list should render inside Overview');
+    await page.getByTestId('drawer-tab-jd').click();
+    await page.waitForTimeout(60);
+    assert.equal(await page.getByTestId('jd-mode-toggle').isVisible(), true, 'JD Excerpt/Full toggle should be visible');
+    await page.getByTestId('drawer-tab-notes').click();
+    await page.getByTestId('role-note-input').fill('Strong SAS match - follow up Tuesday');
+    await page.getByTestId('save-note-btn').click();
+    await page.getByTestId('add-custom-tag-input').fill('DreamRole');
+    await page.getByTestId('add-custom-tag-btn').click();
+    await page.waitForTimeout(100);
+    await page.getByLabel('Close role details').click();
+    await page.waitForTimeout(80);
+    await page.reload({ waitUntil: 'networkidle' });
+    assert.equal(await page.getByTestId('note-indicator').first().isVisible(), true, 'Saved note indicator must persist across reload');
+    assert.ok((await page.getByTestId('row-tag-chip').filter({ hasText: 'DreamRole' }).count()) >= 1, 'Custom tag chip must persist across reload');
+    // Filter by custom tag
+    await page.getByTestId('more-filters-btn').click();
+    await page.getByLabel('Filter by tag').selectOption('DreamRole');
+    await page.waitForTimeout(80);
+    assert.equal(await page.locator('tbody tr').count(), 1, 'Tag filter should narrow to tagged role');
+    await page.getByLabel('Filter by tag').selectOption('all');
+    await page.getByTestId('more-filters-btn').click();
+
+    // 17. Mobile viewport sanity check (390x844, zero fatal horizontal overflow on document)
     await page.setViewportSize({ width: 390, height: 844 });
     await page.waitForTimeout(150);
     const mobileOverflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

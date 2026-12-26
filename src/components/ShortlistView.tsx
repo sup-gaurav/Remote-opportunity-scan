@@ -16,6 +16,7 @@ import {
   RotateCcw,
   Search,
   SlidersHorizontal,
+  StickyNote,
   Table,
   Trash2,
   X,
@@ -45,6 +46,7 @@ import {
 } from '../utils/format';
 
 import { HighlightText } from './HighlightText';
+import { extractJdSignals } from '../utils/jdSignals';
 import {
   SEARCH_SYNTAX_EXAMPLES,
   extractHighlightTerms,
@@ -364,12 +366,7 @@ export function ShortlistView({
           return false;
         }
         if (advancedFacets.hasComp) {
-          const jdText = `${item.job.title} ${item.job.description || ''} ${item.job.excerpt || ''}`;
-          const hasCompCue =
-            /(?:₹|\bINR\b|\bLPA\b|\bCTC\b|\bLakhs?\b|\$\s?\d{2,3}(?:,\d{3}|k)|\bUSD\s?\d|£\s?\d|€\s?\d|\d+\s?\/\s?h(?:r|our))/i.test(
-              jdText
-            );
-          if (!hasCompCue) return false;
+          if (!extractJdSignals(item.job).compensation) return false;
         }
         if (!parsedQuery.isEmpty) {
           const roleNote = workspace.notes[rk]?.text || workspace.notes[item.job.id]?.text || '';
@@ -1744,7 +1741,7 @@ export function ShortlistView({
 
                 <div className="flex flex-wrap items-center gap-2.5">
                   <span className="font-semibold text-slate-600 dark:text-slate-300">Columns:</span>
-                  {(['vertical', 'tools', 'remote', 'posted'] as ColumnKey[]).map((col) => (
+                  {(['vertical', 'tools', 'remote', 'posted', 'signals'] as ColumnKey[]).map((col) => (
                     <label key={col} className="inline-flex items-center gap-1 cursor-pointer capitalize">
                       <input
                         type="checkbox"
@@ -2057,6 +2054,7 @@ export function ShortlistView({
                 {viewPrefs.columns.vertical && <th className="py-2.5 px-3">Vertical</th>}
                 {viewPrefs.columns.tools && <th className="py-2.5 px-3">JD Tool Priority</th>}
                 {viewPrefs.columns.remote && <th className="py-2.5 px-3">Remote Scope</th>}
+                {viewPrefs.columns.signals && <th className="py-2.5 px-3">Comp / Exp</th>}
                 {viewPrefs.columns.posted && <th className="py-2.5 px-3 text-right">Posted</th>}
                 <th className="py-2.5 pl-2 pr-4 text-right">Track / Link</th>
               </tr>
@@ -2087,6 +2085,9 @@ export function ShortlistView({
                   const focused = rowIdx === focusedRowIdx;
                   const rk = stableRoleKey(job);
                   const pinned = pinnedSet.has(rk);
+                  const roleNote = workspace.notes[rk];
+                  const roleTags = workspace.tags[rk] || [];
+                  const jdSig = viewPrefs.columns.signals ? extractJdSignals(job) : null;
                   const st = tracking[job.id] || 'new';
                   const href = safeExternalUrl(resolveDirectApplyUrl(job));
                   const py = viewPrefs.density === 'compact' ? 'py-1.5' : 'py-2.5';
@@ -2164,6 +2165,24 @@ export function ShortlistView({
                               Repost
                             </span>
                           )}
+                          {roleNote?.text && (
+                            <span
+                              data-testid="note-indicator"
+                              title={roleNote.text}
+                              className="text-amber-600 dark:text-amber-400 shrink-0"
+                            >
+                              <StickyNote className="w-3 h-3" />
+                            </span>
+                          )}
+                          {roleTags.slice(0, 2).map((tag) => (
+                            <span
+                              key={tag}
+                              data-testid="row-tag-chip"
+                              className="px-1.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-[10px] font-semibold"
+                            >
+                              {tag}
+                            </span>
+                          ))}
                         </div>
                         <div className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-x-1.5">
                           <span className="font-medium text-slate-700 dark:text-slate-300">
@@ -2245,6 +2264,16 @@ export function ShortlistView({
                                 +{job.cities.length - 1}
                               </span>
                             )}
+                          </div>
+                        </td>
+                      )}
+                      {viewPrefs.columns.signals && jdSig && (
+                        <td className={`${py} px-3 align-top whitespace-nowrap font-mono text-[11px]`}>
+                          <div className="text-slate-800 dark:text-slate-200">
+                            {jdSig.compensation || '—'}
+                          </div>
+                          <div className="text-[10px] text-slate-400">
+                            {[jdSig.experience, jdSig.employmentType].filter(Boolean).join(' · ') || '—'}
                           </div>
                         </td>
                       )}

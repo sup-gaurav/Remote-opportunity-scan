@@ -625,6 +625,72 @@ export default function App() {
     [handleUpdateWorkspace]
   );
 
+  const handleSaveNote = useCallback(
+    (roleKey: string, text: string) => {
+      const trimmed = text.trim();
+      handleUpdateWorkspace((prev) => {
+        const nextNotes = { ...prev.notes };
+        if (!trimmed) {
+          delete nextNotes[roleKey];
+        } else {
+          nextNotes[roleKey] = { text: trimmed, updatedAt: new Date().toISOString() };
+        }
+        return recordActivity(
+          { ...prev, notes: nextNotes },
+          'note',
+          trimmed ? `Updated note on ${roleKey}` : `Cleared note on ${roleKey}`,
+          { roleKey }
+        );
+      });
+    },
+    [handleUpdateWorkspace]
+  );
+
+  const handleToggleTag = useCallback(
+    (roleKey: string, tag: string) => {
+      handleUpdateWorkspace((prev) => {
+        const current = prev.tags[roleKey] || [];
+        const exists = current.includes(tag);
+        const nextList = exists ? current.filter((t) => t !== tag) : [...current, tag];
+        const nextTags = { ...prev.tags };
+        if (nextList.length === 0) delete nextTags[roleKey];
+        else nextTags[roleKey] = nextList;
+        return recordActivity(
+          { ...prev, tags: nextTags },
+          'tag',
+          `${exists ? 'Removed' : 'Added'} tag "${tag}"`,
+          { roleKey }
+        );
+      });
+    },
+    [handleUpdateWorkspace]
+  );
+
+  const handleAddCustomTag = useCallback(
+    (roleKey: string, rawTag: string) => {
+      const tag = rawTag.trim().slice(0, 28);
+      if (!tag) return;
+      handleUpdateWorkspace((prev) => {
+        const catalog = prev.customTagCatalog.includes(tag)
+          ? prev.customTagCatalog
+          : [...prev.customTagCatalog, tag];
+        const current = prev.tags[roleKey] || [];
+        const nextList = current.includes(tag) ? current : [...current, tag];
+        return recordActivity(
+          {
+            ...prev,
+            customTagCatalog: catalog,
+            tags: { ...prev.tags, [roleKey]: nextList },
+          },
+          'tag',
+          `Tagged role with "${tag}"`,
+          { roleKey }
+        );
+      });
+    },
+    [handleUpdateWorkspace]
+  );
+
   const handleTrackingChange = useCallback(
     (jobId: string, nextStatus: TrackingStatus) => {
       handleBulkTrackingChange([jobId], nextStatus);
@@ -902,6 +968,7 @@ export default function App() {
         <>
           <RoleDrawer
             job={selectedJob}
+            allJobs={data.jobs}
             liveTotal={selectedLive?.live_total ?? 0}
             liveFresh={selectedLive?.live_fresh ?? 0}
             liveBand={selectedLive?.live_band ?? null}
@@ -910,7 +977,17 @@ export default function App() {
             scoringConfig={data.config.scoring}
             verticals={data.config.verticals}
             trackingStatus={selectedJob ? effectiveTracking[selectedJob.id] || 'new' : 'new'}
+            pinned={selectedJob ? workspace.pinnedRoleKeys.includes(stableRoleKey(selectedJob)) : false}
+            note={selectedJob ? workspace.notes[stableRoleKey(selectedJob)] || null : null}
+            tags={selectedJob ? workspace.tags[stableRoleKey(selectedJob)] || [] : []}
+            tagCatalog={workspace.customTagCatalog}
             onTrackingChange={handleTrackingChange}
+            onTogglePin={handleTogglePin}
+            onMuteCompany={handleMuteCompany}
+            onSaveNote={handleSaveNote}
+            onToggleTag={handleToggleTag}
+            onAddCustomTag={handleAddCustomTag}
+            onSelectJob={(job) => setSelectedJobId(job.id)}
             onClose={() => setSelectedJobId(null)}
           />
           <ScanModal
