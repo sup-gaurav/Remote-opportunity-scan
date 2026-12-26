@@ -379,6 +379,88 @@ export default function App() {
     });
   }, [data, effectiveTracking]);
 
+  const showToast = useCallback((message: string, canUndo = true, canRedo = false) => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    setToast({ message, canUndo, canRedo });
+    toastTimerRef.current = setTimeout(() => setToast(null), 5000);
+  }, []);
+
+  const pushUndoSnapshot = useCallback(
+    (label: string) => {
+      const snap: UndoSnapshot = {
+        label,
+        tracking: { ...tracking },
+        markFps: { ...markFps },
+        skippedLog: skippedLog.map((e) => ({ ...e })),
+        workspace,
+      };
+      setUndoStack((prev) => [snap, ...prev].slice(0, 30));
+      setRedoStack([]);
+    },
+    [tracking, markFps, skippedLog, workspace]
+  );
+
+  const handleUpdateWorkspace = useCallback(
+    (updater: (prev: WorkspaceState) => WorkspaceState) => {
+      setWorkspace((prev) => {
+        const next = updater(prev);
+        saveWorkspaceState(next);
+        return next;
+      });
+    },
+    []
+  );
+
+  const handleUndo = useCallback(() => {
+    setUndoStack((prev) => {
+      if (prev.length === 0) return prev;
+      const [latest, ...rest] = prev;
+      const currentSnap: UndoSnapshot = {
+        label: latest.label,
+        tracking: { ...tracking },
+        markFps: { ...markFps },
+        skippedLog: skippedLog.map((e) => ({ ...e })),
+        workspace,
+      };
+      setRedoStack((r) => [currentSnap, ...r].slice(0, 30));
+      setTracking(latest.tracking);
+      setMarkFps(latest.markFps);
+      setSkippedLog(latest.skippedLog);
+      setWorkspace(latest.workspace);
+      saveTrackingMap(latest.tracking);
+      saveMarkFps(latest.markFps);
+      saveSkippedLog(latest.skippedLog);
+      saveWorkspaceState(latest.workspace);
+      showToast(`Undid: ${latest.label}`, rest.length > 0, true);
+      return rest;
+    });
+  }, [tracking, markFps, skippedLog, workspace, showToast]);
+
+  const handleRedo = useCallback(() => {
+    setRedoStack((prev) => {
+      if (prev.length === 0) return prev;
+      const [nextSnap, ...rest] = prev;
+      const currentSnap: UndoSnapshot = {
+        label: nextSnap.label,
+        tracking: { ...tracking },
+        markFps: { ...markFps },
+        skippedLog: skippedLog.map((e) => ({ ...e })),
+        workspace,
+      };
+      setUndoStack((u) => [currentSnap, ...u].slice(0, 30));
+      setTracking(nextSnap.tracking);
+      setMarkFps(nextSnap.markFps);
+      setSkippedLog(nextSnap.skippedLog);
+      setWorkspace(nextSnap.workspace);
+      saveTrackingMap(nextSnap.tracking);
+      saveMarkFps(nextSnap.markFps);
+      saveSkippedLog(nextSnap.skippedLog);
+      saveWorkspaceState(nextSnap.workspace);
+      showToast(`Redid: ${nextSnap.label}`, true, rest.length > 0);
+      return rest;
+    });
+  }, [tracking, markFps, skippedLog, workspace, showToast]);
+
   const handleBulkTrackingChange = useCallback(
     (jobIds: string[], nextStatus: TrackingStatus) => {
       if (jobIds.length === 0) return;
@@ -450,77 +532,6 @@ export default function App() {
     [data, tracking, markFps, pushUndoSnapshot, handleUpdateWorkspace, showToast]
   );
 
-  const showToast = useCallback((message: string, canUndo = true, canRedo = false) => {
-    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    setToast({ message, canUndo, canRedo });
-    toastTimerRef.current = setTimeout(() => setToast(null), 5000);
-  }, []);
-
-  const pushUndoSnapshot = useCallback(
-    (label: string) => {
-      const snap: UndoSnapshot = {
-        label,
-        tracking: { ...tracking },
-        markFps: { ...markFps },
-        skippedLog: skippedLog.map((e) => ({ ...e })),
-        workspace,
-      };
-      setUndoStack((prev) => [snap, ...prev].slice(0, 30));
-      setRedoStack([]);
-    },
-    [tracking, markFps, skippedLog, workspace]
-  );
-
-  const handleUndo = useCallback(() => {
-    setUndoStack((prev) => {
-      if (prev.length === 0) return prev;
-      const [latest, ...rest] = prev;
-      const currentSnap: UndoSnapshot = {
-        label: latest.label,
-        tracking: { ...tracking },
-        markFps: { ...markFps },
-        skippedLog: skippedLog.map((e) => ({ ...e })),
-        workspace,
-      };
-      setRedoStack((r) => [currentSnap, ...r].slice(0, 30));
-      setTracking(latest.tracking);
-      setMarkFps(latest.markFps);
-      setSkippedLog(latest.skippedLog);
-      setWorkspace(latest.workspace);
-      saveTrackingMap(latest.tracking);
-      saveMarkFps(latest.markFps);
-      saveSkippedLog(latest.skippedLog);
-      saveWorkspaceState(latest.workspace);
-      showToast(`Undid: ${latest.label}`, rest.length > 0, true);
-      return rest;
-    });
-  }, [tracking, markFps, skippedLog, workspace, showToast]);
-
-  const handleRedo = useCallback(() => {
-    setRedoStack((prev) => {
-      if (prev.length === 0) return prev;
-      const [nextSnap, ...rest] = prev;
-      const currentSnap: UndoSnapshot = {
-        label: nextSnap.label,
-        tracking: { ...tracking },
-        markFps: { ...markFps },
-        skippedLog: skippedLog.map((e) => ({ ...e })),
-        workspace,
-      };
-      setUndoStack((u) => [currentSnap, ...u].slice(0, 30));
-      setTracking(nextSnap.tracking);
-      setMarkFps(nextSnap.markFps);
-      setSkippedLog(nextSnap.skippedLog);
-      setWorkspace(nextSnap.workspace);
-      saveTrackingMap(nextSnap.tracking);
-      saveMarkFps(nextSnap.markFps);
-      saveSkippedLog(nextSnap.skippedLog);
-      saveWorkspaceState(nextSnap.workspace);
-      showToast(`Redid: ${nextSnap.label}`, true, rest.length > 0);
-      return rest;
-    });
-  }, [tracking, markFps, skippedLog, workspace, showToast]);
-
   // Global keyboard shortcuts: Ctrl/Cmd+K (Command Palette), Ctrl/Cmd+Z (Undo/Redo), ? (Shortcuts)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -556,17 +567,6 @@ export default function App() {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [handleUndo, handleRedo, undoStack.length, redoStack.length]);
-
-  const handleUpdateWorkspace = useCallback(
-    (updater: (prev: WorkspaceState) => WorkspaceState) => {
-      setWorkspace((prev) => {
-        const next = updater(prev);
-        saveWorkspaceState(next);
-        return next;
-      });
-    },
-    []
-  );
 
   const handleTogglePin = useCallback(
     (job: ScoredJobRecord) => {
