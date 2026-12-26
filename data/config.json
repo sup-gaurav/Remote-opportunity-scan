@@ -6811,14 +6811,10 @@
         "Deel"
       ],
       "careers_url": "https://www.deel.com/careers",
-      "ats": {
-        "type": "ashby",
-        "board": "deel",
-        "verified": true
-      },
+      "ats": null,
       "remote_friendly": true,
       "batch": 2,
-      "ats_type": "ashby",
+      "ats_type": null,
       "linkedin_keywords": "\"Deel\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
     {
@@ -6840,7 +6836,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 2,
       "ats_type": "ashby",
       "linkedin_keywords": "\"Oyster\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -6863,7 +6859,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 3,
       "ats_type": "ashby",
       "linkedin_keywords": "\"Capchase\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -6886,7 +6882,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 1,
       "ats_type": "ashby",
       "linkedin_keywords": "\"Column\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -6909,7 +6905,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 2,
       "ats_type": "ashby",
       "linkedin_keywords": "\"Parafin\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -6932,7 +6928,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 3,
       "ats_type": "ashby",
       "linkedin_keywords": "\"Slope\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -6955,7 +6951,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 1,
       "ats_type": "ashby",
       "linkedin_keywords": "\"Method Financial\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -6978,7 +6974,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 2,
       "ats_type": "ashby",
       "linkedin_keywords": "\"Canopy Servicing\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -7136,7 +7132,7 @@
       "careers_url": "https://www.airwallex.com/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"Airwallex\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -7155,7 +7151,7 @@
       "careers_url": "https://www.remitly.com/us/en/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"Remitly\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -7174,7 +7170,7 @@
       "careers_url": "https://www.flywire.com/company/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Flywire\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -7193,7 +7189,7 @@
       "careers_url": "https://www.marqeta.com/company/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"Marqeta\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -7212,7 +7208,7 @@
       "careers_url": "https://careers.breadfinancial.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"Bread Financial\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -7231,7 +7227,7 @@
       "careers_url": "https://www.omf.com/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"OneMain Financial\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -7250,7 +7246,7 @@
       "careers_url": "https://www.lendingclub.com/company/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"LendingClub\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -7269,7 +7265,7 @@
       "careers_url": "https://www.myrocketcareer.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"Rocket Companies\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -7288,7 +7284,7 @@
       "careers_url": "https://www.mrcooper.com/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Mr. Cooper\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -7307,7 +7303,7 @@
       "careers_url": "https://careers.pennymac.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"PennyMac\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -7326,7 +7322,7 @@
       "careers_url": "https://www.salliemae.com/about/careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"Sallie Mae\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -7345,7 +7341,7 @@
       "careers_url": "https://careers.navient.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Navient\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -7364,7 +7360,7 @@
       "careers_url": "https://www.creditacceptance.com/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"Credit Acceptance\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -7383,7 +7379,7 @@
       "careers_url": "https://santanderconsumerusa.com/careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"Santander Consumer USA\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -7402,7 +7398,7 @@
       "careers_url": "https://careers.gmfinancial.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"GM Financial\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -7421,7 +7417,7 @@
       "careers_url": "https://corporate.ford.com/careers.html",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"Ford Motor Credit\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -7440,7 +7436,7 @@
       "careers_url": "https://www.toyotafinancial.com/us/en/careers.html",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"Toyota Financial Services\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -7459,7 +7455,7 @@
       "careers_url": "https://www.avant.com/careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Avant\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -7478,7 +7474,7 @@
       "careers_url": "https://www.enova.com/careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"Enova International\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -7497,7 +7493,7 @@
       "careers_url": "https://oportun.com/careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"Oportun\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -7516,7 +7512,7 @@
       "careers_url": "https://tala.co/careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Tala\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -7535,7 +7531,7 @@
       "careers_url": "https://www.bluevine.com/careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"Bluevine\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -7554,7 +7550,7 @@
       "careers_url": "https://fundbox.com/careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"Fundbox\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -7573,7 +7569,7 @@
       "careers_url": "https://pipe.com/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Pipe\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -7592,7 +7588,7 @@
       "careers_url": "https://wayflyer.com/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"Wayflyer\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -7611,7 +7607,7 @@
       "careers_url": "https://clear.co/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"Clearco\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -7630,7 +7626,7 @@
       "careers_url": "https://corporate.payu.com/careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"PayU\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -7649,7 +7645,7 @@
       "careers_url": "https://www.phonepe.com/careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"PhonePe\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -7668,7 +7664,7 @@
       "careers_url": "https://bharatpe.com/careers",
       "ats": null,
       "remote_friendly": false,
-      "batch": 3,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"BharatPe\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -7710,7 +7706,7 @@
       "careers_url": "https://jupiter.money/careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Jupiter\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -7729,7 +7725,7 @@
       "careers_url": "https://www.kreditbee.in/careers",
       "ats": null,
       "remote_friendly": false,
-      "batch": 2,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"KreditBee\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -7748,7 +7744,7 @@
       "careers_url": "https://navi.com/careers",
       "ats": null,
       "remote_friendly": false,
-      "batch": 3,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"Navi\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -7767,7 +7763,7 @@
       "careers_url": "https://fi.money/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Fi Money\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -7786,7 +7782,7 @@
       "careers_url": "https://www.nium.com/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"Nium\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -7805,7 +7801,7 @@
       "careers_url": "https://www.xendit.co/en/careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"Xendit\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -7824,7 +7820,7 @@
       "careers_url": "https://grab.careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Grab Financial\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -7843,7 +7839,7 @@
       "careers_url": "https://www.checkout.com/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"Checkout.com\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -7862,7 +7858,7 @@
       "careers_url": "https://jobs.worldline.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"Worldline\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -7881,7 +7877,7 @@
       "careers_url": "https://careers.westernunion.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Western Union\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -7900,7 +7896,7 @@
       "careers_url": "https://www.upgrade.com/careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"Upgrade\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -7919,7 +7915,7 @@
       "careers_url": "https://www.zopa.com/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"Zopa\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -7938,7 +7934,7 @@
       "careers_url": "https://www.bunq.com/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"bunq\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -7957,7 +7953,7 @@
       "careers_url": "https://clear.bank/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"ClearBank\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -7976,7 +7972,7 @@
       "careers_url": "https://dlocal.com/careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"dLocal\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -7995,7 +7991,7 @@
       "careers_url": "https://www.flexport.com/careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Flexport\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -8180,7 +8176,7 @@
       "careers_url": "https://www.citadel.com/careers/",
       "ats": null,
       "remote_friendly": false,
-      "batch": 2,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"Citadel\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -8199,7 +8195,7 @@
       "careers_url": "https://www.twosigma.com/careers/",
       "ats": null,
       "remote_friendly": false,
-      "batch": 3,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"Two Sigma\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -8218,7 +8214,7 @@
       "careers_url": "https://www.deshaw.com/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"D. E. Shaw\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -8237,7 +8233,7 @@
       "careers_url": "https://www.aqr.com/Careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"AQR Capital Management\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -8256,7 +8252,7 @@
       "careers_url": "https://www.mlp.com/careers/",
       "ats": null,
       "remote_friendly": false,
-      "batch": 3,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"Millennium Management\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -8275,7 +8271,7 @@
       "careers_url": "https://www.worldquant.com/careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"WorldQuant\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -8294,7 +8290,7 @@
       "careers_url": "https://www.pimco.com/en-us/our-firm/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"PIMCO\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -8313,7 +8309,7 @@
       "careers_url": "https://www.invesco.com/corporate/en/careers.html",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"Invesco\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -8332,7 +8328,7 @@
       "careers_url": "https://careers.franklintempleton.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Franklin Templeton\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -8351,7 +8347,7 @@
       "careers_url": "https://www.apollo.com/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"Apollo Global Management\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -8370,7 +8366,7 @@
       "careers_url": "https://www.kkr.com/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"KKR\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -8389,7 +8385,7 @@
       "careers_url": "https://www.carlyle.com/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Carlyle Group\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -8408,7 +8404,7 @@
       "careers_url": "https://www.aresmgmt.com/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"Ares Management\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -8427,7 +8423,7 @@
       "careers_url": "https://www.oaktreecapital.com/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"Oaktree Capital\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -8446,7 +8442,7 @@
       "careers_url": "https://www.brookfield.com/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Brookfield Asset Management\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -8465,7 +8461,7 @@
       "careers_url": "https://www.wellington.com/en/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"Wellington Management\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -8484,7 +8480,7 @@
       "careers_url": "https://www.schroders.com/en/careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"Schroders\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -8503,7 +8499,7 @@
       "careers_url": "https://careers.legalandgeneral.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Legal & General\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -8522,7 +8518,7 @@
       "careers_url": "https://jobs.amundi.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"Amundi\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -8541,7 +8537,7 @@
       "careers_url": "https://www.ameriprise.com/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"Ameriprise Financial\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -8560,7 +8556,7 @@
       "careers_url": "https://jobs.raymondjames.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Raymond James\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -8579,7 +8575,7 @@
       "careers_url": "https://careers.edwardjones.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"Edward Jones\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -8598,7 +8594,7 @@
       "careers_url": "https://careers.tiaa.org/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"TIAA\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -8618,7 +8614,7 @@
       "careers_url": "https://careers.chubb.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Chubb\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -8903,7 +8899,7 @@
       "careers_url": "https://jobs.prudential.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"Prudential Financial\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -8922,7 +8918,7 @@
       "careers_url": "https://www.metlifecareers.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"MetLife\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -8941,7 +8937,7 @@
       "careers_url": "https://jobs.libertymutualgroup.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Liberty Mutual\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -8960,7 +8956,7 @@
       "careers_url": "https://www.progressive.com/careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"Progressive\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -8979,7 +8975,7 @@
       "careers_url": "https://www.principal.com/about-us/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"Principal Financial\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -8998,7 +8994,7 @@
       "careers_url": "https://jobs.lincolnfinancial.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Lincoln Financial\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -9017,7 +9013,7 @@
       "careers_url": "https://www.voya.com/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"Voya Financial\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -9036,7 +9032,7 @@
       "careers_url": "https://careers.aflac.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"Aflac\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -9055,7 +9051,7 @@
       "careers_url": "https://careers.allianz.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Allianz\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -9074,7 +9070,7 @@
       "careers_url": "https://careers.axa.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"AXA\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -9093,7 +9089,7 @@
       "careers_url": "https://www.zurich.com/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"Zurich Insurance\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -9112,7 +9108,7 @@
       "careers_url": "https://careers.swissre.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Swiss Re\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -9131,7 +9127,7 @@
       "careers_url": "https://www.munichre.com/en/careers.html",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"Munich Re\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -9150,7 +9146,7 @@
       "careers_url": "https://www.aon.com/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"Aon\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -9170,7 +9166,7 @@
       "careers_url": "https://careers.wtwco.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Willis Towers Watson\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -9189,7 +9185,7 @@
       "careers_url": "https://www.cna.com/web/guest/cna/about/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"CNA Insurance\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -9208,7 +9204,7 @@
       "careers_url": "https://www.archgroup.com/careers/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"Arch Capital\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -9227,7 +9223,7 @@
       "careers_url": "https://www.markel.com/careers",
       "ats": null,
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"Markel\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -9411,7 +9407,7 @@
       "careers_url": "https://careers.elevancehealth.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 3,
       "ats_type": null,
       "linkedin_keywords": "\"Elevance Health\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -9431,7 +9427,7 @@
       "careers_url": "https://careers.unitedhealthgroup.com/",
       "ats": null,
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 1,
       "ats_type": null,
       "linkedin_keywords": "\"UnitedHealth Group / Optum\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -9450,7 +9446,7 @@
       "careers_url": "https://www.iciciprulife.com/about-us/careers.html",
       "ats": null,
       "remote_friendly": false,
-      "batch": 1,
+      "batch": 2,
       "ats_type": null,
       "linkedin_keywords": "\"ICICI Prudential\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -9825,7 +9821,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 3,
       "ats_type": "ashby",
       "linkedin_keywords": "\"Linear\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -9848,7 +9844,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 1,
       "ats_type": "ashby",
       "linkedin_keywords": "\"Notion\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -9871,7 +9867,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 2,
       "ats_type": "ashby",
       "linkedin_keywords": "\"Vercel\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -9894,7 +9890,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 3,
       "ats_type": "ashby",
       "linkedin_keywords": "\"Supabase\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -10193,7 +10189,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 1,
       "ats_type": "ashby",
       "linkedin_keywords": "\"Airbyte\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -10216,7 +10212,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 2,
       "ats_type": "ashby",
       "linkedin_keywords": "\"PostHog\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -10239,7 +10235,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 3,
       "ats_type": "ashby",
       "linkedin_keywords": "\"Zapier\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -10262,7 +10258,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 1,
       "ats_type": "ashby",
       "linkedin_keywords": "\"Replit\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -10285,7 +10281,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 2,
       "ats_type": "ashby",
       "linkedin_keywords": "\"Astronomer\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -10308,7 +10304,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 3,
       "ats_type": "ashby",
       "linkedin_keywords": "\"Buffer\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -10768,7 +10764,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 1,
       "ats_type": "ashby",
       "linkedin_keywords": "\"MotherDuck\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -10791,7 +10787,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 2,
       "ats_type": "ashby",
       "linkedin_keywords": "\"Prefect\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -10814,7 +10810,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 3,
       "ats_type": "ashby",
       "linkedin_keywords": "\"Hightouch\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -10837,7 +10833,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 1,
       "ats_type": "ashby",
       "linkedin_keywords": "\"Omni\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -10860,7 +10856,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 2,
       "ats_type": "ashby",
       "linkedin_keywords": "\"Lightdash\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -10883,7 +10879,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 3,
       "ats_type": "ashby",
       "linkedin_keywords": "\"Cube\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -10906,7 +10902,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 1,
       "ats_type": "ashby",
       "linkedin_keywords": "\"ClickHouse\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -10929,7 +10925,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 2,
       "ats_type": "ashby",
       "linkedin_keywords": "\"Neon\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -10952,7 +10948,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 3,
       "ats_type": "ashby",
       "linkedin_keywords": "\"Render\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -10975,7 +10971,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 1,
       "ats_type": "ashby",
       "linkedin_keywords": "\"Mercor\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -10998,7 +10994,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 2,
       "ats_type": "ashby",
       "linkedin_keywords": "\"Phantom\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -11021,7 +11017,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 3,
       "ats_type": "ashby",
       "linkedin_keywords": "\"Ashby\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -11044,7 +11040,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 1,
       "ats_type": "ashby",
       "linkedin_keywords": "\"Unit\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -11067,7 +11063,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 3,
+      "batch": 2,
       "ats_type": "ashby",
       "linkedin_keywords": "\"Clerk\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -11090,7 +11086,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 1,
+      "batch": 3,
       "ats_type": "ashby",
       "linkedin_keywords": "\"Resend\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -11321,7 +11317,7 @@
         "verified": true
       },
       "remote_friendly": true,
-      "batch": 2,
+      "batch": 1,
       "ats_type": "ashby",
       "linkedin_keywords": "\"Deliveroo\" (credit OR risk OR analytics OR \"data engineer\" OR \"data analyst\" OR \"power bi\" OR SAS)"
     },
@@ -11374,9 +11370,9 @@
     }
   ],
   "scoring": {
-    "version": "7.1-zero-leak-precision",
+    "version": "8.0-deep-offset-16batch",
     "remote_only": true,
-    "note": "Freshness-first (<=7d hard gate) India Remote & Worldwide-Only Credit Risk + Analytics + Data Engineering scoring model (8+ yrs focus) with JD Tool Priority (SAS 10 > SQL 7 > Python 5 > Excel 3 >= Power BI 3 > AWS 2), 7 verticals, 12 concurrent batches, explicit-remote LinkedIn queries across India + 5 metro hubs, Workable India/Global public API, 4dayweek full JDs, Jobicy unified cursor pagination, and Unicode bold/fullwidth normalization.",
+    "note": "Freshness-first (<=7d hard gate) India Remote & Worldwide-Only Credit Risk + Analytics + Data Engineering scoring model (8+ yrs focus) with JD Tool Priority (SAS 10 > SQL 7 > Python 5 > Excel 3 >= Power BI 3 > AWS 2), 7 verticals, 16 concurrent batches, disjoint-offset deep LinkedIn pagination (start_offset 0..400), Credit Risk/SAS detail prioritization, Workable India/Global/Analytics public API, 4dayweek full JDs, Jobicy unified cursor pagination, and zero-leak geo/remote enforcement.",
     "weights": {
       "role": 30,
       "tools": 25,
@@ -11979,10 +11975,447 @@
       "max_pages_skill": 5,
       "skill_queries": [
         {
+          "id": "V7-01",
+          "vertical": "data_engineering",
+          "set": "Data & Analytics Engineering",
+          "label": "Data Engineer Remote India [s=0]",
+          "keywords": "\"Data Engineer\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "Python",
+            "SQL",
+            "AWS"
+          ],
+          "batch_slot": 1
+        },
+        {
+          "id": "V7-02",
+          "vertical": "data_engineering",
+          "set": "Data & Analytics Engineering",
+          "label": "Data Engineer Remote India [s=80]",
+          "keywords": "\"Data Engineer\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "Python",
+            "SQL",
+            "AWS"
+          ],
+          "start_offset": 80,
+          "batch_slot": 2
+        },
+        {
+          "id": "V7-03",
+          "vertical": "data_engineering",
+          "set": "Data & Analytics Engineering",
+          "label": "Data Engineer Remote India [s=160]",
+          "keywords": "\"Data Engineer\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "Python",
+            "SQL",
+            "AWS"
+          ],
+          "start_offset": 160,
+          "batch_slot": 3
+        },
+        {
+          "id": "V7-04",
+          "vertical": "data_engineering",
+          "set": "Data & Analytics Engineering",
+          "label": "Data Engineer Remote India [s=240]",
+          "keywords": "\"Data Engineer\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "Python",
+            "SQL",
+            "AWS"
+          ],
+          "start_offset": 240,
+          "batch_slot": 4
+        },
+        {
+          "id": "V7-05",
+          "vertical": "data_engineering",
+          "set": "Data & Analytics Engineering",
+          "label": "Data Engineer Remote India [s=320]",
+          "keywords": "\"Data Engineer\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "Python",
+            "SQL",
+            "AWS"
+          ],
+          "start_offset": 320,
+          "batch_slot": 5
+        },
+        {
+          "id": "V7-06",
+          "vertical": "data_engineering",
+          "set": "Data & Analytics Engineering",
+          "label": "Data Engineer Remote India [s=400]",
+          "keywords": "\"Data Engineer\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "Python",
+            "SQL",
+            "AWS"
+          ],
+          "start_offset": 400,
+          "batch_slot": 6
+        },
+        {
+          "id": "V6-01",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Data Analyst Remote India [s=0]",
+          "keywords": "\"Data Analyst\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL",
+            "Python",
+            "Excel"
+          ],
+          "batch_slot": 7
+        },
+        {
+          "id": "V6-02",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Data Analyst Remote India [s=80]",
+          "keywords": "\"Data Analyst\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL",
+            "Python",
+            "Excel"
+          ],
+          "start_offset": 80,
+          "batch_slot": 8
+        },
+        {
+          "id": "V6-03",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Data Analyst Remote India [s=160]",
+          "keywords": "\"Data Analyst\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL",
+            "Python",
+            "Excel"
+          ],
+          "start_offset": 160,
+          "batch_slot": 9
+        },
+        {
+          "id": "V6-04",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Data Analyst Remote India [s=240]",
+          "keywords": "\"Data Analyst\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL",
+            "Python",
+            "Excel"
+          ],
+          "start_offset": 240,
+          "batch_slot": 10
+        },
+        {
+          "id": "V6-05",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Data Analyst Remote India [s=320]",
+          "keywords": "\"Data Analyst\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL",
+            "Python",
+            "Excel"
+          ],
+          "start_offset": 320,
+          "batch_slot": 11
+        },
+        {
+          "id": "V6-06",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Data Analyst Remote India [s=400]",
+          "keywords": "\"Data Analyst\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL",
+            "Python",
+            "Excel"
+          ],
+          "start_offset": 400,
+          "batch_slot": 12
+        },
+        {
+          "id": "V6-07",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Power BI Remote India [s=0]",
+          "keywords": "\"Power BI\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "Power BI",
+            "SQL"
+          ],
+          "batch_slot": 13
+        },
+        {
+          "id": "V6-08",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Power BI Remote India [s=80]",
+          "keywords": "\"Power BI\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "Power BI",
+            "SQL"
+          ],
+          "start_offset": 80,
+          "batch_slot": 14
+        },
+        {
+          "id": "V6-09",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Power BI Remote India [s=160]",
+          "keywords": "\"Power BI\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "Power BI",
+            "SQL"
+          ],
+          "start_offset": 160,
+          "batch_slot": 15
+        },
+        {
+          "id": "V6-10",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Power BI Remote India [s=240]",
+          "keywords": "\"Power BI\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "Power BI",
+            "SQL"
+          ],
+          "start_offset": 240,
+          "batch_slot": 16
+        },
+        {
+          "id": "V6-11",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Power BI Remote India [s=320]",
+          "keywords": "\"Power BI\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "Power BI",
+            "SQL"
+          ],
+          "start_offset": 320,
+          "batch_slot": 1
+        },
+        {
+          "id": "V6-12",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Power BI Remote India [s=400]",
+          "keywords": "\"Power BI\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "Power BI",
+            "SQL"
+          ],
+          "start_offset": 400,
+          "batch_slot": 2
+        },
+        {
+          "id": "V6-13",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Data Scientist Remote India [s=0]",
+          "keywords": "\"Data Scientist\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "Python",
+            "SQL",
+            "AWS"
+          ],
+          "batch_slot": 3
+        },
+        {
+          "id": "V6-14",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Data Scientist Remote India [s=80]",
+          "keywords": "\"Data Scientist\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "Python",
+            "SQL",
+            "AWS"
+          ],
+          "start_offset": 80,
+          "batch_slot": 4
+        },
+        {
+          "id": "V6-15",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Data Scientist Remote India [s=160]",
+          "keywords": "\"Data Scientist\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "Python",
+            "SQL",
+            "AWS"
+          ],
+          "start_offset": 160,
+          "batch_slot": 5
+        },
+        {
+          "id": "V6-16",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Data Scientist Remote India [s=240]",
+          "keywords": "\"Data Scientist\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "Python",
+            "SQL",
+            "AWS"
+          ],
+          "start_offset": 240,
+          "batch_slot": 6
+        },
+        {
+          "id": "V6-17",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Data Scientist Remote India [s=320]",
+          "keywords": "\"Data Scientist\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "Python",
+            "SQL",
+            "AWS"
+          ],
+          "start_offset": 320,
+          "batch_slot": 7
+        },
+        {
+          "id": "V6-18",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Data Scientist Remote India [s=400]",
+          "keywords": "\"Data Scientist\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "Python",
+            "SQL",
+            "AWS"
+          ],
+          "start_offset": 400,
+          "batch_slot": 8
+        },
+        {
+          "id": "V6-19",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Business Analyst Remote India [s=0]",
+          "keywords": "\"Business Analyst\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL",
+            "Excel",
+            "Power BI"
+          ],
+          "batch_slot": 9
+        },
+        {
+          "id": "V6-20",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Business Analyst Remote India [s=80]",
+          "keywords": "\"Business Analyst\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL",
+            "Excel",
+            "Power BI"
+          ],
+          "start_offset": 80,
+          "batch_slot": 10
+        },
+        {
+          "id": "V6-21",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Business Analyst Remote India [s=160]",
+          "keywords": "\"Business Analyst\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL",
+            "Excel",
+            "Power BI"
+          ],
+          "start_offset": 160,
+          "batch_slot": 11
+        },
+        {
+          "id": "V6-22",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Business Analyst Remote India [s=240]",
+          "keywords": "\"Business Analyst\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL",
+            "Excel",
+            "Power BI"
+          ],
+          "start_offset": 240,
+          "batch_slot": 12
+        },
+        {
           "id": "V1-01",
           "vertical": "retail_consumer",
           "set": "Retail & Consumer Credit",
-          "label": "Credit Risk Remote (India)",
+          "label": "Credit Risk Remote India [s=0]",
           "keywords": "\"credit risk\" remote",
           "location": "India",
           "remote_filter": true,
@@ -11990,10 +12423,59 @@
             "SAS",
             "SQL",
             "Python"
-          ]
+          ],
+          "batch_slot": 13
         },
         {
           "id": "V1-02",
+          "vertical": "retail_consumer",
+          "set": "Retail & Consumer Credit",
+          "label": "Credit Risk Remote India [s=80]",
+          "keywords": "\"credit risk\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "start_offset": 80,
+          "batch_slot": 14
+        },
+        {
+          "id": "V1-03",
+          "vertical": "retail_consumer",
+          "set": "Retail & Consumer Credit",
+          "label": "Credit Risk Remote India [s=160]",
+          "keywords": "\"credit risk\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "start_offset": 160,
+          "batch_slot": 15
+        },
+        {
+          "id": "V1-04",
+          "vertical": "retail_consumer",
+          "set": "Retail & Consumer Credit",
+          "label": "Credit Risk Remote India [s=240]",
+          "keywords": "\"credit risk\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "start_offset": 240,
+          "batch_slot": 16
+        },
+        {
+          "id": "V1-05",
           "vertical": "retail_consumer",
           "set": "Retail & Consumer Credit",
           "label": "Credit Risk Remote (Bengaluru)",
@@ -12004,10 +12486,11 @@
             "SAS",
             "SQL",
             "Python"
-          ]
+          ],
+          "batch_slot": 13
         },
         {
-          "id": "V1-03",
+          "id": "V1-06",
           "vertical": "retail_consumer",
           "set": "Retail & Consumer Credit",
           "label": "Credit Risk Remote (Mumbai)",
@@ -12018,10 +12501,11 @@
             "SAS",
             "SQL",
             "Python"
-          ]
+          ],
+          "batch_slot": 13
         },
         {
-          "id": "V1-04",
+          "id": "V1-07",
           "vertical": "retail_consumer",
           "set": "Retail & Consumer Credit",
           "label": "Credit Risk Remote (Hyderabad)",
@@ -12032,10 +12516,11 @@
             "SAS",
             "SQL",
             "Python"
-          ]
+          ],
+          "batch_slot": 13
         },
         {
-          "id": "V1-05",
+          "id": "V1-08",
           "vertical": "retail_consumer",
           "set": "Retail & Consumer Credit",
           "label": "Credit Risk Remote (Pune)",
@@ -12046,10 +12531,11 @@
             "SAS",
             "SQL",
             "Python"
-          ]
+          ],
+          "batch_slot": 13
         },
         {
-          "id": "V1-06",
+          "id": "V1-09",
           "vertical": "retail_consumer",
           "set": "Retail & Consumer Credit",
           "label": "Credit Risk Remote (Gurugram)",
@@ -12060,10 +12546,11 @@
             "SAS",
             "SQL",
             "Python"
-          ]
+          ],
+          "batch_slot": 13
         },
         {
-          "id": "V1-07",
+          "id": "V1-10",
           "vertical": "retail_consumer",
           "set": "Retail & Consumer Credit",
           "label": "Credit Risk WFH (India)",
@@ -12074,10 +12561,11 @@
             "SAS",
             "SQL",
             "Python"
-          ]
+          ],
+          "batch_slot": 14
         },
         {
-          "id": "V1-08",
+          "id": "V1-11",
           "vertical": "retail_consumer",
           "set": "Retail & Consumer Credit",
           "label": "Retail Credit Remote (India)",
@@ -12088,10 +12576,11 @@
             "SAS",
             "SQL",
             "Excel"
-          ]
+          ],
+          "batch_slot": 14
         },
         {
-          "id": "V1-09",
+          "id": "V1-12",
           "vertical": "retail_consumer",
           "set": "Retail & Consumer Credit",
           "label": "Credit Scorecard Remote (India)",
@@ -12102,10 +12591,11 @@
             "SAS",
             "SQL",
             "Python"
-          ]
+          ],
+          "batch_slot": 15
         },
         {
-          "id": "V1-10",
+          "id": "V1-13",
           "vertical": "retail_consumer",
           "set": "Retail & Consumer Credit",
           "label": "Credit Scorecard WFA (Worldwide)",
@@ -12116,10 +12606,11 @@
             "SAS",
             "SQL",
             "Python"
-          ]
+          ],
+          "batch_slot": 15
         },
         {
-          "id": "V1-11",
+          "id": "V1-14",
           "vertical": "retail_consumer",
           "set": "Retail & Consumer Credit",
           "label": "Credit Analyst Remote (India)",
@@ -12130,10 +12621,11 @@
             "SQL",
             "Excel",
             "Python"
-          ]
+          ],
+          "batch_slot": 16
         },
         {
-          "id": "V1-12",
+          "id": "V1-15",
           "vertical": "retail_consumer",
           "set": "Retail & Consumer Credit",
           "label": "Credit Analyst Remote (Mumbai)",
@@ -12144,7 +12636,1109 @@
             "SQL",
             "Excel",
             "Python"
-          ]
+          ],
+          "batch_slot": 16
+        },
+        {
+          "id": "V7-07",
+          "vertical": "data_engineering",
+          "set": "Data & Analytics Engineering",
+          "label": "SQL Remote India [s=0]",
+          "keywords": "\"SQL\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL"
+          ],
+          "batch_slot": 13
+        },
+        {
+          "id": "V7-08",
+          "vertical": "data_engineering",
+          "set": "Data & Analytics Engineering",
+          "label": "SQL Remote India [s=80]",
+          "keywords": "\"SQL\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL"
+          ],
+          "start_offset": 80,
+          "batch_slot": 14
+        },
+        {
+          "id": "V7-09",
+          "vertical": "data_engineering",
+          "set": "Data & Analytics Engineering",
+          "label": "SQL Remote India [s=160]",
+          "keywords": "\"SQL\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL"
+          ],
+          "start_offset": 160,
+          "batch_slot": 15
+        },
+        {
+          "id": "V7-10",
+          "vertical": "data_engineering",
+          "set": "Data & Analytics Engineering",
+          "label": "SQL Remote India [s=240]",
+          "keywords": "\"SQL\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL"
+          ],
+          "start_offset": 240,
+          "batch_slot": 16
+        },
+        {
+          "id": "V4-01",
+          "vertical": "portfolio_strategy",
+          "set": "Portfolio Strategy & Credit Policy",
+          "label": "Risk Analytics Remote India [s=0]",
+          "keywords": "\"risk analytics\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 1
+        },
+        {
+          "id": "V4-02",
+          "vertical": "portfolio_strategy",
+          "set": "Portfolio Strategy & Credit Policy",
+          "label": "Risk Analytics Remote India [s=80]",
+          "keywords": "\"risk analytics\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "start_offset": 80,
+          "batch_slot": 5
+        },
+        {
+          "id": "V4-03",
+          "vertical": "portfolio_strategy",
+          "set": "Portfolio Strategy & Credit Policy",
+          "label": "Risk Analytics Remote India [s=160]",
+          "keywords": "\"risk analytics\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "start_offset": 160,
+          "batch_slot": 9
+        },
+        {
+          "id": "V6-23",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Financial Analyst Remote India [s=0]",
+          "keywords": "\"Financial Analyst\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL",
+            "Excel",
+            "Power BI"
+          ],
+          "batch_slot": 2
+        },
+        {
+          "id": "V6-24",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Financial Analyst Remote India [s=80]",
+          "keywords": "\"Financial Analyst\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL",
+            "Excel",
+            "Power BI"
+          ],
+          "start_offset": 80,
+          "batch_slot": 6
+        },
+        {
+          "id": "V6-25",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Financial Analyst Remote India [s=160]",
+          "keywords": "\"Financial Analyst\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL",
+            "Excel",
+            "Power BI"
+          ],
+          "start_offset": 160,
+          "batch_slot": 10
+        },
+        {
+          "id": "V6-26",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Business Intelligence Remote India [s=0]",
+          "keywords": "\"Business Intelligence\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "Power BI",
+            "SQL"
+          ],
+          "batch_slot": 3
+        },
+        {
+          "id": "V6-27",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Business Intelligence Remote India [s=80]",
+          "keywords": "\"Business Intelligence\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "Power BI",
+            "SQL"
+          ],
+          "start_offset": 80,
+          "batch_slot": 7
+        },
+        {
+          "id": "V6-28",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Business Intelligence Remote India [s=160]",
+          "keywords": "\"Business Intelligence\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "Power BI",
+            "SQL"
+          ],
+          "start_offset": 160,
+          "batch_slot": 11
+        },
+        {
+          "id": "V6-29",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Analytics Manager Remote India [s=0]",
+          "keywords": "\"Analytics Manager\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL",
+            "Python",
+            "Power BI"
+          ],
+          "batch_slot": 4
+        },
+        {
+          "id": "V6-30",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Analytics Manager Remote India [s=80]",
+          "keywords": "\"Analytics Manager\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL",
+            "Python",
+            "Power BI"
+          ],
+          "start_offset": 80,
+          "batch_slot": 8
+        },
+        {
+          "id": "V6-31",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Analytics Manager Remote India [s=160]",
+          "keywords": "\"Analytics Manager\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL",
+            "Python",
+            "Power BI"
+          ],
+          "start_offset": 160,
+          "batch_slot": 12
+        },
+        {
+          "id": "V7-11",
+          "vertical": "data_engineering",
+          "set": "Data & Analytics Engineering",
+          "label": "Python Data Remote India [s=0]",
+          "keywords": "\"Python\" data remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "Python",
+            "SQL"
+          ],
+          "batch_slot": 1
+        },
+        {
+          "id": "V7-12",
+          "vertical": "data_engineering",
+          "set": "Data & Analytics Engineering",
+          "label": "Python Data Remote India [s=80]",
+          "keywords": "\"Python\" data remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "Python",
+            "SQL"
+          ],
+          "start_offset": 80,
+          "batch_slot": 5
+        },
+        {
+          "id": "V7-13",
+          "vertical": "data_engineering",
+          "set": "Data & Analytics Engineering",
+          "label": "Python Data Remote India [s=160]",
+          "keywords": "\"Python\" data remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "Python",
+            "SQL"
+          ],
+          "start_offset": 160,
+          "batch_slot": 9
+        },
+        {
+          "id": "TP-01",
+          "vertical": "all_verticals",
+          "set": "Tool Priority Core (SAS > SQL > Python > Excel > Power BI > AWS)",
+          "label": "SAS Remote India [s=0]",
+          "keywords": "\"SAS\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL"
+          ],
+          "batch_slot": 2
+        },
+        {
+          "id": "TP-02",
+          "vertical": "all_verticals",
+          "set": "Tool Priority Core (SAS > SQL > Python > Excel > Power BI > AWS)",
+          "label": "SAS Remote India [s=80]",
+          "keywords": "\"SAS\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL"
+          ],
+          "start_offset": 80,
+          "batch_slot": 6
+        },
+        {
+          "id": "TP-03",
+          "vertical": "all_verticals",
+          "set": "Tool Priority Core (SAS > SQL > Python > Excel > Power BI > AWS)",
+          "label": "SAS Remote India [s=160]",
+          "keywords": "\"SAS\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL"
+          ],
+          "start_offset": 160,
+          "batch_slot": 10
+        },
+        {
+          "id": "V7-14",
+          "vertical": "data_engineering",
+          "set": "Data & Analytics Engineering",
+          "label": "Databricks Remote India [s=0]",
+          "keywords": "\"Databricks\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "Python",
+            "SQL"
+          ],
+          "batch_slot": 3
+        },
+        {
+          "id": "V7-15",
+          "vertical": "data_engineering",
+          "set": "Data & Analytics Engineering",
+          "label": "Databricks Remote India [s=80]",
+          "keywords": "\"Databricks\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "Python",
+            "SQL"
+          ],
+          "start_offset": 80,
+          "batch_slot": 11
+        },
+        {
+          "id": "V7-16",
+          "vertical": "data_engineering",
+          "set": "Data & Analytics Engineering",
+          "label": "Snowflake Remote India [s=0]",
+          "keywords": "\"Snowflake\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 4
+        },
+        {
+          "id": "V7-17",
+          "vertical": "data_engineering",
+          "set": "Data & Analytics Engineering",
+          "label": "Snowflake Remote India [s=80]",
+          "keywords": "\"Snowflake\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL",
+            "Python"
+          ],
+          "start_offset": 80,
+          "batch_slot": 12
+        },
+        {
+          "id": "V7-18",
+          "vertical": "data_engineering",
+          "set": "Data & Analytics Engineering",
+          "label": "AWS Data Engineer Remote India [s=0]",
+          "keywords": "\"AWS\" \"Data Engineer\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "AWS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 5
+        },
+        {
+          "id": "V7-19",
+          "vertical": "data_engineering",
+          "set": "Data & Analytics Engineering",
+          "label": "AWS Data Engineer Remote India [s=80]",
+          "keywords": "\"AWS\" \"Data Engineer\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "AWS",
+            "SQL",
+            "Python"
+          ],
+          "start_offset": 80,
+          "batch_slot": 13
+        },
+        {
+          "id": "V7-20",
+          "vertical": "data_engineering",
+          "set": "Data & Analytics Engineering",
+          "label": "Analytics Engineer Remote India [s=0]",
+          "keywords": "\"Analytics Engineer\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 6
+        },
+        {
+          "id": "V7-21",
+          "vertical": "data_engineering",
+          "set": "Data & Analytics Engineering",
+          "label": "Analytics Engineer Remote India [s=80]",
+          "keywords": "\"Analytics Engineer\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL",
+            "Python"
+          ],
+          "start_offset": 80,
+          "batch_slot": 14
+        },
+        {
+          "id": "V7-22",
+          "vertical": "data_engineering",
+          "set": "Data & Analytics Engineering",
+          "label": "ETL Developer Remote India [s=0]",
+          "keywords": "\"ETL Developer\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 7
+        },
+        {
+          "id": "V7-23",
+          "vertical": "data_engineering",
+          "set": "Data & Analytics Engineering",
+          "label": "ETL Developer Remote India [s=80]",
+          "keywords": "\"ETL Developer\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL",
+            "Python"
+          ],
+          "start_offset": 80,
+          "batch_slot": 15
+        },
+        {
+          "id": "V7-24",
+          "vertical": "data_engineering",
+          "set": "Data & Analytics Engineering",
+          "label": "SQL Developer Remote India [s=0]",
+          "keywords": "\"SQL Developer\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL"
+          ],
+          "batch_slot": 8
+        },
+        {
+          "id": "V7-25",
+          "vertical": "data_engineering",
+          "set": "Data & Analytics Engineering",
+          "label": "SQL Developer Remote India [s=80]",
+          "keywords": "\"SQL Developer\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL"
+          ],
+          "start_offset": 80,
+          "batch_slot": 16
+        },
+        {
+          "id": "V7-26",
+          "vertical": "data_engineering",
+          "set": "Data & Analytics Engineering",
+          "label": "PySpark Remote India [s=0]",
+          "keywords": "\"PySpark\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "Python",
+            "SQL",
+            "AWS"
+          ],
+          "batch_slot": 1
+        },
+        {
+          "id": "V7-27",
+          "vertical": "data_engineering",
+          "set": "Data & Analytics Engineering",
+          "label": "PySpark Remote India [s=80]",
+          "keywords": "\"PySpark\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "Python",
+            "SQL",
+            "AWS"
+          ],
+          "start_offset": 80,
+          "batch_slot": 9
+        },
+        {
+          "id": "V7-28",
+          "vertical": "data_engineering",
+          "set": "Data & Analytics Engineering",
+          "label": "Azure Data Engineer Remote India [s=0]",
+          "keywords": "\"Azure Data Engineer\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 2
+        },
+        {
+          "id": "V7-29",
+          "vertical": "data_engineering",
+          "set": "Data & Analytics Engineering",
+          "label": "Azure Data Engineer Remote India [s=80]",
+          "keywords": "\"Azure Data Engineer\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL",
+            "Python"
+          ],
+          "start_offset": 80,
+          "batch_slot": 10
+        },
+        {
+          "id": "V7-30",
+          "vertical": "data_engineering",
+          "set": "Data & Analytics Engineering",
+          "label": "Data Architect Remote India [s=0]",
+          "keywords": "\"Data Architect\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL",
+            "Python",
+            "AWS"
+          ],
+          "batch_slot": 3
+        },
+        {
+          "id": "V7-31",
+          "vertical": "data_engineering",
+          "set": "Data & Analytics Engineering",
+          "label": "Data Architect Remote India [s=80]",
+          "keywords": "\"Data Architect\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL",
+            "Python",
+            "AWS"
+          ],
+          "start_offset": 80,
+          "batch_slot": 11
+        },
+        {
+          "id": "V7-32",
+          "vertical": "data_engineering",
+          "set": "Data & Analytics Engineering",
+          "label": "Senior Data Engineer Remote India [s=0]",
+          "keywords": "\"Senior Data Engineer\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "Python",
+            "SQL",
+            "AWS"
+          ],
+          "batch_slot": 4
+        },
+        {
+          "id": "V7-33",
+          "vertical": "data_engineering",
+          "set": "Data & Analytics Engineering",
+          "label": "Senior Data Engineer Remote India [s=80]",
+          "keywords": "\"Senior Data Engineer\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "Python",
+            "SQL",
+            "AWS"
+          ],
+          "start_offset": 80,
+          "batch_slot": 12
+        },
+        {
+          "id": "V6-32",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Product Analyst Remote India [s=0]",
+          "keywords": "\"Product Analyst\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 5
+        },
+        {
+          "id": "V6-33",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Product Analyst Remote India [s=80]",
+          "keywords": "\"Product Analyst\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL",
+            "Python"
+          ],
+          "start_offset": 80,
+          "batch_slot": 13
+        },
+        {
+          "id": "V6-34",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Tableau Remote India [s=0]",
+          "keywords": "\"Tableau\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL",
+            "Excel"
+          ],
+          "batch_slot": 6
+        },
+        {
+          "id": "V6-35",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Tableau Remote India [s=80]",
+          "keywords": "\"Tableau\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL",
+            "Excel"
+          ],
+          "start_offset": 80,
+          "batch_slot": 14
+        },
+        {
+          "id": "V6-36",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Senior Data Analyst Remote India [s=0]",
+          "keywords": "\"Senior Data Analyst\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL",
+            "Python",
+            "Power BI"
+          ],
+          "batch_slot": 7
+        },
+        {
+          "id": "V6-37",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Senior Data Analyst Remote India [s=80]",
+          "keywords": "\"Senior Data Analyst\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL",
+            "Python",
+            "Power BI"
+          ],
+          "start_offset": 80,
+          "batch_slot": 15
+        },
+        {
+          "id": "V6-38",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Senior Data Scientist Remote India [s=0]",
+          "keywords": "\"Senior Data Scientist\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "Python",
+            "SQL",
+            "AWS"
+          ],
+          "batch_slot": 8
+        },
+        {
+          "id": "V6-39",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Senior Data Scientist Remote India [s=80]",
+          "keywords": "\"Senior Data Scientist\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "Python",
+            "SQL",
+            "AWS"
+          ],
+          "start_offset": 80,
+          "batch_slot": 16
+        },
+        {
+          "id": "V6-40",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Data Analytics Remote India [s=0]",
+          "keywords": "\"Data Analytics\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL",
+            "Python",
+            "Power BI"
+          ],
+          "batch_slot": 1
+        },
+        {
+          "id": "V6-41",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Data Analytics Remote India [s=80]",
+          "keywords": "\"Data Analytics\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL",
+            "Python",
+            "Power BI"
+          ],
+          "start_offset": 80,
+          "batch_slot": 9
+        },
+        {
+          "id": "V6-42",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Reporting Analyst Remote India [s=0]",
+          "keywords": "\"Reporting Analyst\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL",
+            "Excel",
+            "Power BI"
+          ],
+          "batch_slot": 2
+        },
+        {
+          "id": "V6-43",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Reporting Analyst Remote India [s=80]",
+          "keywords": "\"Reporting Analyst\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL",
+            "Excel",
+            "Power BI"
+          ],
+          "start_offset": 80,
+          "batch_slot": 10
+        },
+        {
+          "id": "V7-34",
+          "vertical": "data_engineering",
+          "set": "Data & Analytics Engineering",
+          "label": "Data Engineer Remote (Bengaluru)",
+          "keywords": "\"Data Engineer\" remote",
+          "location": "Bengaluru, Karnataka, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "Python",
+            "SQL",
+            "AWS"
+          ],
+          "batch_slot": 1
+        },
+        {
+          "id": "V6-44",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Data Analyst Remote (Bengaluru)",
+          "keywords": "\"Data Analyst\" remote",
+          "location": "Bengaluru, Karnataka, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL",
+            "Python",
+            "Excel"
+          ],
+          "batch_slot": 7
+        },
+        {
+          "id": "V6-45",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Power BI Remote (Bengaluru)",
+          "keywords": "\"Power BI\" remote",
+          "location": "Bengaluru, Karnataka, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "Power BI",
+            "SQL"
+          ],
+          "batch_slot": 14
+        },
+        {
+          "id": "V6-46",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Data Scientist Remote (Bengaluru)",
+          "keywords": "\"Data Scientist\" remote",
+          "location": "Bengaluru, Karnataka, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "Python",
+            "SQL",
+            "AWS"
+          ],
+          "batch_slot": 4
+        },
+        {
+          "id": "V7-35",
+          "vertical": "data_engineering",
+          "set": "Data & Analytics Engineering",
+          "label": "Data Engineer Remote (Mumbai)",
+          "keywords": "\"Data Engineer\" remote",
+          "location": "Mumbai, Maharashtra, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "Python",
+            "SQL",
+            "AWS"
+          ],
+          "batch_slot": 1
+        },
+        {
+          "id": "V6-47",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Data Analyst Remote (Mumbai)",
+          "keywords": "\"Data Analyst\" remote",
+          "location": "Mumbai, Maharashtra, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL",
+            "Python",
+            "Excel"
+          ],
+          "batch_slot": 7
+        },
+        {
+          "id": "V6-48",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Power BI Remote (Mumbai)",
+          "keywords": "\"Power BI\" remote",
+          "location": "Mumbai, Maharashtra, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "Power BI",
+            "SQL"
+          ],
+          "batch_slot": 14
+        },
+        {
+          "id": "V6-49",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Data Scientist Remote (Mumbai)",
+          "keywords": "\"Data Scientist\" remote",
+          "location": "Mumbai, Maharashtra, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "Python",
+            "SQL",
+            "AWS"
+          ],
+          "batch_slot": 4
+        },
+        {
+          "id": "V7-36",
+          "vertical": "data_engineering",
+          "set": "Data & Analytics Engineering",
+          "label": "Data Engineer Remote (Hyderabad)",
+          "keywords": "\"Data Engineer\" remote",
+          "location": "Hyderabad, Telangana, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "Python",
+            "SQL",
+            "AWS"
+          ],
+          "batch_slot": 1
+        },
+        {
+          "id": "V6-50",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Data Analyst Remote (Hyderabad)",
+          "keywords": "\"Data Analyst\" remote",
+          "location": "Hyderabad, Telangana, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL",
+            "Python",
+            "Excel"
+          ],
+          "batch_slot": 7
+        },
+        {
+          "id": "V6-51",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Power BI Remote (Hyderabad)",
+          "keywords": "\"Power BI\" remote",
+          "location": "Hyderabad, Telangana, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "Power BI",
+            "SQL"
+          ],
+          "batch_slot": 14
+        },
+        {
+          "id": "V6-52",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Data Scientist Remote (Hyderabad)",
+          "keywords": "\"Data Scientist\" remote",
+          "location": "Hyderabad, Telangana, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "Python",
+            "SQL",
+            "AWS"
+          ],
+          "batch_slot": 4
+        },
+        {
+          "id": "V7-37",
+          "vertical": "data_engineering",
+          "set": "Data & Analytics Engineering",
+          "label": "Data Engineer Remote (Pune)",
+          "keywords": "\"Data Engineer\" remote",
+          "location": "Pune, Maharashtra, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "Python",
+            "SQL",
+            "AWS"
+          ],
+          "batch_slot": 1
+        },
+        {
+          "id": "V6-53",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Data Analyst Remote (Pune)",
+          "keywords": "\"Data Analyst\" remote",
+          "location": "Pune, Maharashtra, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL",
+            "Python",
+            "Excel"
+          ],
+          "batch_slot": 7
+        },
+        {
+          "id": "V6-54",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Power BI Remote (Pune)",
+          "keywords": "\"Power BI\" remote",
+          "location": "Pune, Maharashtra, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "Power BI",
+            "SQL"
+          ],
+          "batch_slot": 14
+        },
+        {
+          "id": "V6-55",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Data Scientist Remote (Pune)",
+          "keywords": "\"Data Scientist\" remote",
+          "location": "Pune, Maharashtra, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "Python",
+            "SQL",
+            "AWS"
+          ],
+          "batch_slot": 4
+        },
+        {
+          "id": "V7-38",
+          "vertical": "data_engineering",
+          "set": "Data & Analytics Engineering",
+          "label": "Data Engineer Remote (Gurugram)",
+          "keywords": "\"Data Engineer\" remote",
+          "location": "Gurugram, Haryana, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "Python",
+            "SQL",
+            "AWS"
+          ],
+          "batch_slot": 1
+        },
+        {
+          "id": "V6-56",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Data Analyst Remote (Gurugram)",
+          "keywords": "\"Data Analyst\" remote",
+          "location": "Gurugram, Haryana, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL",
+            "Python",
+            "Excel"
+          ],
+          "batch_slot": 7
+        },
+        {
+          "id": "V6-57",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Power BI Remote (Gurugram)",
+          "keywords": "\"Power BI\" remote",
+          "location": "Gurugram, Haryana, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "Power BI",
+            "SQL"
+          ],
+          "batch_slot": 14
+        },
+        {
+          "id": "V6-58",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Data Scientist Remote (Gurugram)",
+          "keywords": "\"Data Scientist\" remote",
+          "location": "Gurugram, Haryana, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "Python",
+            "SQL",
+            "AWS"
+          ],
+          "batch_slot": 4
         },
         {
           "id": "V2-01",
@@ -12158,7 +13752,8 @@
             "SAS",
             "SQL",
             "Excel"
-          ]
+          ],
+          "batch_slot": 11
         },
         {
           "id": "V2-02",
@@ -12172,7 +13767,8 @@
             "SAS",
             "SQL",
             "Excel"
-          ]
+          ],
+          "batch_slot": 11
         },
         {
           "id": "V2-03",
@@ -12186,7 +13782,8 @@
             "SAS",
             "SQL",
             "Excel"
-          ]
+          ],
+          "batch_slot": 11
         },
         {
           "id": "V2-04",
@@ -12200,7 +13797,8 @@
             "SAS",
             "SQL",
             "Excel"
-          ]
+          ],
+          "batch_slot": 11
         },
         {
           "id": "V2-05",
@@ -12214,7 +13812,8 @@
             "SAS",
             "SQL",
             "Excel"
-          ]
+          ],
+          "batch_slot": 12
         },
         {
           "id": "V2-06",
@@ -12228,7 +13827,8 @@
             "SAS",
             "SQL",
             "Python"
-          ]
+          ],
+          "batch_slot": 12
         },
         {
           "id": "V2-07",
@@ -12242,7 +13842,8 @@
             "SAS",
             "SQL",
             "Python"
-          ]
+          ],
+          "batch_slot": 12
         },
         {
           "id": "V2-08",
@@ -12256,7 +13857,8 @@
             "SAS",
             "SQL",
             "Python"
-          ]
+          ],
+          "batch_slot": 12
         },
         {
           "id": "V2-09",
@@ -12270,7 +13872,8 @@
             "SAS",
             "SQL",
             "Python"
-          ]
+          ],
+          "batch_slot": 12
         },
         {
           "id": "V2-10",
@@ -12284,7 +13887,8 @@
             "SAS",
             "SQL",
             "Python"
-          ]
+          ],
+          "batch_slot": 12
         },
         {
           "id": "V3-01",
@@ -12298,7 +13902,8 @@
             "SAS",
             "SQL",
             "Python"
-          ]
+          ],
+          "batch_slot": 15
         },
         {
           "id": "V3-02",
@@ -12312,7 +13917,8 @@
             "SAS",
             "SQL",
             "Python"
-          ]
+          ],
+          "batch_slot": 15
         },
         {
           "id": "V3-03",
@@ -12326,7 +13932,8 @@
             "SAS",
             "SQL",
             "Python"
-          ]
+          ],
+          "batch_slot": 15
         },
         {
           "id": "V3-04",
@@ -12340,7 +13947,8 @@
             "SAS",
             "SQL",
             "Python"
-          ]
+          ],
+          "batch_slot": 15
         },
         {
           "id": "V3-05",
@@ -12354,7 +13962,8 @@
             "SAS",
             "SQL",
             "Excel"
-          ]
+          ],
+          "batch_slot": 16
         },
         {
           "id": "V3-06",
@@ -12368,7 +13977,8 @@
             "SAS",
             "SQL",
             "Excel"
-          ]
+          ],
+          "batch_slot": 16
         },
         {
           "id": "V3-07",
@@ -12382,7 +13992,8 @@
             "SAS",
             "SQL",
             "Python"
-          ]
+          ],
+          "batch_slot": 16
         },
         {
           "id": "V3-08",
@@ -12396,7 +14007,8 @@
             "SAS",
             "SQL",
             "Python"
-          ]
+          ],
+          "batch_slot": 16
         },
         {
           "id": "V3-09",
@@ -12410,10 +14022,11 @@
             "SAS",
             "SQL",
             "Python"
-          ]
+          ],
+          "batch_slot": 16
         },
         {
-          "id": "V4-01",
+          "id": "V4-04",
           "vertical": "portfolio_strategy",
           "set": "Portfolio Strategy & Credit Policy",
           "label": "Credit Policy Remote (India)",
@@ -12424,10 +14037,11 @@
             "SAS",
             "SQL",
             "Excel"
-          ]
+          ],
+          "batch_slot": 5
         },
         {
-          "id": "V4-02",
+          "id": "V4-05",
           "vertical": "portfolio_strategy",
           "set": "Portfolio Strategy & Credit Policy",
           "label": "Credit Strategy Remote (India)",
@@ -12438,10 +14052,11 @@
             "SAS",
             "SQL",
             "Excel"
-          ]
+          ],
+          "batch_slot": 5
         },
         {
-          "id": "V4-03",
+          "id": "V4-06",
           "vertical": "portfolio_strategy",
           "set": "Portfolio Strategy & Credit Policy",
           "label": "Credit Analytics Remote (India)",
@@ -12452,10 +14067,11 @@
             "SAS",
             "SQL",
             "Python"
-          ]
+          ],
+          "batch_slot": 5
         },
         {
-          "id": "V4-04",
+          "id": "V4-07",
           "vertical": "portfolio_strategy",
           "set": "Portfolio Strategy & Credit Policy",
           "label": "Credit Analytics Remote (Bengaluru)",
@@ -12466,49 +14082,8 @@
             "SAS",
             "SQL",
             "Python"
-          ]
-        },
-        {
-          "id": "V4-05",
-          "vertical": "portfolio_strategy",
-          "set": "Portfolio Strategy & Credit Policy",
-          "label": "Risk Analytics Remote (India)",
-          "keywords": "\"risk analytics\" remote",
-          "location": "India",
-          "remote_filter": true,
-          "tool_focus": [
-            "SAS",
-            "SQL",
-            "Python"
-          ]
-        },
-        {
-          "id": "V4-06",
-          "vertical": "portfolio_strategy",
-          "set": "Portfolio Strategy & Credit Policy",
-          "label": "Risk Analytics Remote (Bengaluru)",
-          "keywords": "\"risk analytics\" remote",
-          "location": "Bengaluru, Karnataka, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "SAS",
-            "SQL",
-            "Python"
-          ]
-        },
-        {
-          "id": "V4-07",
-          "vertical": "portfolio_strategy",
-          "set": "Portfolio Strategy & Credit Policy",
-          "label": "Risk Analytics Remote (Mumbai)",
-          "keywords": "\"risk analytics\" remote",
-          "location": "Mumbai, Maharashtra, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "SAS",
-            "SQL",
-            "Python"
-          ]
+          ],
+          "batch_slot": 5
         },
         {
           "id": "V4-08",
@@ -12522,7 +14097,8 @@
             "SAS",
             "SQL",
             "Python"
-          ]
+          ],
+          "batch_slot": 5
         },
         {
           "id": "V4-09",
@@ -12536,7 +14112,8 @@
             "SAS",
             "SQL",
             "Excel"
-          ]
+          ],
+          "batch_slot": 6
         },
         {
           "id": "V4-10",
@@ -12550,7 +14127,8 @@
             "SQL",
             "Python",
             "Excel"
-          ]
+          ],
+          "batch_slot": 6
         },
         {
           "id": "V4-11",
@@ -12564,7 +14142,8 @@
             "SQL",
             "Python",
             "Excel"
-          ]
+          ],
+          "batch_slot": 6
         },
         {
           "id": "V4-12",
@@ -12578,7 +14157,8 @@
             "SAS",
             "SQL",
             "Python"
-          ]
+          ],
+          "batch_slot": 6
         },
         {
           "id": "V4-13",
@@ -12592,7 +14172,8 @@
             "SAS",
             "SQL",
             "Python"
-          ]
+          ],
+          "batch_slot": 6
         },
         {
           "id": "V5-01",
@@ -12606,7 +14187,8 @@
             "SAS",
             "Python",
             "SQL"
-          ]
+          ],
+          "batch_slot": 9
         },
         {
           "id": "V5-02",
@@ -12620,7 +14202,8 @@
             "SAS",
             "Python",
             "SQL"
-          ]
+          ],
+          "batch_slot": 9
         },
         {
           "id": "V5-03",
@@ -12634,7 +14217,8 @@
             "SAS",
             "Python",
             "SQL"
-          ]
+          ],
+          "batch_slot": 9
         },
         {
           "id": "V5-04",
@@ -12648,7 +14232,8 @@
             "SAS",
             "Python",
             "SQL"
-          ]
+          ],
+          "batch_slot": 9
         },
         {
           "id": "V5-05",
@@ -12662,7 +14247,8 @@
             "SAS",
             "Python",
             "SQL"
-          ]
+          ],
+          "batch_slot": 9
         },
         {
           "id": "V5-06",
@@ -12676,7 +14262,8 @@
             "SAS",
             "Python",
             "SQL"
-          ]
+          ],
+          "batch_slot": 10
         },
         {
           "id": "V5-07",
@@ -12690,7 +14277,8 @@
             "SAS",
             "Python",
             "SQL"
-          ]
+          ],
+          "batch_slot": 10
         },
         {
           "id": "V5-08",
@@ -12704,7 +14292,8 @@
             "SAS",
             "Python",
             "SQL"
-          ]
+          ],
+          "batch_slot": 10
         },
         {
           "id": "V5-09",
@@ -12718,10 +14307,11 @@
             "SAS",
             "Python",
             "SQL"
-          ]
+          ],
+          "batch_slot": 10
         },
         {
-          "id": "TP-01",
+          "id": "TP-04",
           "vertical": "all_verticals",
           "set": "Tool Priority Core (SAS > SQL > Python > Excel > Power BI > AWS)",
           "label": "SAS Analytics Remote (India)",
@@ -12731,10 +14321,11 @@
           "tool_focus": [
             "SAS",
             "SQL"
-          ]
+          ],
+          "batch_slot": 2
         },
         {
-          "id": "TP-02",
+          "id": "TP-05",
           "vertical": "all_verticals",
           "set": "Tool Priority Core (SAS > SQL > Python > Excel > Power BI > AWS)",
           "label": "SAS Analytics Remote (Bengaluru)",
@@ -12744,10 +14335,11 @@
           "tool_focus": [
             "SAS",
             "SQL"
-          ]
+          ],
+          "batch_slot": 2
         },
         {
-          "id": "TP-03",
+          "id": "TP-06",
           "vertical": "all_verticals",
           "set": "Tool Priority Core (SAS > SQL > Python > Excel > Power BI > AWS)",
           "label": "SAS Analytics Remote (Hyderabad)",
@@ -12757,23 +14349,11 @@
           "tool_focus": [
             "SAS",
             "SQL"
-          ]
+          ],
+          "batch_slot": 2
         },
         {
-          "id": "TP-04",
-          "vertical": "all_verticals",
-          "set": "Tool Priority Core (SAS > SQL > Python > Excel > Power BI > AWS)",
-          "label": "SAS Analytics Remote (Pune)",
-          "keywords": "\"SAS\" analytics remote",
-          "location": "Pune, Maharashtra, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "SAS",
-            "SQL"
-          ]
-        },
-        {
-          "id": "TP-05",
+          "id": "TP-07",
           "vertical": "all_verticals",
           "set": "Tool Priority Core (SAS > SQL > Python > Excel > Power BI > AWS)",
           "label": "SAS SQL Remote (India)",
@@ -12783,10 +14363,11 @@
           "tool_focus": [
             "SAS",
             "SQL"
-          ]
+          ],
+          "batch_slot": 2
         },
         {
-          "id": "TP-06",
+          "id": "TP-08",
           "vertical": "all_verticals",
           "set": "Tool Priority Core (SAS > SQL > Python > Excel > Power BI > AWS)",
           "label": "SAS SQL WFA (Worldwide)",
@@ -12796,10 +14377,11 @@
           "tool_focus": [
             "SAS",
             "SQL"
-          ]
+          ],
+          "batch_slot": 3
         },
         {
-          "id": "TP-07",
+          "id": "TP-09",
           "vertical": "all_verticals",
           "set": "Tool Priority Core (SAS > SQL > Python > Excel > Power BI > AWS)",
           "label": "SAS Credit Remote (India)",
@@ -12809,10 +14391,11 @@
           "tool_focus": [
             "SAS",
             "SQL"
-          ]
+          ],
+          "batch_slot": 3
         },
         {
-          "id": "TP-08",
+          "id": "TP-10",
           "vertical": "all_verticals",
           "set": "Tool Priority Core (SAS > SQL > Python > Excel > Power BI > AWS)",
           "label": "SAS Credit Worldwide Remote",
@@ -12822,10 +14405,11 @@
           "tool_focus": [
             "SAS",
             "SQL"
-          ]
+          ],
+          "batch_slot": 3
         },
         {
-          "id": "TP-09",
+          "id": "TP-11",
           "vertical": "all_verticals",
           "set": "Tool Priority Core (SAS > SQL > Python > Excel > Power BI > AWS)",
           "label": "SAS Programmer Remote (India)",
@@ -12835,23 +14419,11 @@
           "tool_focus": [
             "SAS",
             "SQL"
-          ]
+          ],
+          "batch_slot": 3
         },
         {
-          "id": "TP-10",
-          "vertical": "all_verticals",
-          "set": "Tool Priority Core (SAS > SQL > Python > Excel > Power BI > AWS)",
-          "label": "SAS Programmer Worldwide Remote",
-          "keywords": "\"SAS Programmer\" worldwide remote",
-          "location": "Worldwide",
-          "remote_filter": true,
-          "tool_focus": [
-            "SAS",
-            "SQL"
-          ]
-        },
-        {
-          "id": "TP-11",
+          "id": "TP-12",
           "vertical": "all_verticals",
           "set": "Tool Priority Core (SAS > SQL > Python > Excel > Power BI > AWS)",
           "label": "Statistical Programmer SAS Remote (India)",
@@ -12861,10 +14433,11 @@
           "tool_focus": [
             "SAS",
             "SQL"
-          ]
+          ],
+          "batch_slot": 4
         },
         {
-          "id": "TP-12",
+          "id": "TP-13",
           "vertical": "all_verticals",
           "set": "Tool Priority Core (SAS > SQL > Python > Excel > Power BI > AWS)",
           "label": "Statistical Programmer SAS Worldwide Remote",
@@ -12874,10 +14447,11 @@
           "tool_focus": [
             "SAS",
             "SQL"
-          ]
+          ],
+          "batch_slot": 4
         },
         {
-          "id": "TP-13",
+          "id": "TP-14",
           "vertical": "all_verticals",
           "set": "Tool Priority Core (SAS > SQL > Python > Excel > Power BI > AWS)",
           "label": "SAS WFH (India)",
@@ -12887,1214 +14461,11 @@
           "tool_focus": [
             "SAS",
             "SQL"
-          ]
+          ],
+          "batch_slot": 4
         },
         {
-          "id": "TP-14",
-          "vertical": "all_verticals",
-          "set": "Tool Priority Core (SAS > SQL > Python > Excel > Power BI > AWS)",
-          "label": "SAS Developer Remote (India)",
-          "keywords": "\"SAS Developer\" remote",
-          "location": "India",
-          "remote_filter": true,
-          "tool_focus": [
-            "SAS",
-            "SQL"
-          ]
-        },
-        {
-          "id": "V6-01",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Power BI Remote (India)",
-          "keywords": "\"Power BI\" remote",
-          "location": "India",
-          "remote_filter": true,
-          "tool_focus": [
-            "Power BI",
-            "SQL"
-          ]
-        },
-        {
-          "id": "V6-02",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Power BI Remote (Bengaluru)",
-          "keywords": "\"Power BI\" remote",
-          "location": "Bengaluru, Karnataka, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "Power BI",
-            "SQL"
-          ]
-        },
-        {
-          "id": "V6-03",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Power BI Remote (Mumbai)",
-          "keywords": "\"Power BI\" remote",
-          "location": "Mumbai, Maharashtra, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "Power BI",
-            "SQL"
-          ]
-        },
-        {
-          "id": "V6-04",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Power BI Remote (Hyderabad)",
-          "keywords": "\"Power BI\" remote",
-          "location": "Hyderabad, Telangana, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "Power BI",
-            "SQL"
-          ]
-        },
-        {
-          "id": "V6-05",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Power BI Remote (Pune)",
-          "keywords": "\"Power BI\" remote",
-          "location": "Pune, Maharashtra, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "Power BI",
-            "SQL"
-          ]
-        },
-        {
-          "id": "V6-06",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Power BI Remote (Gurugram)",
-          "keywords": "\"Power BI\" remote",
-          "location": "Gurugram, Haryana, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "Power BI",
-            "SQL"
-          ]
-        },
-        {
-          "id": "V6-07",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Power BI WFH (India)",
-          "keywords": "\"Power BI\" \"work from home\"",
-          "location": "India",
-          "remote_filter": true,
-          "tool_focus": [
-            "Power BI",
-            "SQL"
-          ]
-        },
-        {
-          "id": "V6-08",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Power BI Developer Remote (India)",
-          "keywords": "\"Power BI Developer\" remote",
-          "location": "India",
-          "remote_filter": true,
-          "tool_focus": [
-            "Power BI",
-            "SQL"
-          ]
-        },
-        {
-          "id": "V6-09",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Power BI Developer Remote (Bengaluru)",
-          "keywords": "\"Power BI Developer\" remote",
-          "location": "Bengaluru, Karnataka, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "Power BI",
-            "SQL"
-          ]
-        },
-        {
-          "id": "V6-10",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Power BI Developer Remote (Hyderabad)",
-          "keywords": "\"Power BI Developer\" remote",
-          "location": "Hyderabad, Telangana, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "Power BI",
-            "SQL"
-          ]
-        },
-        {
-          "id": "V6-11",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Data Analyst Remote (India)",
-          "keywords": "\"Data Analyst\" remote",
-          "location": "India",
-          "remote_filter": true,
-          "tool_focus": [
-            "SQL",
-            "Python",
-            "Excel"
-          ]
-        },
-        {
-          "id": "V6-12",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Data Analyst Remote (Bengaluru)",
-          "keywords": "\"Data Analyst\" remote",
-          "location": "Bengaluru, Karnataka, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "SQL",
-            "Python",
-            "Excel"
-          ]
-        },
-        {
-          "id": "V6-13",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Data Analyst Remote (Mumbai)",
-          "keywords": "\"Data Analyst\" remote",
-          "location": "Mumbai, Maharashtra, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "SQL",
-            "Python",
-            "Excel"
-          ]
-        },
-        {
-          "id": "V6-14",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Data Analyst Remote (Hyderabad)",
-          "keywords": "\"Data Analyst\" remote",
-          "location": "Hyderabad, Telangana, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "SQL",
-            "Python",
-            "Excel"
-          ]
-        },
-        {
-          "id": "V6-15",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Data Analyst Remote (Pune)",
-          "keywords": "\"Data Analyst\" remote",
-          "location": "Pune, Maharashtra, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "SQL",
-            "Python",
-            "Excel"
-          ]
-        },
-        {
-          "id": "V6-16",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Data Analyst Remote (Gurugram)",
-          "keywords": "\"Data Analyst\" remote",
-          "location": "Gurugram, Haryana, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "SQL",
-            "Python",
-            "Excel"
-          ]
-        },
-        {
-          "id": "V6-17",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Senior Data Analyst Remote (India)",
-          "keywords": "\"Senior Data Analyst\" remote",
-          "location": "India",
-          "remote_filter": true,
-          "tool_focus": [
-            "SQL",
-            "Python",
-            "Power BI"
-          ]
-        },
-        {
-          "id": "V6-18",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Senior Data Analyst Remote (Bengaluru)",
-          "keywords": "\"Senior Data Analyst\" remote",
-          "location": "Bengaluru, Karnataka, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "SQL",
-            "Python",
-            "Power BI"
-          ]
-        },
-        {
-          "id": "V6-19",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Senior Data Analyst Remote (Mumbai)",
-          "keywords": "\"Senior Data Analyst\" remote",
-          "location": "Mumbai, Maharashtra, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "SQL",
-            "Python",
-            "Power BI"
-          ]
-        },
-        {
-          "id": "V6-20",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Data Analyst WFH (India)",
-          "keywords": "\"Data Analyst\" \"work from home\"",
-          "location": "India",
-          "remote_filter": true,
-          "tool_focus": [
-            "SQL",
-            "Python",
-            "Excel"
-          ]
-        },
-        {
-          "id": "V6-21",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Business Intelligence Remote (India)",
-          "keywords": "\"Business Intelligence\" remote",
-          "location": "India",
-          "remote_filter": true,
-          "tool_focus": [
-            "Power BI",
-            "SQL"
-          ]
-        },
-        {
-          "id": "V6-22",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Business Intelligence Remote (Bengaluru)",
-          "keywords": "\"Business Intelligence\" remote",
-          "location": "Bengaluru, Karnataka, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "Power BI",
-            "SQL"
-          ]
-        },
-        {
-          "id": "V6-23",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Business Intelligence Remote (Mumbai)",
-          "keywords": "\"Business Intelligence\" remote",
-          "location": "Mumbai, Maharashtra, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "Power BI",
-            "SQL"
-          ]
-        },
-        {
-          "id": "V6-24",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "BI Analyst Remote (India)",
-          "keywords": "\"BI Analyst\" remote",
-          "location": "India",
-          "remote_filter": true,
-          "tool_focus": [
-            "Power BI",
-            "SQL"
-          ]
-        },
-        {
-          "id": "V6-25",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Analytics Manager Remote (India)",
-          "keywords": "\"Analytics Manager\" remote",
-          "location": "India",
-          "remote_filter": true,
-          "tool_focus": [
-            "SQL",
-            "Python",
-            "Power BI"
-          ]
-        },
-        {
-          "id": "V6-26",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Analytics Manager Remote (Bengaluru)",
-          "keywords": "\"Analytics Manager\" remote",
-          "location": "Bengaluru, Karnataka, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "SQL",
-            "Python",
-            "Power BI"
-          ]
-        },
-        {
-          "id": "V6-27",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Analytics Manager Remote (Mumbai)",
-          "keywords": "\"Analytics Manager\" remote",
-          "location": "Mumbai, Maharashtra, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "SQL",
-            "Python",
-            "Power BI"
-          ]
-        },
-        {
-          "id": "V6-28",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Analytics Manager WFA (Worldwide)",
-          "keywords": "\"Analytics Manager\" \"work from anywhere\"",
-          "location": "Worldwide",
-          "remote_filter": true,
-          "tool_focus": [
-            "SQL",
-            "Python",
-            "Power BI"
-          ]
-        },
-        {
-          "id": "V6-29",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Analytics Lead Remote (India)",
-          "keywords": "\"Analytics Lead\" remote",
-          "location": "India",
-          "remote_filter": true,
-          "tool_focus": [
-            "SQL",
-            "Python",
-            "Power BI"
-          ]
-        },
-        {
-          "id": "V6-30",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Analytics Lead Worldwide Remote",
-          "keywords": "\"Analytics Lead\" worldwide remote",
-          "location": "Worldwide",
-          "remote_filter": true,
-          "tool_focus": [
-            "SQL",
-            "Python",
-            "Power BI"
-          ]
-        },
-        {
-          "id": "V6-31",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Data Analytics Remote (India)",
-          "keywords": "\"Data Analytics\" remote",
-          "location": "India",
-          "remote_filter": true,
-          "tool_focus": [
-            "SQL",
-            "Python",
-            "Power BI"
-          ]
-        },
-        {
-          "id": "V6-32",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Data Analytics Remote (Bengaluru)",
-          "keywords": "\"Data Analytics\" remote",
-          "location": "Bengaluru, Karnataka, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "SQL",
-            "Python",
-            "Power BI"
-          ]
-        },
-        {
-          "id": "V6-33",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Data Analytics Remote (Hyderabad)",
-          "keywords": "\"Data Analytics\" remote",
-          "location": "Hyderabad, Telangana, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "SQL",
-            "Python",
-            "Power BI"
-          ]
-        },
-        {
-          "id": "V6-34",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Business Analyst SQL Remote (India)",
-          "keywords": "\"Business Analyst\" SQL remote",
-          "location": "India",
-          "remote_filter": true,
-          "tool_focus": [
-            "SQL",
-            "Excel",
-            "Power BI"
-          ]
-        },
-        {
-          "id": "V6-35",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Business Analyst SQL Remote (Bengaluru)",
-          "keywords": "\"Business Analyst\" SQL remote",
-          "location": "Bengaluru, Karnataka, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "SQL",
-            "Excel",
-            "Power BI"
-          ]
-        },
-        {
-          "id": "V6-36",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Business Analyst SQL Remote (Mumbai)",
-          "keywords": "\"Business Analyst\" SQL remote",
-          "location": "Mumbai, Maharashtra, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "SQL",
-            "Excel",
-            "Power BI"
-          ]
-        },
-        {
-          "id": "V6-37",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Business Analyst SQL Remote (Pune)",
-          "keywords": "\"Business Analyst\" SQL remote",
-          "location": "Pune, Maharashtra, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "SQL",
-            "Excel",
-            "Power BI"
-          ]
-        },
-        {
-          "id": "V6-38",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Financial Analyst SQL Remote (India)",
-          "keywords": "\"Financial Analyst\" SQL remote",
-          "location": "India",
-          "remote_filter": true,
-          "tool_focus": [
-            "SQL",
-            "Excel",
-            "Power BI"
-          ]
-        },
-        {
-          "id": "V6-39",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Financial Analyst SQL Remote (Mumbai)",
-          "keywords": "\"Financial Analyst\" SQL remote",
-          "location": "Mumbai, Maharashtra, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "SQL",
-            "Excel",
-            "Power BI"
-          ]
-        },
-        {
-          "id": "V6-40",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Financial Analyst SQL Remote (Bengaluru)",
-          "keywords": "\"Financial Analyst\" SQL remote",
-          "location": "Bengaluru, Karnataka, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "SQL",
-            "Excel",
-            "Power BI"
-          ]
-        },
-        {
-          "id": "V6-41",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Product Analyst SQL Remote (India)",
-          "keywords": "\"Product Analyst\" SQL remote",
-          "location": "India",
-          "remote_filter": true,
-          "tool_focus": [
-            "SQL",
-            "Python"
-          ]
-        },
-        {
-          "id": "V6-42",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Product Analyst SQL Remote (Bengaluru)",
-          "keywords": "\"Product Analyst\" SQL remote",
-          "location": "Bengaluru, Karnataka, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "SQL",
-            "Python"
-          ]
-        },
-        {
-          "id": "V6-43",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Data Scientist Remote (India)",
-          "keywords": "\"Data Scientist\" remote",
-          "location": "India",
-          "remote_filter": true,
-          "tool_focus": [
-            "Python",
-            "SQL",
-            "AWS"
-          ]
-        },
-        {
-          "id": "V6-44",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Data Scientist Remote (Bengaluru)",
-          "keywords": "\"Data Scientist\" remote",
-          "location": "Bengaluru, Karnataka, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "Python",
-            "SQL",
-            "AWS"
-          ]
-        },
-        {
-          "id": "V6-45",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Data Scientist Remote (Mumbai)",
-          "keywords": "\"Data Scientist\" remote",
-          "location": "Mumbai, Maharashtra, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "Python",
-            "SQL",
-            "AWS"
-          ]
-        },
-        {
-          "id": "V6-46",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Data Scientist Remote (Hyderabad)",
-          "keywords": "\"Data Scientist\" remote",
-          "location": "Hyderabad, Telangana, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "Python",
-            "SQL",
-            "AWS"
-          ]
-        },
-        {
-          "id": "V6-47",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Data Scientist Remote (Pune)",
-          "keywords": "\"Data Scientist\" remote",
-          "location": "Pune, Maharashtra, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "Python",
-            "SQL",
-            "AWS"
-          ]
-        },
-        {
-          "id": "V6-48",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Data Scientist Remote (Gurugram)",
-          "keywords": "\"Data Scientist\" remote",
-          "location": "Gurugram, Haryana, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "Python",
-            "SQL",
-            "AWS"
-          ]
-        },
-        {
-          "id": "V6-49",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Senior Data Scientist Remote (India)",
-          "keywords": "\"Senior Data Scientist\" remote",
-          "location": "India",
-          "remote_filter": true,
-          "tool_focus": [
-            "Python",
-            "SQL",
-            "AWS"
-          ]
-        },
-        {
-          "id": "V6-50",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Senior Data Scientist Remote (Bengaluru)",
-          "keywords": "\"Senior Data Scientist\" remote",
-          "location": "Bengaluru, Karnataka, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "Python",
-            "SQL",
-            "AWS"
-          ]
-        },
-        {
-          "id": "V6-51",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Data Scientist WFH (India)",
-          "keywords": "\"Data Scientist\" \"work from home\"",
-          "location": "India",
-          "remote_filter": true,
-          "tool_focus": [
-            "Python",
-            "SQL"
-          ]
-        },
-        {
-          "id": "V6-52",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Head of Data Remote (India)",
-          "keywords": "\"Head of Data\" remote",
-          "location": "India",
-          "remote_filter": true,
-          "tool_focus": [
-            "SQL",
-            "Python",
-            "AWS"
-          ]
-        },
-        {
-          "id": "V6-53",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Head of Data Worldwide Remote",
-          "keywords": "\"Head of Data\" worldwide remote",
-          "location": "Worldwide",
-          "remote_filter": true,
-          "tool_focus": [
-            "SQL",
-            "Python",
-            "AWS"
-          ]
-        },
-        {
-          "id": "V6-54",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Director of Analytics Remote (India)",
-          "keywords": "\"Director of Analytics\" remote",
-          "location": "India",
-          "remote_filter": true,
-          "tool_focus": [
-            "SQL",
-            "Python",
-            "Power BI"
-          ]
-        },
-        {
-          "id": "V6-55",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Director of Analytics Worldwide Remote",
-          "keywords": "\"Director of Analytics\" worldwide remote",
-          "location": "Worldwide",
-          "remote_filter": true,
-          "tool_focus": [
-            "SQL",
-            "Python",
-            "Power BI"
-          ]
-        },
-        {
-          "id": "V6-56",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "RevOps Analytics Remote (India)",
-          "keywords": "\"Revenue Operations\" analytics remote",
-          "location": "India",
-          "remote_filter": true,
-          "tool_focus": [
-            "SQL",
-            "Excel",
-            "Power BI"
-          ]
-        },
-        {
-          "id": "V6-57",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "RevOps Analytics Worldwide Remote",
-          "keywords": "\"Revenue Operations\" analytics worldwide remote",
-          "location": "Worldwide",
-          "remote_filter": true,
-          "tool_focus": [
-            "SQL",
-            "Excel",
-            "Power BI"
-          ]
-        },
-        {
-          "id": "V6-58",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Reporting Analyst Remote (India)",
-          "keywords": "\"Reporting Analyst\" remote",
-          "location": "India",
-          "remote_filter": true,
-          "tool_focus": [
-            "SQL",
-            "Excel",
-            "Power BI"
-          ]
-        },
-        {
-          "id": "V6-59",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "SQL Excel Analyst Remote (India)",
-          "keywords": "\"SQL\" \"Excel\" analyst remote",
-          "location": "India",
-          "remote_filter": true,
-          "tool_focus": [
-            "SQL",
-            "Excel"
-          ]
-        },
-        {
-          "id": "V6-60",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Power BI WFA (Worldwide)",
-          "keywords": "\"Power BI\" \"work from anywhere\"",
-          "location": "Worldwide",
-          "remote_filter": true,
-          "tool_focus": [
-            "Power BI",
-            "SQL"
-          ]
-        },
-        {
-          "id": "V6-61",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Data Analyst WFA (Worldwide)",
-          "keywords": "\"Data Analyst\" \"work from anywhere\"",
-          "location": "Worldwide",
-          "remote_filter": true,
-          "tool_focus": [
-            "SQL",
-            "Python",
-            "Excel"
-          ]
-        },
-        {
-          "id": "V6-62",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Data Scientist WFA (Worldwide)",
-          "keywords": "\"Data Scientist\" \"work from anywhere\"",
-          "location": "Worldwide",
-          "remote_filter": true,
-          "tool_focus": [
-            "Python",
-            "SQL"
-          ]
-        },
-        {
-          "id": "V6-63",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Senior Data Analyst Worldwide Remote",
-          "keywords": "\"Senior Data Analyst\" worldwide remote",
-          "location": "Worldwide",
-          "remote_filter": true,
-          "tool_focus": [
-            "SQL",
-            "Python",
-            "Power BI"
-          ]
-        },
-        {
-          "id": "V6-64",
-          "vertical": "data_bi_analytics",
-          "set": "Data, BI & Cloud Analytics",
-          "label": "Business Intelligence WFA (Worldwide)",
-          "keywords": "\"Business Intelligence\" \"work from anywhere\"",
-          "location": "Worldwide",
-          "remote_filter": true,
-          "tool_focus": [
-            "Power BI",
-            "SQL"
-          ]
-        },
-        {
-          "id": "V7-01",
-          "vertical": "data_engineering",
-          "set": "Data & Analytics Engineering",
-          "label": "Data Engineer Remote (India)",
-          "keywords": "\"Data Engineer\" remote",
-          "location": "India",
-          "remote_filter": true,
-          "tool_focus": [
-            "Python",
-            "SQL",
-            "AWS"
-          ]
-        },
-        {
-          "id": "V7-02",
-          "vertical": "data_engineering",
-          "set": "Data & Analytics Engineering",
-          "label": "Data Engineer Remote (Bengaluru)",
-          "keywords": "\"Data Engineer\" remote",
-          "location": "Bengaluru, Karnataka, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "Python",
-            "SQL",
-            "AWS"
-          ]
-        },
-        {
-          "id": "V7-03",
-          "vertical": "data_engineering",
-          "set": "Data & Analytics Engineering",
-          "label": "Data Engineer Remote (Mumbai)",
-          "keywords": "\"Data Engineer\" remote",
-          "location": "Mumbai, Maharashtra, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "Python",
-            "SQL",
-            "AWS"
-          ]
-        },
-        {
-          "id": "V7-04",
-          "vertical": "data_engineering",
-          "set": "Data & Analytics Engineering",
-          "label": "Data Engineer Remote (Hyderabad)",
-          "keywords": "\"Data Engineer\" remote",
-          "location": "Hyderabad, Telangana, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "Python",
-            "SQL",
-            "AWS"
-          ]
-        },
-        {
-          "id": "V7-05",
-          "vertical": "data_engineering",
-          "set": "Data & Analytics Engineering",
-          "label": "Data Engineer Remote (Pune)",
-          "keywords": "\"Data Engineer\" remote",
-          "location": "Pune, Maharashtra, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "Python",
-            "SQL",
-            "AWS"
-          ]
-        },
-        {
-          "id": "V7-06",
-          "vertical": "data_engineering",
-          "set": "Data & Analytics Engineering",
-          "label": "Data Engineer Remote (Gurugram)",
-          "keywords": "\"Data Engineer\" remote",
-          "location": "Gurugram, Haryana, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "Python",
-            "SQL",
-            "AWS"
-          ]
-        },
-        {
-          "id": "V7-07",
-          "vertical": "data_engineering",
-          "set": "Data & Analytics Engineering",
-          "label": "Senior Data Engineer Remote (India)",
-          "keywords": "\"Senior Data Engineer\" remote",
-          "location": "India",
-          "remote_filter": true,
-          "tool_focus": [
-            "Python",
-            "SQL",
-            "AWS"
-          ]
-        },
-        {
-          "id": "V7-08",
-          "vertical": "data_engineering",
-          "set": "Data & Analytics Engineering",
-          "label": "Senior Data Engineer Remote (Bengaluru)",
-          "keywords": "\"Senior Data Engineer\" remote",
-          "location": "Bengaluru, Karnataka, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "Python",
-            "SQL",
-            "AWS"
-          ]
-        },
-        {
-          "id": "V7-09",
-          "vertical": "data_engineering",
-          "set": "Data & Analytics Engineering",
-          "label": "Senior Data Engineer Remote (Mumbai)",
-          "keywords": "\"Senior Data Engineer\" remote",
-          "location": "Mumbai, Maharashtra, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "Python",
-            "SQL",
-            "AWS"
-          ]
-        },
-        {
-          "id": "V7-10",
-          "vertical": "data_engineering",
-          "set": "Data & Analytics Engineering",
-          "label": "Senior Data Engineer Remote (Hyderabad)",
-          "keywords": "\"Senior Data Engineer\" remote",
-          "location": "Hyderabad, Telangana, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "Python",
-            "SQL",
-            "AWS"
-          ]
-        },
-        {
-          "id": "V7-11",
-          "vertical": "data_engineering",
-          "set": "Data & Analytics Engineering",
-          "label": "Senior Data Engineer Remote (Pune)",
-          "keywords": "\"Senior Data Engineer\" remote",
-          "location": "Pune, Maharashtra, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "Python",
-            "SQL",
-            "AWS"
-          ]
-        },
-        {
-          "id": "V7-12",
-          "vertical": "data_engineering",
-          "set": "Data & Analytics Engineering",
-          "label": "Data Engineer WFH (India)",
-          "keywords": "\"Data Engineer\" \"work from home\"",
-          "location": "India",
-          "remote_filter": true,
-          "tool_focus": [
-            "Python",
-            "SQL",
-            "AWS"
-          ]
-        },
-        {
-          "id": "V7-13",
-          "vertical": "data_engineering",
-          "set": "Data & Analytics Engineering",
-          "label": "Lead Data Engineer Remote (India)",
-          "keywords": "\"Lead Data Engineer\" remote",
-          "location": "India",
-          "remote_filter": true,
-          "tool_focus": [
-            "Python",
-            "SQL",
-            "AWS"
-          ]
-        },
-        {
-          "id": "V7-14",
-          "vertical": "data_engineering",
-          "set": "Data & Analytics Engineering",
-          "label": "Lead Data Engineer Remote (Bengaluru)",
-          "keywords": "\"Lead Data Engineer\" remote",
-          "location": "Bengaluru, Karnataka, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "Python",
-            "SQL",
-            "AWS"
-          ]
-        },
-        {
-          "id": "V7-15",
-          "vertical": "data_engineering",
-          "set": "Data & Analytics Engineering",
-          "label": "Analytics Engineer Remote (India)",
-          "keywords": "\"Analytics Engineer\" remote",
-          "location": "India",
-          "remote_filter": true,
-          "tool_focus": [
-            "SQL",
-            "Python"
-          ]
-        },
-        {
-          "id": "V7-16",
-          "vertical": "data_engineering",
-          "set": "Data & Analytics Engineering",
-          "label": "Analytics Engineer Remote (Bengaluru)",
-          "keywords": "\"Analytics Engineer\" remote",
-          "location": "Bengaluru, Karnataka, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "SQL",
-            "Python"
-          ]
-        },
-        {
-          "id": "V7-17",
-          "vertical": "data_engineering",
-          "set": "Data & Analytics Engineering",
-          "label": "Analytics Engineer WFA (Worldwide)",
-          "keywords": "\"Analytics Engineer\" \"work from anywhere\"",
-          "location": "Worldwide",
-          "remote_filter": true,
-          "tool_focus": [
-            "SQL",
-            "Python"
-          ]
-        },
-        {
-          "id": "V7-18",
-          "vertical": "data_engineering",
-          "set": "Data & Analytics Engineering",
-          "label": "AWS Data Engineer Remote (India)",
-          "keywords": "\"AWS Data Engineer\" remote",
-          "location": "India",
-          "remote_filter": true,
-          "tool_focus": [
-            "AWS",
-            "SQL",
-            "Python"
-          ]
-        },
-        {
-          "id": "V7-19",
-          "vertical": "data_engineering",
-          "set": "Data & Analytics Engineering",
-          "label": "AWS Data Engineer Remote (Bengaluru)",
-          "keywords": "\"AWS Data Engineer\" remote",
-          "location": "Bengaluru, Karnataka, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "AWS",
-            "SQL",
-            "Python"
-          ]
-        },
-        {
-          "id": "V7-20",
-          "vertical": "data_engineering",
-          "set": "Data & Analytics Engineering",
-          "label": "AWS Data Engineer WFA (Worldwide)",
-          "keywords": "\"AWS Data Engineer\" \"work from anywhere\"",
-          "location": "Worldwide",
-          "remote_filter": true,
-          "tool_focus": [
-            "AWS",
-            "SQL",
-            "Python"
-          ]
-        },
-        {
-          "id": "V7-21",
-          "vertical": "data_engineering",
-          "set": "Data & Analytics Engineering",
-          "label": "Azure Data Engineer Remote (India)",
-          "keywords": "\"Azure Data Engineer\" remote",
-          "location": "India",
-          "remote_filter": true,
-          "tool_focus": [
-            "SQL",
-            "Python"
-          ]
-        },
-        {
-          "id": "V7-22",
-          "vertical": "data_engineering",
-          "set": "Data & Analytics Engineering",
-          "label": "Azure Data Engineer Remote (Bengaluru)",
-          "keywords": "\"Azure Data Engineer\" remote",
-          "location": "Bengaluru, Karnataka, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "SQL",
-            "Python"
-          ]
-        },
-        {
-          "id": "V7-23",
-          "vertical": "data_engineering",
-          "set": "Data & Analytics Engineering",
-          "label": "Azure Data Engineer Remote (Hyderabad)",
-          "keywords": "\"Azure Data Engineer\" remote",
-          "location": "Hyderabad, Telangana, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "SQL",
-            "Python"
-          ]
-        },
-        {
-          "id": "V7-24",
+          "id": "V7-39",
           "vertical": "data_engineering",
           "set": "Data & Analytics Engineering",
           "label": "Microsoft Fabric Remote (India)",
@@ -14105,326 +14476,11 @@
             "SQL",
             "Power BI",
             "Python"
-          ]
-        },
-        {
-          "id": "V7-25",
-          "vertical": "data_engineering",
-          "set": "Data & Analytics Engineering",
-          "label": "Microsoft Fabric Remote (Bengaluru)",
-          "keywords": "\"Microsoft Fabric\" remote",
-          "location": "Bengaluru, Karnataka, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "SQL",
-            "Power BI",
-            "Python"
-          ]
-        },
-        {
-          "id": "V7-26",
-          "vertical": "data_engineering",
-          "set": "Data & Analytics Engineering",
-          "label": "Databricks Data Engineer Remote (India)",
-          "keywords": "\"Databricks\" \"Data Engineer\" remote",
-          "location": "India",
-          "remote_filter": true,
-          "tool_focus": [
-            "Python",
-            "SQL"
-          ]
-        },
-        {
-          "id": "V7-27",
-          "vertical": "data_engineering",
-          "set": "Data & Analytics Engineering",
-          "label": "Databricks Data Engineer Remote (Bengaluru)",
-          "keywords": "\"Databricks\" \"Data Engineer\" remote",
-          "location": "Bengaluru, Karnataka, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "Python",
-            "SQL"
-          ]
-        },
-        {
-          "id": "V7-28",
-          "vertical": "data_engineering",
-          "set": "Data & Analytics Engineering",
-          "label": "Databricks Data Engineer Remote (Hyderabad)",
-          "keywords": "\"Databricks\" \"Data Engineer\" remote",
-          "location": "Hyderabad, Telangana, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "Python",
-            "SQL"
-          ]
-        },
-        {
-          "id": "V7-29",
-          "vertical": "data_engineering",
-          "set": "Data & Analytics Engineering",
-          "label": "Snowflake Data Engineer Remote (India)",
-          "keywords": "\"Snowflake\" \"Data Engineer\" remote",
-          "location": "India",
-          "remote_filter": true,
-          "tool_focus": [
-            "SQL",
-            "Python"
-          ]
-        },
-        {
-          "id": "V7-30",
-          "vertical": "data_engineering",
-          "set": "Data & Analytics Engineering",
-          "label": "Snowflake Data Engineer Remote (Bengaluru)",
-          "keywords": "\"Snowflake\" \"Data Engineer\" remote",
-          "location": "Bengaluru, Karnataka, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "SQL",
-            "Python"
-          ]
-        },
-        {
-          "id": "V7-31",
-          "vertical": "data_engineering",
-          "set": "Data & Analytics Engineering",
-          "label": "PySpark Remote (India)",
-          "keywords": "\"PySpark\" remote",
-          "location": "India",
-          "remote_filter": true,
-          "tool_focus": [
-            "Python",
-            "SQL",
-            "AWS"
-          ]
-        },
-        {
-          "id": "V7-32",
-          "vertical": "data_engineering",
-          "set": "Data & Analytics Engineering",
-          "label": "PySpark Remote (Bengaluru)",
-          "keywords": "\"PySpark\" remote",
-          "location": "Bengaluru, Karnataka, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "Python",
-            "SQL",
-            "AWS"
-          ]
-        },
-        {
-          "id": "V7-33",
-          "vertical": "data_engineering",
-          "set": "Data & Analytics Engineering",
-          "label": "PySpark Remote (Hyderabad)",
-          "keywords": "\"PySpark\" remote",
-          "location": "Hyderabad, Telangana, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "Python",
-            "SQL",
-            "AWS"
-          ]
-        },
-        {
-          "id": "V7-34",
-          "vertical": "data_engineering",
-          "set": "Data & Analytics Engineering",
-          "label": "PySpark Remote (Pune)",
-          "keywords": "\"PySpark\" remote",
-          "location": "Pune, Maharashtra, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "Python",
-            "SQL",
-            "AWS"
-          ]
-        },
-        {
-          "id": "V7-35",
-          "vertical": "data_engineering",
-          "set": "Data & Analytics Engineering",
-          "label": "SQL Developer Remote (India)",
-          "keywords": "\"SQL Developer\" remote",
-          "location": "India",
-          "remote_filter": true,
-          "tool_focus": [
-            "SQL"
-          ]
-        },
-        {
-          "id": "V7-36",
-          "vertical": "data_engineering",
-          "set": "Data & Analytics Engineering",
-          "label": "SQL Developer Remote (Bengaluru)",
-          "keywords": "\"SQL Developer\" remote",
-          "location": "Bengaluru, Karnataka, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "SQL"
-          ]
-        },
-        {
-          "id": "V7-37",
-          "vertical": "data_engineering",
-          "set": "Data & Analytics Engineering",
-          "label": "SQL Developer Remote (Hyderabad)",
-          "keywords": "\"SQL Developer\" remote",
-          "location": "Hyderabad, Telangana, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "SQL"
-          ]
-        },
-        {
-          "id": "V7-38",
-          "vertical": "data_engineering",
-          "set": "Data & Analytics Engineering",
-          "label": "ETL Developer Remote (India)",
-          "keywords": "\"ETL Developer\" remote",
-          "location": "India",
-          "remote_filter": true,
-          "tool_focus": [
-            "SQL",
-            "Python"
-          ]
-        },
-        {
-          "id": "V7-39",
-          "vertical": "data_engineering",
-          "set": "Data & Analytics Engineering",
-          "label": "ETL Developer Remote (Bengaluru)",
-          "keywords": "\"ETL Developer\" remote",
-          "location": "Bengaluru, Karnataka, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "SQL",
-            "Python"
-          ]
+          ],
+          "batch_slot": 1
         },
         {
           "id": "V7-40",
-          "vertical": "data_engineering",
-          "set": "Data & Analytics Engineering",
-          "label": "ETL Developer Remote (Pune)",
-          "keywords": "\"ETL Developer\" remote",
-          "location": "Pune, Maharashtra, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "SQL",
-            "Python"
-          ]
-        },
-        {
-          "id": "V7-41",
-          "vertical": "data_engineering",
-          "set": "Data & Analytics Engineering",
-          "label": "Data Architect Remote (India)",
-          "keywords": "\"Data Architect\" remote",
-          "location": "India",
-          "remote_filter": true,
-          "tool_focus": [
-            "SQL",
-            "Python",
-            "AWS"
-          ]
-        },
-        {
-          "id": "V7-42",
-          "vertical": "data_engineering",
-          "set": "Data & Analytics Engineering",
-          "label": "Data Architect Remote (Bengaluru)",
-          "keywords": "\"Data Architect\" remote",
-          "location": "Bengaluru, Karnataka, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "SQL",
-            "Python",
-            "AWS"
-          ]
-        },
-        {
-          "id": "V7-43",
-          "vertical": "data_engineering",
-          "set": "Data & Analytics Engineering",
-          "label": "Data Architect Worldwide Remote",
-          "keywords": "\"Data Architect\" worldwide remote",
-          "location": "Worldwide",
-          "remote_filter": true,
-          "tool_focus": [
-            "SQL",
-            "Python",
-            "AWS"
-          ]
-        },
-        {
-          "id": "V7-44",
-          "vertical": "data_engineering",
-          "set": "Data & Analytics Engineering",
-          "label": "BI Engineer Remote (India)",
-          "keywords": "\"BI Engineer\" remote",
-          "location": "India",
-          "remote_filter": true,
-          "tool_focus": [
-            "Power BI",
-            "SQL"
-          ]
-        },
-        {
-          "id": "V7-45",
-          "vertical": "data_engineering",
-          "set": "Data & Analytics Engineering",
-          "label": "BI Engineer Worldwide Remote",
-          "keywords": "\"BI Engineer\" worldwide remote",
-          "location": "Worldwide",
-          "remote_filter": true,
-          "tool_focus": [
-            "Power BI",
-            "SQL"
-          ]
-        },
-        {
-          "id": "V7-46",
-          "vertical": "data_engineering",
-          "set": "Data & Analytics Engineering",
-          "label": "BI Developer Remote (India)",
-          "keywords": "\"BI Developer\" remote",
-          "location": "India",
-          "remote_filter": true,
-          "tool_focus": [
-            "Power BI",
-            "SQL"
-          ]
-        },
-        {
-          "id": "V7-47",
-          "vertical": "data_engineering",
-          "set": "Data & Analytics Engineering",
-          "label": "BI Developer Remote (Bengaluru)",
-          "keywords": "\"BI Developer\" remote",
-          "location": "Bengaluru, Karnataka, India",
-          "remote_filter": true,
-          "tool_focus": [
-            "Power BI",
-            "SQL"
-          ]
-        },
-        {
-          "id": "V7-48",
-          "vertical": "data_engineering",
-          "set": "Data & Analytics Engineering",
-          "label": "Database Engineer SQL Remote (India)",
-          "keywords": "\"Database Engineer\" SQL remote",
-          "location": "India",
-          "remote_filter": true,
-          "tool_focus": [
-            "SQL"
-          ]
-        },
-        {
-          "id": "V7-49",
           "vertical": "data_engineering",
           "set": "Data & Analytics Engineering",
           "label": "Airflow Data Engineer Remote (India)",
@@ -14434,10 +14490,11 @@
           "tool_focus": [
             "Python",
             "SQL"
-          ]
+          ],
+          "batch_slot": 2
         },
         {
-          "id": "V7-50",
+          "id": "V7-41",
           "vertical": "data_engineering",
           "set": "Data & Analytics Engineering",
           "label": "dbt Analytics Remote (India)",
@@ -14447,49 +14504,300 @@
           "tool_focus": [
             "SQL",
             "Python"
-          ]
+          ],
+          "batch_slot": 3
         },
         {
-          "id": "V7-51",
+          "id": "V7-42",
           "vertical": "data_engineering",
           "set": "Data & Analytics Engineering",
-          "label": "dbt Analytics Worldwide Remote",
-          "keywords": "\"dbt\" analytics worldwide remote",
-          "location": "Worldwide",
+          "label": "BI Engineer Remote (India)",
+          "keywords": "\"BI Engineer\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "Power BI",
+            "SQL"
+          ],
+          "batch_slot": 4
+        },
+        {
+          "id": "V7-43",
+          "vertical": "data_engineering",
+          "set": "Data & Analytics Engineering",
+          "label": "BI Developer Remote (India)",
+          "keywords": "\"BI Developer\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "Power BI",
+            "SQL"
+          ],
+          "batch_slot": 5
+        },
+        {
+          "id": "V7-44",
+          "vertical": "data_engineering",
+          "set": "Data & Analytics Engineering",
+          "label": "Database Engineer SQL Remote (India)",
+          "keywords": "\"Database Engineer\" SQL remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL"
+          ],
+          "batch_slot": 6
+        },
+        {
+          "id": "V7-45",
+          "vertical": "data_engineering",
+          "set": "Data & Analytics Engineering",
+          "label": "Lead Data Engineer Remote (India)",
+          "keywords": "\"Lead Data Engineer\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "Python",
+            "SQL",
+            "AWS"
+          ],
+          "batch_slot": 7
+        },
+        {
+          "id": "V7-46",
+          "vertical": "data_engineering",
+          "set": "Data & Analytics Engineering",
+          "label": "Data Engineer WFH (India)",
+          "keywords": "\"Data Engineer\" \"work from home\"",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "Python",
+            "SQL",
+            "AWS"
+          ],
+          "batch_slot": 8
+        },
+        {
+          "id": "V6-59",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Data Analyst WFH (India)",
+          "keywords": "\"Data Analyst\" \"work from home\"",
+          "location": "India",
           "remote_filter": true,
           "tool_focus": [
             "SQL",
-            "Python"
-          ]
+            "Python",
+            "Excel"
+          ],
+          "batch_slot": 8
         },
         {
-          "id": "V7-52",
-          "vertical": "data_engineering",
-          "set": "Data & Analytics Engineering",
-          "label": "Python SQL Data Remote (India)",
-          "keywords": "\"Python\" \"SQL\" data remote",
+          "id": "V6-60",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Power BI WFH (India)",
+          "keywords": "\"Power BI\" \"work from home\"",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "Power BI",
+            "SQL"
+          ],
+          "batch_slot": 14
+        },
+        {
+          "id": "V6-61",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Power BI Developer Remote (India)",
+          "keywords": "\"Power BI Developer\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "Power BI",
+            "SQL"
+          ],
+          "batch_slot": 14
+        },
+        {
+          "id": "V6-62",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Data Scientist WFH (India)",
+          "keywords": "\"Data Scientist\" \"work from home\"",
           "location": "India",
           "remote_filter": true,
           "tool_focus": [
             "Python",
             "SQL"
-          ]
+          ],
+          "batch_slot": 4
         },
         {
-          "id": "V7-53",
-          "vertical": "data_engineering",
-          "set": "Data & Analytics Engineering",
-          "label": "Python SQL Data Remote (Bengaluru)",
-          "keywords": "\"Python\" \"SQL\" data remote",
-          "location": "Bengaluru, Karnataka, India",
+          "id": "V6-63",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "BI Analyst Remote (India)",
+          "keywords": "\"BI Analyst\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "Power BI",
+            "SQL"
+          ],
+          "batch_slot": 8
+        },
+        {
+          "id": "V6-64",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Head of Data Remote (India)",
+          "keywords": "\"Head of Data\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL",
+            "Python",
+            "AWS"
+          ],
+          "batch_slot": 11
+        },
+        {
+          "id": "V6-65",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Director of Analytics Remote (India)",
+          "keywords": "\"Director of Analytics\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL",
+            "Python",
+            "Power BI"
+          ],
+          "batch_slot": 11
+        },
+        {
+          "id": "V6-66",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Analytics Lead Remote (India)",
+          "keywords": "\"Analytics Lead\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL",
+            "Python",
+            "Power BI"
+          ],
+          "batch_slot": 12
+        },
+        {
+          "id": "V6-67",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "RevOps Analytics Remote (India)",
+          "keywords": "\"Revenue Operations\" analytics remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL",
+            "Excel",
+            "Power BI"
+          ],
+          "batch_slot": 13
+        },
+        {
+          "id": "V6-68",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Power BI WFA (Worldwide)",
+          "keywords": "\"Power BI\" \"work from anywhere\"",
+          "location": "Worldwide",
+          "remote_filter": true,
+          "tool_focus": [
+            "Power BI",
+            "SQL"
+          ],
+          "batch_slot": 1
+        },
+        {
+          "id": "V6-69",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Data Analyst WFA (Worldwide)",
+          "keywords": "\"Data Analyst\" \"work from anywhere\"",
+          "location": "Worldwide",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL",
+            "Python",
+            "Excel"
+          ],
+          "batch_slot": 3
+        },
+        {
+          "id": "V6-70",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Data Scientist WFA (Worldwide)",
+          "keywords": "\"Data Scientist\" \"work from anywhere\"",
+          "location": "Worldwide",
           "remote_filter": true,
           "tool_focus": [
             "Python",
             "SQL"
-          ]
+          ],
+          "batch_slot": 5
         },
         {
-          "id": "V7-54",
+          "id": "V6-71",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Analytics Manager WFA (Worldwide)",
+          "keywords": "\"Analytics Manager\" \"work from anywhere\"",
+          "location": "Worldwide",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL",
+            "Python",
+            "Power BI"
+          ],
+          "batch_slot": 7
+        },
+        {
+          "id": "V6-72",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Business Intelligence WFA (Worldwide)",
+          "keywords": "\"Business Intelligence\" \"work from anywhere\"",
+          "location": "Worldwide",
+          "remote_filter": true,
+          "tool_focus": [
+            "Power BI",
+            "SQL"
+          ],
+          "batch_slot": 9
+        },
+        {
+          "id": "V6-73",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "Head of Data Worldwide Remote",
+          "keywords": "\"Head of Data\" worldwide remote",
+          "location": "Worldwide",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL",
+            "Python",
+            "AWS"
+          ],
+          "batch_slot": 11
+        },
+        {
+          "id": "V7-47",
           "vertical": "data_engineering",
           "set": "Data & Analytics Engineering",
           "label": "Data Engineer WFA (Worldwide)",
@@ -14500,10 +14808,11 @@
             "Python",
             "SQL",
             "AWS"
-          ]
+          ],
+          "batch_slot": 2
         },
         {
-          "id": "V7-55",
+          "id": "V7-48",
           "vertical": "data_engineering",
           "set": "Data & Analytics Engineering",
           "label": "Senior Data Engineer Worldwide Remote",
@@ -14514,10 +14823,40 @@
             "Python",
             "SQL",
             "AWS"
-          ]
+          ],
+          "batch_slot": 4
         },
         {
-          "id": "V7-56",
+          "id": "V7-49",
+          "vertical": "data_engineering",
+          "set": "Data & Analytics Engineering",
+          "label": "Analytics Engineer WFA (Worldwide)",
+          "keywords": "\"Analytics Engineer\" \"work from anywhere\"",
+          "location": "Worldwide",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 6
+        },
+        {
+          "id": "V7-50",
+          "vertical": "data_engineering",
+          "set": "Data & Analytics Engineering",
+          "label": "AWS Data Engineer WFA (Worldwide)",
+          "keywords": "\"AWS Data Engineer\" \"work from anywhere\"",
+          "location": "Worldwide",
+          "remote_filter": true,
+          "tool_focus": [
+            "AWS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 8
+        },
+        {
+          "id": "V7-51",
           "vertical": "data_engineering",
           "set": "Data & Analytics Engineering",
           "label": "Databricks Worldwide Remote",
@@ -14527,10 +14866,11 @@
           "tool_focus": [
             "Python",
             "SQL"
-          ]
+          ],
+          "batch_slot": 10
         },
         {
-          "id": "V7-57",
+          "id": "V7-52",
           "vertical": "data_engineering",
           "set": "Data & Analytics Engineering",
           "label": "Snowflake Worldwide Remote",
@@ -14540,24 +14880,40 @@
           "tool_focus": [
             "SQL",
             "Python"
-          ]
+          ],
+          "batch_slot": 12
         },
         {
-          "id": "V7-58",
+          "id": "V7-53",
           "vertical": "data_engineering",
           "set": "Data & Analytics Engineering",
-          "label": "AWS Data Engineer Worldwide Remote",
-          "keywords": "\"AWS\" \"Data Engineer\" worldwide remote",
+          "label": "Data Architect Worldwide Remote",
+          "keywords": "\"Data Architect\" worldwide remote",
           "location": "Worldwide",
           "remote_filter": true,
           "tool_focus": [
-            "AWS",
             "SQL",
-            "Python"
-          ]
+            "Python",
+            "AWS"
+          ],
+          "batch_slot": 14
         },
         {
-          "id": "V7-59",
+          "id": "V7-54",
+          "vertical": "data_engineering",
+          "set": "Data & Analytics Engineering",
+          "label": "dbt Analytics Worldwide Remote",
+          "keywords": "\"dbt\" analytics worldwide remote",
+          "location": "Worldwide",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 15
+        },
+        {
+          "id": "V7-55",
           "vertical": "data_engineering",
           "set": "Data & Analytics Engineering",
           "label": "SQL Python Engineer Worldwide Remote",
@@ -14567,7 +14923,97 @@
           "tool_focus": [
             "SQL",
             "Python"
-          ]
+          ],
+          "batch_slot": 16
+        },
+        {
+          "id": "V7-56",
+          "vertical": "data_engineering",
+          "set": "Data & Analytics Engineering",
+          "label": "BI Developer Remote India [s=80]",
+          "keywords": "\"BI Developer\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "Power BI",
+            "SQL"
+          ],
+          "start_offset": 80,
+          "batch_slot": 8
+        },
+        {
+          "id": "V7-57",
+          "vertical": "data_engineering",
+          "set": "Data & Analytics Engineering",
+          "label": "Data Engineering Remote India [s=0]",
+          "keywords": "\"Data Engineering\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "Python",
+            "SQL",
+            "AWS"
+          ],
+          "batch_slot": 8
+        },
+        {
+          "id": "V7-58",
+          "vertical": "data_engineering",
+          "set": "Data & Analytics Engineering",
+          "label": "Data Engineering Remote India [s=80]",
+          "keywords": "\"Data Engineering\" remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "Python",
+            "SQL",
+            "AWS"
+          ],
+          "start_offset": 80,
+          "batch_slot": 10
+        },
+        {
+          "id": "V6-74",
+          "vertical": "data_bi_analytics",
+          "set": "Data, BI & Cloud Analytics",
+          "label": "SQL Excel Analyst Remote India",
+          "keywords": "\"SQL\" \"Excel\" analyst remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL",
+            "Excel"
+          ],
+          "batch_slot": 3
+        },
+        {
+          "id": "V4-14",
+          "vertical": "portfolio_strategy",
+          "set": "Portfolio Strategy & Credit Policy",
+          "label": "Credit Risk WFH (Bengaluru)",
+          "keywords": "\"credit risk\" \"work from home\"",
+          "location": "Bengaluru, Karnataka, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 13
+        },
+        {
+          "id": "V4-15",
+          "vertical": "portfolio_strategy",
+          "set": "Portfolio Strategy & Credit Policy",
+          "label": "Risk SQL Python Remote India",
+          "keywords": "\"risk\" SQL Python remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 10
         }
       ]
     },
@@ -15061,6 +15507,28 @@
           "anywhere"
         ],
         "description": "Workable public global remote API filtered to workplace=remote (<=7d) across credit risk, SAS, BI, analytics, and data engineering."
+      },
+      {
+        "id": "workable_analytics",
+        "name": "Workable Analytics & Data Stack API",
+        "kind": "workable_analytics",
+        "url": "https://jobs.workable.com/api/v1/jobs",
+        "batch": 3,
+        "queries": [
+          "analyst",
+          "BI",
+          "SQL",
+          "AWS",
+          "Databricks",
+          "Snowflake",
+          "credit",
+          "Tableau",
+          "reporting",
+          "modeling",
+          "etl",
+          "risk"
+        ],
+        "description": "Additional Workable workplace=remote (<=7d) streams covering high-volume analyst, BI, SQL, AWS, Databricks, Snowflake, credit, and Tableau searches."
       }
     ],
     "schedule": {
