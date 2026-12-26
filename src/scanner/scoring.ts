@@ -76,8 +76,9 @@ const COMPANY_SUFFIX_RE =
   /\b(private|pvt|limited|ltd|inc|llc|llp|plc|corp|corporation|india|services|solutions|technologies|global|group|bank|holdings|financial)\b/g;
 
 export function normCompany(name: string | null | undefined): string {
-  const cleaned = norm(name).replace(COMPANY_SUFFIX_RE, ' ').replace(/\s+/g, ' ').trim();
-  return cleaned || norm(name);
+  const withoutCohort = (name || '').replace(/\(\s*yc\s+[swfx]\d{2}\s*\)/gi, ' ');
+  const cleaned = norm(withoutCohort).replace(COMPANY_SUFFIX_RE, ' ').replace(/\s+/g, ' ').trim();
+  return cleaned || norm(withoutCohort);
 }
 
 export function normTitle(title: string | null | undefined): string {
@@ -899,7 +900,7 @@ const GLOBAL_LOC_RE =
   /\bworldwide\b|\bglobal\b|\banywhere\b|\bwork(?:ing)?\s+from\s+anywhere\b|\binternational\b|\bapac\b/i;
 
 const FOREIGN_LOC_RE =
-  /\bunited\s+states\b|\busa\b|\bu\.s\.a?\b|(?:,\s*|\(\s*|\bremote[ ,·/|-]+)us\b|\bunited\s+kingdom\b|\buk\b|\bu\.k\.|\bcanada\b|\baustralia\b|\bnew\s+zealand\b|\bgermany\b|\bfrance\b|\bnetherlands\b|\bspain\b|\bitaly\b|\bpoland\b|\bbrazil\b|\bmexico\b|\bargentina\b|\bcolombia\b|\bperu\b|\blatam\b|\beurope\b|\beu\b|\bemea\b|\bphilippines\b|\bsingapore\b|\bindonesia\b|\bjapan\b|\bireland\b|\bswitzerland\b|\bportugal\b|\bsweden\b|\bnorway\b|\bdenmark\b|\bbelgium\b|\baustria\b|\blatvia\b|\blithuania\b|\bestonia\b|\bgreece\b|\balbania\b|\bukraine\b|\bsouth\s+africa\b|\buae\b|\bdubai\b|\bnorth\s+america\b|\bbay\s+area\b|\blondon\b|\bnew\s+york\b|\bsydney\b|\bvancouver\b|\btoronto\b|,\s*(?:AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC)\b/i;
+  /\bunited\s+states\b|\busa\b|\bu\.s\.a?\b|(?:,\s*|\(\s*|\bremote[ ,·/|-]+)us\b|\bunited\s+kingdom\b|\buk\b|\bu\.k\.|\bcanada\b|\baustralia\b|\bnew\s+zealand\b|\bgermany\b|\bfrance\b|\bnetherlands\b|\bspain\b|\bitaly\b|\bpoland\b|\bbulgaria\b|\bromania\b|\bserbia\b|\bhungary\b|\bczech(?:ia)?\b|\bslovakia\b|\bslovenia\b|\bcroatia\b|\bturkey\b|türkiye|\bvietnam\b|\bthailand\b|\bmalaysia\b|\btaiwan\b|\bkorea\b|\bchina\b|\bhong\s+kong\b|\bisrael\b|\begypt\b|\bnigeria\b|\bkenya\b|\bmorocco\b|\btunisia\b|\bpakistan\b|\bkar[aā]chi\b|\blahore\b|\bislamabad\b|\bbangladesh\b|\bsri\s+lanka\b|\bnepal\b|\bbrazil\b|\bmexico\b|\bargentina\b|\bcolombia\b|\bperu\b|\bchile\b|\buruguay\b|\becuador\b|\bcosta\s+rica\b|\bpanama\b|\bpuerto\s+rico\b|\blatam\b|\beurope\b|\beu\b|\bemea\b|\bphilippines\b|\bsingapore\b|\bindonesia\b|\bjapan\b|\bireland\b|\bswitzerland\b|\bportugal\b|\bsweden\b|\bnorway\b|\bdenmark\b|\bbelgium\b|\baustria\b|\blatvia\b|\blithuania\b|\bestonia\b|\bgreece\b|\balbania\b|\bukraine\b|\bsouth\s+africa\b|\buae\b|\bdubai\b|\bscotland\b|\bwales\b|\bengland\b|\bmanchester\b|\bdublin\b|\bmadrid\b|\bbarcelona\b|\blisbon\b|\bmilan\b|\brome\b|\bvienna\b|\bzurich\b|\bstockholm\b|\boslo\b|\bcopenhagen\b|\bhelsinki\b|\bwarsaw\b|\bprague\b|\bbudapest\b|\bbucharest\b|\bsofia\b|\bbelgrade\b|\bistanbul\b|\btel\s+aviv\b|\btokyo\b|\bseoul\b|\bmanila\b|\bjakarta\b|\bbangkok\b|\bkuala\s+lumpur\b|\bho\s+chi\s+minh\b|\bhanoi\b|\bnorth\s+america\b|\bbay\s+area\b|\berie[- ]meadville\b|\blondon\b|\bnew\s+york\b|\bsydney\b|\bvancouver\b|\btoronto\b|\bdallas\b|\baustin\b|\bchicago\b|\bboston\b|\bseattle\b|\batlanta\b|\bdenver\b|\bmiami\b|\bsan\s+francisco\b|\blos\s+angeles\b|\bcharlotte\b|\bphiladelphia\b|\bphoenix\b|\bhouston\b|\bdetroit\b|\bminneapolis\b|\bsan\s+diego\b|\bsan\s+jose\b|\b(?:pennsylvania|texas|florida|california|virginia|ohio|massachusetts|colorado|georgia|michigan|illinois|arizona|maryland|new\s+jersey|washington|oregon|utah|minnesota|tennessee|indiana|missouri|wisconsin|alabama|connecticut|iowa|kentucky|louisiana|nevada|oklahoma|south\s+carolina|north\s+carolina)\b|,\s*(?:AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC)\b/i;
 
 const FOREIGN_JD_LOCK_RE =
   /\b(?:must|need\s+to|required\s+to)\s+(?:be\s+)?(?:located|reside|live|based)\s+in\s+(?:the\s+)?(?:us|u\.s\.|usa|united\s+states|uk|u\.k\.|united\s+kingdom|canada|europe|eu|australia|germany|brazil|france|spain)\b|\b(?:authorized|eligible)\s+to\s+work\s+in\s+(?:the\s+)?(?:us|u\.s\.|usa|united\s+states|uk|u\.k\.|united\s+kingdom|canada|australia)\b|\bright\s+to\s+work\s+in\s+(?:the\s+)?(?:uk|u\.k\.|united\s+kingdom|eu|europe|australia|canada)\b|\b(?:us|u\.s\.|united\s+states|uk|u\.k\.|canada)[- ]only\b|\bremote\s+(?:within|in|across|only\s+in)\s+(?:the\s+)?(?:us|u\.s\.|usa|united\s+states|uk|u\.k\.|united\s+kingdom|canada|north\s+america|europe|eu|latam|australia|germany)\b|\b(?:us|u\.s\.)\s+citizens?\s+(?:or|and)\s+(?:green\s+card|permanent\s+resident)\b|remoto\s+desde\s+(?:sudam[eé]rica|latinoam[eé]rica|am[eé]rica\s+latina|chile|colombia|m[eé]xico|argentina|per[uú]|brasil)/i;
@@ -923,10 +924,20 @@ export function hasNonIndiaGeoRestriction(
   location: string,
   description: string
 ): boolean {
-  const head = `${decodeHtmlEntities(title)} ${decodeHtmlEntities(location)}`;
+  const cleanTitle = decodeHtmlEntities(title);
+  const cleanLoc = decodeHtmlEntities(location);
+  const head = `${cleanTitle} ${cleanLoc}`;
   if (INDIA_LOC_RE.test(head)) return false;
 
-  if (FOREIGN_LOC_RE.test(head) && !GLOBAL_LOC_RE.test(head)) {
+  // Check location independently so words like "Global" or "APAC" in a job title
+  // (e.g. "Manager, Global Web Ecosystem" in "Washington, DC" or "CRO, APAC" in "Australia")
+  // NEVER mask a foreign country/city restriction in the location field.
+  if (FOREIGN_LOC_RE.test(cleanLoc) && !GLOBAL_LOC_RE.test(cleanLoc)) {
+    return true;
+  }
+
+  // Also reject explicit foreign country/city tags in title when location is not India/Global
+  if (FOREIGN_LOC_RE.test(cleanTitle) && !GLOBAL_LOC_RE.test(cleanLoc)) {
     return true;
   }
 

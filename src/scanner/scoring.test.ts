@@ -14,6 +14,7 @@ import {
   isDirectJobUrl,
   isGenericGradeTitle,
   nextScheduledRunUtc,
+  normCompany,
   normTitle,
   normalizeSourceUrl,
   parseRelativeBounds,
@@ -1043,5 +1044,41 @@ describe('v7.0 Remote Precision, Unicode Bold Normalization & Workable API', () 
     assert.ok(REMOTE_BOARD_SOURCES.some((s) => s.id === 'workable_india'), 'Missing workable_india');
     assert.ok(REMOTE_BOARD_SOURCES.some((s) => s.id === 'workable_global'), 'Missing workable_global');
     assert.ok(SKILL_QUERIES.length >= 145, `Expected >= 145 explicit-remote skill queries, got ${SKILL_QUERIES.length}`);
+  });
+
+  it('blocks foreign location leaks even when title mentions Global/APAC/Worldwide and collapses YC company cohorts', () => {
+    const geoLeaks = [
+      { title: 'Manager, Global Web Ecosystem - Web Analytics Lead (Remote)', location: 'Washington, DC' },
+      { title: 'Data & AI Engineer | Bulgaria · 100% remote', location: 'Bulgaria' },
+      { title: 'Lead Auditor Data Analytics (100% Virtual/Remote)', location: 'Erie-Meadville Area' },
+      { title: 'Chief Risk Officer, APAC', location: 'Australia' },
+      { title: 'Financial Data Engineer, Stock & AI Data(APAC - Remote)', location: 'Singapore' },
+      { title: 'Member of Technical Staff, Data Engineering – Remote (Worldwide)', location: 'Karāchi, Sindh, Pakistan' },
+    ];
+    for (const tc of geoLeaks) {
+      const scored = scorer.score(
+        makeJob({
+          title: tc.title,
+          company: 'ForeignCo',
+          location: tc.location,
+          is_remote_flag: true,
+          description: 'Remote analytics and data engineering role using SQL, Python, Power BI, and AWS. 8+ years experience.',
+        })
+      );
+      assert.equal(scored.excluded, 'geo_restricted', `Expected geo_restricted for "${tc.title}" (${tc.location}), got ${scored.excluded}`);
+    }
+
+    assert.equal(normCompany('Weekday AI (YC W21)'), normCompany('Weekday AI'));
+
+    const headCredit = scorer.score(
+      makeJob({
+        title: 'Expert Opportunity - Head of Credit Risk',
+        company: 'Begun',
+        location: 'Remote · India',
+        is_remote_flag: true,
+        description: 'Remote India leadership role overseeing credit risk policy and model governance with Excel.',
+      })
+    );
+    assert.equal(headCredit.excluded, null, `Expected Head of Credit Risk to qualify, got ${headCredit.excluded}`);
   });
 });

@@ -301,7 +301,7 @@ export const TOOL_PRIORITY_CONFIG: PriorityToolConfig[] = [
 ];
 
 export const DEFAULT_SCORING_CONFIG: ScoringConfig = {
-  version: '7.0-remote-precision-12batch',
+  version: '7.1-zero-leak-precision',
   remote_only: true,
   note: 'Freshness-first (<=7d hard gate) India Remote & Worldwide-Only Credit Risk + Analytics + Data Engineering scoring model (8+ yrs focus) with JD Tool Priority (SAS 10 > SQL 7 > Python 5 > Excel 3 >= Power BI 3 > AWS 2), 7 verticals, 12 concurrent batches, explicit-remote LinkedIn queries across India + 5 metro hubs, Workable India/Global public API, 4dayweek full JDs, Jobicy unified cursor pagination, and Unicode bold/fullwidth normalization.',
   weights: {
@@ -380,6 +380,11 @@ export const DEFAULT_SCORING_CONFIG: ScoringConfig = {
         'impairment model',
         'credit decision',
         'risk model',
+        'head of credit risk',
+        'director of credit risk',
+        'vp of credit risk',
+        'avp of credit risk',
+        'credit risk officer',
       ],
       cap: 100,
     },
