@@ -1,0 +1,110 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import type { ScoredJobRecord } from '../scanner/types';
+import {
+  extractHighlightTerms,
+  matchesParsedQuery,
+  parseSearchQuery,
+  splitHighlightSegments,
+} from './searchQuery';
+import {
+  createDefaultWorkspaceState,
+  isJobMuted,
+  normalizeCompanyMuteKey,
+  normalizeWorkspaceState,
+  recordActivity,
+  stableRoleKey,
+} from './workspaceStore';
+
+function sampleJob(overrides: Partial<ScoredJobRecord> = {}): ScoredJobRecord {
+  return {
+    id: 'job-1',
+    role_key: 'transunion|portfolio risk lead',
+    alt_ids: [],
+    title: 'Portfolio Risk Lead',
+    company: 'TransUnion',
+    location: 'Remote · Bengaluru, India',
+    locations: ['Remote · Bengaluru, India', 'Remote · Mumbai, India'],
+    cities: ['Bengaluru, India', 'Mumbai, India'],
+    original_posted_at: '2026-12-26T00:00:00.000Z',
+    reposted: false,
+    first_seen: '2026-12-26T00:00:00.000Z',
+    last_seen: '2026-12-26T01:00:00.000Z',
+    posted_at: '2026-12-26T00:00:00.000Z',
+    platforms: ['greenhouse', 'linkedin'],
+    sources: [],
+    employer_id: 'tu',
+    category: 'F',
+    tier: 'F1',
+    remote_type: 'remote_india',
+    remote_label: 'Remote · India',
+    is_remote: true,
+    primary_vertical: 'portfolio_strategy',
+    verticals: ['portfolio_strategy', 'retail_consumer'],
+    description: 'Drive IFRS 9 and retail scorecard analytics with SAS, SQL, and Python.',
+    excerpt: 'Drive IFRS 9 and retail scorecard analytics with SAS, SQL, and Python.',
+    score: null,
+    matched: {
+      priority_tools: ['SAS', 'SQL', 'Python'],
+      secondary_tools: ['Spark'],
+      core: ['IFRS 9', 'Scorecard'],
+      techniques: ['Vintage'],
+    },
+    excluded: null,
+    band: 'Tier 1',
+    ...overrides,
+  };
+}
+
+test('Batch 1: parseSearchQuery supports boolean, negative, exact phrase, field qualifiers & regex', () => {
+  const item = { job: sampleJob(), liveTotal: 90, liveBand: 'Tier 1', ageHours: 12 };
+
+  assert.equal(matchesParsedQuery(item, parseSearchQuery('company:TransUnion -Experian')), true);
+  assert.equal(matchesParsedQuery(item, parseSearchQuery('company:TransUnion -Portfolio')), false);
+  assert.equal(matchesParsedQuery(item, parseSearchQuery('"portfolio risk" tool:SAS score:>=85 age:<=24')), true);
+  assert.equal(matchesParsedQuery(item, parseSearchQuery('score:>=95')), false);
+  assert.equal(matchesParsedQuery(item, parseSearchQuery('age:<10')), false);
+  assert.equal(matchesParsedQuery(item, parseSearchQuery('city:Mumbai OR city:Delhi')), true);
+  assert.equal(matchesParsedQuery(item, parseSearchQuery('company:FICO OR company:Experian')), false);
+  assert.equal(matchesParsedQuery(item, parseSearchQuery('/ifrs\\s*9/i')), true);
+  assert.equal(matchesParsedQuery(item, parseSearchQuery('tag:Referral'), { tags: ['Referral'] }), true);
+  assert.equal(matchesParsedQuery(item, parseSearchQuery('tag:Referral'), { tags: [] }), false);
+
+  const badRx = parseSearchQuery('/[unclosed/');
+  assert.ok(badRx.invalidRegex, 'Invalid regex must be flagged without throwing');
+});
+
+test('Batch 1: highlight extraction & splitting exclude negated and numeric clauses', () => {
+  const parsed = parseSearchQuery('TransUnion "Risk Lead" -Experian score:>=80');
+  const terms = extractHighlightTerms(parsed);
+  assert.deepEqual(terms.map((t) => t.toLowerCase()), ['transunion', 'risk lead']);
+
+  const segs = splitHighlightSegments('Senior Portfolio Risk Lead at TransUnion', terms);
+  const hits = segs.filter((s) => s.hit).map((s) => s.text);
+  assert.deepEqual(hits, ['Risk Lead', 'TransUnion']);
+});
+
+test('Batch 1: workspace normalization, mute blocklist & activity logging', () => {
+  const normalized = normalizeWorkspaceState({
+    mutedCompanies: ['experian', 'experian'],
+    mutedKeywords: ['intern'],
+    pinnedRoleKeys: ['a|b'],
+    notes: { 'a|b': { text: 'Strong match', updatedAt: '2026-12-26T00:00:00Z' } },
+    tags: { 'a|b': ['Referral', 'Referral'] },
+  });
+  assert.deepEqual(normalized.mutedCompanies, ['experian']);
+  assert.deepEqual(normalized.tags['a|b'], ['Referral']);
+  assert.equal(normalized.viewPrefs.layout, 'table');
+
+  const key = normalizeCompanyMuteKey('Experian');
+  assert.equal(isJobMuted(sampleJob({ company: 'Experian' }), [key], []), true);
+  assert.equal(isJobMuted(sampleJob({ title: 'Analytics Intern' }), [], ['intern']), true);
+  assert.equal(isJobMuted(sampleJob(), [key], ['intern']), false);
+
+  const st = recordActivity(createDefaultWorkspaceState(), 'skip', 'Skipped Portfolio Risk Lead', {
+    jobId: 'job-1',
+    roleKey: stableRoleKey(sampleJob()),
+  });
+  assert.equal(st.activityLog.length, 1);
+  assert.equal(st.activityLog[0].kind, 'skip');
+});

@@ -2,10 +2,13 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowDownUp,
   Ban,
+  Bookmark,
   Check,
   Download,
   ExternalLink,
+  HelpCircle,
   History,
+  Plus,
   RotateCcw,
   Search,
   SlidersHorizontal,
@@ -36,12 +39,35 @@ import {
   type TrackingStatus,
 } from '../utils/format';
 
+import { HighlightText } from './HighlightText';
+import {
+  SEARCH_SYNTAX_EXAMPLES,
+  extractHighlightTerms,
+  matchesParsedQuery,
+  parseSearchQuery,
+} from '../utils/searchQuery';
+import {
+  DEFAULT_ADVANCED_FACETS,
+  STARTER_TAGS,
+  isJobMuted,
+  normalizeCompanyMuteKey,
+  recordActivity,
+  stableRoleKey,
+  type AdvancedFacets,
+  type SavedFilterPreset,
+  type WorkspaceState,
+} from '../utils/workspaceStore';
+
 interface ShortlistViewProps {
   config: SiteConfig;
   status: ScanStatus;
   jobs: ScoredJobRecord[];
   tracking: Record<string, TrackingStatus>;
   skippedLog: SkippedJobEntry[];
+  workspace: WorkspaceState;
+  onUpdateWorkspace: (updater: (prev: WorkspaceState) => WorkspaceState) => void;
+  onMuteCompany: (company: string) => void;
+  onUnmuteCompany: (companyKey: string) => void;
   onTrackingChange: (jobId: string, nextStatus: TrackingStatus) => void;
   onBulkTrackingChange: (jobIds: string[], nextStatus: TrackingStatus) => void;
   onRestoreSkipped: (entry: SkippedJobEntry) => void;
@@ -85,6 +111,10 @@ export function ShortlistView({
   jobs,
   tracking,
   skippedLog,
+  workspace,
+  onUpdateWorkspace,
+  onMuteCompany,
+  onUnmuteCompany,
   onTrackingChange,
   onBulkTrackingChange,
   onRestoreSkipped,
@@ -111,6 +141,14 @@ export function ShortlistView({
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [showTop10, setShowTop10] = useState(initialFilters.showTop10);
   const [showSkippedLog, setShowSkippedLog] = useState(false);
+  const [advancedFacets, setAdvancedFacets] = useState<AdvancedFacets>(() => ({
+    ...DEFAULT_ADVANCED_FACETS,
+  }));
+  const [showSyntaxHelp, setShowSyntaxHelp] = useState(false);
+  const [showMoreFilters, setShowMoreFilters] = useState(false);
+  const [showPresetsPanel, setShowPresetsPanel] = useState(false);
+  const [presetNameInput, setPresetNameInput] = useState('');
+  const [muteKeywordInput, setMuteKeywordInput] = useState('');
 
   // Persist shortlist filter preferences across refreshes and tab switches
   useEffect(() => {
@@ -216,11 +254,36 @@ export function ShortlistView({
     }).length;
   }, [hideHandled, showExcluded, evaluated, qualifiedAll, tracking]);
 
+  const parsedQuery = useMemo(() => parseSearchQuery(searchQuery), [searchQuery]);
+  const highlightTerms = useMemo(() => extractHighlightTerms(parsedQuery), [parsedQuery]);
+
+  const allTagsCatalog = useMemo(() => {
+    const s = new Set<string>([...STARTER_TAGS, ...workspace.customTagCatalog]);
+    for (const arr of Object.values(workspace.tags)) {
+      for (const t of arr) s.add(t);
+    }
+    return Array.from(s).sort((a, b) => a.localeCompare(b));
+  }, [workspace.customTagCatalog, workspace.tags]);
+
+  const pinnedSet = useMemo(() => new Set(workspace.pinnedRoleKeys), [workspace.pinnedRoleKeys]);
+  const watchlistSet = useMemo(
+    () => new Set(workspace.watchlistEmployers.map((w) => w.toLowerCase())),
+    [workspace.watchlistEmployers]
+  );
+
+  const mutedMatchCount = useMemo(() => {
+    if (workspace.mutedCompanies.length === 0 && workspace.mutedKeywords.length === 0) return 0;
+    const base = showExcluded ? evaluated : qualifiedAll;
+    return base.filter((item) =>
+      isJobMuted(item.job, workspace.mutedCompanies, workspace.mutedKeywords)
+    ).length;
+  }, [showExcluded, evaluated, qualifiedAll, workspace.mutedCompanies, workspace.mutedKeywords]);
+
   const filtered = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
     return evaluated
       .filter((item) => {
         if (!showExcluded && (item.liveExcluded || item.job.closed)) return false;
+        if (isJobMuted(item.job, workspace.mutedCompanies, workspace.mutedKeywords)) return false;
         if (hideReposts && item.job.reposted) return false;
         if (onlyNew && (item.ageHours === null || item.ageHours > 24 || item.job.reposted)) return false;
         if (windowFilter !== 'all') {
@@ -251,13 +314,50 @@ export function ShortlistView({
         } else if (toolFilter !== 'all') {
           if (!item.job.matched.priority_tools.includes(toolFilter)) return false;
         }
-        if (hideHandled) {
-          const st = tracking[item.job.id] || 'new';
+        const st = tracking[item.job.id] || 'new';
+        if (advancedFacets.trackingStatus !== 'all') {
+          if (st !== advancedFacets.trackingStatus) return false;
+        } else if (hideHandled) {
           if (st === 'applied' || st === 'skipped') return false;
         }
-        if (q) {
-          const hay = `${item.job.title} ${item.job.company} ${item.job.location} ${(item.job.cities || []).join(' ')} ${(item.job.platforms || []).join(' ')} ${item.job.excerpt || ''} ${item.job.matched.priority_tools.join(' ')} ${item.job.matched.core.join(' ')}`.toLowerCase();
-          if (!hay.includes(q)) return false;
+        if (advancedFacets.minScore > 0 && item.liveTotal < advancedFacets.minScore) {
+          return false;
+        }
+        if (
+          advancedFacets.minTools > 0 &&
+          item.job.matched.priority_tools.length < advancedFacets.minTools
+        ) {
+          return false;
+        }
+        if (advancedFacets.multiCityOnly && (item.job.cities?.length ?? 0) <= 1) {
+          return false;
+        }
+        const rk = stableRoleKey(item.job);
+        const roleTags = workspace.tags[rk] || workspace.tags[item.job.id] || [];
+        if (advancedFacets.pinnedOnly && !pinnedSet.has(rk)) {
+          return false;
+        }
+        if (advancedFacets.watchlistOnly) {
+          const empId = (item.job.employer_id || '').toLowerCase();
+          const compKey = normalizeCompanyMuteKey(item.job.company);
+          if (!watchlistSet.has(empId) && !watchlistSet.has(compKey)) return false;
+        }
+        if (advancedFacets.tagFilter !== 'all' && !roleTags.includes(advancedFacets.tagFilter)) {
+          return false;
+        }
+        if (advancedFacets.hasComp) {
+          const jdText = `${item.job.title} ${item.job.description || ''} ${item.job.excerpt || ''}`;
+          const hasCompCue =
+            /(?:₹|\bINR\b|\bLPA\b|\bCTC\b|\bLakhs?\b|\$\s?\d{2,3}(?:,\d{3}|k)|\bUSD\s?\d|£\s?\d|€\s?\d|\d+\s?\/\s?h(?:r|our))/i.test(
+              jdText
+            );
+          if (!hasCompCue) return false;
+        }
+        if (!parsedQuery.isEmpty) {
+          const roleNote = workspace.notes[rk]?.text || workspace.notes[item.job.id]?.text || '';
+          if (!matchesParsedQuery(item, parsedQuery, { tags: roleTags, note: roleNote })) {
+            return false;
+          }
         }
         return true;
       })
@@ -290,6 +390,13 @@ export function ShortlistView({
   }, [
     evaluated,
     showExcluded,
+    workspace.mutedCompanies,
+    workspace.mutedKeywords,
+    workspace.tags,
+    workspace.notes,
+    pinnedSet,
+    watchlistSet,
+    advancedFacets,
     hideReposts,
     onlyNew,
     windowFilter,
@@ -301,7 +408,7 @@ export function ShortlistView({
     toolFilter,
     hideHandled,
     tracking,
-    searchQuery,
+    parsedQuery,
     sortBy,
   ]);
 
@@ -419,6 +526,99 @@ export function ShortlistView({
     setHideReposts(true);
     setOnlyNew(false);
     setShowExcluded(false);
+    setAdvancedFacets({ ...DEFAULT_ADVANCED_FACETS });
+  };
+
+  const activeAdvancedCount =
+    (advancedFacets.minScore > 0 ? 1 : 0) +
+    (advancedFacets.minTools > 0 ? 1 : 0) +
+    (advancedFacets.trackingStatus !== 'all' ? 1 : 0) +
+    (advancedFacets.hasComp ? 1 : 0) +
+    (advancedFacets.multiCityOnly ? 1 : 0) +
+    (advancedFacets.pinnedOnly ? 1 : 0) +
+    (advancedFacets.watchlistOnly ? 1 : 0) +
+    (advancedFacets.tagFilter !== 'all' ? 1 : 0);
+
+  const handleSavePreset = () => {
+    const name = presetNameInput.trim();
+    if (!name) return;
+    const preset: SavedFilterPreset = {
+      id: `preset-${Date.now()}`,
+      name: name.slice(0, 60),
+      filters: {
+        windowFilter,
+        verticalFilter,
+        domainGroup,
+        sourceFilter,
+        toolFilter,
+        tierFilter,
+        remoteScope,
+        hideHandled,
+        hideReposts,
+        onlyNew,
+        showExcluded,
+        sortBy,
+        showTop10,
+      },
+      searchQuery,
+      advancedFacets: { ...advancedFacets },
+      createdAt: new Date().toISOString(),
+    };
+    onUpdateWorkspace((prev) =>
+      recordActivity(
+        { ...prev, presets: [preset, ...prev.presets.filter((p) => p.name.toLowerCase() !== name.toLowerCase())].slice(0, 40) },
+        'preset',
+        `Saved filter preset: ${preset.name}`
+      )
+    );
+    setPresetNameInput('');
+  };
+
+  const handleApplyPreset = (preset: SavedFilterPreset) => {
+    const f = preset.filters;
+    setWindowFilter(f.windowFilter || '168');
+    setVerticalFilter(f.verticalFilter || 'all');
+    setDomainGroup(f.domainGroup || 'all');
+    setSourceFilter(f.sourceFilter || 'all');
+    setToolFilter(f.toolFilter || 'all');
+    setTierFilter(f.tierFilter || 'all');
+    setRemoteScope(f.remoteScope || 'all');
+    setHideHandled(f.hideHandled ?? true);
+    setHideReposts(f.hideReposts ?? true);
+    setOnlyNew(f.onlyNew ?? false);
+    setShowExcluded(f.showExcluded ?? false);
+    setSortBy(f.sortBy || 'age');
+    setSearchQuery(preset.searchQuery || '');
+    setAdvancedFacets({ ...DEFAULT_ADVANCED_FACETS, ...(preset.advancedFacets || {}) });
+    setShowPresetsPanel(false);
+  };
+
+  const handleDeletePreset = (id: string) => {
+    onUpdateWorkspace((prev) => ({
+      ...prev,
+      presets: prev.presets.filter((p) => p.id !== id),
+    }));
+  };
+
+  const handleAddMuteKeyword = () => {
+    const kw = muteKeywordInput.trim();
+    if (!kw) return;
+    onUpdateWorkspace((prev) => {
+      if (prev.mutedKeywords.some((k) => k.toLowerCase() === kw.toLowerCase())) return prev;
+      return recordActivity(
+        { ...prev, mutedKeywords: [...prev.mutedKeywords, kw] },
+        'mute',
+        `Muted keyword: ${kw}`
+      );
+    });
+    setMuteKeywordInput('');
+  };
+
+  const handleRemoveMuteKeyword = (kw: string) => {
+    onUpdateWorkspace((prev) => ({
+      ...prev,
+      mutedKeywords: prev.mutedKeywords.filter((k) => k !== kw),
+    }));
   };
 
   const hasActiveFilters =
@@ -433,7 +633,8 @@ export function ShortlistView({
     onlyNew ||
     !hideReposts ||
     !hideHandled ||
-    showExcluded;
+    showExcluded ||
+    activeAdvancedCount > 0;
 
   const q30Count = activeQualified.filter((e) => e.ageHours !== null && e.ageHours <= 30).length;
   const q72Count = activeQualified.filter((e) => e.ageHours !== null && e.ageHours <= 72).length;
@@ -805,7 +1006,41 @@ export function ShortlistView({
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                data-testid="presets-btn"
+                onClick={() => {
+                  setShowPresetsPanel((v) => !v);
+                  setShowMoreFilters(false);
+                  setShowSyntaxHelp(false);
+                }}
+                className={`h-8 px-3 rounded-md border text-xs font-semibold inline-flex items-center gap-1.5 transition-colors ${
+                  showPresetsPanel
+                    ? 'border-emerald-700 bg-emerald-700 text-white'
+                    : 'border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
+                }`}
+              >
+                <Bookmark className="w-3.5 h-3.5" />
+                <span>Presets{workspace.presets.length > 0 ? ` (${workspace.presets.length})` : ''}</span>
+              </button>
+              <button
+                type="button"
+                data-testid="more-filters-btn"
+                onClick={() => {
+                  setShowMoreFilters((v) => !v);
+                  setShowPresetsPanel(false);
+                  setShowSyntaxHelp(false);
+                }}
+                className={`h-8 px-3 rounded-md border text-xs font-semibold inline-flex items-center gap-1.5 transition-colors ${
+                  showMoreFilters || activeAdvancedCount > 0 || workspace.mutedCompanies.length > 0 || workspace.mutedKeywords.length > 0
+                    ? 'border-emerald-600 text-emerald-700 dark:text-emerald-400 bg-emerald-50/70 dark:bg-emerald-950/40'
+                    : 'border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
+                }`}
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5" />
+                <span>More Filters{activeAdvancedCount > 0 ? ` (${activeAdvancedCount})` : ''}</span>
+              </button>
               <button
                 type="button"
                 onClick={() => setShowSkippedLog((v) => !v)}
@@ -837,10 +1072,29 @@ export function ShortlistView({
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search role, employer, SAS, IFRS 9, scorecard…"
+                placeholder='Search, OR, -exclude, company:FICO, score:>=85…'
                 aria-label="Search roles"
-                className="w-full h-8 pl-8 pr-3 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-emerald-600"
+                className="w-full h-8 pl-8 pr-8 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-emerald-600"
               />
+              <button
+                type="button"
+                data-testid="search-syntax-btn"
+                onClick={() => {
+                  setShowSyntaxHelp((v) => !v);
+                  setShowMoreFilters(false);
+                  setShowPresetsPanel(false);
+                }}
+                aria-label="Search syntax help"
+                title="Boolean, field & regex search syntax"
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-emerald-700 dark:hover:text-emerald-400"
+              >
+                <HelpCircle className="w-3.5 h-3.5" />
+              </button>
+              {parsedQuery.invalidRegex && (
+                <div className="text-[10px] text-rose-600 dark:text-rose-400 mt-0.5">
+                  Invalid regex ignored: {parsedQuery.invalidRegex}
+                </div>
+              )}
             </div>
 
             {/* Domain Group Quick Filter Chips */}
@@ -987,6 +1241,11 @@ export function ShortlistView({
                     · {hiddenDoneCount} applied/skipped hidden
                   </span>
                 )}
+                {mutedMatchCount > 0 && (
+                  <span data-testid="muted-hidden-count" className="ml-1.5 text-amber-600 dark:text-amber-400">
+                    · {mutedMatchCount} muted
+                  </span>
+                )}
               </span>
               {hasActiveFilters && (
                 <button
@@ -1000,6 +1259,326 @@ export function ShortlistView({
               )}
             </div>
           </div>
+
+          {/* Search Syntax Help Popover */}
+          {showSyntaxHelp && (
+            <div
+              data-testid="search-syntax-panel"
+              className="mt-2 p-3 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/70 text-xs"
+            >
+              <div className="flex items-center justify-between mb-2">
+                <span className="font-bold text-slate-800 dark:text-slate-100">
+                  Boolean, Field &amp; Regex Search Syntax
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowSyntaxHelp(false)}
+                  className="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                {SEARCH_SYNTAX_EXAMPLES.map((ex) => (
+                  <button
+                    key={ex.syntax}
+                    type="button"
+                    onClick={() => {
+                      setSearchQuery(ex.syntax);
+                      setShowSyntaxHelp(false);
+                    }}
+                    className="text-left p-2 rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-emerald-500 transition-colors"
+                  >
+                    <div className="font-mono text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+                      {ex.syntax}
+                    </div>
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400">{ex.description}</div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Saved Filter Presets Panel */}
+          {showPresetsPanel && (
+            <div
+              data-testid="presets-panel"
+              className="mt-2 p-3 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/70 text-xs space-y-2.5"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-bold text-slate-800 dark:text-slate-100">
+                  Saved Filter Presets
+                </span>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    value={presetNameInput}
+                    onChange={(e) => setPresetNameInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') handleSavePreset();
+                    }}
+                    placeholder="Preset name (e.g. Tier 1 SAS)"
+                    aria-label="Preset name"
+                    className="h-7 px-2.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs"
+                  />
+                  <button
+                    type="button"
+                    data-testid="save-preset-btn"
+                    onClick={handleSavePreset}
+                    className="h-7 px-2.5 rounded bg-emerald-700 hover:bg-emerald-800 text-white font-semibold inline-flex items-center gap-1"
+                  >
+                    <Plus className="w-3 h-3" />
+                    Save Current
+                  </button>
+                </div>
+              </div>
+              {workspace.presets.length === 0 ? (
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  No saved presets yet. Configure filters or search above and click Save Current.
+                </p>
+              ) : (
+                <div className="flex flex-wrap gap-2">
+                  {workspace.presets.map((p) => (
+                    <div
+                      key={p.id}
+                      className="inline-flex items-center rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 overflow-hidden"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => handleApplyPreset(p)}
+                        className="px-2.5 py-1 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-emerald-50 dark:hover:bg-emerald-950/40"
+                      >
+                        {p.name}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeletePreset(p.id)}
+                        aria-label={`Delete preset ${p.name}`}
+                        className="px-1.5 py-1 text-slate-400 hover:text-rose-600 border-l border-slate-200 dark:border-slate-700"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Advanced Multi-Facet Filters & Mute Blocklist Panel */}
+          {showMoreFilters && (
+            <div
+              data-testid="more-filters-panel"
+              className="mt-2 p-3.5 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/70 text-xs space-y-3"
+            >
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <label className="space-y-1 block">
+                  <span className="font-semibold text-slate-700 dark:text-slate-200 flex justify-between">
+                    <span>Min Composite Score</span>
+                    <span className="font-mono text-emerald-700 dark:text-emerald-400">
+                      {advancedFacets.minScore > 0 ? `≥ ${advancedFacets.minScore}` : 'Any'}
+                    </span>
+                  </span>
+                  <input
+                    type="range"
+                    min={0}
+                    max={95}
+                    step={5}
+                    value={advancedFacets.minScore}
+                    aria-label="Minimum score filter"
+                    onChange={(e) =>
+                      setAdvancedFacets((f) => ({ ...f, minScore: Number(e.target.value) }))
+                    }
+                    className="w-full accent-emerald-700"
+                  />
+                </label>
+
+                <label className="space-y-1 block">
+                  <span className="font-semibold text-slate-700 dark:text-slate-200">
+                    Min Priority Tools
+                  </span>
+                  <select
+                    aria-label="Minimum priority tools"
+                    value={advancedFacets.minTools}
+                    onChange={(e) =>
+                      setAdvancedFacets((f) => ({ ...f, minTools: Number(e.target.value) }))
+                    }
+                    className="w-full h-8 px-2 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
+                  >
+                    <option value={0}>Any (0+)</option>
+                    <option value={1}>1+ tools</option>
+                    <option value={2}>2+ tools</option>
+                    <option value={3}>3+ tools</option>
+                    <option value={4}>4+ tools</option>
+                  </select>
+                </label>
+
+                <label className="space-y-1 block">
+                  <span className="font-semibold text-slate-700 dark:text-slate-200">
+                    Tracking Status
+                  </span>
+                  <select
+                    aria-label="Filter by tracking status"
+                    value={advancedFacets.trackingStatus}
+                    onChange={(e) =>
+                      setAdvancedFacets((f) => ({
+                        ...f,
+                        trackingStatus: e.target.value as AdvancedFacets['trackingStatus'],
+                      }))
+                    }
+                    className="w-full h-8 px-2 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
+                  >
+                    <option value="all">All (respects Hide toggle)</option>
+                    <option value="new">New only</option>
+                    <option value="saved">Saved only</option>
+                    <option value="applied">Applied only</option>
+                    <option value="skipped">Skipped only</option>
+                  </select>
+                </label>
+
+                <label className="space-y-1 block">
+                  <span className="font-semibold text-slate-700 dark:text-slate-200">
+                    Custom Tag
+                  </span>
+                  <select
+                    aria-label="Filter by tag"
+                    value={advancedFacets.tagFilter}
+                    onChange={(e) =>
+                      setAdvancedFacets((f) => ({ ...f, tagFilter: e.target.value }))
+                    }
+                    className="w-full h-8 px-2 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
+                  >
+                    <option value="all">All Tags</option>
+                    {allTagsCatalog.map((tag) => (
+                      <option key={tag} value={tag}>
+                        {tag}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-4 pt-1">
+                <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={advancedFacets.hasComp}
+                    onChange={(e) =>
+                      setAdvancedFacets((f) => ({ ...f, hasComp: e.target.checked }))
+                    }
+                    className="rounded border-slate-300 text-emerald-700"
+                  />
+                  <span>Has Compensation Mentioned</span>
+                </label>
+                <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={advancedFacets.multiCityOnly}
+                    onChange={(e) =>
+                      setAdvancedFacets((f) => ({ ...f, multiCityOnly: e.target.checked }))
+                    }
+                    className="rounded border-slate-300 text-emerald-700"
+                  />
+                  <span>Multi-City Only</span>
+                </label>
+                <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={advancedFacets.pinnedOnly}
+                    onChange={(e) =>
+                      setAdvancedFacets((f) => ({ ...f, pinnedOnly: e.target.checked }))
+                    }
+                    className="rounded border-slate-300 text-emerald-700"
+                  />
+                  <span>Pinned Only</span>
+                </label>
+                <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={advancedFacets.watchlistOnly}
+                    onChange={(e) =>
+                      setAdvancedFacets((f) => ({ ...f, watchlistOnly: e.target.checked }))
+                    }
+                    className="rounded border-slate-300 text-emerald-700"
+                  />
+                  <span>Watchlist Employers Only</span>
+                </label>
+              </div>
+
+              {/* Employer & Keyword Mute Blocklist */}
+              <div className="pt-2.5 border-t border-slate-200 dark:border-slate-800 space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-bold text-slate-700 dark:text-slate-200">
+                    Muted Companies &amp; Keywords ({workspace.mutedCompanies.length + workspace.mutedKeywords.length})
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <input
+                      type="text"
+                      value={muteKeywordInput}
+                      onChange={(e) => setMuteKeywordInput(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') handleAddMuteKeyword();
+                      }}
+                      placeholder="Mute keyword (e.g. staffing)"
+                      aria-label="Mute keyword"
+                      className="h-7 px-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleAddMuteKeyword}
+                      className="h-7 px-2.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold hover:bg-slate-100 dark:hover:bg-slate-800"
+                    >
+                      Mute
+                    </button>
+                  </div>
+                </div>
+                {(workspace.mutedCompanies.length > 0 || workspace.mutedKeywords.length > 0) && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {workspace.mutedCompanies.map((key) => (
+                      <button
+                        key={`co-${key}`}
+                        type="button"
+                        data-testid={`unmute-company-${key}`}
+                        onClick={() => onUnmuteCompany(key)}
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-300 text-[11px] font-medium"
+                      >
+                        <span>Co: {workspace.mutedCompanyLabels[key] || key}</span>
+                        <X className="w-3 h-3" />
+                      </button>
+                    ))}
+                    {workspace.mutedKeywords.map((kw) => (
+                      <button
+                        key={`kw-${kw}`}
+                        type="button"
+                        onClick={() => handleRemoveMuteKeyword(kw)}
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-[11px] font-medium"
+                      >
+                        <span>Kw: {kw}</span>
+                        <X className="w-3 h-3" />
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Quick Preset Chips (only shown when ≥1 saved preset exists) */}
+          {workspace.presets.length > 0 && !showPresetsPanel && (
+            <div className="flex flex-wrap items-center gap-1.5 pt-1 text-[11px]">
+              <span className="text-slate-400 font-semibold">Presets:</span>
+              {workspace.presets.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => handleApplyPreset(p)}
+                  className="px-2 py-0.5 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:border-emerald-600 hover:text-emerald-700 dark:hover:text-emerald-400 font-medium"
+                >
+                  {p.name}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Persistent Skipped Jobs Log Panel */}
@@ -1230,7 +1809,7 @@ export function ShortlistView({
                             onClick={() => onSelectJob(job)}
                             className="text-left text-xs sm:text-[13px] font-semibold text-slate-900 dark:text-slate-100 hover:text-emerald-700 dark:hover:text-emerald-400 leading-snug"
                           >
-                            {job.title}
+                            <HighlightText text={job.title} terms={highlightTerms} />
                           </button>
                           {ageHours !== null && ageHours <= 24 && !job.reposted && (
                             <span className="px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 text-[10px] font-bold uppercase">
@@ -1252,7 +1831,18 @@ export function ShortlistView({
                           )}
                         </div>
                         <div className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-x-1.5">
-                          <span className="font-medium text-slate-700 dark:text-slate-300">{job.company}</span>
+                          <span className="font-medium text-slate-700 dark:text-slate-300">
+                            <HighlightText text={job.company} terms={highlightTerms} />
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => onMuteCompany(job.company)}
+                            title={`Mute all roles from ${job.company}`}
+                            aria-label={`Mute company ${job.company}`}
+                            className="text-slate-300 dark:text-slate-600 hover:text-amber-600 dark:hover:text-amber-400 transition-colors"
+                          >
+                            <Ban className="w-3 h-3" />
+                          </button>
                           {job.tier && (
                             <>
                               <span>·</span>

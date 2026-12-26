@@ -234,9 +234,17 @@ async function run() {
 
   try {
     const page = await browser.newPage();
-    page.on('pageerror', (err) => console.error('PAGEERROR:', err.message));
+    const consoleErrors = [];
+    const pageErrors = [];
+    page.on('pageerror', (err) => {
+      pageErrors.push(err.message);
+      console.error('PAGEERROR:', err.message);
+    });
     page.on('console', (msg) => {
-      if (msg.type() === 'error') console.error('CONSOLE ERROR:', msg.text());
+      if (msg.type() === 'error') {
+        consoleErrors.push(msg.text());
+        console.error('CONSOLE ERROR:', msg.text());
+      }
     });
     // Block external GitHub Actions polling so tests run strictly offline & deterministically
     await page.route('https://api.github.com/**', (route) =>
@@ -317,6 +325,59 @@ async function run() {
     );
     assert.equal(fpsAfter['id:shared-skip'], undefined, 'Restored job id must be removed from mark_fps');
     assert.equal(rowsAfter, rowsBefore + 1, `Expected restored job row to reappear (${rowsBefore} -> ${rowsAfter})`);
+
+    // 8. Batch 1 — Boolean/field search + match highlighting
+    await page.getByLabel('Search roles').fill('company:TransUnion -Experian');
+    await page.waitForTimeout(100);
+    assert.equal(await page.locator('tbody tr').count(), 1, 'Boolean field search company:TransUnion -Experian should match 1 row');
+    assert.ok((await page.locator('tbody mark').count()) >= 1, 'Search match highlight <mark> should appear');
+    await page.getByLabel('Search roles').fill('score:>=85');
+    await page.waitForTimeout(100);
+    assert.equal(await page.locator('tbody tr').count(), 1, 'Numeric search score:>=85 should match only TransUnion (86) among active unskipped rows');
+
+    // 9. Batch 1 — Save Filter Preset, clear, reload, re-apply
+    await page.getByTestId('presets-btn').click();
+    await page.getByLabel('Preset name').fill('High Score TU');
+    await page.getByTestId('save-preset-btn').click();
+    await page.waitForTimeout(100);
+    await page.getByRole('button', { name: 'Clear filters' }).first().click();
+    await page.waitForTimeout(100);
+    assert.ok((await page.locator('tbody tr').count()) >= 2, 'Clearing filters should broaden rows again');
+    await page.reload({ waitUntil: 'networkidle' });
+    await page.getByRole('button', { name: 'High Score TU' }).click();
+    await page.waitForTimeout(100);
+    assert.equal(await page.locator('tbody tr').count(), 1, 'Reloaded saved preset must re-apply search filter');
+    await page.getByRole('button', { name: 'Clear filters' }).first().click();
+    await page.waitForTimeout(100);
+
+    // 10. Batch 1 — More Filters (min score + multi-city)
+    await page.getByTestId('more-filters-btn').click();
+    await page.getByLabel('Multi-City Only').check();
+    await page.waitForTimeout(100);
+    assert.equal(await page.locator('tbody tr').filter({ hasText: 'Portfolio Risk Lead' }).count(), 1, 'Multi-City filter should retain TransUnion');
+    assert.equal(await page.locator('tbody tr').filter({ hasText: 'Credit Policy Analyst Keep' }).count(), 0, 'Multi-City filter should hide single-city role');
+    await page.getByLabel('Multi-City Only').uncheck();
+
+    // 11. Batch 1 — Mute company & unmute
+    await page.getByLabel('Mute company TransUnion').click();
+    await page.waitForTimeout(100);
+    assert.equal(await page.locator('tbody tr').filter({ hasText: 'Portfolio Risk Lead' }).count(), 0, 'Muted company must be hidden');
+    const mutedCounter = await page.getByTestId('muted-hidden-count').textContent();
+    assert.ok(mutedCounter && mutedCounter.includes('1 muted'), `Expected muted counter, got: ${mutedCounter}`);
+    await page.getByTestId('unmute-company-transunion').click();
+    await page.waitForTimeout(100);
+    assert.equal(await page.locator('tbody tr').filter({ hasText: 'Portfolio Risk Lead' }).count(), 1, 'Unmuted company must reappear');
+    await page.getByTestId('more-filters-btn').click();
+
+    // 12. Mobile viewport sanity check (390x844, zero fatal horizontal overflow on document)
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForTimeout(150);
+    const mobileOverflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    assert.ok(mobileOverflow <= 2, `Expected no mobile horizontal overflow, got ${mobileOverflow}px`);
+    await page.setViewportSize({ width: 1280, height: 800 });
+
+    assert.equal(pageErrors.length, 0, `Unexpected page errors: ${pageErrors.join(' | ')}`);
+    assert.equal(consoleErrors.length, 0, `Unexpected console errors: ${consoleErrors.join(' | ')}`);
 
     console.log('::notice title=Browser Regression::ALL BROWSER REGRESSION ASSERTIONS PASSED');
   } finally {

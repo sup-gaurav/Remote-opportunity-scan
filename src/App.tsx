@@ -26,6 +26,14 @@ import { CoverageView } from './components/CoverageView';
 import { LogicView } from './components/LogicView';
 import { RoleDrawer } from './components/RoleDrawer';
 import { ScanModal } from './components/ScanModal';
+import {
+  WORKSPACE_STORAGE_KEY,
+  loadWorkspaceState,
+  normalizeCompanyMuteKey,
+  recordActivity,
+  saveWorkspaceState,
+  type WorkspaceState,
+} from './utils/workspaceStore';
 
 const DEFAULT_GH_REPO = { owner: 'sup-gaurav', repo: 'Remote-opportunity-scan' };
 
@@ -72,6 +80,7 @@ export default function App() {
   const [tracking, setTracking] = useState<Record<string, TrackingStatus>>(() => loadTrackingMap());
   const [markFps, setMarkFps] = useState<Record<string, TrackingStatus>>(() => loadMarkFps());
   const [skippedLog, setSkippedLog] = useState<SkippedJobEntry[]>(() => loadSkippedLog());
+  const [workspace, setWorkspace] = useState<WorkspaceState>(() => loadWorkspaceState());
   const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
   const [scanModalOpen, setScanModalOpen] = useState(false);
   const [scanProgress, setScanProgress] = useState<LiveScanProgress>(IDLE_PROGRESS);
@@ -224,6 +233,8 @@ export default function App() {
         setMarkFps(loadMarkFps());
       } else if (e.key === STORAGE_KEYS.skippedLog) {
         setSkippedLog(loadSkippedLog());
+      } else if (e.key === WORKSPACE_STORAGE_KEY) {
+        setWorkspace(loadWorkspaceState());
       }
     };
     window.addEventListener('storage', onStorage);
@@ -409,6 +420,51 @@ export default function App() {
       });
     },
     [data, tracking, markFps]
+  );
+
+  const handleUpdateWorkspace = useCallback(
+    (updater: (prev: WorkspaceState) => WorkspaceState) => {
+      setWorkspace((prev) => {
+        const next = updater(prev);
+        saveWorkspaceState(next);
+        return next;
+      });
+    },
+    []
+  );
+
+  const handleMuteCompany = useCallback(
+    (company: string) => {
+      const key = normalizeCompanyMuteKey(company);
+      if (!key) return;
+      handleUpdateWorkspace((prev) => {
+        if (prev.mutedCompanies.includes(key)) return prev;
+        const next = {
+          ...prev,
+          mutedCompanies: [...prev.mutedCompanies, key],
+          mutedCompanyLabels: { ...prev.mutedCompanyLabels, [key]: company },
+        };
+        return recordActivity(next, 'mute', `Muted company: ${company}`);
+      });
+    },
+    [handleUpdateWorkspace]
+  );
+
+  const handleUnmuteCompany = useCallback(
+    (key: string) => {
+      handleUpdateWorkspace((prev) => {
+        const label = prev.mutedCompanyLabels[key] || key;
+        const nextLabels = { ...prev.mutedCompanyLabels };
+        delete nextLabels[key];
+        const next = {
+          ...prev,
+          mutedCompanies: prev.mutedCompanies.filter((k) => k !== key),
+          mutedCompanyLabels: nextLabels,
+        };
+        return recordActivity(next, 'unmute', `Unmuted company: ${label}`);
+      });
+    },
+    [handleUpdateWorkspace]
   );
 
   const handleTrackingChange = useCallback(
@@ -645,6 +701,10 @@ export default function App() {
                 jobs={data.jobs}
                 tracking={effectiveTracking}
                 skippedLog={skippedLog}
+                workspace={workspace}
+                onUpdateWorkspace={handleUpdateWorkspace}
+                onMuteCompany={handleMuteCompany}
+                onUnmuteCompany={handleUnmuteCompany}
                 onTrackingChange={handleTrackingChange}
                 onBulkTrackingChange={handleBulkTrackingChange}
                 onRestoreSkipped={handleRestoreSkipped}

@@ -60,10 +60,34 @@ jobs:
           echo "::notice title=Rescore Archive Stats::${OUT//$'\n'/ | }"
 
       - name: Build dashboard
-        run: npm run build
+        run: |
+          set +e
+          OUT=$(npm run build 2>&1)
+          RC=$?
+          echo "$OUT"
+          if [ $RC -ne 0 ]; then
+            MSG=$(echo "$OUT" | grep -E "error|Error|ERROR|Cannot find|Unexpected" | head -n 20 | tr '\n' ' ')
+            if [ -z "$MSG" ]; then
+              MSG=$(echo "$OUT" | tail -n 20 | tr '\n' ' ')
+            fi
+            echo "::error title=Build Failed::${MSG}"
+            exit $RC
+          fi
 
       - name: Run headless browser regression suite
-        run: npm run test:browser
+        run: |
+          set +e
+          OUT=$(npm run test:browser 2>&1)
+          RC=$?
+          echo "$OUT"
+          if [ $RC -ne 0 ]; then
+            MSG=$(echo "$OUT" | grep -E "AssertionError|BROWSER REGRESSION|Error:|CONSOLE ERROR|PAGEERROR" | head -n 20 | tr '\n' ' ')
+            if [ -z "$MSG" ]; then
+              MSG=$(echo "$OUT" | tail -n 20 | tr '\n' ' ')
+            fi
+            echo "::error title=Browser Regression Failed::${MSG}"
+            exit $RC
+          fi
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6
