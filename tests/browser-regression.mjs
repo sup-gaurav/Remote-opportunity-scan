@@ -415,7 +415,7 @@ async function run() {
     await page.getByTestId('view-options-btn').click();
 
     // 16. Batch 3 — RoleDrawer tabs (JD & Signals, Notes & Custom Tags, Similar Roles) + reload persistence
-    await page.locator('tbody tr').filter({ hasText: 'Portfolio Risk Lead' }).getByRole('button', { name: 'Portfolio Risk Lead' }).click();
+    await page.locator('tbody tr').filter({ hasText: 'Portfolio Risk Lead' }).getByRole('button', { name: 'Portfolio Risk Lead', exact: true }).click();
     await page.waitForTimeout(100);
     assert.equal(await page.getByTestId('role-drawer').isVisible(), true, 'RoleDrawer should open on title click');
     assert.equal(await page.getByTestId('similar-roles-list').isVisible(), true, 'Similar roles list should render inside Overview');
