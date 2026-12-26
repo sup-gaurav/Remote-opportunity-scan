@@ -844,7 +844,7 @@ describe('v6.0 Reachability, HTML Boundary Separation & Remote Phrasing', () => 
   const scorer = new RemoteCreditRiskScorer(DEFAULT_SCORING_CONFIG, EMPLOYERS, VERTICALS);
 
   it('decodes HTML entities in titles and descriptions so Data &amp; Analytics qualifies', () => {
-    assert.equal(decodeHtmlEntities('Director, Data &amp; Analytics &#8211; Remote'), 'Director, Data & Analytics - Remote');
+    assert.equal(decodeHtmlEntities('Director, Data &amp; Analytics &#8211; Remote'), 'Director, Data & Analytics \u2013 Remote');
     const dirJob = scorer.score(
       makeJob({
         title: 'Director, Data &amp; Analytics',
