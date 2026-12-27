@@ -11,6 +11,7 @@ import {
   hasNonIndiaGeoRestriction,
   hasPositiveRemoteSignal,
   isDirectJobUrl,
+  namesNoSpecificPlace,
   normalizeSourceUrl,
   parseRelativeBounds,
   separateHtmlBlockTags,
@@ -701,11 +702,13 @@ export async function scanLinkedinBatch(options: {
     }
     // Strictly require positive remote-work proof (title, raw location, or full JD).
     // NEVER forge "Remote · " or hardcode is_remote_flag: true on LinkedIn cards.
-    // Credit titles are the exception: they are saved, unproven, for a manual check.
+    // Credit titles are saved, unproven, for a manual check if the JD never loaded or no city is named.
     const unproven = !hasPositiveRemoteSignal(card.title, card.location, rawDesc);
     if (unproven) {
       const kind = creditTitleKind(card.title);
-      const worthChecking = kind === 'credit' || (kind === 'possible' && (!rawDesc || /\bcredit\b/i.test(rawDesc)));
+      const worthChecking = rawDesc
+        ? namesNoSpecificPlace(card.location) && (kind === 'credit' || (kind === 'possible' && /\bcredit\b/i.test(rawDesc)))
+        : kind !== 'none';
       if (!worthChecking || toVerify >= VERIFY_CAP) {
         dropped.noRemote += 1;
         continue;

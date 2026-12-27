@@ -924,6 +924,13 @@ const JUNIOR_ONLY_JD_RE =
 const SENIOR_TITLE_GUARD_RE =
   /senior|\bsr\.?\b|lead|manager|director|\bvp\b|\bavp\b|principal|head|staff|chief/i;
 
+/** True for "India", "Anywhere in India" or no location at all; false once a city, state or other country is named. */
+export function namesNoSpecificPlace(location: string): boolean {
+  return !decodeHtmlEntities(location || '')
+    .replace(/\b(?:pan|across|anywhere|multiple|various|all|locations?|cities|in|india|remote|worldwide|global|unspecified)\b/gi, '')
+    .replace(/[^\p{L}]/gu, '');
+}
+
 /**
  * Returns true if the job is restricted to a non-India country or region
  * (e.g. US-only, UK-only, Canada-only, EU-only, Australia-only, or foreign city remote).
@@ -1447,7 +1454,8 @@ export class RemoteCreditRiskScorer {
     const officeConflict = job.employer_workplace === 'office' && Boolean(job.is_remote_flag) && remoteInfo.is_remote;
     let verifyReason: ScoredJobRecord['verify_reason'];
     if (officeConflict) verifyReason = 'employer_says_office';
-    else if (remoteInfo.unproven && job.remote_hint) {
+    else if (remoteInfo.unproven && job.remote_hint && (!read || allLocations.some(namesNoSpecificPlace))) {
+      // A description that was read, never says remote and names a city is an ordinary office role.
       verifyReason = read ? 'no_remote_wording' : job.remote_hint === 'email_alert' ? 'email_alert' : 'jd_not_loaded';
     }
     const verifyRemote =

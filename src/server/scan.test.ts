@@ -114,8 +114,8 @@ describe('Still-open checks', () => {
     const jobs = [scored('v', { excluded: 'verify_remote' }), scored('d', { lane: 'data' }), scored('c')];
     assert.deepEqual(selectOpenChecks(jobs, 1, 1).map((j) => j.id), ['c', 'd', 'v']);
     const scorer = new RemoteCreditRiskScorer(DEFAULT_SCORING_CONFIG, EMPLOYERS, VERTICALS);
-    const settle = (description: string) => {
-      const store = { v: job({ id: 'v', location: 'Mumbai, India', is_remote_flag: false, remote_hint: 'remote_search', description: 'Credit Risk Manager at Acme Bank (Mumbai).', last_seen: iso(0) }) };
+    const settle = (description: string, location = 'Mumbai, India') => {
+      const store = { v: job({ id: 'v', location, is_remote_flag: false, remote_hint: 'remote_search', description: 'Credit Risk Manager at Acme Bank (Mumbai).', last_seen: iso(0) }) };
       const before = scorer.score(store.v);
       assert.deepEqual([before.excluded, before.verify_reason], ['verify_remote', 'jd_not_loaded']);
       applyOpenChecks(store, [{ id: 'v', state: 'open', checked_at: iso(0), description }]);
@@ -124,7 +124,9 @@ describe('Still-open checks', () => {
     const jd = 'Own credit policy, scorecards, IFRS 9 and delinquency tracking with SAS and SQL for retail lending. 8+ years experience.';
     assert.equal(settle(`This is a fully remote role. ${jd}`), null);
     assert.equal(settle(`Hybrid role in Mumbai. ${jd}`), 'non_remote');
-    assert.equal(settle(jd + ' The team covers cards and personal loans.'), 'verify_remote');
+    const silent = jd + ' The team covers cards and personal loans.';
+    assert.equal(settle(silent), 'non_remote', 'a city and no mention of remote is an office role');
+    assert.equal(settle(silent, 'India'), 'verify_remote');
   });
 
   it('closes unlisted roles, keeps relisted ones, and follows merged ids', () => {
@@ -193,6 +195,7 @@ describe('LinkedIn batch', () => {
       1: 'Fully remote role. Own credit scorecards in SAS.',
       3: 'Own retail credit policy and scorecards for a lender in Mumbai.',
       4: 'Hybrid role, 3 days a week in office. Own credit policy.',
+      5: 'Own collections strategy and roll rates for an unsecured lender.',
       6: 'Lead dashboards for the sales team.',
     };
     handler = (url) => {
@@ -205,13 +208,13 @@ describe('LinkedIn batch', () => {
       }
       if (url.searchParams.get('start') !== '0') return new Response('');
       const city = (n: number, title: string) => card(n, title).replace('India (Remote)', 'Mumbai, India').replace('2 weeks ago', '2 days ago');
-      return new Response([city(1, 'Credit Risk Manager'), city(2, 'Credit Policy Lead'), city(3, 'Credit Strategy Manager'), city(4, 'Lending Risk Lead'), city(6, 'Senior Data Analyst')].join(''));
+      return new Response([city(1, 'Credit Risk Manager'), city(2, 'Credit Policy Lead'), city(3, 'Credit Strategy Manager'), city(4, 'Lending Risk Lead'), city(5, 'Collections Strategy Lead').replace('Mumbai, India', 'India'), city(6, 'Senior Data Analyst')].join(''));
     };
     const res = await scanLinkedinBatch({ skillQueries: [sq('V1-01', 'retail_consumer', '"credit risk" remote')], mode: 'full' });
     const hint = Object.fromEntries(res.rows.map((r) => [r.title, r.remote_hint]));
-    assert.deepEqual(hint, { 'Credit Risk Manager': undefined, 'Credit Policy Lead': 'remote_search', 'Credit Strategy Manager': 'remote_search' });
+    assert.deepEqual(hint, { 'Credit Risk Manager': undefined, 'Credit Policy Lead': 'remote_search', 'Collections Strategy Lead': 'remote_search' });
     assert.deepEqual([res.retried, res.recovered, res.toVerify, res.detailsFailed], [2, 1, 2, 1]);
-    assert.deepEqual(res.dropped, { closed: 0, hybrid: 1, geo: 0, noRemote: 1 });
+    assert.deepEqual(res.dropped, { closed: 0, hybrid: 1, geo: 0, noRemote: 2 });
   });
 
   it('orders title-by-city queries ahead of other credit and data queries', () => {
