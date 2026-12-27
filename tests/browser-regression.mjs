@@ -394,14 +394,14 @@ async function run() {
     assert.equal(await page.locator('tbody tr').count(), beforeKeyCount, 'Undo toast button should restore skipped row');
 
     // 14. Batch 2 — Pin role floats to top & persists across reload
-    await page.getByLabel('Pin Credit Policy Analyst Keep').click();
+    await page.locator('tbody').getByLabel('Pin Credit Policy Analyst Keep').click();
     await page.waitForTimeout(100);
     const firstRowText = await page.locator('tbody tr').first().textContent();
     assert.ok(firstRowText && firstRowText.includes('Credit Policy Analyst Keep'), 'Pinned role should float to top of table');
     await page.reload({ waitUntil: 'networkidle' });
     const firstRowReloaded = await page.locator('tbody tr').first().textContent();
     assert.ok(firstRowReloaded && firstRowReloaded.includes('Credit Policy Analyst Keep'), 'Pinned role should persist across reload');
-    await page.getByLabel('Unpin Credit Policy Analyst Keep').click();
+    await page.locator('tbody').getByLabel('Unpin Credit Policy Analyst Keep').click();
     await page.waitForTimeout(80);
 
     // 15. Batch 2 — View Options (Card Grid, Compact density, toggle column)
