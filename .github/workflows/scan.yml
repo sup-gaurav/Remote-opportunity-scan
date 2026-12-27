@@ -60,6 +60,9 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          # A queued run keeps the commit it was queued with; start from the branch as it is now.
+          ref: ${{ github.ref_name }}
 
       - name: Setup Node.js 24
         uses: actions/setup-node@v7
@@ -103,6 +106,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
+          # Merge onto the newest archive, including one saved while this run was queued.
+          ref: ${{ github.ref_name }}
           fetch-depth: 0
 
       - name: Setup Node.js 24
@@ -120,28 +125,45 @@ jobs:
           merge-multiple: true
           path: batch-results
 
-      - name: Merge, deduplicate & score all 16 batches
+      - name: Merge, score & commit all 16 batches
         env:
           REMOTE_ONLY: "true"
           LINKEDIN_REMOTE_FILTER: "f_WT=2"
           SCAN_TRIGGER: ${{ github.event_name == 'schedule' && 'schedule_6h' || github.event_name == 'issues' && 'issue_request' || github.event_name == 'push' && 'code_push' || 'manual' }}
-        run: npx tsx src/server/cliScan.ts --merge-dir=batch-results --mode=${{ inputs.mode || 'full' }}
-
-      - name: Commit updated scan data
+          SCAN_MODE: ${{ inputs.mode || 'full' }}
         run: |
+          BRANCH="${GITHUB_REF_NAME:-main}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data state public/data
-          if ! git diff --cached --quiet; then
-            git commit -m "Remote credit risk analytics 16-batch scan $(date -u +%Y-%m-%dT%H:%MZ)"
-            git pull --rebase --autostash origin "${GITHUB_REF_NAME:-main}" || true
-            git push origin "HEAD:${GITHUB_REF_NAME:-main}"
-          else
-            echo "No scan data changes to commit."
-          fi
+          for attempt in 1 2 3; do
+            npx tsx src/server/cliScan.ts --merge-dir=batch-results --mode="$SCAN_MODE"
+            git add data state public/data
+            if git diff --cached --quiet; then
+              echo "No scan data changes to commit."
+              exit 0
+            fi
+            git commit -q -m "Remote credit risk analytics 16-batch scan $(date -u +%Y-%m-%dT%H:%MZ)"
+            if git push origin "HEAD:$BRANCH"; then
+              exit 0
+            fi
+            # The branch moved during the merge. Generated files can't be merged by git, so redo the merge on the new version.
+            echo "::warning::Push attempt $attempt was rejected; merging again on the latest $BRANCH."
+            git fetch origin "$BRANCH"
+            git reset --hard FETCH_HEAD
+          done
+          echo "::error::Scan data could not be saved after 3 attempts."
+          exit 1
 
       - name: Build static dashboard
         run: npm run build
+
+      - name: Check dashboard data before publishing
+        run: |
+          node -e '
+            const { jobs, status } = JSON.parse(require("fs").readFileSync("dist/data/bootstrap.json", "utf8"));
+            if (!Array.isArray(jobs) || !jobs.length || !status) throw new Error("bootstrap.json has no jobs or status");
+            console.log(jobs.length + " jobs, scan finished " + status.finished);
+          '
 
       - name: Configure GitHub Pages
         id: pages
