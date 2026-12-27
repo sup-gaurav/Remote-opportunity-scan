@@ -518,32 +518,45 @@ export function buildDigestMarkdown(jobs: ScoredJobRecord[], status: ScanStatus,
       const bMs = b.posted_at ? Date.parse(b.posted_at) : 0;
       return bMs - aMs;
     });
-  const seenRoleKeys = new Set<string>();
-  const top10: ScoredJobRecord[] = [];
-  for (const j of qualified) {
-    const rk = j.role_key || `${j.company.toLowerCase()}|${j.title.toLowerCase()}`;
-    if (seenRoleKeys.has(rk)) continue;
-    seenRoleKeys.add(rk);
-    top10.push(j);
-    if (top10.length >= 10) break;
-  }
+  const uniqueRoles = (list: ScoredJobRecord[]): ScoredJobRecord[] => {
+    const seen = new Set<string>();
+    return list.filter((j) => {
+      const rk = j.role_key || `${j.company.toLowerCase()}|${j.title.toLowerCase()}`;
+      if (seen.has(rk)) return false;
+      seen.add(rk);
+      return true;
+    });
+  };
+  const credit = uniqueRoles(qualified.filter((j) => j.lane === 'credit')).slice(0, 25);
+  const top10 = uniqueRoles(qualified.filter((j) => j.lane !== 'credit')).slice(0, 10);
   const verticalMap = new Map(config.verticals.map((v) => [v.id, v.name]));
 
+  const table = (list: ScoredJobRecord[]) => [
+    `| # | Score | Band | Role | Company | Vertical | Priority Tools | Remote |`,
+    `|---|---:|---|---|---|---|---|---|`,
+    ...list.map((j, i) => {
+      const tools = j.matched.priority_tools.join(', ') || 'None';
+      const vName = verticalMap.get(j.primary_vertical) || j.primary_vertical;
+      return `| ${i + 1} | ${j.score?.total ?? 0} | ${j.band ?? '—'} | ${j.title} | ${j.company} | ${vName} | ${tools} | ${j.remote_label} |`;
+    }),
+  ];
+  const creditCutoff = config.scoring.credit_lane?.threshold ?? config.scoring.threshold;
+
   const lines = [
-    `# Remote Credit Risk Analytics — Top 10 Digest`,
+    `# Remote Credit Risk Analytics Digest`,
     ``,
     `- **Scan cadence**: ${config.search.schedule.label}`,
     `- **Tool priority**: SAS (10) > SQL (7) > Python (5) > Excel (3) >= Power BI (3) > AWS (2)`,
     `- **Qualified remote roles (30h / 72h / Total)**: ${status.funnel.qualified_primary} / ${status.funnel.qualified_secondary} / ${status.funnel.qualified_total}`,
     `- **Excluded non-remote roles**: ${status.funnel.excluded_non_remote}`,
     ``,
-    `| # | Score | Band | Role | Company | Vertical | Priority Tools | Remote |`,
-    `|---|---:|---|---|---|---|---|---|`,
-    ...top10.map((j, i) => {
-      const tools = j.matched.priority_tools.join(', ') || 'None';
-      const vName = verticalMap.get(j.primary_vertical) || j.primary_vertical;
-      return `| ${i + 1} | ${j.score?.total ?? 0} | ${j.band ?? '—'} | ${j.title} | ${j.company} | ${vName} | ${tools} | ${j.remote_label} |`;
-    }),
+    `## Credit risk roles (${credit.length}, last 45 days, cut-off ${creditCutoff})`,
+    ``,
+    ...(credit.length > 0 ? table(credit) : ['No open remote credit risk role qualified in this scan.']),
+    ``,
+    `## Top 10 data, BI and engineering roles (last 7 days, cut-off ${config.scoring.threshold})`,
+    ``,
+    ...table(top10),
   ];
   return lines.join('\n');
 }
@@ -593,6 +606,7 @@ export function computeFunnel(jobs: ScoredJobRecord[], observations: number, now
     dropped_low_relevance: jobs.filter((j) => j.excluded === 'irrelevant' || j.excluded === 'other_risk').length,
     excluded_non_remote: excludedNonRemote,
     qualified_total: qualified.length,
+    qualified_credit: qualified.filter((j) => j.lane === 'credit').length,
     qualified_primary: qPrimary.length,
     qualified_secondary: qSecondary.length,
     tier1_primary: qPrimary.filter((j) => j.band === 'Tier 1').length,
@@ -635,21 +649,6 @@ export function buildSeedDataset(config: SiteConfig, nowMs: number = Date.now())
       returned: scoredJobs.filter((j) => j.sources.some((s) => s.via.includes(sq.id))).length + 4 + (idx % 5),
       pages: idx === 10 ? 5 : 2,
       capped: idx === 10,
-      remote_filter: true,
-    })),
-    ...config.employers.slice(0, 24).map((emp, idx) => ({
-      id: `C${String(emp.n).padStart(2, '0')}`,
-      kind: 'company' as const,
-      label: emp.name,
-      employer_id: emp.id,
-      keywords: emp.linkedin_keywords || `"${emp.query}" AND ("credit risk analytics" OR "credit risk")`,
-      location: 'Worldwide / India (Remote)',
-      mode: (idx % 3 === 0 ? 'company_filter' : 'keyword') as 'company_filter' | 'keyword',
-      window_hours: 30,
-      state: idx === 19 ? 'throttled' : 'ok',
-      returned: scoredJobs.filter((j) => j.employer_id === emp.id).length + (idx % 3),
-      pages: idx === 19 ? 0 : 1,
-      capped: false,
       remote_filter: true,
     })),
   ];

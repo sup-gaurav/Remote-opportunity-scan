@@ -779,6 +779,7 @@ export default function App() {
       remote_only?: boolean;
       tool_points?: Partial<Record<PriorityToolKey, number>>;
       threshold?: number;
+      credit_threshold?: number;
     }) => {
       const resp = await fetch('/api/config/scoring', {
         method: 'POST',

@@ -76,6 +76,7 @@ app.post('/api/config/scoring', (req, res) => {
     remote_only?: boolean;
     tool_points?: Partial<Record<'SAS' | 'SQL' | 'Python' | 'Excel', number>>;
     threshold?: number;
+    credit_threshold?: number;
   } = {};
 
   if (typeof body.remote_only === 'boolean') {
@@ -87,6 +88,13 @@ app.post('/api/config/scoring', (req, res) => {
       return;
     }
     patch.threshold = body.threshold;
+  }
+  if (typeof body.credit_threshold === 'number' && Number.isFinite(body.credit_threshold)) {
+    if (body.credit_threshold < 30 || body.credit_threshold > 90) {
+      res.status(400).json({ error: 'Credit risk cut-off must be between 30 and 90.' });
+      return;
+    }
+    patch.credit_threshold = body.credit_threshold;
   }
   if (body.tool_points && typeof body.tool_points === 'object') {
     const allowedKeys = ['SAS', 'SQL', 'Python', 'Excel'] as const;

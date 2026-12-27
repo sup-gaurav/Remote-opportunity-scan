@@ -22,7 +22,7 @@ export type SourcePlatformFilter = 'all' | 'linkedin' | 'himalayas' | 'workable'
 export type DomainGroupFilter = 'all' | 'credit_risk' | 'data_bi' | 'data_eng';
 
 export interface ShortlistFilterPrefs {
-  windowFilter: '24' | '30' | '72' | '168' | 'all';
+  windowFilter: '24' | '30' | '72' | '168' | '1080' | 'all';
   verticalFilter: VerticalId | 'all';
   domainGroup: DomainGroupFilter;
   sourceFilter: SourcePlatformFilter;
@@ -166,7 +166,7 @@ export function saveManualChecks(map: Record<string, string>): void {
   }
 }
 
-const VALID_WINDOWS = new Set(['24', '30', '72', '168', 'all']);
+const VALID_WINDOWS = new Set(['24', '30', '72', '168', '1080', 'all']);
 const VALID_TOOLS = new Set(['all', 'SAS', 'SQL', 'Python', 'Excel', 'Power BI', 'AWS', 'SAS+SQL']);
 const VALID_SCOPES = new Set(['all', 'remote_india', 'remote_global']);
 const VALID_SORTS = new Set(['age', 'best_fresh', 'score', 'tools', 'applicants', 'employer_tier', 'company']);

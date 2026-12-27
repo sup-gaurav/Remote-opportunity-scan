@@ -193,5 +193,6 @@ test('Upfront cards: extractUpfrontCardInfo extracts seniority, experience, fres
   assert.equal(single.seniorityBadge, 'Associate Director');
   assert.equal(single.experienceBadge, '8–12 yrs');
   assert.equal(single.freshness.kind, 'one_source');
+  assert.equal(extractUpfrontCardInfo(sampleJob({ reposted: false }), [], 400, 'Tier 2').freshness.label, 'Older posting');
   assert.equal(single.missingSkills.includes('MATLAB'), true);
 });

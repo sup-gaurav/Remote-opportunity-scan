@@ -202,6 +202,14 @@ export interface ScoringConfig {
   };
   bands: ScoringBand[];
   threshold: number;
+  credit_lane?: {
+    threshold: number;
+    max_age_hours: number;
+    /** A credit role older than this must have been seen or verified open within the same span. */
+    verify_after_hours: number;
+    possible_title_min_hits: number;
+    domain: { each: number; cap: number; techniques_cap: number };
+  };
   windows: {
     primary_hours: number;
     secondary_hours: number;
@@ -228,6 +236,7 @@ export interface ScoringConfig {
   };
   domain: {
     core: { each: number; cap: number; terms: Record<string, string> };
+    data: { terms: Record<string, string> };
     techniques: { each: number; cap: number; terms: Record<string, string> };
     title_only_scale: number;
   };
@@ -307,7 +316,10 @@ export interface ScoreBreakdown {
 export interface JobMatchedTerms {
   priority_tools: PriorityToolKey[];
   secondary_tools: string[];
+  /** Every matched domain term, credit and data/BI. */
   core: string[];
+  /** Credit-risk terms only. */
+  credit?: string[];
   techniques: string[];
 }
 
@@ -349,9 +361,14 @@ export interface RawJobInput {
   employment_type?: string | null;
   industries?: string | null;
   closed?: boolean;
+  closed_at?: string | null;
+  /** Last time the posting itself was fetched and found open. */
+  verified_open_at?: string | null;
 }
 
 export interface ScoredJobRecord extends RawJobInput {
+  /** Credit risk and data/BI roles are aged, scored and cut off separately. */
+  lane?: 'credit' | 'data';
   role_key: string;
   alt_ids: string[];
   locations: string[];
@@ -406,6 +423,8 @@ export interface QueryStatusRecord {
   pages?: number;
   capped?: boolean;
   remote_filter?: boolean;
+  /** True when a rate-limited query was continued from where it stopped. */
+  resumed?: boolean;
 }
 
 export interface AtsStatusRecord {
@@ -420,6 +439,12 @@ export interface AtsStatusRecord {
   requests?: number;
   previously_verified?: boolean;
   error?: string;
+  /** False when the tenant was rotated out of this run and the record is carried forward. */
+  scanned_this_run?: boolean;
+  last_attempt_at?: string | null;
+  last_ok_at?: string | null;
+  ok_streak?: number;
+  blocked_streak?: number;
 }
 
 export interface RunHistoryRecord {
@@ -480,6 +505,7 @@ export interface ScanStatus {
     dropped_low_relevance: number;
     excluded_non_remote: number;
     qualified_total: number;
+    qualified_credit?: number;
     qualified_primary: number;
     qualified_secondary: number;
     tier1_primary: number;

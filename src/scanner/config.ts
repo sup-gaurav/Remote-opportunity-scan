@@ -301,9 +301,9 @@ export const TOOL_PRIORITY_CONFIG: PriorityToolConfig[] = [
 ];
 
 export const DEFAULT_SCORING_CONFIG: ScoringConfig = {
-  version: '8.0-deep-offset-16batch',
+  version: '9.0-credit-lane',
   remote_only: true,
-  note: 'Freshness-first (<=7d hard gate) India Remote & Worldwide-Only Credit Risk + Analytics + Data Engineering scoring model (8+ yrs focus) with JD Tool Priority (SAS 10 > SQL 7 > Python 5 > Excel 3 >= Power BI 3 > AWS 2), 7 verticals, 16 concurrent batches, disjoint-offset deep LinkedIn pagination (start_offset 0..400), Credit Risk/SAS detail prioritization, Workable India/Global/Analytics public API, 4dayweek full JDs, Jobicy unified cursor pagination, and zero-leak geo/remote enforcement.',
+  note: 'Two-lane (credit risk <=45d with its own domain score and cut-off; data/BI <=7d) India Remote & Worldwide-Only Credit Risk + Analytics + Data Engineering scoring model (8+ yrs focus) with JD Tool Priority (SAS 10 > SQL 7 > Python 5 > Excel 3 >= Power BI 3 > AWS 2), 7 verticals, 16 concurrent batches, disjoint-offset deep LinkedIn pagination (start_offset 0..400), Credit Risk/SAS detail prioritization, Workable India/Global/Analytics public API, 4dayweek full JDs, Jobicy unified cursor pagination, and zero-leak geo/remote enforcement.',
   weights: {
     role: 30,
     tools: 25,
@@ -332,6 +332,14 @@ export const DEFAULT_SCORING_CONFIG: ScoringConfig = {
     { label: 'Tier 3', min: 55, range: '55â€“69', meaning: 'Consider selectively' },
   ],
   threshold: 55,
+  credit_lane: {
+    threshold: 45,
+    max_age_hours: 1080,
+    verify_after_hours: 168,
+    possible_title_min_hits: 2,
+    // Credit terms only. Data/BI wording in a JD earns a credit role nothing here.
+    domain: { each: 3, cap: 12, techniques_cap: 3 },
+  },
   windows: {
     primary_hours: 30,
     secondary_hours: 72,
@@ -486,6 +494,21 @@ export const DEFAULT_SCORING_CONFIG: ScoringConfig = {
         'director of credit',
         'vp of credit',
         'credit underwriting',
+        'lending (strateg|risk|analytic|polic|portfolio|decision)',
+        'loan (portfolio|strateg|risk|analytic|loss|pricing)',
+        'mortgage (risk|analytic|credit|portfolio|strateg)',
+        'collections? ((&|and|recovery|recoveries|risk|portfolio) ){0,3}(strateg|analytic|model|decision)',
+        'recover(y|ies) (strateg|analytic)',
+        'delinquen',
+        'charge-?off',
+        'decisioning',
+        'early warning',
+        'asset quality',
+        'risk (polic|decision|underwriting)',
+        'underwriting (strateg|polic|model|risk)',
+        'credit product',
+        'probability of default',
+        'loss given default',
         'powerbi',
         'senior analytics',
         'lead analyst',
@@ -540,11 +563,17 @@ export const DEFAULT_SCORING_CONFIG: ScoringConfig = {
         'data management',
         'quantitative researcher',
         'credit officer',
+        'credit (manager|lead|director)',
+        'underwriting (manager|lead|head|director)',
+        '(head|director|vp|avp|manager|lead)[ ,-]+(of )?(\\w+ )?(lending|underwriting|loans|mortgages?)\\b',
+        '(retail|consumer|commercial|corporate|sme|msme|digital|unsecured|secured) (lending|loans?)',
+        'collections (manager|lead|head|director)',
+        'portfolio (quality|monitoring)',
       ],
       cap: 72,
       boost_cap: 88,
       context_core_hits: 2,
-      context_title: 'risk|credit|lending|loan|portfolio|scorecard',
+      context_title: 'risk|credit|lending|loan|mortgage|portfolio|scorecard',
     },
     weak: {
       points: 8,
@@ -579,6 +608,11 @@ export const DEFAULT_SCORING_CONFIG: ScoringConfig = {
         'Regulatory capital': 'regulatory capital|\\brwa\\b|capital adequacy',
         'Retail credit': 'retail (credit|lending|risk)|credit cards?|mortgage|consumer (credit|lending)|unsecured|\\bbnpl\\b',
         'Wholesale credit': 'wholesale|corporate (credit|lending)|commercial (credit|lending)|\\bsme\\b|counterparty',
+      },
+    },
+    // Counted for data/BI roles only.
+    data: {
+      terms: {
         'BI & Dashboards': 'power ?bi|tableau|looker|bi dashboard|interactive dashboard|self[- ]?service bi',
         'Cloud Data Warehousing': '\\baws\\b|redshift|snowflake|bigquery|athena|data warehouse|data lake',
         'Executive KPI Reporting': 'kpi|executive (reporting|dashboard)|stakeholder reporting|management reporting|\\bmis\\b',
@@ -743,8 +777,13 @@ export const DEFAULT_SCORING_CONFIG: ScoringConfig = {
     },
     {
       id: 'stale_posting',
-      label: 'Stale posting older than 7 days (168h)',
-      kept_when: 'Freshness-first gate: only roles posted within the last 7 days qualify; older postings expire automatically.',
+      label: 'Stale posting (data/BI over 7 days, credit risk over 45 days)',
+      kept_when: 'Data/BI roles qualify for 7 days after posting. Credit risk roles qualify for 45 days because few are posted and they stay open for weeks.',
+    },
+    {
+      id: 'unverified_open',
+      label: 'Older credit risk role not confirmed open in the last 7 days',
+      kept_when: 'A credit risk role over 7 days old stays listed while a scan still sees it, or a direct check of the posting finds it open.',
     },
     {
       id: 'junior',
@@ -775,7 +814,7 @@ export const DEFAULT_SCORING_CONFIG: ScoringConfig = {
       id: 'operations',
       label: 'Branch sales, manual underwriting, collections calling, or back-office ops',
       title:
-        'branch|loan officer|credit processing|credit appraisal|relationship manager|\\bsales\\b|accounts receivable|customer service|call cent|back office|documentation|disbursement|field officer',
+        'branch|loan officer|loan process|loan servic|mortgage (loan )?originator|collections? (calling|agent|executive|officer|associate|specialist|representative)|debt collect|tele ?caller|credit control|credit processing|credit appraisal|relationship manager|\\bsales\\b|accounts receivable|customer service|call cent|back office|documentation|disbursement|field officer',
       unless_title: 'analytics|model|strateg|data scien|quant|scorecard|portfolio risk|reporting|mis',
       kept_when: 'Kept when title specifies analytics, strategy, modeling, portfolio risk, or MIS reporting.',
     },
@@ -791,7 +830,7 @@ export const DEFAULT_SCORING_CONFIG: ScoringConfig = {
     },
     {
       id: 'below_threshold',
-      label: 'Composite score below threshold (55)',
+      label: 'Composite score below cut-off (data/BI 55, credit risk 45)',
     },
   ],
   junior_title_cap: 72,
@@ -829,7 +868,47 @@ export const TIERS: Record<string, string> = {
   H: 'Asset management & insurance',
 };
 
+const CREDIT_TITLE_GROUPS: Array<{ key: string; label: string; vertical: SkillQueryDef['vertical']; titles: string }> = [
+  { key: 'ANL', label: 'Credit risk analytics', vertical: 'retail_consumer', titles: '"credit risk analytics" OR "credit risk analyst" OR "credit analytics"' },
+  { key: 'MGR', label: 'Credit risk leadership', vertical: 'retail_consumer', titles: '"credit risk manager" OR "head of credit risk" OR "credit risk lead"' },
+  { key: 'STR', label: 'Credit strategy and policy', vertical: 'portfolio_strategy', titles: '"credit strategy" OR "credit policy" OR "lending strategy" OR "underwriting strategy"' },
+  { key: 'POR', label: 'Portfolio and loss', vertical: 'portfolio_strategy', titles: '"credit portfolio" OR "loan portfolio" OR "portfolio risk" OR "loss forecasting"' },
+  { key: 'COL', label: 'Collections and decisioning', vertical: 'portfolio_strategy', titles: '"collections strategy" OR "collections analytics" OR "credit decisioning" OR delinquency' },
+  { key: 'MOD', label: 'Credit modelling', vertical: 'model_risk_validation', titles: '"credit risk modeling" OR "credit risk modelling" OR scorecard OR "model validation"' },
+  { key: 'REG', label: 'IFRS 9, CECL and Basel', vertical: 'regulatory_ifrs9', titles: '"IFRS 9" OR CECL OR "expected credit loss" OR "Basel credit"' },
+  { key: 'WHO', label: 'Wholesale credit', vertical: 'wholesale_corporate', titles: '"wholesale credit" OR "corporate credit risk" OR "counterparty credit" OR "commercial credit"' },
+];
+
+const CREDIT_CITIES: Array<{ key: string; name: string; location: string }> = [
+  { key: 'IND', name: 'India', location: 'India' },
+  { key: 'MUM', name: 'Mumbai', location: 'Mumbai, Maharashtra, India' },
+  { key: 'BLR', name: 'Bengaluru', location: 'Bengaluru, Karnataka, India' },
+  { key: 'HYD', name: 'Hyderabad', location: 'Hyderabad, Telangana, India' },
+  { key: 'PNQ', name: 'Pune', location: 'Pune, Maharashtra, India' },
+  { key: 'GGN', name: 'Gurugram', location: 'Gurugram, Haryana, India' },
+  { key: 'MAA', name: 'Chennai', location: 'Chennai, Tamil Nadu, India' },
+  { key: 'NOI', name: 'Noida', location: 'Noida, Uttar Pradesh, India' },
+  { key: 'DEL', name: 'Delhi', location: 'Delhi, India' },
+  { key: 'WW', name: 'Worldwide', location: 'Worldwide' },
+];
+
+/** Credit titles by city. These use the LinkedIn capacity that per-company searches used to take. */
+const CREDIT_TITLE_CITY_QUERIES: SkillQueryDef[] = CREDIT_TITLE_GROUPS.flatMap((group, g) =>
+  CREDIT_CITIES.map((city, c) => ({
+    id: `CR-${group.key}-${city.key}`,
+    vertical: group.vertical,
+    set: 'Credit titles by city',
+    label: `${group.label} (${city.name})`,
+    keywords: `(${group.titles}) remote`,
+    location: city.location,
+    remote_filter: true,
+    tool_focus: ['SAS', 'SQL', 'Python'],
+    batch_slot: ((g * CREDIT_CITIES.length + c) % 16) + 1,
+  }))
+);
+
 export const SKILL_QUERIES: SkillQueryDef[] = [
+  ...CREDIT_TITLE_CITY_QUERIES,
   {
     id: 'V7-01',
     vertical: 'data_engineering',

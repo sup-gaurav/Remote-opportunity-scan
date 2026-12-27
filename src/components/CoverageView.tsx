@@ -8,11 +8,11 @@ interface CoverageViewProps {
 }
 
 export function CoverageView({ status }: CoverageViewProps) {
-  const [openSection, setOpenSection] = useState<'skill' | 'company' | 'ats' | 'boards' | null>('boards');
+  const [openSection, setOpenSection] = useState<'skill' | 'ats' | 'boards' | null>('boards');
 
   const skillQueries = status.queries.filter((q) => q.kind === 'skill');
-  const companyQueries = status.queries.filter((q) => q.kind === 'company');
   const atsEntries = Object.entries(status.ats);
+  const scannedAts = atsEntries.filter(([, a]) => a.scanned_this_run !== false);
   const remoteBoardEntries = Object.entries(status.remote_boards || {});
   const batches = status.batches || [];
 
@@ -252,7 +252,7 @@ export function CoverageView({ status }: CoverageViewProps) {
                     <tr key={q.id}>
                       <td className="py-2 pl-4 pr-2 font-mono text-slate-400">{q.id}</td>
                       <td className="py-2 px-3 text-slate-800 dark:text-slate-200">{q.label}</td>
-                      <td className={`py-2 px-3 font-mono font-semibold ${stateTone(q.state)}`}>{q.state}</td>
+                      <td className={`py-2 px-3 font-mono font-semibold ${stateTone(q.state)}`}>{q.state}{q.resumed ? ' (resumed)' : ''}</td>
                       <td className="py-2 pl-3 pr-4 text-right font-mono tabular">{q.returned}</td>
                     </tr>
                   ))}
@@ -270,9 +270,10 @@ export function CoverageView({ status }: CoverageViewProps) {
             className="w-full px-4 py-3 flex items-center justify-between text-xs font-bold text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800/40"
           >
             <span>
-              Public ATS Career Portal Feeds ({atsEntries.length}) ·{' '}
+              Public ATS Career Portal Feeds ({scannedAts.length} this run
+              {atsEntries.length > scannedAts.length ? `, ${atsEntries.length - scannedAts.length} rotated to later runs` : ''}) ·{' '}
               <span className="font-mono text-emerald-700 dark:text-emerald-400">
-                {atsEntries.filter(([, a]) => a.state === 'ok').length} ok
+                {scannedAts.filter(([, a]) => a.state === 'ok').length} ok
               </span>
             </span>
             {openSection === 'ats' ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
@@ -295,56 +296,13 @@ export function CoverageView({ status }: CoverageViewProps) {
                       <td className="py-2 pl-4 pr-3 font-medium text-slate-800 dark:text-slate-200">{ats.name}</td>
                       <td className="py-2 px-3 font-mono text-slate-500">{ats.type}</td>
                       <td className={`py-2 px-3 font-mono font-semibold ${stateTone(ats.state)}`}>
-                        {ats.state}
+                        {ats.scanned_this_run === false ? `waiting (last: ${ats.state})` : ats.state}
                         {ats.error && <span className="ml-1.5 font-sans font-normal text-slate-400">({ats.error})</span>}
                       </td>
                       <td className="py-2 px-3 text-right font-mono tabular">{ats.remote_matched ?? ats.returned ?? 0}</td>
                       <td className="py-2 pl-3 pr-4 text-right font-mono tabular text-slate-500">
                         {ats.seconds !== undefined ? `${ats.seconds}s` : '—'}
                       </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </section>
-
-        {/* Company Queries */}
-        <section className="border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-lg overflow-hidden">
-          <button
-            type="button"
-            onClick={() => setOpenSection(openSection === 'company' ? null : 'company')}
-            className="w-full px-4 py-3 flex items-center justify-between text-xs font-bold text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800/40"
-          >
-            <span>
-              LinkedIn Remote Company Queries ({companyQueries.length}) ·{' '}
-              <span className="font-mono text-emerald-700 dark:text-emerald-400">
-                {companyQueries.filter((q) => q.state === 'ok').length} ok
-              </span>
-            </span>
-            {openSection === 'company' ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
-          </button>
-          {openSection === 'company' && (
-            <div className="overflow-x-auto border-t border-slate-200 dark:border-slate-800">
-              <table className="w-full text-left border-collapse text-xs">
-                <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40 text-[11px] uppercase text-slate-500">
-                    <th className="py-2 pl-4 pr-2">ID</th>
-                    <th className="py-2 px-3">Employer</th>
-                    <th className="py-2 px-3">Mode</th>
-                    <th className="py-2 px-3">State</th>
-                    <th className="py-2 pl-3 pr-4 text-right">Returned</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
-                  {companyQueries.map((q) => (
-                    <tr key={q.id}>
-                      <td className="py-2 pl-4 pr-2 font-mono text-slate-400">{q.id}</td>
-                      <td className="py-2 px-3 text-slate-800 dark:text-slate-200">{q.label}</td>
-                      <td className="py-2 px-3 font-mono text-slate-500">{q.mode || 'keyword'}</td>
-                      <td className={`py-2 px-3 font-mono font-semibold ${stateTone(q.state)}`}>{q.state}</td>
-                      <td className="py-2 pl-3 pr-4 text-right font-mono tabular">{q.returned}</td>
                     </tr>
                   ))}
                 </tbody>

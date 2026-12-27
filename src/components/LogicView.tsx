@@ -11,6 +11,7 @@ interface LogicViewProps {
     remote_only?: boolean;
     tool_points?: Partial<Record<PriorityToolKey, number>>;
     threshold?: number;
+    credit_threshold?: number;
   }) => Promise<void>;
   onToggleSchedule: (enabled: boolean) => Promise<void>;
 }
@@ -23,6 +24,9 @@ export function LogicView({ config, status, onUpdateScoring, onToggleSchedule }:
   const [toolPoints, setToolPoints] = useState<Record<PriorityToolKey, number>>(initialTools);
   const [remoteOnly, setRemoteOnly] = useState(config.scoring.remote_only);
   const [threshold, setThreshold] = useState(config.scoring.threshold);
+  const [creditThreshold, setCreditThreshold] = useState(
+    config.scoring.credit_lane?.threshold ?? config.scoring.threshold
+  );
   const [saving, setSaving] = useState(false);
   const [savedNotice, setSavedNotice] = useState(false);
   const [activeYaml, setActiveYaml] = useState<'scanYml' | 'pagesYml'>('scanYml');
@@ -40,6 +44,7 @@ export function LogicView({ config, status, onUpdateScoring, onToggleSchedule }:
         remote_only: remoteOnly,
         tool_points: toolPoints,
         threshold,
+        credit_threshold: creditThreshold,
       });
       setSavedNotice(true);
       setTimeout(() => setSavedNotice(false), 2500);
@@ -134,8 +139,19 @@ export function LogicView({ config, status, onUpdateScoring, onToggleSchedule }:
             </label>
 
             <div className="flex items-center gap-2 text-xs">
-              <span className="text-slate-500">Min threshold:</span>
+              <label className="text-slate-500" htmlFor="credit-cutoff">Credit risk cut-off:</label>
               <input
+                id="credit-cutoff"
+                type="number"
+                min={30}
+                max={90}
+                value={creditThreshold}
+                onChange={(e) => setCreditThreshold(Number(e.target.value))}
+                className="w-16 h-7 px-2 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono tabular text-xs"
+              />
+              <label className="text-slate-500" htmlFor="data-cutoff">Data/BI cut-off:</label>
+              <input
+                id="data-cutoff"
                 type="number"
                 min={30}
                 max={90}
