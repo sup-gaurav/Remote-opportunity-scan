@@ -29,7 +29,7 @@ import type {
   VerticalId,
 } from '../scanner/types';
 import { evaluateLiveJob, jobLane, resolveDirectApplyUrl } from '../scanner/scoring';
-import { laneMaxAgeHours, laneThreshold } from '../scanner/lanes';
+import { VERIFY_REASON_TEXT, laneMaxAgeHours, laneThreshold } from '../scanner/lanes';
 import {
   exportJobsToCsv,
   formatAgeHours,
@@ -165,6 +165,7 @@ export function ShortlistView({
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [showTop10, setShowTop10] = useState(initialFilters.showTop10);
   const [showAllCredit, setShowAllCredit] = useState(false);
+  const [showAllVerify, setShowAllVerify] = useState(false);
   const [showSkippedLog, setShowSkippedLog] = useState(false);
   const [advancedFacets, setAdvancedFacets] = useState<AdvancedFacets>(() => ({
     ...DEFAULT_ADVANCED_FACETS,
@@ -512,6 +513,19 @@ export function ShortlistView({
     }
     return { creditRoles, top10Result: { items: [] as typeof base, effectiveHours: maxH } };
   }, [activeQualified, hideReposts, onlyNew, remoteScope, verticalFilter, domainGroup, sourceFilter, windowFilter, topCountLimit]);
+  const verifyRoles = useMemo(() => {
+    const order = { employer_says_office: 0, email_alert: 1, jd_not_loaded: 2, no_remote_wording: 3 };
+    return evaluated
+      .filter((item) => item.liveExcluded === 'verify_remote' && !item.job.closed)
+      .filter((item) => !isJobMuted(item.job, workspace.mutedCompanies, workspace.mutedKeywords))
+      .filter((item) => !['applied', 'skipped'].includes(tracking[item.job.id] || 'new'))
+      .sort(
+        (a, b) =>
+          order[a.job.verify_reason ?? 'no_remote_wording'] - order[b.job.verify_reason ?? 'no_remote_wording'] ||
+          b.liveTotal - a.liveTotal
+      );
+  }, [evaluated, workspace.mutedCompanies, workspace.mutedKeywords, tracking]);
+  const visibleVerifyRoles = showAllVerify ? verifyRoles : verifyRoles.slice(0, 8);
   const visibleCreditRoles = showAllCredit ? creditRoles : creditRoles.slice(0, 10);
   const top10 = top10Result.items;
   const top10Hours = top10Result.effectiveHours;
@@ -911,6 +925,70 @@ export function ShortlistView({
           </button>
         )}
       </section>
+
+      {/* Credit roles whose remote status no source confirms. Never counted as qualified. */}
+      {verifyRoles.length > 0 && (
+        <section className="space-y-2.5" data-testid="verify-roles" aria-label="Credit roles to verify">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-base font-bold text-slate-950 dark:text-white tracking-tight">
+              Credit roles to verify <span className="font-mono tabular text-slate-500 dark:text-slate-400">({verifyRoles.length})</span>
+            </h2>
+            <div className="text-xs text-slate-500 dark:text-slate-400">
+              Remote status not confirmed. Open the posting to check before applying.
+            </div>
+          </div>
+          <ul className="border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-lg divide-y divide-slate-100 dark:divide-slate-800">
+            {visibleVerifyRoles.map(({ job, ageHours }) => (
+              <li key={job.id} className="px-4 py-3 flex flex-wrap sm:flex-nowrap items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <button
+                    type="button"
+                    onClick={() => onSelectJob(job)}
+                    className="text-left text-sm font-semibold text-slate-900 dark:text-slate-100 hover:underline"
+                  >
+                    {job.title}
+                  </button>
+                  <div className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
+                    {job.company} · {job.location}
+                    {ageHours !== null && ` · ${ageHours < 24 ? 'today' : `${Math.round(ageHours / 24)}d ago`}`}
+                  </div>
+                  <div className="mt-1 text-xs text-amber-800 dark:text-amber-300">
+                    {VERIFY_REASON_TEXT[job.verify_reason ?? 'no_remote_wording']}
+                  </div>
+                </div>
+                <div className="flex shrink-0 items-center gap-3 text-xs font-medium">
+                  {job.apply_url && (
+                    <a
+                      href={job.apply_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-emerald-700 dark:text-emerald-400 hover:underline"
+                    >
+                      Open posting
+                    </a>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => onTrackingChange(job.id, 'skipped')}
+                    className="text-slate-500 dark:text-slate-400 hover:underline"
+                  >
+                    Skip
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+          {verifyRoles.length > 8 && (
+            <button
+              type="button"
+              onClick={() => setShowAllVerify((v) => !v)}
+              className="text-xs font-medium text-emerald-700 dark:text-emerald-400 hover:underline"
+            >
+              {showAllVerify ? 'Show first 8' : `Show all ${verifyRoles.length}`}
+            </button>
+          )}
+        </section>
+      )}
 
       {/* Credit Risk, Analytics & Data Engineering Verticals Strip */}
       <section aria-label="Target Verticals">

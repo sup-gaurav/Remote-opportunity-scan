@@ -10,7 +10,7 @@ import type {
   VerticalId,
 } from './types';
 import { DEFAULT_SCORING_CONFIG, EMPLOYERS, VERTICALS } from './config';
-import { type JobLane, laneMaxAgeHours, laneThreshold, resolveLane } from './lanes';
+import { type JobLane, creditTitleKind, laneMaxAgeHours, laneThreshold, resolveLane } from './lanes';
 
 export function norm(text: string | null | undefined): string {
   return (text || '')
@@ -295,6 +295,10 @@ export function isDirectJobUrl(rawUrl: string | null | undefined): boolean {
   if (host === 'landing.jobs' && /^\/at\/[^/]+\/[^/]+/i.test(pathname)) {
     return true;
   }
+
+  // Accept Naukri, iimjobs and hirist postings (naukri.com/job-listings-…-id, iimjobs.com/j/slug-id)
+  if (host === 'www.naukri.com' && /\/job-listings-[\w-]*\d{6,}\/?$/i.test(pathname)) return true;
+  if (/^www\.(?:iimjobs|hirist)\.(?:com|tech)$/.test(host) && /^\/j\/[\w-]*\d{5,}\/?$/i.test(pathname)) return true;
 
   // Accept HasJob direct posting paths (hasjob.co/company/shortid)
   if (host === 'hasjob.co' && /^\/[^/]+\/[a-z0-9]{4,}\/?$/i.test(pathname)) {
@@ -765,6 +769,8 @@ export function dedupArchiveJobs(
     canon.is_remote_flag = Boolean(canon.is_remote_flag || normalizedJob.is_remote_flag);
     canon.in_latest_scan = Boolean(canon.in_latest_scan || normalizedJob.in_latest_scan);
     canon.closed = Boolean(canon.closed && normalizedJob.closed);
+    canon.remote_hint = canon.remote_hint || normalizedJob.remote_hint;
+    canon.employer_workplace = canon.employer_workplace || normalizedJob.employer_workplace;
     canon.in_latest_scan = Boolean(canon.in_latest_scan || normalizedJob.in_latest_scan);
     canon.verified_open_at =
       [canon.verified_open_at, normalizedJob.verified_open_at].filter((v): v is string => Boolean(v)).sort().pop() ?? null;
@@ -848,7 +854,7 @@ function rx(pattern: string): RegExp {
 }
 
 const HEAD_NON_REMOTE_RE =
-  /\bhybrid\b|\bon[- ]?site\b|\bin[- ]?office\b|\bin[- ]?person\b|\bwfo\b|\boffice[- ]based\b|\bon[- ]?premise\b/i;
+  /\bhybrid\b(?!\s+(?:multi[- ]?)?cloud)|\bon[- ]?site\b|\bin[- ]?office\b|\bin[- ]?person\b|\bwfo\b|\boffice[- ]based\b|\bfull[- ]?time\s+(?:in[- ]?)?office\b/i;
 
 const NEGATIVE_REMOTE_RE =
   /\b(?:not\s+(?:a\s+)?remote(?:-only)?|no\s+remote|non[- ]?remote|remote\s+(?:work\s+)?(?:is\s+)?not\s+(?:available|offered|eligible|permitted|an\s+option))\b/gi;
@@ -1076,7 +1082,7 @@ export class RemoteCreditRiskScorer {
     title: string,
     description: string,
     isRemoteFlag = false
-  ): { remote_type: RemoteType; remote_label: string; is_remote: boolean; geo_restricted: boolean; points: number } {
+  ): { remote_type: RemoteType; remote_label: string; is_remote: boolean; geo_restricted: boolean; points: number; unproven?: boolean } {
     const loc = location || '';
     const desc = description || '';
     const head = `${title} ${loc}`;
@@ -1103,6 +1109,7 @@ export class RemoteCreditRiskScorer {
         is_remote: false,
         geo_restricted: false,
         points: 0,
+        unproven: true,
       };
     }
 
@@ -1436,12 +1443,27 @@ export class RemoteCreditRiskScorer {
     const base = rolePts + extracted.toolPoints + domainPts + empPts + senPts + remoteInfo.points;
     const total = Math.min(cap, Math.round(base + freshPts));
 
+    // The employer's own site says office while another source says remote, or nothing was said at all.
+    const officeConflict = job.employer_workplace === 'office' && Boolean(job.is_remote_flag) && remoteInfo.is_remote;
+    let verifyReason: ScoredJobRecord['verify_reason'];
+    if (officeConflict) verifyReason = 'employer_says_office';
+    else if (remoteInfo.unproven && job.remote_hint) {
+      verifyReason = read ? 'no_remote_wording' : job.remote_hint === 'email_alert' ? 'email_alert' : 'jd_not_loaded';
+    }
+    const verifyRemote =
+      Boolean(verifyReason) &&
+      (lane === 'credit' || (!read && creditTitleKind(title) !== 'none')) &&
+      !hasNonIndiaGeoRestriction(title, primaryLocation, desc);
+
+    // A role the employer marks office is not remote just because its text mentions the word.
+    const officeOnly = job.employer_workplace === 'office' && !job.is_remote_flag;
+
     let excluded: string | null = null;
     const directUrl = resolveDirectApplyUrl(job);
     if (!directUrl) {
       excluded = 'no_direct_apply_url';
     }
-    if (!excluded && this.cfg.remote_only && !remoteInfo.is_remote) {
+    if (!excluded && this.cfg.remote_only && (!remoteInfo.is_remote || officeOnly) && !verifyRemote) {
       excluded = remoteInfo.geo_restricted ? 'geo_restricted' : 'non_remote';
     }
     if (!excluded && age !== null && age > laneMaxAgeHours(lane, this.cfg)) {
@@ -1477,6 +1499,11 @@ export class RemoteCreditRiskScorer {
       !rx(this.cfg.role.adjacent.context_title).test(title)
     ) {
       excluded = 'no_credit_context';
+    }
+    if (verifyRemote) {
+      // Compared as if remote, since that is the open question. A role failing another rule is just non-remote.
+      const ifRemote = total + (officeConflict ? 0 : this.cfg.remote.remote_india_points);
+      excluded = !excluded && ifRemote >= laneThreshold('credit', this.cfg) ? 'verify_remote' : excluded ?? 'non_remote';
     }
     if (!excluded && total < laneThreshold(lane, this.cfg)) {
       excluded = 'below_threshold';
@@ -1523,6 +1550,7 @@ export class RemoteCreditRiskScorer {
       },
       matched: extracted.matched,
       excluded,
+      verify_reason: excluded === 'verify_remote' ? verifyReason : undefined,
       band: excluded ? null : this.band(total, lane),
     };
   }
@@ -1566,7 +1594,7 @@ export function evaluateLiveJob(
   const lane = jobLane(job);
   const maxAgeHours = laneMaxAgeHours(lane, cfg);
   const threshold = laneThreshold(lane, cfg);
-  if (age !== null && age > maxAgeHours && (!liveExcluded || liveExcluded === 'below_threshold')) {
+  if (age !== null && age > maxAgeHours && (!liveExcluded || liveExcluded === 'below_threshold' || liveExcluded === 'verify_remote')) {
     liveExcluded = 'stale_posting';
   } else if (liveExcluded === 'stale_posting' && (age === null || age <= maxAgeHours)) {
     liveExcluded = liveTotal >= threshold ? null : 'below_threshold';

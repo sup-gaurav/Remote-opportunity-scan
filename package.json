@@ -7,7 +7,7 @@
     "dev": "tsx server.ts",
     "start": "node server.ts",
     "build": "vite build",
-    "test": "tsx --test src/scanner/scoring.test.ts src/utils/workspace.test.ts src/server/scan.test.ts",
+    "test": "tsx --test src/scanner/scoring.test.ts src/utils/workspace.test.ts src/server/scan.test.ts src/server/emailAlerts.test.ts",
     "rescore": "tsx src/server/cliScan.ts --rescore",
     "test:browser": "node tests/browser-regression.mjs",
     "preview": "vite preview",

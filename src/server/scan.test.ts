@@ -9,7 +9,8 @@ import type { AtsStatusRecord, EmployerRecord, RawJobInput, ScoredJobRecord, Ski
 import { detailPriority, findIndiaFacet, mergeTries, needsSecondTry } from './workdayPlan';
 import { applyOpenChecks, selectOpenChecks } from './openCheck';
 import { orderCreditFirst, scanLinkedinBatch } from './linkedinScanner';
-import { EMPLOYERS } from '../scanner/config';
+import { DEFAULT_SCORING_CONFIG, EMPLOYERS, VERTICALS } from '../scanner/config';
+import { RemoteCreditRiskScorer } from '../scanner/scoring';
 
 const HOUR = 3_600_000;
 const iso = (hoursAgo: number) => new Date(Date.now() - hoursAgo * HOUR).toISOString();
@@ -109,6 +110,23 @@ describe('Still-open checks', () => {
     assert.equal(selectOpenChecks(jobs, 1, 1).at(-1)!.id, 'd');
   });
 
+  it('checks roles to verify last, and a loaded JD settles their remote status', () => {
+    const jobs = [scored('v', { excluded: 'verify_remote' }), scored('d', { lane: 'data' }), scored('c')];
+    assert.deepEqual(selectOpenChecks(jobs, 1, 1).map((j) => j.id), ['c', 'd', 'v']);
+    const scorer = new RemoteCreditRiskScorer(DEFAULT_SCORING_CONFIG, EMPLOYERS, VERTICALS);
+    const settle = (description: string) => {
+      const store = { v: job({ id: 'v', location: 'Mumbai, India', is_remote_flag: false, remote_hint: 'remote_search', description: 'Credit Risk Manager at Acme Bank (Mumbai).', last_seen: iso(0) }) };
+      const before = scorer.score(store.v);
+      assert.deepEqual([before.excluded, before.verify_reason], ['verify_remote', 'jd_not_loaded']);
+      applyOpenChecks(store, [{ id: 'v', state: 'open', checked_at: iso(0), description }]);
+      return scorer.score(store.v).excluded;
+    };
+    const jd = 'Own credit policy, scorecards, IFRS 9 and delinquency tracking with SAS and SQL for retail lending. 8+ years experience.';
+    assert.equal(settle(`This is a fully remote role. ${jd}`), null);
+    assert.equal(settle(`Hybrid role in Mumbai. ${jd}`), 'non_remote');
+    assert.equal(settle(jd + ' The team covers cards and personal loans.'), 'verify_remote');
+  });
+
   it('closes unlisted roles, keeps relisted ones, and follows merged ids', () => {
     const jobs = {
       gone: job({ id: 'gone', in_latest_scan: false }),
@@ -169,6 +187,33 @@ describe('LinkedIn batch', () => {
     assert.equal(res.queries.some((x) => x.kind === 'company'), false);
   });
 
+  it('asks again for credit JDs that failed to load, and saves unproven credit roles for checking', async () => {
+    const reads = new Map<string, number>();
+    const jd: Record<string, string> = {
+      1: 'Fully remote role. Own credit scorecards in SAS.',
+      3: 'Own retail credit policy and scorecards for a lender in Mumbai.',
+      4: 'Hybrid role, 3 days a week in office. Own credit policy.',
+      6: 'Lead dashboards for the sales team.',
+    };
+    handler = (url) => {
+      const id = url.pathname.match(/\/jobPosting\/(\d+)/)?.[1];
+      if (id) {
+        reads.set(id, (reads.get(id) || 0) + 1);
+        // 1 loads on the third request; 2 never loads.
+        if (id === '2' || (id === '1' && reads.get(id)! < 3)) return new Response('', { status: 429 });
+        return new Response(`<div class="show-more-less-html__markup">${jd[id]}</div>`);
+      }
+      if (url.searchParams.get('start') !== '0') return new Response('');
+      const city = (n: number, title: string) => card(n, title).replace('India (Remote)', 'Mumbai, India').replace('2 weeks ago', '2 days ago');
+      return new Response([city(1, 'Credit Risk Manager'), city(2, 'Credit Policy Lead'), city(3, 'Credit Strategy Manager'), city(4, 'Lending Risk Lead'), city(6, 'Senior Data Analyst')].join(''));
+    };
+    const res = await scanLinkedinBatch({ skillQueries: [sq('V1-01', 'retail_consumer', '"credit risk" remote')], mode: 'full' });
+    const hint = Object.fromEntries(res.rows.map((r) => [r.title, r.remote_hint]));
+    assert.deepEqual(hint, { 'Credit Risk Manager': undefined, 'Credit Policy Lead': 'remote_search', 'Credit Strategy Manager': 'remote_search' });
+    assert.deepEqual([res.retried, res.recovered, res.toVerify, res.detailsFailed], [2, 1, 2, 1]);
+    assert.deepEqual(res.dropped, { closed: 0, hybrid: 1, geo: 0, noRemote: 1 });
+  });
+
   it('orders title-by-city queries ahead of other credit and data queries', () => {
     const ids = orderCreditFirst([sq('V7-01', 'data_engineering', ''), sq('V1-01', 'retail_consumer', ''), sq('CR-ANL-MUM', 'retail_consumer', '')]).map((q) => q.id);
     assert.deepEqual(ids, ['CR-ANL-MUM', 'V1-01', 'V7-01']);
@@ -226,21 +271,25 @@ describe('Workday, Oracle and merge through ScannerRepository', () => {
     assert.equal(requests.some((r) => r.url.pathname.endsWith('/job/Mumbai/2_R2')), false, 'hybrid JD must not be read');
   });
 
-  it('Workday: stops at the first rate limit and keeps what it already has', async () => {
-    let searches = 0;
-    handler = (url) => {
+  it('Workday: uses the first answer for credit roles, and a blocked search does not end the tenant', async () => {
+    const facets = [{ facetParameter: 'locations', values: [{ descriptor: 'Pune', id: 'P', count: 400 }] }];
+    const asked: string[] = [];
+    let answered = 0;
+    handler = (url, body) => {
       if (!url.pathname.endsWith('/jobs')) return new Response('');
-      searches += 1;
-      return searches === 1
-        ? json({ total: 1, jobPostings: [], facets: [{ facetParameter: 'locations', values: [{ descriptor: 'Pune', id: 'P', count: 400 }] }] })
-        : searches === 2
-          ? json({ total: 60, jobPostings: Array.from({ length: 20 }, (_, i) => posting(i, `Credit Risk Lead ${i}`)) })
-          : new Response('', { status: 429 });
+      const req = JSON.parse(body);
+      asked.push(`${req.searchText}|${Object.keys(req.appliedFacets).length ? 'India' : 'all'}`);
+      if (asked.length === 1) return json({ total: 900, facets, jobPostings: [posting(1, 'Credit Risk Lead'), posting(2, 'Credit Policy Lead')] });
+      // The India credit search is blocked; the India list after it answers.
+      if (req.searchText === '' && answered++ === 0) return json({ total: 400, jobPostings: [posting(1, 'Credit Risk Lead'), posting(3, 'Lending Strategy Lead')] });
+      return new Response('', { status: 429 });
     };
     const res = await repo.fetchWorkday(wdEmp);
+    assert.equal(asked[0], 'credit risk|all');
     assert.equal(res.state, 'partial');
-    assert.equal(res.rows.length, 20);
-    assert.equal(searches, 5, 'one blocked page with two retries, then nothing more');
+    assert.deepEqual(res.rows.map((r: RawJobInput) => r.title).sort(), ['Credit Policy Lead', 'Credit Risk Lead', 'Lending Strategy Lead']);
+    assert.match(res.rows.find((r: RawJobInput) => r.title === 'Credit Risk Lead').location, /India/, 'the India filter proves an earlier row');
+    assert.equal(asked.length, 1 + 3 + 1 + 3 + 3, 'three blocked searches of three requests each, then nothing more');
 
     handler = (url) => (url.pathname.endsWith('/jobs') ? new Response('', { status: 429 }) : new Response(''));
     assert.equal((await repo.fetchWorkday(wdEmp)).state, 'throttled');
@@ -258,6 +307,31 @@ describe('Workday, Oracle and merge through ScannerRepository', () => {
     assert.equal(res.rows.length, 1);
     assert.match(res.rows[0].description, /IFRS 9 models in SAS/);
     assert.equal(res.rows[0].is_remote_flag, true);
+  });
+
+  it('Oracle: an office label from the employer beats a job board that says remote', async () => {
+    const emp = { ...EMPLOYERS.find((e) => e.id === 'mashreq')! } as EmployerRecord;
+    const label = (text: string) => {
+      handler = (url) =>
+        url.pathname.endsWith('recruitingCEJobRequisitions')
+          ? json({ items: [{ requisitionList: [{ Id: '88', Title: 'Credit Risk Manager', PrimaryLocation: `Bengaluru, Karnataka, India${text}`, PostedDate: iso(24 * 3) }] }] })
+          : json({ items: [{ ExternalDescriptionStr: '<p>Own credit policy, scorecards, IFRS 9 and delinquency tracking with SAS and SQL for retail lending. 8+ years experience.</p>' }] });
+    };
+    const board = job({ id: 'board', company: 'Mashreq', location: 'Remote · India', platforms: ['himalayas'], apply_url: 'https://himalayas.app/companies/mashreq/jobs/credit-risk-manager', sources: [{ platform: 'himalayas', job_id: 'h1', url: 'https://himalayas.app/companies/mashreq/jobs/credit-risk-manager', via: ['b'] }], description: 'Own credit policy, scorecards, IFRS 9 and delinquency with SAS and SQL.', last_seen: iso(0) });
+    const scorer = new RemoteCreditRiskScorer(DEFAULT_SCORING_CONFIG, EMPLOYERS, VERTICALS);
+    const verdict = async (text: string) => {
+      label(text);
+      const { rows } = await repo.fetchOracle(emp);
+      assert.equal(rows[0].location, 'Bengaluru, Karnataka, India');
+      repo.store.jobs = { board: { ...board, sources: [...board.sources], platforms: [...board.platforms] } };
+      repo.mergeObservationsIntoArchive(rows, new Set());
+      const all = Object.values(repo.store.jobs) as RawJobInput[];
+      assert.equal(all.length, 1);
+      const s = scorer.score(all[0]);
+      return [s.excluded, s.verify_reason];
+    };
+    assert.deepEqual(await verdict(' (Fulltime office (FTO))'), ['verify_remote', 'employer_says_office']);
+    assert.deepEqual(await verdict(''), [null, undefined]);
   });
 
   it('full run: all Workday employers are tried, blocked ones twice, and every query runs once', async () => {

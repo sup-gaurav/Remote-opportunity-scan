@@ -354,12 +354,18 @@ async function fetchLinkedinJobDetail(jobId: string): Promise<LinkedinDetail> {
 }
 
 /** Re-reads one posting to see whether it still takes applications. */
-export async function checkLinkedinPosting(jobId: string): Promise<'open' | 'closed' | 'unknown'> {
+export async function checkLinkedinPosting(
+  jobId: string
+): Promise<{ state: 'open' | 'closed' | 'unknown'; description?: string }> {
   const detail = await fetchLinkedinJobDetail(jobId);
-  if (!detail.ok) return 'unknown';
-  if (detail.closed) return 'closed';
-  return detail.description ? 'open' : 'unknown';
+  if (!detail.ok) return { state: 'unknown' };
+  if (detail.closed) return { state: 'closed' };
+  return detail.description ? { state: 'open', description: detail.description } : { state: 'unknown' };
 }
+
+/** Most JDs one batch asks for again after LinkedIn refused them, and most roles it saves for a manual check. */
+const RETRY_CAP = 80;
+const VERIFY_CAP = 40;
 
 const RESUME_QUERY_CAP = 30;
 
@@ -389,6 +395,11 @@ export interface LinkedinBatchScanResult {
   detailsRead: number;
   detailsFailed: number;
   throttleEvents: number;
+  /** Credit JDs that failed to load and were asked for again, and how many of those then loaded. */
+  retried: number;
+  recovered: number;
+  /** Rows kept only for a manual remote check. */
+  toVerify: number;
   dropped: {
     closed: number;
     hybrid: number;
@@ -412,6 +423,9 @@ export async function scanLinkedinBatch(options: {
       detailsRead: 0,
       detailsFailed: 0,
       throttleEvents: 0,
+      retried: 0,
+      recovered: 0,
+      toVerify: 0,
       dropped: { closed: 0, hybrid: 0, geo: 0, noRemote: 0 },
     };
   }
@@ -484,7 +498,7 @@ export async function scanLinkedinBatch(options: {
           nextIdx += 1;
           if (idx >= targets.length) return;
           const card = targets[idx];
-          if (detailByJobId.has(card.jobId)) continue;
+          if (detailByJobId.get(card.jobId)?.ok) continue;
           const detail = await fetchLinkedinJobDetail(card.jobId);
           detailByJobId.set(card.jobId, detail);
           if (detail.ok) {
@@ -637,10 +651,32 @@ export async function scanLinkedinBatch(options: {
     .slice(0, quickMode ? 10 : 240);
   await fetchDetailsForCards(remainingTargets);
 
+  // Phase E: credit JDs that failed to load. Without the JD a remote role cannot be told from an office one.
+  const unreadCredit = () =>
+    relevantCards.filter((c) => titlePriority(c.title) > 0 && !detailByJobId.get(c.jobId)?.ok).slice(0, RETRY_CAP);
+  let retried = 0;
+  let recovered = 0;
+  if (!quickMode) {
+    for (const cooldownSteps of [4, 8]) {
+      const targets = unreadCredit();
+      if (targets.length === 0) break;
+      retried = Math.max(retried, targets.length);
+      for (let i = 0; i < cooldownSteps; i += 1) await sleep(5000);
+      const alreadyFailed = targets.filter((c) => detailByJobId.has(c.jobId)).length;
+      const failedBefore = detailsFailed;
+      await fetchDetailsForCards(targets);
+      const loaded = targets.filter((c) => detailByJobId.get(c.jobId)?.ok).length;
+      recovered += loaded;
+      // One posting counts once, however often it was asked for.
+      detailsFailed = failedBefore - alreadyFailed + targets.filter((c) => detailByJobId.get(c.jobId)?.ok === false).length;
+    }
+  }
+
   const nowMs = Date.now();
   const nowIso = new Date(nowMs).toISOString();
   const rows: RawJobInput[] = [];
   const dropped = { closed: 0, hybrid: 0, geo: 0, noRemote: 0 };
+  let toVerify = 0;
 
   for (const card of relevantCards) {
     const viewUrl = `https://www.linkedin.com/jobs/view/${card.jobId}`;
@@ -665,9 +701,15 @@ export async function scanLinkedinBatch(options: {
     }
     // Strictly require positive remote-work proof (title, raw location, or full JD).
     // NEVER forge "Remote · " or hardcode is_remote_flag: true on LinkedIn cards.
-    if (!hasPositiveRemoteSignal(card.title, card.location, rawDesc)) {
-      dropped.noRemote += 1;
-      continue;
+    // Credit titles are the exception: they are saved, unproven, for a manual check.
+    const unproven = !hasPositiveRemoteSignal(card.title, card.location, rawDesc);
+    if (unproven) {
+      const kind = creditTitleKind(card.title);
+      const worthChecking = kind === 'credit' || (kind === 'possible' && (!rawDesc || /\bcredit\b/i.test(rawDesc)));
+      if (!worthChecking || toVerify >= VERIFY_CAP) {
+        dropped.noRemote += 1;
+        continue;
+      }
     }
 
     const postedText = detail?.posted_text || card.postedText || 'Recent';
@@ -686,8 +728,10 @@ export async function scanLinkedinBatch(options: {
     const fullDesc = rawDesc || `${card.title} at ${card.company} (${card.location || 'Unspecified'}).`;
     const id = canonicalJobId(card.company, card.title, rawDesc, `linkedin:${card.jobId}`);
 
+    if (unproven) toVerify += 1;
     rows.push({
       id,
+      ...(unproven ? { remote_hint: 'remote_search' as const } : {}),
       title: decodeHtmlEntities(card.title),
       company: decodeHtmlEntities(card.company),
       location: decodeHtmlEntities(card.location || 'Unspecified'),
@@ -739,6 +783,9 @@ export async function scanLinkedinBatch(options: {
     detailsRead,
     detailsFailed,
     throttleEvents,
+    retried,
+    recovered,
+    toVerify,
     dropped,
   };
 }

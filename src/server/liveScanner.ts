@@ -46,6 +46,7 @@ import {
   queryWindowHours,
 } from '../scanner/lanes';
 import { buildDigestMarkdown, buildSeedDataset, computeFunnel } from '../scanner/seed';
+import { type EmailAlertStatus, collectEmailAlerts, emailAlertPhase } from './emailAlerts';
 import { checkLinkedinPosting, scanLinkedinBatch } from './linkedinScanner';
 import { type PostingCheck, type PostingState, applyOpenChecks, selectOpenChecks } from './openCheck';
 import {
@@ -116,6 +117,11 @@ const ALLOWED_EXACT_HOSTS = new Set([
   'jobs.workable.com',
 ]);
 
+/** The employer's own work-mode field, kept for India roles so it can be weighed against a job board's claim. */
+function officeByEmployer(workplace: string, location: string): 'office' | null {
+  return WORKPLACE_NON_REMOTE_RE.test(workplace) && INDIA_PLACE_RE.test(location) ? 'office' : null;
+}
+
 function isAllowedExternalUrl(rawUrl: string): boolean {
   try {
     const parsed = new URL(rawUrl);
@@ -180,7 +186,10 @@ async function safeFetchWithRetry(
   return lastResp!;
 }
 
-const WORKPLACE_NON_REMOTE_RE = /hybrid|on[- ]?site|in[- ]?office|in[- ]?person/i;
+const WORKPLACE_NON_REMOTE_RE = /hybrid|on[- ]?site|in[- ]?office|in[- ]?person|full[- ]?time\s+office|\bFTO\b/i;
+/** Work mode some employers put in the location, e.g. "Bengaluru, India (Fulltime office (FTO))". */
+const LOCATION_WORKPLACE_RE = /\s*\(((?:full[- ]?time\s+office|hybrid|remote|work\s+from\s+home)\b[^()]*(?:\([^()]*\)[^()]*)*)\)/i;
+const INDIA_PLACE_RE = /\bindia\b|mumbai|bengaluru|bangalore|hyderabad|pune|chennai|gurugram|gurgaon|noida|delhi/i;
 const ARCHIVE_SCHEMA = 3;
 const LEGACY_POLLUTED_PLATFORMS = new Set([
   'linkedin',
@@ -270,9 +279,11 @@ export interface BatchScanOutput {
   queries: QueryStatusRecord[];
   ats: Record<string, AtsStatusRecord>;
   remote_boards: Record<string, RemoteBoardStatusRecord>;
-  linkedin_details?: { read: number; failed: number; unread: number };
+  linkedin_details?: { read: number; failed: number; unread: number; retried?: number; recovered?: number };
   linkedin_throttle_events?: number;
   open_checks?: PostingCheck[];
+  /** Only from the batch that reads the alert mailbox. */
+  email_alerts?: EmailAlertStatus;
 }
 
 export class ScannerRepository {
@@ -596,6 +607,9 @@ export class ScannerRepository {
     let lastError: string | undefined;
     let okResponses = 0;
     let rateLimited = false;
+    let blockedSearches = 0;
+    let indiaFacet: IndiaFacet | null = null;
+    let hasLocationFacets = false;
 
     interface WorkdaySearchPage {
       total?: number;
@@ -620,17 +634,32 @@ export class ScannerRepository {
       );
       if (!resp.ok) {
         lastError = `HTTP ${resp.status}`;
-        if (resp.status === 429) rateLimited = true;
+        if (resp.status === 429) {
+          rateLimited = true;
+          blockedSearches += 1;
+        }
         return null;
       }
       okResponses += 1;
-      return (await resp.json()) as WorkdaySearchPage;
+      const page = (await resp.json()) as WorkdaySearchPage;
+      if (!indiaFacet && Object.keys(appliedFacets).length === 0) {
+        const found = findIndiaFacet(page.facets);
+        indiaFacet = found.facet;
+        hasLocationFacets = hasLocationFacets || found.hasLocationFacets;
+      }
+      return page;
     };
 
     const collect = (postings: Array<Record<string, unknown>>, india: boolean) => {
       for (const post of postings) {
         const extPath = String(post.externalPath || '');
-        if (!extPath || seenPaths.has(extPath)) continue;
+        if (!extPath) continue;
+        if (seenPaths.has(extPath)) {
+          // Seen first in an unfiltered search; the India filter now proves it is open to India.
+          const known = india ? pending.find((p) => p.extPath === extPath) : undefined;
+          if (known) known.india = true;
+          continue;
+        }
         seenPaths.add(extPath);
         const title = String(post.title || '');
         if (!RELEVANT_TITLE_RE.test(title)) continue;
@@ -647,54 +676,54 @@ export class ScannerRepository {
       }
     };
 
-    // Stops at the first rate-limit answer: further requests only extend the block.
+    // A block often covers one request, not the tenant. Once a tenant has answered, later searches are
+    // still tried, up to 3 blocked ones. A tenant that never answered waits for the second try.
+    const givenUp = () => blockedSearches >= 3 || (rateLimited && okResponses === 0);
     const runSearch = async (
       searchText: string,
       maxPages: number,
       applied: Record<string, string[]>,
-      india: boolean
-    ) => {
-      for (let page = 0; page < maxPages && !rateLimited; page += 1) {
+      india: boolean,
+      onlyIfTotalUpTo = Infinity
+    ): Promise<boolean> => {
+      for (let page = 0; page < maxPages && !givenUp(); page += 1) {
         const offset = page * 20;
         const data = await searchPage(searchText, offset, applied);
-        if (!data) return;
+        if (!data) {
+          if (!givenUp()) await sleep(4000);
+          return false;
+        }
         const postings = data.jobPostings || [];
         collect(postings, india);
         await sleep(1200);
-        if (postings.length < 20 || (typeof data.total === 'number' && data.total > 0 && offset + 20 >= data.total)) return;
+        if (page === 0 && (data.total ?? 0) > onlyIfTotalUpTo) return false;
+        if (postings.length < 20 || (typeof data.total === 'number' && data.total > 0 && offset + 20 >= data.total)) return true;
       }
+      return !givenUp();
     };
 
-    // India first: read this tenant's own India filter id from an unfiltered search.
-    let indiaFacet: IndiaFacet | null = null;
-    let hasLocationFacets = false;
-    if (!quickMode) {
-      const discovery = await searchPage('', 0, {});
-      if (discovery) {
-        const found = findIndiaFacet(discovery.facets);
-        indiaFacet = found.facet;
-        hasLocationFacets = found.hasLocationFacets;
-        await sleep(1200);
-      }
-    }
+    // The first answer may be the only one, so it collects credit roles and also gives the tenant's
+    // own India filter id. Everything after it runs credit first, India first.
     const analyticsTerms = ['data analytics', 'data engineer', 'data analyst', 'business intelligence', 'power bi', 'data scientist'];
-    if (indiaFacet) {
-      if (indiaFacet.count > 0 && indiaFacet.count <= 120) {
-        // Few enough India roles to read the whole list in fewer requests than the keyword searches.
-        await runSearch('', 6, indiaFacet.applied, true);
-      } else {
-        await runSearch('credit risk', 3, indiaFacet.applied, true);
-        for (const term of ['lending', 'risk analytics', ...analyticsTerms]) {
-          await runSearch(term, 1, indiaFacet.applied, true);
+    if (quickMode) {
+      await runSearch('remote credit risk', 1, {}, false);
+    } else {
+      await runSearch('credit risk', 1, {}, false);
+      if (!indiaFacet) await runSearch(analyticsTerms[0], 1, {}, false);
+      // The variable is assigned inside searchPage, which TypeScript cannot follow.
+      const india = indiaFacet as IndiaFacet | null;
+      if (india) {
+        await runSearch('credit risk', 3, india.applied, true);
+        // Up to 120 India roles are read as one list, which takes fewer requests than the keyword searches.
+        const readAll = await runSearch('', 6, india.applied, true, 120);
+        if (!readAll) {
+          for (const term of ['lending', 'risk analytics', ...analyticsTerms]) await runSearch(term, 1, india.applied, true);
         }
       }
-    }
-    await runSearch('remote credit risk', quickMode ? 1 : 2, {}, false);
-    if (!quickMode && !indiaFacet) {
-      await runSearch('credit risk', 2, {}, false);
+      await runSearch('remote credit risk', 2, {}, false);
       // A tenant that lists its locations but not India has nothing for the India-only terms.
-      if (!hasLocationFacets) {
-        for (const term of ['risk analytics', ...analyticsTerms]) await runSearch(term, 1, {}, false);
+      if (!india && !hasLocationFacets) {
+        for (const term of ['risk analytics', ...analyticsTerms.slice(1)]) await runSearch(term, 1, {}, false);
       }
     }
 
@@ -799,6 +828,7 @@ export class ScannerRepository {
         platforms: ['workday'],
         ats_only: true,
         new_to_source: true,
+        employer_workplace: officeByEmployer(remoteType, loc),
         sources: [{ platform: 'workday', job_id: item.reqId, url: finalApplyUrl, via: [`ats:${emp.id}`], posted_at: postedIso }],
         apply_url: finalApplyUrl,
       });
@@ -865,8 +895,9 @@ export class ScannerRepository {
         seenIds.add(rid);
         const title = String(req.Title || '');
         if (!RELEVANT_TITLE_RE.test(title)) continue;
-        const loc = String(req.PrimaryLocation || '');
-        const workplace = String(req.WorkplaceType || req.WorkplaceTypeCode || '');
+        const rawLoc = String(req.PrimaryLocation || '');
+        const loc = rawLoc.replace(LOCATION_WORKPLACE_RE, '');
+        const workplace = String(req.WorkplaceType || req.WorkplaceTypeCode || '') || rawLoc.match(LOCATION_WORKPLACE_RE)?.[1] || '';
         const shortDesc = cleanHtmlText(String(req.ShortDescriptionStr || ''));
         const postedIso = parseIsoSafe(req.PostedDate, nowIso);
         const oraAge = ageHours(postedIso, nowMs);
@@ -928,6 +959,7 @@ export class ScannerRepository {
         platforms: ['oracle'],
         ats_only: true,
         new_to_source: true,
+        employer_workplace: officeByEmployer(workplace, loc),
         sources: [{ platform: 'oracle', job_id: rid, url, via: [`ats:${emp.id}`], posted_at: postedIso }],
         apply_url: url,
       });
@@ -2636,6 +2668,8 @@ export class ScannerRepository {
           // No day_range: credit roles count for 45 days and the row check applies that limit.
           { params: 'query=credit&location=India&workplace=remote', maxPages: 4, tag: 'IN:credit' },
           { params: 'query=risk&location=India&workplace=remote', maxPages: 4, tag: 'IN:risk' },
+          // FairMoney posts on Workable only
+          { params: 'query=FairMoney&workplace=remote', maxPages: 2, tag: 'company:fairmoney' },
         ]
       : (source.queries || ['credit risk', 'data engineer', 'data analyst', 'power bi', 'analytics']).map((q) => ({
           params: `query=${encodeURIComponent(q)}&workplace=remote${queryWindowHours(q) > DATA_MAX_AGE_HOURS ? '' : '&day_range=7'}`,
@@ -2875,6 +2909,14 @@ export class ScannerRepository {
       };
     }
 
+    // 1b. Naukri, iimjobs and hirist job alert emails: one mailbox, so one batch reads it.
+    let emailAlerts: EmailAlertStatus | undefined;
+    if (batch === 1 && mode !== 'ats') {
+      const alerts = await collectEmailAlerts();
+      emailAlerts = alerts.status;
+      observations.push(...alerts.rows);
+    }
+
     // 2. ATS feeds: fast APIs at concurrency 4, Workday one tenant at a time.
     let atsOk = 0;
     const atsTargets = quickMode ? batchAtsEmployers.slice(0, 15) : batchAtsEmployers;
@@ -2965,7 +3007,7 @@ export class ScannerRepository {
     };
 
     console.log(
-      `[Batch ${batch}/${totalBatches} · ${trigger}] employers=${batchEmployers.length} ats=${atsOk}/${atsTargets.length} boards=${boardsOk}/${batchRemoteBoards.length} li=${liOk}/${liAttempted} liDetails=${liResult.detailsRead} liKept=${liResult.rows.length} liDrop=${liResult.dropped.hybrid}h/${liResult.dropped.geo}g/${liResult.dropped.noRemote}nr obs=${observations.length} duration=${batchSummary.duration_seconds}s`
+      `[Batch ${batch}/${totalBatches} · ${trigger}] employers=${batchEmployers.length} ats=${atsOk}/${atsTargets.length} boards=${boardsOk}/${batchRemoteBoards.length} li=${liOk}/${liAttempted} liDetails=${liResult.detailsRead} liKept=${liResult.rows.length} liVerify=${liResult.toVerify} liRetry=${liResult.recovered}/${liResult.retried} liDrop=${liResult.dropped.hybrid}h/${liResult.dropped.geo}g/${liResult.dropped.noRemote}nr obs=${observations.length} duration=${batchSummary.duration_seconds}s`
     );
 
     return {
@@ -2978,9 +3020,12 @@ export class ScannerRepository {
         read: liResult.detailsRead,
         failed: liResult.detailsFailed,
         unread: Math.max(0, liResult.rows.length - liResult.detailsRead - liResult.detailsFailed),
+        retried: liResult.retried,
+        recovered: liResult.recovered,
       },
       linkedin_throttle_events: liResult.throttleEvents,
       open_checks: openChecks,
+      ...(emailAlerts ? { email_alerts: emailAlerts } : {}),
     };
   }
 
@@ -2989,33 +3034,46 @@ export class ScannerRepository {
     const scored = Object.values(this.store.jobs).map((j) => scorer.score(j));
     const checks: PostingCheck[] = [];
     for (const job of selectOpenChecks(scored, batch, totalBatches)) {
-      checks.push({ id: job.id, state: await this.checkPosting(job, config), checked_at: new Date().toISOString() });
+      const res = await this.checkPosting(job, config);
+      checks.push({
+        id: job.id,
+        state: res.state,
+        checked_at: new Date().toISOString(),
+        ...(job.excluded === 'verify_remote' && res.description ? { description: res.description.slice(0, 16000) } : {}),
+      });
       await sleep(500);
     }
     return checks;
   }
 
   /** Open if any source still serves the posting; closed only if every source that can be checked says so. */
-  private async checkPosting(job: RawJobInput, config: SiteConfig): Promise<PostingState> {
+  private async checkPosting(
+    job: RawJobInput,
+    config: SiteConfig
+  ): Promise<{ state: PostingState; description?: string }> {
     let sawClosed = false;
     let sawUnknown = false;
     for (const src of job.sources || []) {
-      const state = await this.checkSource(src, config).catch((): PostingState => 'unknown');
-      if (state === 'open') return 'open';
-      if (state === 'closed') sawClosed = true;
+      const linkedinId = this.linkedinJobId(src);
+      const res = linkedinId
+        ? await checkLinkedinPosting(linkedinId)
+        : { state: await this.checkSource(src, config).catch((): PostingState => 'unknown') };
+      if (res.state === 'open') return res;
+      if (res.state === 'closed') sawClosed = true;
       else sawUnknown = true;
     }
-    return sawClosed && !sawUnknown ? 'closed' : 'unknown';
+    return { state: sawClosed && !sawUnknown ? 'closed' : 'unknown' };
+  }
+
+  private linkedinJobId(src: RawJobInput['sources'][number]): string | null {
+    if (src.platform.toLowerCase() !== 'linkedin') return null;
+    if (/^\d+$/.test(src.job_id || '')) return src.job_id!;
+    return src.url.match(/\/jobs\/view\/(?:[^/?]*-)?(\d+)/)?.[1] ?? null;
   }
 
   private async checkSource(src: RawJobInput['sources'][number], config: SiteConfig): Promise<PostingState> {
     const platform = src.platform.toLowerCase();
     const jobId = src.job_id || '';
-    if (platform === 'linkedin') {
-      const id = /^\d+$/.test(jobId) ? jobId : src.url.match(/\/jobs\/view\/(?:[^/?]*-)?(\d+)/)?.[1];
-      return id ? checkLinkedinPosting(id) : 'unknown';
-    }
-
     const fromHttp = (status: number): PostingState =>
       status === 404 || status === 410 ? 'closed' : status >= 200 && status < 300 ? 'open' : 'unknown';
     const empId = (src.via || []).find((v) => v.startsWith('ats:'))?.slice(4);
@@ -3162,6 +3220,8 @@ export class ScannerRepository {
         if (obs.seniority_level) existing.seniority_level = obs.seniority_level;
         if (obs.employment_type) existing.employment_type = obs.employment_type;
         if (obs.industries) existing.industries = obs.industries;
+        if (obs.remote_hint) existing.remote_hint = obs.remote_hint;
+        if (obs.employer_workplace !== undefined) existing.employer_workplace = obs.employer_workplace;
         // Listed again by a live source, so an earlier closure no longer holds.
         existing.closed = obs.closed === true;
         if (!existing.closed) existing.closed_at = null;
@@ -3204,6 +3264,7 @@ export class ScannerRepository {
     const exclusionPriority = (reason: string | null): number => {
       if (reason === 'irrelevant' || reason === 'stale_posting') return 0;
       if (reason === 'geo_restricted') return 1;
+      if (reason === 'verify_remote') return 3;
       return 2; // Preserve non_remote / below_threshold audit samples longer
     };
     const candidates = scoredJobs
@@ -3258,8 +3319,10 @@ export class ScannerRepository {
         read: acc.read + (b.linkedin_details?.read ?? 0),
         failed: acc.failed + (b.linkedin_details?.failed ?? 0),
         unread: acc.unread + (b.linkedin_details?.unread ?? 0),
+        retried: acc.retried + (b.linkedin_details?.retried ?? 0),
+        recovered: acc.recovered + (b.linkedin_details?.recovered ?? 0),
       }),
-      { read: 0, failed: 0, unread: 0 }
+      { read: 0, failed: 0, unread: 0, retried: 0, recovered: 0 }
     );
     const totalLiThrottle = sortedBatches.reduce((sum, b) => sum + (b.linkedin_throttle_events ?? 0), 0);
 
@@ -3330,7 +3393,7 @@ export class ScannerRepository {
         attempted: queryRecords.length,
         window_hours: CREDIT_MAX_AGE_HOURS,
         descriptions: totalLiDetails,
-        note: `${totalLiDetails.read} full LinkedIn JDs read (${totalLiThrottle} throttle events)`,
+        note: `${totalLiDetails.read} full LinkedIn JDs read, ${totalLiDetails.failed} could not be loaded (${totalLiThrottle} throttle events). ${totalLiDetails.recovered} of ${totalLiDetails.retried} unread credit JDs loaded on a later try. ${funnel.verify_remote ?? 0} credit roles listed to verify`,
       },
       {
         id: 2,
@@ -3342,10 +3405,8 @@ export class ScannerRepository {
       },
       {
         id: 3,
-        name: 'Naukri Remote Canary Probe (wfhType=2)',
-        state: 'manual',
-        seconds: 0.4,
-        reason: 'Bot protection requires interactive browser; remote links ready in Launcher',
+        name: 'Naukri, iimjobs and hirist (from your job alert emails)',
+        ...emailAlertPhase(sortedBatches.find((b) => b.email_alerts)?.email_alerts),
       },
       {
         id: 4,

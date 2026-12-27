@@ -4,7 +4,7 @@
  * Credit risk roles are scarce and stay open for weeks; data/BI roles are plentiful and go stale
  * in days. Each lane therefore has its own age limit, domain score and qualifying cut-off.
  */
-import type { ScoringConfig } from './types';
+import type { ScoredJobRecord, ScoringConfig } from './types';
 
 export type JobLane = 'credit' | 'data';
 
@@ -76,3 +76,11 @@ const CREDIT_QUERY_RE =
 export function queryWindowHours(query: string): number {
   return CREDIT_QUERY_RE.test(query) ? CREDIT_MAX_AGE_HOURS : DATA_MAX_AGE_HOURS;
 }
+
+/** Shown next to each role in "Credit roles to verify", on the dashboard and in the digest. */
+export const VERIFY_REASON_TEXT: Record<NonNullable<ScoredJobRecord['verify_reason']>, string> = {
+  jd_not_loaded: 'Job description could not be loaded',
+  no_remote_wording: 'Found by a remote search, but the description never says remote',
+  email_alert: 'From a job alert email that does not state the work mode',
+  employer_says_office: "A job board says remote, but the employer's own site says office or hybrid",
+};

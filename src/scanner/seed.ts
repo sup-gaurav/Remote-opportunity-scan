@@ -10,6 +10,7 @@ import type {
   SiteConfig,
   VerticalId,
 } from './types';
+import { VERIFY_REASON_TEXT } from './lanes';
 import { RemoteCreditRiskScorer, nextScheduledRunUtc, stableId } from './scoring';
 
 function hoursAgoIso(hours: number, nowMs: number): string {
@@ -528,6 +529,9 @@ export function buildDigestMarkdown(jobs: ScoredJobRecord[], status: ScanStatus,
     });
   };
   const credit = uniqueRoles(qualified.filter((j) => j.lane === 'credit')).slice(0, 25);
+  const verify = uniqueRoles(
+    jobs.filter((j) => j.excluded === 'verify_remote' && !j.closed).sort((a, b) => (b.score?.total ?? 0) - (a.score?.total ?? 0))
+  ).slice(0, 15);
   const top10 = uniqueRoles(qualified.filter((j) => j.lane !== 'credit')).slice(0, 10);
   const verticalMap = new Map(config.verticals.map((v) => [v.id, v.name]));
 
@@ -554,6 +558,19 @@ export function buildDigestMarkdown(jobs: ScoredJobRecord[], status: ScanStatus,
     ``,
     ...(credit.length > 0 ? table(credit) : ['No open remote credit risk role qualified in this scan.']),
     ``,
+    ...(verify.length > 0
+      ? [
+          `## Credit roles to verify (${verify.length}, remote status not confirmed)`,
+          ``,
+          `| # | Score | Role | Company | Location | Why |`,
+          `|---|---:|---|---|---|---|`,
+          ...verify.map(
+            (j, i) =>
+              `| ${i + 1} | ${j.score?.total ?? 0} | ${j.title} | ${j.company} | ${j.location} | ${VERIFY_REASON_TEXT[j.verify_reason || 'no_remote_wording']} |`
+          ),
+          ``,
+        ]
+      : []),
     `## Top 10 data, BI and engineering roles (last 7 days, cut-off ${config.scoring.threshold})`,
     ``,
     ...table(top10),
@@ -607,6 +624,7 @@ export function computeFunnel(jobs: ScoredJobRecord[], observations: number, now
     excluded_non_remote: excludedNonRemote,
     qualified_total: qualified.length,
     qualified_credit: qualified.filter((j) => j.lane === 'credit').length,
+    verify_remote: jobs.filter((j) => j.excluded === 'verify_remote' && !j.closed).length,
     qualified_primary: qPrimary.length,
     qualified_secondary: qSecondary.length,
     tier1_primary: qPrimary.filter((j) => j.band === 'Tier 1').length,

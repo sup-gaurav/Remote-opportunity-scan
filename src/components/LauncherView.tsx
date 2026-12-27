@@ -135,7 +135,7 @@ export function LauncherView({ config, status }: LauncherViewProps) {
             Naukri.com Remote / Work-From-Home Searches (wfhType=2)
           </h2>
           <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-            Automated Phase 3 probes Naukri politely; use these direct WFH links whenever bot protection requires an interactive browser.
+            Naukri blocks the scanner, so the scan can only read your Naukri job alert emails (set-up is in the README). Use these links to search Naukri directly.
           </p>
         </div>
         <div className="divide-y divide-slate-100 dark:divide-slate-800/80">
