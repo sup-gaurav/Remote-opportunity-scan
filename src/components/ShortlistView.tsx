@@ -28,7 +28,8 @@ import type {
   SiteConfig,
   VerticalId,
 } from '../scanner/types';
-import { evaluateLiveJob, resolveDirectApplyUrl } from '../scanner/scoring';
+import { evaluateLiveJob, jobLane, resolveDirectApplyUrl } from '../scanner/scoring';
+import { laneMaxAgeHours, laneThreshold } from '../scanner/lanes';
 import {
   exportJobsToCsv,
   formatAgeHours,
@@ -94,7 +95,7 @@ interface ShortlistViewProps {
   onSelectJob: (job: ScoredJobRecord) => void;
 }
 
-type WindowFilter = '24' | '30' | '72' | '168' | 'all';
+type WindowFilter = '24' | '30' | '72' | '168' | '1080' | 'all';
 type ToolFilter = 'all' | 'SAS' | 'SQL' | 'Python' | 'Excel' | 'Power BI' | 'AWS' | 'SAS+SQL';
 type SortKey = ShortlistSortKey;
 
@@ -163,6 +164,7 @@ export function ShortlistView({
   const [topCountLimit, setTopCountLimit] = useState<10 | 25>(10);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [showTop10, setShowTop10] = useState(initialFilters.showTop10);
+  const [showAllCredit, setShowAllCredit] = useState(false);
   const [showSkippedLog, setShowSkippedLog] = useState(false);
   const [advancedFacets, setAdvancedFacets] = useState<AdvancedFacets>(() => ({
     ...DEFAULT_ADVANCED_FACETS,
@@ -469,8 +471,8 @@ export function ShortlistView({
     viewPrefs.pinToTop,
   ]);
 
-  const top10Result = useMemo(() => {
-    const base = [...activeQualified]
+  const { creditRoles, top10Result } = useMemo(() => {
+    const ranked = [...activeQualified]
       .filter((item) => (hideReposts ? !item.job.reposted : true))
       .filter((item) => (onlyNew ? item.ageHours !== null && item.ageHours <= 24 && !item.job.reposted : true))
       .filter((item) => (remoteScope === 'all' ? true : item.job.remote_type === remoteScope))
@@ -483,29 +485,34 @@ export function ShortlistView({
         return b.liveTotal - a.liveTotal || (a.ageHours ?? 999) - (b.ageHours ?? 999);
       });
 
-    const dedupByRoleKey = (list: typeof base) => {
+    const dedupByRoleKey = (list: typeof ranked, limit: number) => {
       const seen = new Set<string>();
-      const out: typeof base = [];
+      const out: typeof ranked = [];
       for (const item of list) {
         const rk = item.job.role_key || `${item.job.company.toLowerCase()}|${item.job.title.toLowerCase()}`;
         if (seen.has(rk)) continue;
         seen.add(rk);
         out.push(item);
-        if (out.length >= topCountLimit) break;
+        if (out.length >= limit) break;
       }
       return out;
     };
 
-    const maxH = onlyNew ? 24 : windowFilter === 'all' ? 168 : Number(windowFilter);
+    // Credit roles are few and stay open for weeks, so the time filter does not hide them here.
+    const creditRoles = dedupByRoleKey(ranked.filter((item) => jobLane(item.job) === 'credit'), Infinity);
+    const base = ranked.filter((item) => jobLane(item.job) !== 'credit');
+
+    const maxH = onlyNew ? 24 : windowFilter === 'all' ? 168 : Math.min(168, Number(windowFilter));
     const candidates = onlyNew ? [24] : Array.from(new Set([maxH, 72, 168].filter((h) => h >= maxH)));
     for (const h of candidates) {
       const withinWindow = base.filter((item) => item.ageHours !== null && item.ageHours <= h);
       if (withinWindow.length > 0) {
-        return { items: dedupByRoleKey(withinWindow), effectiveHours: h };
+        return { creditRoles, top10Result: { items: dedupByRoleKey(withinWindow, topCountLimit), effectiveHours: h } };
       }
     }
-    return { items: [] as typeof base, effectiveHours: maxH };
+    return { creditRoles, top10Result: { items: [] as typeof base, effectiveHours: maxH } };
   }, [activeQualified, hideReposts, onlyNew, remoteScope, verticalFilter, domainGroup, sourceFilter, windowFilter, topCountLimit]);
+  const visibleCreditRoles = showAllCredit ? creditRoles : creditRoles.slice(0, 10);
   const top10 = top10Result.items;
   const top10Hours = top10Result.effectiveHours;
 
@@ -775,6 +782,34 @@ export function ShortlistView({
   const q72Count = activeQualified.filter((e) => e.ageHours !== null && e.ageHours <= 72).length;
   const tier1Count = activeQualified.filter((e) => e.liveBand === 'Tier 1').length;
 
+  const renderRoleCard = (item: (typeof evaluated)[number], idx: number) => {
+    const { job, liveTotal, liveBand, liveExcluded, ageHours } = item;
+    const st = tracking[job.id] || 'new';
+    const rk = stableRoleKey(job);
+    const info =
+      upfrontByJobId.get(job.id) ||
+      extractUpfrontCardInfo(job, workspace.userSkillProfile, ageHours, liveBand);
+    return (
+      <TopRoleCard
+        key={job.id}
+        rank={idx + 1}
+        job={job}
+        info={info}
+        liveTotal={liveTotal}
+        liveBand={liveBand}
+        liveExcluded={liveExcluded}
+        ageHours={ageHours}
+        trackingStatus={st}
+        pinned={pinnedSet.has(rk)}
+        highlightTerms={highlightTerms}
+        top10Mode
+        onSelectJob={onSelectJob}
+        onTogglePin={onTogglePin}
+        onSkipToggle={(target) => onTrackingChange(target.id, st === 'skipped' ? 'new' : 'skipped')}
+      />
+    );
+  };
+
   return (
     <div className="space-y-6">
       {/* KPI Strip — Single-elevation bordered ledger */}
@@ -848,6 +883,35 @@ export function ShortlistView({
         </div>
       </section>
 
+      {/* Credit risk roles: own cut-off and 45-day window, always listed first */}
+      <section className="space-y-2.5" data-testid="credit-roles" aria-label="Credit risk roles">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-base font-bold text-slate-950 dark:text-white tracking-tight">
+            Credit risk roles <span className="font-mono tabular text-slate-500 dark:text-slate-400">({creditRoles.length})</span>
+          </h2>
+          <div className="text-xs text-slate-500 dark:text-slate-400">
+            {onlyNew ? 'Last 24h' : `Last ${Math.round(laneMaxAgeHours('credit', config.scoring) / 24)}d`}, scored on credit terms only, cut-off{' '}
+            {laneThreshold('credit', config.scoring)}
+          </div>
+        </div>
+        {creditRoles.length === 0 ? (
+          <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-center text-xs text-slate-500 dark:text-slate-400">
+            No open remote credit risk role matches these filters.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">{visibleCreditRoles.map(renderRoleCard)}</div>
+        )}
+        {creditRoles.length > 10 && (
+          <button
+            type="button"
+            onClick={() => setShowAllCredit((v) => !v)}
+            className="text-xs font-medium text-emerald-700 dark:text-emerald-400 hover:underline"
+          >
+            {showAllCredit ? 'Show first 10' : `Show all ${creditRoles.length}`}
+          </button>
+        )}
+      </section>
+
       {/* Credit Risk, Analytics & Data Engineering Verticals Strip */}
       <section aria-label="Target Verticals">
         <div className="flex items-center justify-between mb-2">
@@ -903,7 +967,7 @@ export function ShortlistView({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-3">
             <h2 className="text-base font-bold text-slate-950 dark:text-white tracking-tight">
-              Top {top10.length} to apply
+              Top {top10.length} data, BI &amp; engineering roles
               {verticalFilter !== 'all' && (
                 <span className="text-slate-500 dark:text-slate-400 font-semibold text-sm">
                   {' '}· {verticalMap.get(verticalFilter)?.shortName}
@@ -954,33 +1018,7 @@ export function ShortlistView({
             </div>
           ) : (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-3" data-testid="top10-cards-grid">
-              {top10.map((item, idx) => {
-                const { job, liveTotal, liveBand, liveExcluded, ageHours } = item;
-                const st = tracking[job.id] || 'new';
-                const rk = stableRoleKey(job);
-                const info =
-                  upfrontByJobId.get(job.id) ||
-                  extractUpfrontCardInfo(job, workspace.userSkillProfile, ageHours, liveBand);
-                return (
-                  <TopRoleCard
-                    key={job.id}
-                    rank={idx + 1}
-                    job={job}
-                    info={info}
-                    liveTotal={liveTotal}
-                    liveBand={liveBand}
-                    liveExcluded={liveExcluded}
-                    ageHours={ageHours}
-                    trackingStatus={st}
-                    pinned={pinnedSet.has(rk)}
-                    highlightTerms={highlightTerms}
-                    top10Mode
-                    onSelectJob={onSelectJob}
-                    onTogglePin={onTogglePin}
-                    onSkipToggle={(target) => onTrackingChange(target.id, st === 'skipped' ? 'new' : 'skipped')}
-                  />
-                );
-              })}
+              {top10.map(renderRoleCard)}
             </div>
           )
         )}
@@ -1000,6 +1038,7 @@ export function ShortlistView({
                     ['30', '30h'],
                     ['72', '72h'],
                     ['168', '7d'],
+                    ['1080', '45d'],
                   ] as const
                 ).map(([val, label]) => (
                   <button

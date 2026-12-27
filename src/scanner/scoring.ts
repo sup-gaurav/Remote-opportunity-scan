@@ -10,6 +10,7 @@ import type {
   VerticalId,
 } from './types';
 import { DEFAULT_SCORING_CONFIG, EMPLOYERS, VERTICALS } from './config';
+import { type JobLane, laneMaxAgeHours, laneThreshold, resolveLane } from './lanes';
 
 export function norm(text: string | null | undefined): string {
   return (text || '')
@@ -764,6 +765,9 @@ export function dedupArchiveJobs(
     canon.is_remote_flag = Boolean(canon.is_remote_flag || normalizedJob.is_remote_flag);
     canon.in_latest_scan = Boolean(canon.in_latest_scan || normalizedJob.in_latest_scan);
     canon.closed = Boolean(canon.closed && normalizedJob.closed);
+    canon.in_latest_scan = Boolean(canon.in_latest_scan || normalizedJob.in_latest_scan);
+    canon.verified_open_at =
+      [canon.verified_open_at, normalizedJob.verified_open_at].filter((v): v is string => Boolean(v)).sort().pop() ?? null;
 
     const cFirst = parseTimestampMs(canon.first_seen);
     const nFirst = parseTimestampMs(normalizedJob.first_seen);
@@ -903,7 +907,7 @@ const FOREIGN_LOC_RE =
   /\bunited\s+states\b|\busa\b|\bu\.s\.a?\b|(?:,\s*|\(\s*|\bremote[ ,·/|-]+)us\b|\bunited\s+kingdom\b|\buk\b|\bu\.k\.|\bcanada\b|\baustralia\b|\bnew\s+zealand\b|\bgermany\b|\bfrance\b|\bnetherlands\b|\bspain\b|\bitaly\b|\bpoland\b|\bbulgaria\b|\bromania\b|\bserbia\b|\bhungary\b|\bczech(?:ia)?\b|\bslovakia\b|\bslovenia\b|\bcroatia\b|\bturkey\b|türkiye|\bvietnam\b|\bthailand\b|\bmalaysia\b|\btaiwan\b|\bkorea\b|\bchina\b|\bhong\s+kong\b|\bisrael\b|\begypt\b|\bnigeria\b|\bkenya\b|\bmorocco\b|\btunisia\b|\bpakistan\b|\bkar[aā]chi\b|\blahore\b|\bislamabad\b|\bbangladesh\b|\bsri\s+lanka\b|\bnepal\b|\bbrazil\b|\bmexico\b|\bargentina\b|\bcolombia\b|\bperu\b|\bchile\b|\buruguay\b|\becuador\b|\bcosta\s+rica\b|\bpanama\b|\bpuerto\s+rico\b|\blatam\b|\beurope\b|\beu\b|\bemea\b|\bphilippines\b|\bsingapore\b|\bindonesia\b|\bjapan\b|\bireland\b|\bswitzerland\b|\bportugal\b|\bsweden\b|\bnorway\b|\bdenmark\b|\bbelgium\b|\baustria\b|\blatvia\b|\blithuania\b|\bestonia\b|\bgreece\b|\balbania\b|\bukraine\b|\bsouth\s+africa\b|\buae\b|\bdubai\b|\bscotland\b|\bwales\b|\bengland\b|\bmanchester\b|\bdublin\b|\bmadrid\b|\bbarcelona\b|\blisbon\b|\bmilan\b|\brome\b|\bvienna\b|\bzurich\b|\bstockholm\b|\boslo\b|\bcopenhagen\b|\bhelsinki\b|\bwarsaw\b|\bprague\b|\bbudapest\b|\bbucharest\b|\bsofia\b|\bbelgrade\b|\bistanbul\b|\btel\s+aviv\b|\btokyo\b|\bseoul\b|\bmanila\b|\bjakarta\b|\bbangkok\b|\bkuala\s+lumpur\b|\bho\s+chi\s+minh\b|\bhanoi\b|\bnorth\s+america\b|\bbay\s+area\b|\berie[- ]meadville\b|\blondon\b|\bnew\s+york\b|\bsydney\b|\bvancouver\b|\btoronto\b|\bdallas\b|\baustin\b|\bchicago\b|\bboston\b|\bseattle\b|\batlanta\b|\bdenver\b|\bmiami\b|\bsan\s+francisco\b|\blos\s+angeles\b|\bcharlotte\b|\bphiladelphia\b|\bphoenix\b|\bhouston\b|\bdetroit\b|\bminneapolis\b|\bsan\s+diego\b|\bsan\s+jose\b|\b(?:pennsylvania|texas|florida|california|virginia|ohio|massachusetts|colorado|georgia|michigan|illinois|arizona|maryland|new\s+jersey|washington|oregon|utah|minnesota|tennessee|indiana|missouri|wisconsin|alabama|connecticut|iowa|kentucky|louisiana|nevada|oklahoma|south\s+carolina|north\s+carolina)\b|,\s*(?:AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC)\b/i;
 
 const FOREIGN_JD_LOCK_RE =
-  /\b(?:must|need\s+to|required\s+to)\s+(?:be\s+)?(?:located|reside|live|based)\s+in\s+(?:the\s+)?(?:us|u\.s\.|usa|united\s+states|uk|u\.k\.|united\s+kingdom|canada|europe|eu|australia|germany|brazil|france|spain)\b|\b(?:authorized|eligible)\s+to\s+work\s+in\s+(?:the\s+)?(?:us|u\.s\.|usa|united\s+states|uk|u\.k\.|united\s+kingdom|canada|australia)\b|\bright\s+to\s+work\s+in\s+(?:the\s+)?(?:uk|u\.k\.|united\s+kingdom|eu|europe|australia|canada)\b|\b(?:us|u\.s\.|united\s+states|uk|u\.k\.|canada)[- ]only\b|\bremote\s+(?:within|in|across|only\s+in)\s+(?:the\s+)?(?:us|u\.s\.|usa|united\s+states|uk|u\.k\.|united\s+kingdom|canada|north\s+america|europe|eu|latam|australia|germany)\b|\b(?:us|u\.s\.)\s+citizens?\s+(?:or|and)\s+(?:green\s+card|permanent\s+resident)\b|remoto\s+desde\s+(?:sudam[eé]rica|latinoam[eé]rica|am[eé]rica\s+latina|chile|colombia|m[eé]xico|argentina|per[uú]|brasil)/i;
+  /\b(?:must|need\s+to|required\s+to)\s+(?:be\s+)?(?:located|reside|live|based)\s+in\s+(?:the\s+)?(?:us|u\.s\.|usa|united\s+states|uk|u\.k\.|united\s+kingdom|canada|europe|eu|australia|germany|brazil|france|spain)\b|\b(?:authorized|eligible)\s+to\s+work\s+in\s+(?:the\s+)?(?:us|u\.s\.|usa|united\s+states|uk|u\.k\.|united\s+kingdom|canada|australia)\b|\bright\s+to\s+work\s+in\s+(?:the\s+)?(?:uk|u\.k\.|united\s+kingdom|eu|europe|australia|canada)\b|\b(?:us|u\.s\.|united\s+states|uk|u\.k\.|canada)[- ]only\b|\bremote\s+(?:within|in|across|only\s+in)\s+(?:the\s+)?(?:us|u\.s\.|usa|united\s+states|uk|u\.k\.|united\s+kingdom|canada|north\s+america|europe|eu|latam|australia|germany)\b|\b(?:us|u\.s\.)\s+citizens?\s+(?:or|and)\s+(?:green\s+card|permanent\s+resident)\b|\bstem[- ]opt\b|remoto\s+desde\s+(?:sudam[eé]rica|latinoam[eé]rica|am[eé]rica\s+latina|chile|colombia|m[eé]xico|argentina|per[uú]|brasil)/i;
 
 const SENIOR_8YR_JD_RE =
   /\b(?:7|8|9|10|11|12)\s*\+\s*years\b|\b(?:8|9|10)\s*(?:to|-|–)\s*(?:1[0-5])\s*years\b/i;
@@ -962,6 +966,7 @@ export class RemoteCreditRiskScorer {
   private priorityToolMatchers: { key: PriorityToolKey; points: number; re: RegExp }[];
   private secondaryToolMatchers: { label: string; re: RegExp }[];
   private domainCoreMatchers: { label: string; re: RegExp }[];
+  private domainDataMatchers: { label: string; re: RegExp }[];
   private domainTechMatchers: { label: string; re: RegExp }[];
   private verticalMatchers: { id: VerticalId; patterns: RegExp[] }[];
   private levelMatchers: { level: ScoringConfig['seniority']['levels'][number]; re: RegExp }[];
@@ -1009,6 +1014,11 @@ export class RemoteCreditRiskScorer {
     }));
 
     this.domainCoreMatchers = Object.entries(cfg.domain.core.terms).map(([label, pat]) => ({
+      label,
+      re: rx(pat),
+    }));
+
+    this.domainDataMatchers = Object.entries(cfg.domain.data?.terms ?? {}).map(([label, pat]) => ({
       label,
       re: rx(pat),
     }));
@@ -1193,7 +1203,8 @@ export class RemoteCreditRiskScorer {
   extractToolsAndDomain(text: string): {
     toolPoints: number;
     toolPointsByKey: Record<PriorityToolKey, number>;
-    domainPoints: number;
+    /** Domain score on each lane's own scale. */
+    domainPoints: Record<JobLane, number>;
     matched: JobMatchedTerms;
   } {
     const toolPointsByKey: Record<PriorityToolKey, number> = {
@@ -1221,12 +1232,20 @@ export class RemoteCreditRiskScorer {
     // Primary tools always take strict priority; secondary tools fill up remaining room up to tools weight cap
     const toolPoints = Math.min(this.cfg.weights.tools, primarySum + Math.min(secondaryPts, Math.max(0, this.cfg.weights.tools - primarySum)));
 
-    const coreHits = this.domainCoreMatchers.filter((dc) => dc.re.test(text)).map((dc) => dc.label);
+    const creditHits = this.domainCoreMatchers.filter((dc) => dc.re.test(text)).map((dc) => dc.label);
+    const dataHits = this.domainDataMatchers.filter((dd) => dd.re.test(text)).map((dd) => dd.label);
     const techHits = this.domainTechMatchers.filter((dt) => dt.re.test(text)).map((dt) => dt.label);
+    const coreHits = [...creditHits, ...dataHits];
 
-    const corePts = Math.min(this.cfg.domain.core.cap, coreHits.length * this.cfg.domain.core.each);
-    const techPts = Math.min(this.cfg.domain.techniques.cap, Math.round(techHits.length * this.cfg.domain.techniques.each));
-    const domainPoints = Math.min(this.cfg.weights.domain, corePts + techPts);
+    const { core, techniques } = this.cfg.domain;
+    const rawTechPts = Math.round(techHits.length * techniques.each);
+    const domainScore = (hits: number, each: number, cap: number, techCap: number) =>
+      Math.min(this.cfg.weights.domain, Math.min(cap, hits * each) + Math.min(techCap, rawTechPts));
+    const cd = this.cfg.credit_lane?.domain ?? { each: core.each, cap: core.cap, techniques_cap: techniques.cap };
+    const domainPoints: Record<JobLane, number> = {
+      credit: domainScore(creditHits.length, cd.each, cd.cap, cd.techniques_cap),
+      data: domainScore(coreHits.length, core.each, core.cap, techniques.cap),
+    };
 
     return {
       toolPoints,
@@ -1236,6 +1255,7 @@ export class RemoteCreditRiskScorer {
         priority_tools: priorityTools,
         secondary_tools: secondaryTools,
         core: coreHits,
+        credit: creditHits,
         techniques: techHits,
       },
     };
@@ -1286,11 +1306,8 @@ export class RemoteCreditRiskScorer {
     return null;
   }
 
-  band(total: number): 'Tier 1' | 'Tier 2' | 'Tier 3' | null {
-    for (const b of this.cfg.bands) {
-      if (total >= b.min) return b.label;
-    }
-    return null;
+  band(total: number, lane: JobLane = 'data'): 'Tier 1' | 'Tier 2' | 'Tier 3' | null {
+    return bandFor(total, lane, this.cfg);
   }
 
   score(job: RawJobInput, nowMs: number = Date.now()): ScoredJobRecord {
@@ -1324,11 +1341,13 @@ export class RemoteCreditRiskScorer {
     const combinedText = `${title}\n${desc}`;
     const extracted = this.extractToolsAndDomain(combinedText);
     const coreHits = extracted.matched.core.length;
+    const lane = resolveLane(title, extracted.matched.credit?.length ?? 0, this.cfg);
     const read = desc.length >= 120;
 
     if (!cls) {
       return {
         ...job,
+        lane,
         title,
         company,
         location: primaryLocation,
@@ -1364,7 +1383,7 @@ export class RemoteCreditRiskScorer {
     }
 
     const titleOnly = !read;
-    let domainPts = extracted.domainPoints;
+    let domainPts = extracted.domainPoints[lane];
     if (titleOnly) {
       domainPts = Math.round(
         this.cfg.weights.domain * this.cfg.domain.title_only_scale * (rolePts / this.cfg.weights.role)
@@ -1425,9 +1444,16 @@ export class RemoteCreditRiskScorer {
     if (!excluded && this.cfg.remote_only && !remoteInfo.is_remote) {
       excluded = remoteInfo.geo_restricted ? 'geo_restricted' : 'non_remote';
     }
-    const maxAgeHours = this.cfg.windows.max_age_hours ?? 168;
-    if (!excluded && age !== null && age > maxAgeHours) {
+    if (!excluded && age !== null && age > laneMaxAgeHours(lane, this.cfg)) {
       excluded = 'stale_posting';
+    }
+    // An older credit role must still be visible in a scan, or have been checked directly.
+    const verifyAfter = this.cfg.credit_lane?.verify_after_hours;
+    if (!excluded && lane === 'credit' && verifyAfter && age !== null && age > verifyAfter) {
+      const seen = [job.last_seen, job.verified_open_at]
+        .map((v) => ageHours(v, nowMs))
+        .filter((v): v is number => v !== null);
+      if (seen.length > 0 && Math.min(...seen) > verifyAfter) excluded = 'unverified_open';
     }
     if (!excluded) {
       excluded = this.titleExclusion(title, emp);
@@ -1452,12 +1478,13 @@ export class RemoteCreditRiskScorer {
     ) {
       excluded = 'no_credit_context';
     }
-    if (!excluded && total < this.cfg.threshold) {
+    if (!excluded && total < laneThreshold(lane, this.cfg)) {
       excluded = 'below_threshold';
     }
 
     return {
       ...job,
+      lane,
       title,
       company,
       location: primaryLocation,
@@ -1496,9 +1523,21 @@ export class RemoteCreditRiskScorer {
       },
       matched: extracted.matched,
       excluded,
-      band: excluded ? null : this.band(total),
+      band: excluded ? null : this.band(total, lane),
     };
   }
+}
+
+/** The lowest band starts at the lane's own cut-off, so a qualifying credit role always has a band. */
+export function bandFor(total: number, lane: JobLane, cfg: ScoringConfig): 'Tier 1' | 'Tier 2' | 'Tier 3' | null {
+  const hit = cfg.bands.find((b) => total >= b.min);
+  if (hit) return hit.label;
+  return lane === 'credit' && total >= laneThreshold(lane, cfg) ? 'Tier 3' : null;
+}
+
+/** Lane of a scored job; derived from the title for payloads published before lanes existed. */
+export function jobLane(job: ScoredJobRecord): JobLane {
+  return job.lane ?? resolveLane(job.title, job.matched.credit?.length ?? 0);
 }
 
 export function evaluateLiveJob(
@@ -1524,20 +1563,22 @@ export function evaluateLiveJob(
   const liveFresh = Math.min(cfg.weights.freshness, agePts + appPts);
   const liveTotal = Math.min(job.score.cap, job.score.base + liveFresh);
   let liveExcluded = job.excluded;
-  const maxAgeHours = cfg.windows.max_age_hours ?? 168;
+  const lane = jobLane(job);
+  const maxAgeHours = laneMaxAgeHours(lane, cfg);
+  const threshold = laneThreshold(lane, cfg);
   if (age !== null && age > maxAgeHours && (!liveExcluded || liveExcluded === 'below_threshold')) {
     liveExcluded = 'stale_posting';
   } else if (liveExcluded === 'stale_posting' && (age === null || age <= maxAgeHours)) {
-    liveExcluded = liveTotal >= cfg.threshold ? null : 'below_threshold';
+    liveExcluded = liveTotal >= threshold ? null : 'below_threshold';
   }
-  if (liveExcluded === 'below_threshold' && liveTotal >= cfg.threshold) {
+  if (liveExcluded === 'below_threshold' && liveTotal >= threshold) {
     liveExcluded = null;
-  } else if (!liveExcluded && liveTotal < cfg.threshold) {
+  } else if (!liveExcluded && liveTotal < threshold) {
     liveExcluded = 'below_threshold';
   }
   const liveBand = liveExcluded
     ? null
-    : cfg.bands.find((b) => liveTotal >= b.min)?.label ?? null;
+    : bandFor(liveTotal, lane, cfg);
 
   return {
     age_hours: age,

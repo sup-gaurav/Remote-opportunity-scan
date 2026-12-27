@@ -1,6 +1,5 @@
 import * as cheerio from 'cheerio';
 import type {
-  EmployerRecord,
   QueryStatusRecord,
   RawJobInput,
   SkillQueryDef,
@@ -16,17 +15,27 @@ import {
   parseRelativeBounds,
   separateHtmlBlockTags,
 } from '../scanner/scoring';
+import {
+  CREDIT_MAX_AGE_HOURS,
+  DATA_MAX_AGE_HOURS,
+  RELEVANT_TITLE_RE,
+  creditTitleKind,
+  isTooOldToCollect,
+} from '../scanner/lanes';
 
 const LINKEDIN_SEARCH_API =
   'https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search';
 const LINKEDIN_DETAIL_API =
   'https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/';
 
-const RELEVANT_TITLE_RE =
-  /credit|risk|model|quant|ifrs|basel|\becl\b|cecl|ccar|scorecard|analytics|analyst|data scien|business intelligence|\bbi\b|power ?bi|powerbi|\bsas\b|\bsql\b|impairment|stress|portfolio|policy|insights|reporting|forecasting|decision scien|data engineer|analytics engineer|bi engineer|bi developer|etl|data warehouse|data platform|big data|pyspark|snowflake|databricks|data architect|sql developer|sas developer|sas programmer|reporting engineer|statistician|econometric|data & ai|data and ai|data ingestion|fabric data|data migration|head of data|director of data|vp of data|credit officer|head of credit|credit underwrit|revops|revenue operations|financial analyst|product analyst|business analyst|marketing analyst|operations analyst|reporting analyst|analytics consultant|data consultant|database engineer|sql server|data governance|data quality|data modeler|data specialist|bi specialist|bi consultant|azure data|gcp data|ml data|ai data|statistical programmer|database administrator|sql dba|data lead|lead data|valuation analyst|reporting, insights|insights & analytics|insights and analytics/i;
+const SAS_TITLE_RE = /\bsas\b|statistical programmer/i;
 
-const CREDIT_OR_SAS_PRIORITY_RE =
-  /credit|ifrs|basel|\becl\b|cecl|scorecard|model risk|model validation|\bsas\b|statistical programmer|underwrit|loss forecast|portfolio risk/i;
+/** JD read order: credit titles, then titles that may be credit or SAS, then the rest. */
+function titlePriority(title: string): number {
+  const kind = creditTitleKind(title);
+  if (kind === 'credit') return 2;
+  return kind === 'possible' || SAS_TITLE_RE.test(title) ? 1 : 0;
+}
 
 function isAllowedLinkedinUrl(rawUrl: string): boolean {
   try {
@@ -230,6 +239,8 @@ async function fetchLinkedinPaginatedQuery(
   pages: number;
   capped: boolean;
   throttled: boolean;
+  /** Where to continue if the query was cut short. */
+  nextStart: number;
 }> {
   const cards: LinkedinCard[] = [];
   const seenIds = new Set<string>();
@@ -268,7 +279,7 @@ async function fetchLinkedinPaginatedQuery(
         resp = await liFetch(url);
       }
     } catch {
-      state = pages === 0 ? 'network_error' : 'ok';
+      state = pages === 0 ? 'network_error' : 'partial';
       break;
     }
 
@@ -312,7 +323,7 @@ async function fetchLinkedinPaginatedQuery(
     }
   }
 
-  return { cards, state, pages, capped, throttled };
+  return { cards, state, pages, capped, throttled, nextStart: start };
 }
 
 async function fetchLinkedinJobDetail(jobId: string): Promise<LinkedinDetail> {
@@ -342,6 +353,34 @@ async function fetchLinkedinJobDetail(jobId: string): Promise<LinkedinDetail> {
   }
 }
 
+/** Re-reads one posting to see whether it still takes applications. */
+export async function checkLinkedinPosting(jobId: string): Promise<'open' | 'closed' | 'unknown'> {
+  const detail = await fetchLinkedinJobDetail(jobId);
+  if (!detail.ok) return 'unknown';
+  if (detail.closed) return 'closed';
+  return detail.description ? 'open' : 'unknown';
+}
+
+const RESUME_QUERY_CAP = 30;
+
+const CREDIT_QUERY_VERTICALS = new Set<string>([
+  'retail_consumer',
+  'wholesale_corporate',
+  'regulatory_ifrs9',
+  'portfolio_strategy',
+  'model_risk_validation',
+]);
+
+export function isCreditQuery(sq: SkillQueryDef): boolean {
+  return CREDIT_QUERY_VERTICALS.has(sq.vertical);
+}
+
+/** Stable order: title-by-city credit queries, other credit queries, then data/BI. */
+export function orderCreditFirst(list: SkillQueryDef[]): SkillQueryDef[] {
+  const rank = (sq: SkillQueryDef) => (sq.id.startsWith('CR-') ? 0 : isCreditQuery(sq) ? 1 : 2);
+  return [...list].sort((a, b) => rank(a) - rank(b));
+}
+
 export interface LinkedinBatchScanResult {
   rows: RawJobInput[];
   queries: QueryStatusRecord[];
@@ -360,10 +399,10 @@ export interface LinkedinBatchScanResult {
 
 export async function scanLinkedinBatch(options: {
   skillQueries: SkillQueryDef[];
-  companyEmployers: EmployerRecord[];
   mode: 'quick' | 'ats' | 'full';
 }): Promise<LinkedinBatchScanResult> {
-  const { skillQueries, companyEmployers, mode } = options;
+  const { mode } = options;
+  const skillQueries = orderCreditFirst(options.skillQueries);
   if (mode === 'ats') {
     return {
       rows: [],
@@ -378,10 +417,9 @@ export async function scanLinkedinBatch(options: {
   }
 
   const quickMode = mode === 'quick';
-  const verticalWindowHours = quickMode ? 24 : 168;
-  const verticalMaxPages = quickMode ? 2 : 8;
-  const companyWindowHours = 168;
-  const companyMaxPages = quickMode ? 1 : 4;
+  const windowFor = (sq: SkillQueryDef) =>
+    quickMode ? 24 : isCreditQuery(sq) ? CREDIT_MAX_AGE_HOURS : DATA_MAX_AGE_HOURS;
+  const maxPagesPerQuery = quickMode ? 2 : 8;
 
   const queries: QueryStatusRecord[] = [];
   const cardByJobId = new Map<string, LinkedinCard>();
@@ -425,9 +463,8 @@ export async function scanLinkedinBatch(options: {
       .filter((c) => !hasHybridOrOnsiteSignal(c.title, c.location, ''))
       .filter((c) => !hasNonIndiaGeoRestriction(c.title, c.location, ''))
       .sort((a, b) => {
-        const aCrit = CREDIT_OR_SAS_PRIORITY_RE.test(a.title) ? 1 : 0;
-        const bCrit = CREDIT_OR_SAS_PRIORITY_RE.test(b.title) ? 1 : 0;
-        if (bCrit !== aCrit) return bCrit - aCrit;
+        const pDiff = titlePriority(b.title) - titlePriority(a.title);
+        if (pDiff !== 0) return pDiff;
         const aRem = hasPositiveRemoteSignal(a.title, a.location, '') ? 1 : 0;
         const bRem = hasPositiveRemoteSignal(b.title, b.location, '') ? 1 : 0;
         if (bRem !== aRem) return bRem - aRem;
@@ -470,7 +507,8 @@ export async function scanLinkedinBatch(options: {
     );
   };
 
-  // Phase A: Exhaustive paginated vertical & tool queries (f_WT=2, 7d newest-first)
+  // Phase A: every query, credit first so a later rate limit costs data/BI coverage, not credit.
+  const nextStartById = new Map<string, { start: number; pagesLeft: number }>();
   const skillsToRun = quickMode ? skillQueries.slice(0, 5) : skillQueries;
   for (const sq of skillsToRun) {
     if (searchAborted) {
@@ -482,7 +520,7 @@ export async function scanLinkedinBatch(options: {
         set: sq.set,
         keywords: sq.keywords,
         location: sq.location,
-        window_hours: verticalWindowHours,
+        window_hours: windowFor(sq),
         state: 'skipped_rate_limit',
         returned: 0,
         pages: 0,
@@ -497,8 +535,8 @@ export async function scanLinkedinBatch(options: {
       sq.keywords,
       sq.location,
       sq.id,
-      verticalWindowHours,
-      verticalMaxPages,
+      windowFor(sq),
+      maxPagesPerQuery,
       sq.start_offset ?? 0
     );
     if (res.state === 'ok' || res.state === 'partial') {
@@ -520,6 +558,9 @@ export async function scanLinkedinBatch(options: {
       }
     }
     registerCards(res.cards);
+    if (res.state === 'partial') {
+      nextStartById.set(sq.id, { start: res.nextStart, pagesLeft: Math.max(1, maxPagesPerQuery - res.pages + 1) });
+    }
     queries.push({
       id: sq.id,
       kind: 'skill',
@@ -528,7 +569,7 @@ export async function scanLinkedinBatch(options: {
       set: sq.set,
       keywords: sq.keywords,
       location: sq.location,
-      window_hours: verticalWindowHours,
+      window_hours: windowFor(sq),
       state: res.state,
       returned: res.cards.length,
       pages: res.pages,
@@ -538,157 +579,62 @@ export async function scanLinkedinBatch(options: {
     await sleep(350);
   }
 
-  // Phase B: IMMEDIATELY read full JDs for Skill-Query cards on a fresh, unthrottled IP
-  //          BEFORE company queries consume LinkedIn's per-IP rate limit!
+  // Phase B: read full JDs before more searches use up LinkedIn's per-IP rate limit.
   const skillDetailCap = quickMode ? 35 : 480;
   const skillDetailTargets = rankRelevantCards(Array.from(cardByJobId.values())).slice(0, skillDetailCap);
   await fetchDetailsForCards(skillDetailTargets);
 
-  // Reset soft cooldown before company queries run
-  searchAborted = false;
-  consecutiveThrottles = 0;
-
-  // Phase C: ALL assigned non-ATS employers + auto-fallback ATS employers (f_WT=2)
-  const companyTargets = mode === 'full' ? companyEmployers : [];
-  for (const emp of companyTargets) {
-    const qid = `C${String(emp.n).padStart(3, '0')}`;
-    const kw = emp.linkedin_keywords || `"${emp.query}" (credit OR risk OR analytics OR "data engineer" OR "data analyst" OR "power bi" OR SAS)`;
-    // Target India for GCCs, banks, Big 4, NBFCs, risk KPOs & India-focused firms; Worldwide otherwise
-    const empLoc =
-      ['A', 'B', 'C', 'D', 'E'].includes(emp.category) ||
-      /\bindia\b|\bmumbai\b|\bbengaluru\b|\bbangalore\b|\bhyderabad\b|\bpune\b|\bgurugram\b|\bchennai\b|\bnoida\b|\bnbfc\b/i.test(
-        `${emp.focus} ${emp.note || ''} ${emp.name}`
-      )
-        ? 'India'
-        : 'Worldwide';
-    if (searchAborted) {
-      queries.push({
-        id: qid,
-        kind: 'company',
-        label: emp.name,
-        employer_id: emp.id,
-        keywords: kw,
-        location: empLoc,
-        mode: 'keyword',
-        window_hours: companyWindowHours,
-        state: 'skipped_rate_limit',
-        returned: 0,
-        pages: 0,
-        capped: false,
-        remote_filter: true,
-      });
-      continue;
-    }
-
-    attempted += 1;
-    const res = await fetchLinkedinPaginatedQuery(
-      kw,
-      empLoc,
-      qid,
-      companyWindowHours,
-      companyMaxPages
-    );
-    if (res.state === 'ok' || res.state === 'partial') {
-      ok += 1;
-      consecutiveThrottles = 0;
-    } else if (res.throttled) {
-      throttleEvents += 1;
-      consecutiveThrottles += 1;
-      if (consecutiveThrottles === 3) {
-        await sleep(8000);
-      } else if (consecutiveThrottles >= 6) {
-        if (cooldownResets < 2) {
-          cooldownResets += 1;
-          consecutiveThrottles = 0;
-          await sleep(10_000);
-        } else {
-          searchAborted = true;
-        }
-      }
-    }
-    registerCards(res.cards);
-    queries.push({
-      id: qid,
-      kind: 'company',
-      label: emp.name,
-      employer_id: emp.id,
-      keywords: kw,
-      location: empLoc,
-      mode: 'keyword',
-      window_hours: companyWindowHours,
-      state: res.state,
-      returned: res.cards.length,
-      pages: res.pages,
-      capped: res.capped,
-      remote_filter: true,
-    });
-    await sleep(350);
-  }
-
-  // Phase C2: Second-pass polite retry for any queries throttled or skipped in Pass 1
-  const retryQueue: Array<{
-    idx: number;
-    qid: string;
-    keywords: string;
-    location: string;
-    windowHours: number;
-    maxPages: number;
-    startOffset: number;
-  }> = [];
-  for (let i = 0; i < queries.length; i += 1) {
-    const q = queries[i];
-    if (q.state === 'throttled' || q.state === 'skipped_rate_limit') {
-      const sqDef = q.kind === 'skill' ? skillQueries.find((s) => s.id === q.id) : undefined;
-      retryQueue.push({
-        idx: i,
-        qid: q.id,
-        keywords: q.keywords || '',
-        location: q.location || 'Worldwide',
-        windowHours: q.window_hours || companyWindowHours,
-        maxPages: q.kind === 'skill' ? Math.min(4, verticalMaxPages) : Math.min(2, companyMaxPages),
-        startOffset: sqDef?.start_offset ?? 0,
-      });
-    }
-  }
-  if (retryQueue.length > 0 && mode !== 'quick') {
-    await sleep(6000);
-    let retryConsecThrottles = 0;
-    for (const item of retryQueue.slice(0, 20)) {
-      if (!item.keywords) continue;
-      if (retryConsecThrottles >= 4) break;
+  // Phase C: continue queries that were cut short or skipped. The list is already credit first.
+  // A partial query resumes at the page where it stopped instead of repeating the pages it has.
+  if (!quickMode) {
+    const unfinished = queries
+      .map((q, idx) => ({ q, idx, sq: skillQueries.find((x) => x.id === q.id) }))
+      .filter(
+        (item): item is { q: QueryStatusRecord; idx: number; sq: SkillQueryDef } =>
+          Boolean(item.sq) && ['partial', 'throttled', 'skipped_rate_limit'].includes(item.q.state)
+      );
+    if (unfinished.length > 0) await sleep(6000);
+    let resumeThrottles = 0;
+    for (const { q, idx, sq } of unfinished.slice(0, RESUME_QUERY_CAP)) {
+      if (resumeThrottles >= 4) break;
+      const resumeAt = nextStartById.get(sq.id);
       const res = await fetchLinkedinPaginatedQuery(
-        item.keywords,
-        item.location,
-        item.qid,
-        item.windowHours,
-        item.maxPages,
-        item.startOffset
+        sq.keywords,
+        sq.location,
+        sq.id,
+        windowFor(sq),
+        resumeAt?.pagesLeft ?? maxPagesPerQuery,
+        resumeAt?.start ?? sq.start_offset ?? 0
       );
       if (res.state === 'ok' || res.state === 'partial') {
-        ok += 1;
-        retryConsecThrottles = 0;
+        if (q.state !== 'partial') ok += 1; // Partial queries were already counted in Phase A
+        resumeThrottles = 0;
         registerCards(res.cards);
-        queries[item.idx] = {
-          ...queries[item.idx],
+        queries[idx] = {
+          ...q,
           state: res.state,
-          returned: res.cards.length,
-          pages: res.pages,
+          returned: q.returned + res.cards.length,
+          pages: (q.pages ?? 0) + res.pages,
           capped: res.capped,
+          resumed: true,
         };
-      } else if (res.throttled) {
+      }
+      if (res.throttled) {
         throttleEvents += 1;
-        retryConsecThrottles += 1;
+        if (res.cards.length === 0) {
+          resumeThrottles += 1;
+          await sleep(5000);
+        }
       }
       await sleep(750);
     }
   }
 
-  // Phase D: Read full JDs for newly discovered company/retry cards not already fetched in Phase B
+  // Phase D: read JDs for cards not covered in Phase B.
   const relevantCards = rankRelevantCards(Array.from(cardByJobId.values()));
-  const companyDetailCap = quickMode ? 10 : 140;
   const remainingTargets = relevantCards
     .filter((c) => !detailByJobId.has(c.jobId))
-    .slice(0, companyDetailCap);
+    .slice(0, quickMode ? 10 : 240);
   await fetchDetailsForCards(remainingTargets);
 
   const nowMs = Date.now();
@@ -731,6 +677,8 @@ export async function scanLinkedinBatch(options: {
       : card.postedDate && !Number.isNaN(Date.parse(card.postedDate))
         ? new Date(card.postedDate).toISOString()
         : nowIso;
+
+    if (isTooOldToCollect((nowMs - Date.parse(postedIso)) / 3_600_000, card.title)) continue;
 
     const externalApply = detail?.apply_url && isDirectJobUrl(detail.apply_url) ? normalizeSourceUrl(detail.apply_url) : undefined;
     const normViewUrl = normalizeSourceUrl(viewUrl) || viewUrl;

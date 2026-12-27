@@ -24,6 +24,7 @@ import {
 } from './scoring.ts';
 import { buildDigestMarkdown, buildSeedDataset } from './seed.ts';
 import { buildSiteConfig } from './config.ts';
+import { RELEVANT_TITLE_RE, creditTitleKind, resolveLane } from './lanes.ts';
 import {
   applyMarkChange,
   computeSharedUrls,
@@ -407,20 +408,29 @@ describe('RemoteCreditRiskScorer — Exclusions, Freshness, Schedule & URLs', ()
     }
   });
 
-  it('excludes stale postings older than 7 days (168h) in both score() and evaluateLiveJob()', () => {
+  it('expires data/BI roles after 7 days and credit risk roles after 45, in score() and evaluateLiveJob()', () => {
     const now = Date.now();
-    const staleIso = new Date(now - 200 * 3_600_000).toISOString();
-    const stale = scorer.score(makeJob({ posted_at: staleIso }), now);
-    assert.equal(stale.excluded, 'stale_posting');
-    assert.equal(stale.band, null);
+    const at = (days: number) => new Date(now - days * 24 * 3_600_000).toISOString();
+    const dataDesc = 'Build SQL and Python pipelines, Power BI dashboards and KPI reporting on AWS. 8+ years experience in data teams.';
+    const data = (days: number) =>
+      scorer.score(makeJob({ title: 'Senior Data Engineer', description: dataDesc, posted_at: at(days) }), now);
+    assert.equal(data(5).lane, 'data');
+    assert.equal(data(5).excluded, null);
+    assert.equal(data(9).excluded, 'stale_posting');
+    assert.equal(data(9).band, null);
 
-    const freshJob = scorer.score(makeJob({ posted_at: new Date(now - 3 * 3_600_000).toISOString() }), now);
-    const live5DaysLater = evaluateLiveJob(freshJob, DEFAULT_SCORING_CONFIG, now + 5 * 24 * 3_600_000);
-    assert.equal(live5DaysLater.live_excluded, null);
+    const credit = (days: number) => scorer.score(makeJob({ posted_at: at(days) }), now);
+    assert.equal(credit(9).lane, 'credit');
+    assert.equal(credit(9).excluded, null);
+    assert.equal(credit(44).excluded, null);
+    assert.equal(credit(46).excluded, 'stale_posting');
 
-    const live9DaysLater = evaluateLiveJob(freshJob, DEFAULT_SCORING_CONFIG, now + 9 * 24 * 3_600_000);
-    assert.equal(live9DaysLater.live_excluded, 'stale_posting');
-    assert.equal(live9DaysLater.live_band, null);
+    const later = (job: ReturnType<typeof data>, days: number) =>
+      evaluateLiveJob(job, DEFAULT_SCORING_CONFIG, now + days * 24 * 3_600_000).live_excluded;
+    assert.equal(later(data(0), 5), null);
+    assert.equal(later(data(0), 9), 'stale_posting');
+    assert.equal(later(credit(0), 9), null);
+    assert.equal(later(credit(0), 46), 'stale_posting');
   });
 
   it('decays live score as posting ages past 12h and 72h', () => {
@@ -1085,5 +1095,92 @@ describe('v7.0 Remote Precision, Unicode Bold Normalization & Workable API', () 
       })
     );
     assert.equal(headCredit.excluded, null, `Expected Head of Credit Risk to qualify, got ${headCredit.excluded}`);
+  });
+});
+
+describe('v9.0 Credit lane: titles, domain score, cut-off, still-open rule and queries', () => {
+  const scorer = new RemoteCreditRiskScorer(DEFAULT_SCORING_CONFIG, EMPLOYERS, VERTICALS);
+  const creditJd =
+    'Fully remote role. Own credit policy, scorecard monitoring and delinquency tracking for the lending book. 8+ years experience in retail lending.';
+
+  it('qualifies credit titles that used to be dropped as irrelevant or below the cut-off', () => {
+    for (const title of [
+      'Collections Strategy Manager',
+      'Collections & Recovery Strategy Lead',
+      'Loan Portfolio Manager',
+      'Delinquency Management Lead',
+      'Manager - Decisioning',
+      'Lending Strategy Manager',
+      'Underwriting Manager',
+      'Mortgage Risk Lead',
+    ]) {
+      const r = scorer.score(makeJob({ title, company: 'Acme', description: creditJd }));
+      assert.equal(r.excluded, null, `${title}: ${r.excluded} (${r.score?.total})`);
+      assert.equal(r.lane, 'credit', title);
+      assert.ok(RELEVANT_TITLE_RE.test(title), `${title} must survive collection`);
+    }
+  });
+
+  it('keeps loan sales, collections calling and processing roles out', () => {
+    for (const title of ['Loan Officer', 'Collections Executive', 'Loan Processing Associate', 'Home Loan Sales Manager', 'Debt Collector']) {
+      assert.ok(scorer.score(makeJob({ title, description: creditJd })).excluded, title);
+    }
+  });
+
+  it('uses the JD to place ambiguous titles and never treats other risk types as credit', () => {
+    assert.equal(creditTitleKind('Risk Analytics Manager'), 'possible');
+    assert.equal(resolveLane('Risk Analytics Manager', 0), 'data');
+    assert.equal(resolveLane('Risk Analytics Manager', 2), 'credit');
+    for (const t of ['Fraud Risk Analyst', 'Cyber Risk Manager', 'Carbon Credits Analyst', 'Credit Control Lead', 'Senior Data Engineer']) {
+      assert.equal(resolveLane(t, 9), 'data', t);
+    }
+  });
+
+  it('gives credit roles domain points for credit terms only', () => {
+    const dataWords = 'Fully remote role. Power BI dashboards, KPI reporting, ETL, data warehouse, Databricks, A/B testing and data governance across teams and regions.';
+    const credit = scorer.score(makeJob({ title: 'Credit Risk Manager', description: dataWords }));
+    assert.deepEqual(credit.matched.credit, ['Credit risk']); // From the title
+    assert.ok(credit.score!.domain <= 6, `data wording earned ${credit.score!.domain}`);
+    const data = scorer.score(makeJob({ title: 'Senior Data Engineer', description: dataWords }));
+    assert.ok(data.score!.domain >= 10);
+    const real = scorer.score(makeJob({ title: 'Credit Risk Manager', description: creditJd }));
+    assert.ok(real.score!.domain >= 12);
+  });
+
+  it('applies each lane its own cut-off and always bands a qualifying credit role', () => {
+    const cut = DEFAULT_SCORING_CONFIG.credit_lane!.threshold;
+    assert.ok(cut < DEFAULT_SCORING_CONFIG.threshold);
+    assert.equal(scorer.band(cut, 'credit'), 'Tier 3');
+    assert.equal(scorer.band(cut - 1, 'credit'), null);
+    assert.equal(scorer.band(cut, 'data'), null);
+  });
+
+  it('drops an older credit role nobody has confirmed open, and restores it once checked', () => {
+    const now = Date.now();
+    const ago = (days: number) => new Date(now - days * 24 * 3_600_000).toISOString();
+    const base = { posted_at: ago(20), first_seen: ago(20), last_seen: ago(10) };
+    assert.equal(scorer.score(makeJob(base), now).excluded, 'unverified_open');
+    assert.equal(scorer.score(makeJob({ ...base, verified_open_at: ago(1) }), now).excluded, null);
+    assert.equal(scorer.score(makeJob({ ...base, last_seen: ago(1) }), now).excluded, null);
+  });
+
+  it('lists credit roles before data roles in the digest', () => {
+    const cfg = buildSiteConfig(DEFAULT_SCORING_CONFIG, true);
+    const seed = buildSeedDataset(cfg);
+    const data = scorer.score(makeJob({ id: 'd', title: 'Senior Data Engineer', company: 'Acme Data', description: 'SAS, SQL, Python, Excel, Power BI, AWS, ETL pipelines, dashboards, KPI reporting and data governance. 8+ years experience.' }));
+    const credit = scorer.score(makeJob({ id: 'c', title: 'Lending Strategy Manager', company: 'Acme Credit', description: creditJd }));
+    assert.ok(data.score!.total > credit.score!.total);
+    const md = buildDigestMarkdown([data, credit], seed.status, cfg);
+    assert.ok(md.indexOf('Acme Credit') > -1 && md.indexOf('Acme Credit') < md.indexOf('Acme Data'));
+    assert.equal(seed.status.queries.some((q) => q.kind === 'company'), false);
+  });
+
+  it('covers every credit title group in every city, spread over all 16 batches', () => {
+    const cr = SKILL_QUERIES.filter((q) => q.id.startsWith('CR-'));
+    assert.equal(cr.length, 80);
+    assert.equal(new Set(cr.map((q) => q.batch_slot)).size, 16);
+    for (const city of ['Mumbai', 'Bengaluru', 'Hyderabad', 'Pune', 'Gurugram', 'Chennai', 'Noida', 'Delhi']) {
+      assert.equal(cr.filter((q) => q.location.startsWith(city)).length, 8, city);
+    }
   });
 });

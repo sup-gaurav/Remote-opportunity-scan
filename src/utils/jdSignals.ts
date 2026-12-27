@@ -250,7 +250,7 @@ export interface UpfrontCardInfo {
   seniorityBadge: string | null;
   experienceBadge: string | null;
   compensationBadge: string | null;
-  freshness: { kind: 'verified' | 'one_source' | 'repost'; label: string };
+  freshness: { kind: 'verified' | 'one_source' | 'older' | 'repost'; label: string };
   matchedSkills: string[];
   missingSkills: string[];
   applicantsLabel: string | null;
@@ -285,6 +285,9 @@ export function extractUpfrontCardInfo(
   let freshness: UpfrontCardInfo['freshness'];
   if (job.reposted) {
     freshness = { kind: 'repost', label: 'Repost' };
+  } else if (ageHours !== null && ageHours > 168) {
+    // Only credit roles stay listed this long. Say whether the posting itself was checked.
+    freshness = { kind: 'older', label: job.verified_open_at ? 'Checked open' : 'Older posting' };
   } else if (
     (job.sources?.length ?? 0) > 1 ||
     (job.platforms?.length ?? 0) > 1 ||

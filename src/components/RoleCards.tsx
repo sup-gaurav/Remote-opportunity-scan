@@ -84,7 +84,7 @@ export function FreshnessPill({ freshness, originalPostedAt }: FreshnessPillProp
       className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-[11px] font-medium whitespace-nowrap"
     >
       <Clock className="w-3 h-3 shrink-0" />
-      <span>Fresh · one source</span>
+      <span>{freshness.label}</span>
     </span>
   );
 }

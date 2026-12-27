@@ -539,7 +539,7 @@ export function createDefaultCrmRecord(stage: CrmStage = 'saved'): CrmRecord {
 
 export interface ShortlistJumpPatch {
   searchQuery?: string;
-  windowFilter?: '24' | '30' | '72' | '168' | 'all';
+  windowFilter?: '24' | '30' | '72' | '168' | '1080' | 'all';
   verticalFilter?: VerticalId | 'all';
   domainGroup?: DomainGroupFilter;
   sourceFilter?: SourcePlatformFilter;

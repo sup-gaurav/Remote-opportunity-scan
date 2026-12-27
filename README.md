@@ -38,7 +38,7 @@ After syncing this repository to GitHub, follow these 3 quick steps once:
 | **Target MNC Employers** | **450+ global banks, GCCs, credit bureaus, rating agencies, Big 4/consulting, risk analytics KPOs, insurers, asset managers, private credit, & remote-first fintechs** | Evenly split across **Batches 1, 2, and 3** |
 | **Live Career-Portal (ATS) Feeds** | **165+ verified direct feeds across 6 vendors**: Workday CXS, Oracle HCM, Greenhouse, Lever, SmartRecruiters, and Ashby | Round-robin by vendor across **Batches 1, 2, and 3** |
 | **Established Non-LinkedIn Remote Job Boards** | **7 live public feeds**: Remotive, Himalayas (Batch 1) · Jobicy, Working Nomads, We Work Remotely RSS (Batch 2) · RemoteOK, Arbeitnow (Batch 3) | **Batches 1, 2, and 3** |
-| **LinkedIn Remote Queries (`f_WT=2`)** | **24 vertical & SAS/SQL/Python/Excel skill queries** + per-batch remote company queries (with polite 429 circuit-breaker) | 8 skill queries + up to 25 company queries per batch |
+| **LinkedIn Remote Queries (`f_WT=2`)** | **280+ keyword searches**: 8 credit title groups across 8 Indian cities, India-wide and worldwide, then the other credit, SAS and data/BI searches | Credit first in every batch; rate-limited searches resume where they stopped |
 | **Launcher Manual Remote Platforms** | Wellfound, FlexJobs, Remote.co, Built In Remote, HiringCafe, Welcome to the Jungle (Otta), iimjobs, eFinancialCareers, Instahyre, Cutshort, & Naukri WFH (`wfhType=2`) | One-click links in **Launcher** |
 
 ---
@@ -63,7 +63,18 @@ Roles are scored out of 100 points with explicit priority weighting on tools det
 
 Secondary BI/Cloud tools (`Power BI`, `Tableau`, `R`, `Spark`, `AWS`, `Azure`, `Alteryx`) are also tracked cleanly without outranking the four primary tools.
 
-### 3. Five Credit Risk Analytics Verticals
+### 3. Two Lanes: Credit Risk and Data/BI
+
+| | Credit risk | Data/BI |
+| --- | --- | --- |
+| Listed for | 45 days after posting | 7 days after posting |
+| Domain score | Credit terms only | Credit and data/BI terms |
+| Cut-off | 45 | 55 |
+| Still-open rule | After 7 days, must be seen in a scan or pass a direct posting check | None beyond the 7-day limit |
+
+A title such as "Lending Strategy Manager" is credit risk on its own. An ambiguous one such as "Risk Analytics Manager" is credit risk only if the JD names at least two credit terms. The rules are in `src/scanner/lanes.ts`; the numbers are in `credit_lane` in `src/scanner/config.ts`.
+
+### 4. Five Credit Risk Analytics Verticals
 1. **Retail & Consumer Credit** — Credit cards, unsecured loans, mortgages, auto, BNPL, origination & behavioral scorecards, bureau analytics.
 2. **Wholesale & Corporate Credit** — Corporate/commercial/SME lending, counterparty credit risk (CCR), obligor rating models, CIB portfolios.
 3. **Regulatory, IFRS 9 & Stress Testing** — IFRS 9 / Ind AS 109 / CECL expected credit loss (ECL), Basel III/IV IRB, RWA, CCAR/DFAST, ICAAP.
@@ -75,7 +86,7 @@ Secondary BI/Cloud tools (`Power BI`, `Tableau`, `R`, `Spark`, `AWS`, `Azure`, `
 ## 3-Batch Concurrent Scanning Pipeline
 
 1. **Parallel Fan-Out (`scan-batch` matrix `[1, 2, 3]`)**
-   - Each batch runner scans ~1/3 of target employers, ~55 verified ATS feeds (6 vendors), 2–3 established remote job boards, 8 LinkedIn Remote vertical queries, and up to 25 non-ATS remote company queries.
+   - Each batch runner scans ~1/3 of target employers, ~55 verified ATS feeds (6 vendors), 2–3 established remote job boards, and its share of the LinkedIn keyword searches. About 20 Workday tenants are scanned per run, on rotation.
    - Batch 1 also runs the full unit test suite (`scoring.test.ts`).
    - Each runner uploads `batch-results/batch-{1,2,3}.json` as a short-lived artifact.
 2. **Merge & Publish (`merge-and-publish`)**
@@ -89,7 +100,7 @@ Secondary BI/Cloud tools (`Power BI`, `Tableau`, `R`, `Spark`, `AWS`, `Azure`, `
 
 ```bash
 npm install
-npx tsx --test src/scanner/scoring.test.ts                          # Run unit & catalog tests
+npm test                                                            # Run unit, catalog & scanner tests
 npx tsx src/server/cliScan.ts --mode=full --batch=1 --total-batches=3 --output=batch-results/batch-1.json
 npx tsx src/server/cliScan.ts --merge-dir=batch-results --mode=full # Merge batch outputs
 npx tsx src/server/cliScan.ts --mode=full                           # Run all 3 batches sequentially

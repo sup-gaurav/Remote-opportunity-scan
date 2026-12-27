@@ -41,13 +41,11 @@ export function EmployersView({ config, status, jobs }: EmployersViewProps) {
       });
       return map;
     }
-    let wdIdx = 0;
     let otherAtsIdx = 0;
     let nonAtsIdx = 0;
     for (const e of config.employers) {
       if (e.ats_type === 'workday') {
-        map.set(e.id, (wdIdx % totalBatches) + 1);
-        wdIdx += 1;
+        continue; // Workday tenants rotate between batches
       } else if (e.ats_type) {
         map.set(e.id, (otherAtsIdx % totalBatches) + 1);
         otherAtsIdx += 1;
@@ -105,7 +103,7 @@ export function EmployersView({ config, status, jobs }: EmployersViewProps) {
             Target Remote Credit Risk Analytics Employers ({config.employers.length})
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Showing {filtered.length} of {config.employers.length} employers · {totalLiveAts} live ATS feeds + {totalLinkedinAuto} LinkedIn Auto · {totalBatches} concurrent batches (auto LinkedIn fallback for throttled ATS)
+            Showing {filtered.length} of {config.employers.length} employers · {totalLiveAts} career-portal feeds · {totalLinkedinAuto} covered by LinkedIn keyword searches and job boards · {totalBatches} concurrent batches
           </p>
         </div>
       </div>
@@ -156,7 +154,7 @@ export function EmployersView({ config, status, jobs }: EmployersViewProps) {
           >
             <option value="all">All Auto Sources</option>
             <option value="ats">Live ATS Feed ({totalLiveAts})</option>
-            <option value="linkedin">LinkedIn Auto ({totalLinkedinAuto})</option>
+            <option value="linkedin">No career-portal feed ({totalLinkedinAuto})</option>
           </select>
           <label className="inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
             <input
@@ -195,7 +193,7 @@ export function EmployersView({ config, status, jobs }: EmployersViewProps) {
                 const counts = statsByEmp.get(emp.id) || { total: 0, h30: 0, h72: 0, sasCount: 0 };
                 const atsStat = status.ats[emp.id];
                 const liStat = liQueryByEmpId.get(emp.id);
-                const effBatch = batchByEmpId.get(emp.id) ?? emp.batch;
+                const effBatch = batchByEmpId.get(emp.id);
                 const liHref = buildLinkedinRemoteUrl(
                   emp.linkedin_keywords || `"${emp.query}" AND ("credit risk analytics" OR "credit risk")`,
                   'India',
@@ -243,7 +241,7 @@ export function EmployersView({ config, status, jobs }: EmployersViewProps) {
                             </span>
                           ) : atsStat ? (
                             <span className="ml-1.5 text-[11px] font-mono text-amber-600 dark:text-amber-400">
-                              · {atsStat.state}
+                              · {atsStat.scanned_this_run === false ? `waiting, last ${atsStat.state}` : atsStat.state}
                             </span>
                           ) : (
                             <span className="ml-1.5 text-[11px] font-mono text-slate-400">· auto</span>
@@ -264,10 +262,7 @@ export function EmployersView({ config, status, jobs }: EmployersViewProps) {
                         </div>
                       ) : (
                         <div>
-                          <span className="font-mono text-slate-800 dark:text-slate-200">linkedin</span>
-                          <span className="ml-1.5 text-[11px] font-mono text-emerald-700 dark:text-emerald-400">
-                            · auto
-                          </span>
+                          <span className="text-slate-500 dark:text-slate-400">keyword searches</span>
                         </div>
                       )}
                     </td>
