@@ -11370,9 +11370,9 @@
     }
   ],
   "scoring": {
-    "version": "8.0-deep-offset-16batch",
+    "version": "9.0-credit-lane",
     "remote_only": true,
-    "note": "Freshness-first (<=7d hard gate) India Remote & Worldwide-Only Credit Risk + Analytics + Data Engineering scoring model (8+ yrs focus) with JD Tool Priority (SAS 10 > SQL 7 > Python 5 > Excel 3 >= Power BI 3 > AWS 2), 7 verticals, 16 concurrent batches, disjoint-offset deep LinkedIn pagination (start_offset 0..400), Credit Risk/SAS detail prioritization, Workable India/Global/Analytics public API, 4dayweek full JDs, Jobicy unified cursor pagination, and zero-leak geo/remote enforcement.",
+    "note": "Two-lane (credit risk <=45d with its own domain score and cut-off; data/BI <=7d) India Remote & Worldwide-Only Credit Risk + Analytics + Data Engineering scoring model (8+ yrs focus) with JD Tool Priority (SAS 10 > SQL 7 > Python 5 > Excel 3 >= Power BI 3 > AWS 2), 7 verticals, 16 concurrent batches, disjoint-offset deep LinkedIn pagination (start_offset 0..400), Credit Risk/SAS detail prioritization, Workable India/Global/Analytics public API, 4dayweek full JDs, Jobicy unified cursor pagination, and zero-leak geo/remote enforcement.",
     "weights": {
       "role": 30,
       "tools": 25,
@@ -11465,6 +11465,17 @@
       }
     ],
     "threshold": 55,
+    "credit_lane": {
+      "threshold": 45,
+      "max_age_hours": 1080,
+      "verify_after_hours": 168,
+      "possible_title_min_hits": 2,
+      "domain": {
+        "each": 3,
+        "cap": 12,
+        "techniques_cap": 3
+      }
+    },
     "windows": {
       "primary_hours": 30,
       "secondary_hours": 72,
@@ -11619,6 +11630,21 @@
           "director of credit",
           "vp of credit",
           "credit underwriting",
+          "lending (strateg|risk|analytic|polic|portfolio|decision)",
+          "loan (portfolio|strateg|risk|analytic|loss|pricing)",
+          "mortgage (risk|analytic|credit|portfolio|strateg)",
+          "collections? ((&|and|recovery|recoveries|risk|portfolio) ){0,3}(strateg|analytic|model|decision)",
+          "recover(y|ies) (strateg|analytic)",
+          "delinquen",
+          "charge-?off",
+          "decisioning",
+          "early warning",
+          "asset quality",
+          "risk (polic|decision|underwriting)",
+          "underwriting (strateg|polic|model|risk)",
+          "credit product",
+          "probability of default",
+          "loss given default",
           "powerbi",
           "senior analytics",
           "lead analyst",
@@ -11672,12 +11698,18 @@
           "operations analyst",
           "data management",
           "quantitative researcher",
-          "credit officer"
+          "credit officer",
+          "credit (manager|lead|director)",
+          "underwriting (manager|lead|head|director)",
+          "(head|director|vp|avp|manager|lead)[ ,-]+(of )?(\\w+ )?(lending|underwriting|loans|mortgages?)\\b",
+          "(retail|consumer|commercial|corporate|sme|msme|digital|unsecured|secured) (lending|loans?)",
+          "collections (manager|lead|head|director)",
+          "portfolio (quality|monitoring)"
         ],
         "cap": 72,
         "boost_cap": 88,
         "context_core_hits": 2,
-        "context_title": "risk|credit|lending|loan|portfolio|scorecard"
+        "context_title": "risk|credit|lending|loan|mortgage|portfolio|scorecard"
       },
       "weak": {
         "points": 8,
@@ -11715,7 +11747,11 @@
           "Loss forecasting": "loss forecast|charge-?off|delinquenc",
           "Regulatory capital": "regulatory capital|\\brwa\\b|capital adequacy",
           "Retail credit": "retail (credit|lending|risk)|credit cards?|mortgage|consumer (credit|lending)|unsecured|\\bbnpl\\b",
-          "Wholesale credit": "wholesale|corporate (credit|lending)|commercial (credit|lending)|\\bsme\\b|counterparty",
+          "Wholesale credit": "wholesale|corporate (credit|lending)|commercial (credit|lending)|\\bsme\\b|counterparty"
+        }
+      },
+      "data": {
+        "terms": {
           "BI & Dashboards": "power ?bi|tableau|looker|bi dashboard|interactive dashboard|self[- ]?service bi",
           "Cloud Data Warehousing": "\\baws\\b|redshift|snowflake|bigquery|athena|data warehouse|data lake",
           "Executive KPI Reporting": "kpi|executive (reporting|dashboard)|stakeholder reporting|management reporting|\\bmis\\b",
@@ -11904,8 +11940,13 @@
       },
       {
         "id": "stale_posting",
-        "label": "Stale posting older than 7 days (168h)",
-        "kept_when": "Freshness-first gate: only roles posted within the last 7 days qualify; older postings expire automatically."
+        "label": "Stale posting (data/BI over 7 days, credit risk over 45 days)",
+        "kept_when": "Data/BI roles qualify for 7 days after posting. Credit risk roles qualify for 45 days because few are posted and they stay open for weeks."
+      },
+      {
+        "id": "unverified_open",
+        "label": "Older credit risk role not confirmed open in the last 7 days",
+        "kept_when": "A credit risk role over 7 days old stays listed while a scan still sees it, or a direct check of the posting finds it open."
       },
       {
         "id": "junior",
@@ -11932,7 +11973,7 @@
       {
         "id": "operations",
         "label": "Branch sales, manual underwriting, collections calling, or back-office ops",
-        "title": "branch|loan officer|credit processing|credit appraisal|relationship manager|\\bsales\\b|accounts receivable|customer service|call cent|back office|documentation|disbursement|field officer",
+        "title": "branch|loan officer|loan process|loan servic|mortgage (loan )?originator|collections? (calling|agent|executive|officer|associate|specialist|representative)|debt collect|tele ?caller|credit control|credit processing|credit appraisal|relationship manager|\\bsales\\b|accounts receivable|customer service|call cent|back office|documentation|disbursement|field officer",
         "unless_title": "analytics|model|strateg|data scien|quant|scorecard|portfolio risk|reporting|mis",
         "kept_when": "Kept when title specifies analytics, strategy, modeling, portfolio risk, or MIS reporting."
       },
@@ -11948,7 +11989,7 @@
       },
       {
         "id": "below_threshold",
-        "label": "Composite score below threshold (55)"
+        "label": "Composite score below cut-off (data/BI 55, credit risk 45)"
       }
     ],
     "junior_title_cap": 72
@@ -11974,6 +12015,1206 @@
       "max_pages_company": 3,
       "max_pages_skill": 5,
       "skill_queries": [
+        {
+          "id": "CR-ANL-IND",
+          "vertical": "retail_consumer",
+          "set": "Credit titles by city",
+          "label": "Credit risk analytics (India)",
+          "keywords": "(\"credit risk analytics\" OR \"credit risk analyst\" OR \"credit analytics\") remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 1
+        },
+        {
+          "id": "CR-ANL-MUM",
+          "vertical": "retail_consumer",
+          "set": "Credit titles by city",
+          "label": "Credit risk analytics (Mumbai)",
+          "keywords": "(\"credit risk analytics\" OR \"credit risk analyst\" OR \"credit analytics\") remote",
+          "location": "Mumbai, Maharashtra, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 2
+        },
+        {
+          "id": "CR-ANL-BLR",
+          "vertical": "retail_consumer",
+          "set": "Credit titles by city",
+          "label": "Credit risk analytics (Bengaluru)",
+          "keywords": "(\"credit risk analytics\" OR \"credit risk analyst\" OR \"credit analytics\") remote",
+          "location": "Bengaluru, Karnataka, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 3
+        },
+        {
+          "id": "CR-ANL-HYD",
+          "vertical": "retail_consumer",
+          "set": "Credit titles by city",
+          "label": "Credit risk analytics (Hyderabad)",
+          "keywords": "(\"credit risk analytics\" OR \"credit risk analyst\" OR \"credit analytics\") remote",
+          "location": "Hyderabad, Telangana, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 4
+        },
+        {
+          "id": "CR-ANL-PNQ",
+          "vertical": "retail_consumer",
+          "set": "Credit titles by city",
+          "label": "Credit risk analytics (Pune)",
+          "keywords": "(\"credit risk analytics\" OR \"credit risk analyst\" OR \"credit analytics\") remote",
+          "location": "Pune, Maharashtra, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 5
+        },
+        {
+          "id": "CR-ANL-GGN",
+          "vertical": "retail_consumer",
+          "set": "Credit titles by city",
+          "label": "Credit risk analytics (Gurugram)",
+          "keywords": "(\"credit risk analytics\" OR \"credit risk analyst\" OR \"credit analytics\") remote",
+          "location": "Gurugram, Haryana, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 6
+        },
+        {
+          "id": "CR-ANL-MAA",
+          "vertical": "retail_consumer",
+          "set": "Credit titles by city",
+          "label": "Credit risk analytics (Chennai)",
+          "keywords": "(\"credit risk analytics\" OR \"credit risk analyst\" OR \"credit analytics\") remote",
+          "location": "Chennai, Tamil Nadu, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 7
+        },
+        {
+          "id": "CR-ANL-NOI",
+          "vertical": "retail_consumer",
+          "set": "Credit titles by city",
+          "label": "Credit risk analytics (Noida)",
+          "keywords": "(\"credit risk analytics\" OR \"credit risk analyst\" OR \"credit analytics\") remote",
+          "location": "Noida, Uttar Pradesh, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 8
+        },
+        {
+          "id": "CR-ANL-DEL",
+          "vertical": "retail_consumer",
+          "set": "Credit titles by city",
+          "label": "Credit risk analytics (Delhi)",
+          "keywords": "(\"credit risk analytics\" OR \"credit risk analyst\" OR \"credit analytics\") remote",
+          "location": "Delhi, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 9
+        },
+        {
+          "id": "CR-ANL-WW",
+          "vertical": "retail_consumer",
+          "set": "Credit titles by city",
+          "label": "Credit risk analytics (Worldwide)",
+          "keywords": "(\"credit risk analytics\" OR \"credit risk analyst\" OR \"credit analytics\") remote",
+          "location": "Worldwide",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 10
+        },
+        {
+          "id": "CR-MGR-IND",
+          "vertical": "retail_consumer",
+          "set": "Credit titles by city",
+          "label": "Credit risk leadership (India)",
+          "keywords": "(\"credit risk manager\" OR \"head of credit risk\" OR \"credit risk lead\") remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 11
+        },
+        {
+          "id": "CR-MGR-MUM",
+          "vertical": "retail_consumer",
+          "set": "Credit titles by city",
+          "label": "Credit risk leadership (Mumbai)",
+          "keywords": "(\"credit risk manager\" OR \"head of credit risk\" OR \"credit risk lead\") remote",
+          "location": "Mumbai, Maharashtra, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 12
+        },
+        {
+          "id": "CR-MGR-BLR",
+          "vertical": "retail_consumer",
+          "set": "Credit titles by city",
+          "label": "Credit risk leadership (Bengaluru)",
+          "keywords": "(\"credit risk manager\" OR \"head of credit risk\" OR \"credit risk lead\") remote",
+          "location": "Bengaluru, Karnataka, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 13
+        },
+        {
+          "id": "CR-MGR-HYD",
+          "vertical": "retail_consumer",
+          "set": "Credit titles by city",
+          "label": "Credit risk leadership (Hyderabad)",
+          "keywords": "(\"credit risk manager\" OR \"head of credit risk\" OR \"credit risk lead\") remote",
+          "location": "Hyderabad, Telangana, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 14
+        },
+        {
+          "id": "CR-MGR-PNQ",
+          "vertical": "retail_consumer",
+          "set": "Credit titles by city",
+          "label": "Credit risk leadership (Pune)",
+          "keywords": "(\"credit risk manager\" OR \"head of credit risk\" OR \"credit risk lead\") remote",
+          "location": "Pune, Maharashtra, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 15
+        },
+        {
+          "id": "CR-MGR-GGN",
+          "vertical": "retail_consumer",
+          "set": "Credit titles by city",
+          "label": "Credit risk leadership (Gurugram)",
+          "keywords": "(\"credit risk manager\" OR \"head of credit risk\" OR \"credit risk lead\") remote",
+          "location": "Gurugram, Haryana, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 16
+        },
+        {
+          "id": "CR-MGR-MAA",
+          "vertical": "retail_consumer",
+          "set": "Credit titles by city",
+          "label": "Credit risk leadership (Chennai)",
+          "keywords": "(\"credit risk manager\" OR \"head of credit risk\" OR \"credit risk lead\") remote",
+          "location": "Chennai, Tamil Nadu, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 1
+        },
+        {
+          "id": "CR-MGR-NOI",
+          "vertical": "retail_consumer",
+          "set": "Credit titles by city",
+          "label": "Credit risk leadership (Noida)",
+          "keywords": "(\"credit risk manager\" OR \"head of credit risk\" OR \"credit risk lead\") remote",
+          "location": "Noida, Uttar Pradesh, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 2
+        },
+        {
+          "id": "CR-MGR-DEL",
+          "vertical": "retail_consumer",
+          "set": "Credit titles by city",
+          "label": "Credit risk leadership (Delhi)",
+          "keywords": "(\"credit risk manager\" OR \"head of credit risk\" OR \"credit risk lead\") remote",
+          "location": "Delhi, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 3
+        },
+        {
+          "id": "CR-MGR-WW",
+          "vertical": "retail_consumer",
+          "set": "Credit titles by city",
+          "label": "Credit risk leadership (Worldwide)",
+          "keywords": "(\"credit risk manager\" OR \"head of credit risk\" OR \"credit risk lead\") remote",
+          "location": "Worldwide",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 4
+        },
+        {
+          "id": "CR-STR-IND",
+          "vertical": "portfolio_strategy",
+          "set": "Credit titles by city",
+          "label": "Credit strategy and policy (India)",
+          "keywords": "(\"credit strategy\" OR \"credit policy\" OR \"lending strategy\" OR \"underwriting strategy\") remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 5
+        },
+        {
+          "id": "CR-STR-MUM",
+          "vertical": "portfolio_strategy",
+          "set": "Credit titles by city",
+          "label": "Credit strategy and policy (Mumbai)",
+          "keywords": "(\"credit strategy\" OR \"credit policy\" OR \"lending strategy\" OR \"underwriting strategy\") remote",
+          "location": "Mumbai, Maharashtra, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 6
+        },
+        {
+          "id": "CR-STR-BLR",
+          "vertical": "portfolio_strategy",
+          "set": "Credit titles by city",
+          "label": "Credit strategy and policy (Bengaluru)",
+          "keywords": "(\"credit strategy\" OR \"credit policy\" OR \"lending strategy\" OR \"underwriting strategy\") remote",
+          "location": "Bengaluru, Karnataka, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 7
+        },
+        {
+          "id": "CR-STR-HYD",
+          "vertical": "portfolio_strategy",
+          "set": "Credit titles by city",
+          "label": "Credit strategy and policy (Hyderabad)",
+          "keywords": "(\"credit strategy\" OR \"credit policy\" OR \"lending strategy\" OR \"underwriting strategy\") remote",
+          "location": "Hyderabad, Telangana, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 8
+        },
+        {
+          "id": "CR-STR-PNQ",
+          "vertical": "portfolio_strategy",
+          "set": "Credit titles by city",
+          "label": "Credit strategy and policy (Pune)",
+          "keywords": "(\"credit strategy\" OR \"credit policy\" OR \"lending strategy\" OR \"underwriting strategy\") remote",
+          "location": "Pune, Maharashtra, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 9
+        },
+        {
+          "id": "CR-STR-GGN",
+          "vertical": "portfolio_strategy",
+          "set": "Credit titles by city",
+          "label": "Credit strategy and policy (Gurugram)",
+          "keywords": "(\"credit strategy\" OR \"credit policy\" OR \"lending strategy\" OR \"underwriting strategy\") remote",
+          "location": "Gurugram, Haryana, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 10
+        },
+        {
+          "id": "CR-STR-MAA",
+          "vertical": "portfolio_strategy",
+          "set": "Credit titles by city",
+          "label": "Credit strategy and policy (Chennai)",
+          "keywords": "(\"credit strategy\" OR \"credit policy\" OR \"lending strategy\" OR \"underwriting strategy\") remote",
+          "location": "Chennai, Tamil Nadu, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 11
+        },
+        {
+          "id": "CR-STR-NOI",
+          "vertical": "portfolio_strategy",
+          "set": "Credit titles by city",
+          "label": "Credit strategy and policy (Noida)",
+          "keywords": "(\"credit strategy\" OR \"credit policy\" OR \"lending strategy\" OR \"underwriting strategy\") remote",
+          "location": "Noida, Uttar Pradesh, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 12
+        },
+        {
+          "id": "CR-STR-DEL",
+          "vertical": "portfolio_strategy",
+          "set": "Credit titles by city",
+          "label": "Credit strategy and policy (Delhi)",
+          "keywords": "(\"credit strategy\" OR \"credit policy\" OR \"lending strategy\" OR \"underwriting strategy\") remote",
+          "location": "Delhi, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 13
+        },
+        {
+          "id": "CR-STR-WW",
+          "vertical": "portfolio_strategy",
+          "set": "Credit titles by city",
+          "label": "Credit strategy and policy (Worldwide)",
+          "keywords": "(\"credit strategy\" OR \"credit policy\" OR \"lending strategy\" OR \"underwriting strategy\") remote",
+          "location": "Worldwide",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 14
+        },
+        {
+          "id": "CR-POR-IND",
+          "vertical": "portfolio_strategy",
+          "set": "Credit titles by city",
+          "label": "Portfolio and loss (India)",
+          "keywords": "(\"credit portfolio\" OR \"loan portfolio\" OR \"portfolio risk\" OR \"loss forecasting\") remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 15
+        },
+        {
+          "id": "CR-POR-MUM",
+          "vertical": "portfolio_strategy",
+          "set": "Credit titles by city",
+          "label": "Portfolio and loss (Mumbai)",
+          "keywords": "(\"credit portfolio\" OR \"loan portfolio\" OR \"portfolio risk\" OR \"loss forecasting\") remote",
+          "location": "Mumbai, Maharashtra, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 16
+        },
+        {
+          "id": "CR-POR-BLR",
+          "vertical": "portfolio_strategy",
+          "set": "Credit titles by city",
+          "label": "Portfolio and loss (Bengaluru)",
+          "keywords": "(\"credit portfolio\" OR \"loan portfolio\" OR \"portfolio risk\" OR \"loss forecasting\") remote",
+          "location": "Bengaluru, Karnataka, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 1
+        },
+        {
+          "id": "CR-POR-HYD",
+          "vertical": "portfolio_strategy",
+          "set": "Credit titles by city",
+          "label": "Portfolio and loss (Hyderabad)",
+          "keywords": "(\"credit portfolio\" OR \"loan portfolio\" OR \"portfolio risk\" OR \"loss forecasting\") remote",
+          "location": "Hyderabad, Telangana, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 2
+        },
+        {
+          "id": "CR-POR-PNQ",
+          "vertical": "portfolio_strategy",
+          "set": "Credit titles by city",
+          "label": "Portfolio and loss (Pune)",
+          "keywords": "(\"credit portfolio\" OR \"loan portfolio\" OR \"portfolio risk\" OR \"loss forecasting\") remote",
+          "location": "Pune, Maharashtra, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 3
+        },
+        {
+          "id": "CR-POR-GGN",
+          "vertical": "portfolio_strategy",
+          "set": "Credit titles by city",
+          "label": "Portfolio and loss (Gurugram)",
+          "keywords": "(\"credit portfolio\" OR \"loan portfolio\" OR \"portfolio risk\" OR \"loss forecasting\") remote",
+          "location": "Gurugram, Haryana, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 4
+        },
+        {
+          "id": "CR-POR-MAA",
+          "vertical": "portfolio_strategy",
+          "set": "Credit titles by city",
+          "label": "Portfolio and loss (Chennai)",
+          "keywords": "(\"credit portfolio\" OR \"loan portfolio\" OR \"portfolio risk\" OR \"loss forecasting\") remote",
+          "location": "Chennai, Tamil Nadu, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 5
+        },
+        {
+          "id": "CR-POR-NOI",
+          "vertical": "portfolio_strategy",
+          "set": "Credit titles by city",
+          "label": "Portfolio and loss (Noida)",
+          "keywords": "(\"credit portfolio\" OR \"loan portfolio\" OR \"portfolio risk\" OR \"loss forecasting\") remote",
+          "location": "Noida, Uttar Pradesh, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 6
+        },
+        {
+          "id": "CR-POR-DEL",
+          "vertical": "portfolio_strategy",
+          "set": "Credit titles by city",
+          "label": "Portfolio and loss (Delhi)",
+          "keywords": "(\"credit portfolio\" OR \"loan portfolio\" OR \"portfolio risk\" OR \"loss forecasting\") remote",
+          "location": "Delhi, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 7
+        },
+        {
+          "id": "CR-POR-WW",
+          "vertical": "portfolio_strategy",
+          "set": "Credit titles by city",
+          "label": "Portfolio and loss (Worldwide)",
+          "keywords": "(\"credit portfolio\" OR \"loan portfolio\" OR \"portfolio risk\" OR \"loss forecasting\") remote",
+          "location": "Worldwide",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 8
+        },
+        {
+          "id": "CR-COL-IND",
+          "vertical": "portfolio_strategy",
+          "set": "Credit titles by city",
+          "label": "Collections and decisioning (India)",
+          "keywords": "(\"collections strategy\" OR \"collections analytics\" OR \"credit decisioning\" OR delinquency) remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 9
+        },
+        {
+          "id": "CR-COL-MUM",
+          "vertical": "portfolio_strategy",
+          "set": "Credit titles by city",
+          "label": "Collections and decisioning (Mumbai)",
+          "keywords": "(\"collections strategy\" OR \"collections analytics\" OR \"credit decisioning\" OR delinquency) remote",
+          "location": "Mumbai, Maharashtra, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 10
+        },
+        {
+          "id": "CR-COL-BLR",
+          "vertical": "portfolio_strategy",
+          "set": "Credit titles by city",
+          "label": "Collections and decisioning (Bengaluru)",
+          "keywords": "(\"collections strategy\" OR \"collections analytics\" OR \"credit decisioning\" OR delinquency) remote",
+          "location": "Bengaluru, Karnataka, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 11
+        },
+        {
+          "id": "CR-COL-HYD",
+          "vertical": "portfolio_strategy",
+          "set": "Credit titles by city",
+          "label": "Collections and decisioning (Hyderabad)",
+          "keywords": "(\"collections strategy\" OR \"collections analytics\" OR \"credit decisioning\" OR delinquency) remote",
+          "location": "Hyderabad, Telangana, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 12
+        },
+        {
+          "id": "CR-COL-PNQ",
+          "vertical": "portfolio_strategy",
+          "set": "Credit titles by city",
+          "label": "Collections and decisioning (Pune)",
+          "keywords": "(\"collections strategy\" OR \"collections analytics\" OR \"credit decisioning\" OR delinquency) remote",
+          "location": "Pune, Maharashtra, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 13
+        },
+        {
+          "id": "CR-COL-GGN",
+          "vertical": "portfolio_strategy",
+          "set": "Credit titles by city",
+          "label": "Collections and decisioning (Gurugram)",
+          "keywords": "(\"collections strategy\" OR \"collections analytics\" OR \"credit decisioning\" OR delinquency) remote",
+          "location": "Gurugram, Haryana, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 14
+        },
+        {
+          "id": "CR-COL-MAA",
+          "vertical": "portfolio_strategy",
+          "set": "Credit titles by city",
+          "label": "Collections and decisioning (Chennai)",
+          "keywords": "(\"collections strategy\" OR \"collections analytics\" OR \"credit decisioning\" OR delinquency) remote",
+          "location": "Chennai, Tamil Nadu, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 15
+        },
+        {
+          "id": "CR-COL-NOI",
+          "vertical": "portfolio_strategy",
+          "set": "Credit titles by city",
+          "label": "Collections and decisioning (Noida)",
+          "keywords": "(\"collections strategy\" OR \"collections analytics\" OR \"credit decisioning\" OR delinquency) remote",
+          "location": "Noida, Uttar Pradesh, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 16
+        },
+        {
+          "id": "CR-COL-DEL",
+          "vertical": "portfolio_strategy",
+          "set": "Credit titles by city",
+          "label": "Collections and decisioning (Delhi)",
+          "keywords": "(\"collections strategy\" OR \"collections analytics\" OR \"credit decisioning\" OR delinquency) remote",
+          "location": "Delhi, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 1
+        },
+        {
+          "id": "CR-COL-WW",
+          "vertical": "portfolio_strategy",
+          "set": "Credit titles by city",
+          "label": "Collections and decisioning (Worldwide)",
+          "keywords": "(\"collections strategy\" OR \"collections analytics\" OR \"credit decisioning\" OR delinquency) remote",
+          "location": "Worldwide",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 2
+        },
+        {
+          "id": "CR-MOD-IND",
+          "vertical": "model_risk_validation",
+          "set": "Credit titles by city",
+          "label": "Credit modelling (India)",
+          "keywords": "(\"credit risk modeling\" OR \"credit risk modelling\" OR scorecard OR \"model validation\") remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 3
+        },
+        {
+          "id": "CR-MOD-MUM",
+          "vertical": "model_risk_validation",
+          "set": "Credit titles by city",
+          "label": "Credit modelling (Mumbai)",
+          "keywords": "(\"credit risk modeling\" OR \"credit risk modelling\" OR scorecard OR \"model validation\") remote",
+          "location": "Mumbai, Maharashtra, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 4
+        },
+        {
+          "id": "CR-MOD-BLR",
+          "vertical": "model_risk_validation",
+          "set": "Credit titles by city",
+          "label": "Credit modelling (Bengaluru)",
+          "keywords": "(\"credit risk modeling\" OR \"credit risk modelling\" OR scorecard OR \"model validation\") remote",
+          "location": "Bengaluru, Karnataka, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 5
+        },
+        {
+          "id": "CR-MOD-HYD",
+          "vertical": "model_risk_validation",
+          "set": "Credit titles by city",
+          "label": "Credit modelling (Hyderabad)",
+          "keywords": "(\"credit risk modeling\" OR \"credit risk modelling\" OR scorecard OR \"model validation\") remote",
+          "location": "Hyderabad, Telangana, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 6
+        },
+        {
+          "id": "CR-MOD-PNQ",
+          "vertical": "model_risk_validation",
+          "set": "Credit titles by city",
+          "label": "Credit modelling (Pune)",
+          "keywords": "(\"credit risk modeling\" OR \"credit risk modelling\" OR scorecard OR \"model validation\") remote",
+          "location": "Pune, Maharashtra, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 7
+        },
+        {
+          "id": "CR-MOD-GGN",
+          "vertical": "model_risk_validation",
+          "set": "Credit titles by city",
+          "label": "Credit modelling (Gurugram)",
+          "keywords": "(\"credit risk modeling\" OR \"credit risk modelling\" OR scorecard OR \"model validation\") remote",
+          "location": "Gurugram, Haryana, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 8
+        },
+        {
+          "id": "CR-MOD-MAA",
+          "vertical": "model_risk_validation",
+          "set": "Credit titles by city",
+          "label": "Credit modelling (Chennai)",
+          "keywords": "(\"credit risk modeling\" OR \"credit risk modelling\" OR scorecard OR \"model validation\") remote",
+          "location": "Chennai, Tamil Nadu, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 9
+        },
+        {
+          "id": "CR-MOD-NOI",
+          "vertical": "model_risk_validation",
+          "set": "Credit titles by city",
+          "label": "Credit modelling (Noida)",
+          "keywords": "(\"credit risk modeling\" OR \"credit risk modelling\" OR scorecard OR \"model validation\") remote",
+          "location": "Noida, Uttar Pradesh, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 10
+        },
+        {
+          "id": "CR-MOD-DEL",
+          "vertical": "model_risk_validation",
+          "set": "Credit titles by city",
+          "label": "Credit modelling (Delhi)",
+          "keywords": "(\"credit risk modeling\" OR \"credit risk modelling\" OR scorecard OR \"model validation\") remote",
+          "location": "Delhi, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 11
+        },
+        {
+          "id": "CR-MOD-WW",
+          "vertical": "model_risk_validation",
+          "set": "Credit titles by city",
+          "label": "Credit modelling (Worldwide)",
+          "keywords": "(\"credit risk modeling\" OR \"credit risk modelling\" OR scorecard OR \"model validation\") remote",
+          "location": "Worldwide",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 12
+        },
+        {
+          "id": "CR-REG-IND",
+          "vertical": "regulatory_ifrs9",
+          "set": "Credit titles by city",
+          "label": "IFRS 9, CECL and Basel (India)",
+          "keywords": "(\"IFRS 9\" OR CECL OR \"expected credit loss\" OR \"Basel credit\") remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 13
+        },
+        {
+          "id": "CR-REG-MUM",
+          "vertical": "regulatory_ifrs9",
+          "set": "Credit titles by city",
+          "label": "IFRS 9, CECL and Basel (Mumbai)",
+          "keywords": "(\"IFRS 9\" OR CECL OR \"expected credit loss\" OR \"Basel credit\") remote",
+          "location": "Mumbai, Maharashtra, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 14
+        },
+        {
+          "id": "CR-REG-BLR",
+          "vertical": "regulatory_ifrs9",
+          "set": "Credit titles by city",
+          "label": "IFRS 9, CECL and Basel (Bengaluru)",
+          "keywords": "(\"IFRS 9\" OR CECL OR \"expected credit loss\" OR \"Basel credit\") remote",
+          "location": "Bengaluru, Karnataka, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 15
+        },
+        {
+          "id": "CR-REG-HYD",
+          "vertical": "regulatory_ifrs9",
+          "set": "Credit titles by city",
+          "label": "IFRS 9, CECL and Basel (Hyderabad)",
+          "keywords": "(\"IFRS 9\" OR CECL OR \"expected credit loss\" OR \"Basel credit\") remote",
+          "location": "Hyderabad, Telangana, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 16
+        },
+        {
+          "id": "CR-REG-PNQ",
+          "vertical": "regulatory_ifrs9",
+          "set": "Credit titles by city",
+          "label": "IFRS 9, CECL and Basel (Pune)",
+          "keywords": "(\"IFRS 9\" OR CECL OR \"expected credit loss\" OR \"Basel credit\") remote",
+          "location": "Pune, Maharashtra, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 1
+        },
+        {
+          "id": "CR-REG-GGN",
+          "vertical": "regulatory_ifrs9",
+          "set": "Credit titles by city",
+          "label": "IFRS 9, CECL and Basel (Gurugram)",
+          "keywords": "(\"IFRS 9\" OR CECL OR \"expected credit loss\" OR \"Basel credit\") remote",
+          "location": "Gurugram, Haryana, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 2
+        },
+        {
+          "id": "CR-REG-MAA",
+          "vertical": "regulatory_ifrs9",
+          "set": "Credit titles by city",
+          "label": "IFRS 9, CECL and Basel (Chennai)",
+          "keywords": "(\"IFRS 9\" OR CECL OR \"expected credit loss\" OR \"Basel credit\") remote",
+          "location": "Chennai, Tamil Nadu, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 3
+        },
+        {
+          "id": "CR-REG-NOI",
+          "vertical": "regulatory_ifrs9",
+          "set": "Credit titles by city",
+          "label": "IFRS 9, CECL and Basel (Noida)",
+          "keywords": "(\"IFRS 9\" OR CECL OR \"expected credit loss\" OR \"Basel credit\") remote",
+          "location": "Noida, Uttar Pradesh, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 4
+        },
+        {
+          "id": "CR-REG-DEL",
+          "vertical": "regulatory_ifrs9",
+          "set": "Credit titles by city",
+          "label": "IFRS 9, CECL and Basel (Delhi)",
+          "keywords": "(\"IFRS 9\" OR CECL OR \"expected credit loss\" OR \"Basel credit\") remote",
+          "location": "Delhi, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 5
+        },
+        {
+          "id": "CR-REG-WW",
+          "vertical": "regulatory_ifrs9",
+          "set": "Credit titles by city",
+          "label": "IFRS 9, CECL and Basel (Worldwide)",
+          "keywords": "(\"IFRS 9\" OR CECL OR \"expected credit loss\" OR \"Basel credit\") remote",
+          "location": "Worldwide",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 6
+        },
+        {
+          "id": "CR-WHO-IND",
+          "vertical": "wholesale_corporate",
+          "set": "Credit titles by city",
+          "label": "Wholesale credit (India)",
+          "keywords": "(\"wholesale credit\" OR \"corporate credit risk\" OR \"counterparty credit\" OR \"commercial credit\") remote",
+          "location": "India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 7
+        },
+        {
+          "id": "CR-WHO-MUM",
+          "vertical": "wholesale_corporate",
+          "set": "Credit titles by city",
+          "label": "Wholesale credit (Mumbai)",
+          "keywords": "(\"wholesale credit\" OR \"corporate credit risk\" OR \"counterparty credit\" OR \"commercial credit\") remote",
+          "location": "Mumbai, Maharashtra, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 8
+        },
+        {
+          "id": "CR-WHO-BLR",
+          "vertical": "wholesale_corporate",
+          "set": "Credit titles by city",
+          "label": "Wholesale credit (Bengaluru)",
+          "keywords": "(\"wholesale credit\" OR \"corporate credit risk\" OR \"counterparty credit\" OR \"commercial credit\") remote",
+          "location": "Bengaluru, Karnataka, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 9
+        },
+        {
+          "id": "CR-WHO-HYD",
+          "vertical": "wholesale_corporate",
+          "set": "Credit titles by city",
+          "label": "Wholesale credit (Hyderabad)",
+          "keywords": "(\"wholesale credit\" OR \"corporate credit risk\" OR \"counterparty credit\" OR \"commercial credit\") remote",
+          "location": "Hyderabad, Telangana, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 10
+        },
+        {
+          "id": "CR-WHO-PNQ",
+          "vertical": "wholesale_corporate",
+          "set": "Credit titles by city",
+          "label": "Wholesale credit (Pune)",
+          "keywords": "(\"wholesale credit\" OR \"corporate credit risk\" OR \"counterparty credit\" OR \"commercial credit\") remote",
+          "location": "Pune, Maharashtra, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 11
+        },
+        {
+          "id": "CR-WHO-GGN",
+          "vertical": "wholesale_corporate",
+          "set": "Credit titles by city",
+          "label": "Wholesale credit (Gurugram)",
+          "keywords": "(\"wholesale credit\" OR \"corporate credit risk\" OR \"counterparty credit\" OR \"commercial credit\") remote",
+          "location": "Gurugram, Haryana, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 12
+        },
+        {
+          "id": "CR-WHO-MAA",
+          "vertical": "wholesale_corporate",
+          "set": "Credit titles by city",
+          "label": "Wholesale credit (Chennai)",
+          "keywords": "(\"wholesale credit\" OR \"corporate credit risk\" OR \"counterparty credit\" OR \"commercial credit\") remote",
+          "location": "Chennai, Tamil Nadu, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 13
+        },
+        {
+          "id": "CR-WHO-NOI",
+          "vertical": "wholesale_corporate",
+          "set": "Credit titles by city",
+          "label": "Wholesale credit (Noida)",
+          "keywords": "(\"wholesale credit\" OR \"corporate credit risk\" OR \"counterparty credit\" OR \"commercial credit\") remote",
+          "location": "Noida, Uttar Pradesh, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 14
+        },
+        {
+          "id": "CR-WHO-DEL",
+          "vertical": "wholesale_corporate",
+          "set": "Credit titles by city",
+          "label": "Wholesale credit (Delhi)",
+          "keywords": "(\"wholesale credit\" OR \"corporate credit risk\" OR \"counterparty credit\" OR \"commercial credit\") remote",
+          "location": "Delhi, India",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 15
+        },
+        {
+          "id": "CR-WHO-WW",
+          "vertical": "wholesale_corporate",
+          "set": "Credit titles by city",
+          "label": "Wholesale credit (Worldwide)",
+          "keywords": "(\"wholesale credit\" OR \"corporate credit risk\" OR \"counterparty credit\" OR \"commercial credit\") remote",
+          "location": "Worldwide",
+          "remote_filter": true,
+          "tool_focus": [
+            "SAS",
+            "SQL",
+            "Python"
+          ],
+          "batch_slot": 16
+        },
         {
           "id": "V7-01",
           "vertical": "data_engineering",
