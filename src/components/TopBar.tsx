@@ -181,14 +181,14 @@ export function TopBar({
             <div className="text-sm font-bold tracking-tight text-slate-900 dark:text-slate-50 whitespace-nowrap">
               CreditRisk<span className="text-emerald-700 dark:text-emerald-400">Radar</span>
             </div>
-            <div className="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block whitespace-nowrap">
+            <div className="text-[11px] text-slate-500 dark:text-slate-400 hidden 2xl:block whitespace-nowrap">
               Remote Analytics · SAS / SQL / Py / Excel / Power BI / AWS
             </div>
           </div>
         </button>
 
         {/* Zone 2: Clean flat navigation links */}
-        <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-1 h-full">
+        <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-0.5 h-full">
           {NAV_ITEMS.map((item) => {
             const active = activeTab === item.id;
             return (
@@ -196,7 +196,7 @@ export function TopBar({
                 key={item.id}
                 type="button"
                 onClick={() => onTabChange(item.id)}
-                className={`relative h-full px-3 text-sm font-medium transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
+                className={`relative h-full px-2.5 text-sm font-medium transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
                   active
                     ? 'text-slate-950 dark:text-white'
                     : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'

@@ -457,7 +457,11 @@ async function run() {
     await page.getByLabel('Close skill profile modal').click();
     await page.waitForTimeout(80);
 
-    // 18. Mobile viewport sanity check (390x844, zero fatal horizontal overflow on document)
+    // 18. Desktop 1280px & Mobile 390x844 horizontal overflow sanity checks
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.waitForTimeout(100);
+    const desktopOverflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    assert.ok(desktopOverflow <= 2, `Expected no desktop 1280px horizontal overflow, got ${desktopOverflow}px`);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.waitForTimeout(150);
     const mobileOverflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
