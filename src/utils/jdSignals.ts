@@ -150,3 +150,204 @@ export function findSimilarRoles(
     .sort((a, b) => b.similarityPct - a.similarityPct || (b.job.score?.total ?? 0) - (a.job.score?.total ?? 0))
     .slice(0, limit);
 }
+
+export interface ProfileSkillCatalogGroup {
+  group: string;
+  skills: string[];
+}
+
+export const PROFILE_SKILL_CATALOG: ProfileSkillCatalogGroup[] = [
+  {
+    group: 'Core Analytics & Risk',
+    skills: [
+      'SAS',
+      'SQL',
+      'Python',
+      'Excel',
+      'Power BI',
+      'AWS',
+      'Tableau',
+      'Snowflake',
+      'Databricks',
+      'Spark',
+      'Alteryx',
+      'Dashboarding',
+      'dbt',
+      'Airflow',
+      'Azure',
+      'GCP',
+      'BigQuery',
+      'Looker',
+      'IFRS 9',
+      'Scorecards',
+    ],
+  },
+  {
+    group: 'Engineering / Quant Languages',
+    skills: [
+      'Java',
+      'Scala',
+      'C++',
+      'C#',
+      'MATLAB',
+      'R',
+      'Go',
+      'Rust',
+      'Kubernetes',
+      'Kafka',
+    ],
+  },
+];
+
+const JD_SKILL_DETECTORS: Array<{ label: string; rx: RegExp }> = [
+  { label: 'SAS', rx: /\bsas\b/i },
+  { label: 'SQL', rx: /\bsql\b|\bpostgres(?:ql)?\b|\bmysql\b|\bpl\/sql\b|\bt-sql\b/i },
+  { label: 'Python', rx: /\bpython\b|\bpyspark\b|\bpandas\b/i },
+  { label: 'Excel', rx: /\b(?:advanced\s+)?excel\b|\bvba\b|\bpower\s*query\b/i },
+  { label: 'Power BI', rx: /\bpower\s*bi\b|\bdax\b/i },
+  { label: 'AWS', rx: /\baws\b|\bamazon\s+web\s+services\b|\bsagemaker\b|\bredshift\b/i },
+  { label: 'Tableau', rx: /\btableau\b/i },
+  { label: 'Snowflake', rx: /\bsnowflake\b/i },
+  { label: 'Databricks', rx: /\bdatabricks\b/i },
+  { label: 'Spark', rx: /\b(?:apache\s+)?spark\b|\bpyspark\b/i },
+  { label: 'Alteryx', rx: /\balteryx\b/i },
+  { label: 'Dashboarding', rx: /\bdashboard(?:s|ing)?\b|\bbi\s+report/i },
+  { label: 'dbt', rx: /\bdbt\b/i },
+  { label: 'Airflow', rx: /\bairflow\b/i },
+  { label: 'Azure', rx: /\bazure\b/i },
+  { label: 'GCP', rx: /\bgcp\b|\bgoogle\s+cloud\b/i },
+  { label: 'BigQuery', rx: /\bbigquery\b/i },
+  { label: 'Looker', rx: /\blooker\b/i },
+  { label: 'IFRS 9', rx: /\bifrs\s*9\b|\bcecl\b/i },
+  { label: 'Scorecards', rx: /\bscorecard(?:s|ing)?\b/i },
+  { label: 'Java', rx: /\bjava\b(?!\s*script)/i },
+  { label: 'Scala', rx: /\bscala\b/i },
+  { label: 'C++', rx: /\bc\+\+/i },
+  { label: 'C#', rx: /\bc#\b|\.net\b/i },
+  { label: 'MATLAB', rx: /\bmatlab\b/i },
+  { label: 'R', rx: /(?:^|[\s,;/()])R(?:$|[\s,;/()])|\br\s+programming\b|\brstudio\b|\brshiny\b/ },
+  { label: 'Go', rx: /\bgolang\b|\bgo\s+programming\b/i },
+  { label: 'Rust', rx: /\brust\s+(?:programming|developer|engineer)\b/i },
+  { label: 'Kubernetes', rx: /\bkubernetes\b|\bk8s\b/i },
+  { label: 'Kafka', rx: /\bkafka\b/i },
+];
+
+const SENIORITY_DETECTORS: Array<{ label: string; rx: RegExp }> = [
+  { label: 'Associate Director', rx: /\bassociate\s+director\b|\bassoc\.?\s+director\b/i },
+  { label: 'SVP', rx: /\bsvp\b|\bsenior\s+vice\s+president\b/i },
+  { label: 'AVP', rx: /\bavp\b|\bassistant\s+vice\s+president\b/i },
+  { label: 'VP', rx: /\bvp\b|\bvice\s+president\b/i },
+  { label: 'Director', rx: /\bdirector\b/i },
+  { label: 'Head', rx: /\bhead\s+of\b|\bhead\s*[-–]/i },
+  { label: 'Principal', rx: /\bprincipal\b/i },
+  { label: 'Staff', rx: /\bstaff\b/i },
+  { label: 'Sr. Manager', rx: /\b(?:senior|sr\.?)\s+manager\b/i },
+  { label: 'Lead', rx: /\blead\b/i },
+  { label: 'Manager', rx: /\bmanager\b/i },
+];
+
+export interface UpfrontCardInfo {
+  seniorityBadge: string | null;
+  experienceBadge: string | null;
+  compensationBadge: string | null;
+  freshness: { kind: 'verified' | 'one_source' | 'repost'; label: string };
+  matchedSkills: string[];
+  missingSkills: string[];
+  applicantsLabel: string | null;
+  tierShort: 'T1' | 'T2' | 'T3' | '—';
+}
+
+export function extractUpfrontCardInfo(
+  job: ScoredJobRecord,
+  userSkillProfile: string[],
+  ageHours: number | null,
+  liveBand: string | null = job.band
+): UpfrontCardInfo {
+  const sig = extractJdSignals(job);
+  const fullText = `${job.title || ''}\n${job.description || ''}\n${job.excerpt || ''}`;
+
+  let seniorityBadge: string | null = null;
+  for (const det of SENIORITY_DETECTORS) {
+    if (det.rx.test(job.title || '')) {
+      seniorityBadge = det.label;
+      break;
+    }
+  }
+  if (!seniorityBadge && job.score?.seniority_label) {
+    for (const det of SENIORITY_DETECTORS) {
+      if (det.rx.test(job.score.seniority_label)) {
+        seniorityBadge = det.label;
+        break;
+      }
+    }
+  }
+
+  let freshness: UpfrontCardInfo['freshness'];
+  if (job.reposted) {
+    freshness = { kind: 'repost', label: 'Repost' };
+  } else if (
+    (job.sources?.length ?? 0) > 1 ||
+    (job.platforms?.length ?? 0) > 1 ||
+    (job.precision === 'hour' && ageHours !== null && ageHours <= 30)
+  ) {
+    freshness = { kind: 'verified', label: 'Verified fresh' };
+  } else {
+    freshness = { kind: 'one_source', label: 'Fresh · one source' };
+  }
+
+  const profileSet = new Set(userSkillProfile.map((s) => s.toLowerCase()));
+  const orderedSkills: string[] = [];
+  const seenSkills = new Set<string>();
+  const addSkill = (label: string) => {
+    const k = label.toLowerCase();
+    if (seenSkills.has(k)) return;
+    seenSkills.add(k);
+    orderedSkills.push(label);
+  };
+
+  for (const pt of job.matched?.priority_tools || []) {
+    addSkill(pt === 'Excel' && /\badvanced\s+excel\b/i.test(fullText) ? 'Excel' : pt);
+  }
+  for (const det of JD_SKILL_DETECTORS) {
+    if (det.rx.test(fullText)) addSkill(det.label);
+  }
+  for (const sec of job.matched?.secondary_tools || []) {
+    if (sec && sec.length <= 20) addSkill(sec);
+  }
+
+  const matchedSkills: string[] = [];
+  const missingSkills: string[] = [];
+  for (const skill of orderedSkills) {
+    if (profileSet.has(skill.toLowerCase())) {
+      matchedSkills.push(skill);
+    } else {
+      missingSkills.push(skill);
+    }
+  }
+
+  const applicantsLabel = job.applicants_text
+    ? job.applicants_text.trim()
+    : job.applicants_n !== null && job.applicants_n !== undefined
+      ? `${job.applicants_n} applicants`
+      : null;
+
+  const tierShort: UpfrontCardInfo['tierShort'] =
+    liveBand === 'Tier 1'
+      ? 'T1'
+      : liveBand === 'Tier 2'
+        ? 'T2'
+        : liveBand === 'Tier 3'
+          ? 'T3'
+          : '—';
+
+  return {
+    seniorityBadge,
+    experienceBadge: sig.experience,
+    compensationBadge: sig.compensation,
+    freshness,
+    matchedSkills,
+    missingSkills,
+    applicantsLabel,
+    tierShort,
+  };
+}

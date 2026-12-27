@@ -46,7 +46,14 @@ import {
 } from '../utils/format';
 
 import { HighlightText } from './HighlightText';
-import { extractJdSignals } from '../utils/jdSignals';
+import {
+  FreshnessPill,
+  ProfileFitModal,
+  ScoreBadge,
+  SkillPills,
+  TopRoleCard,
+} from './RoleCards';
+import { extractJdSignals, extractUpfrontCardInfo, type UpfrontCardInfo } from '../utils/jdSignals';
 import {
   SEARCH_SYNTAX_EXAMPLES,
   extractHighlightTerms,
@@ -166,6 +173,7 @@ export function ShortlistView({
   const [presetNameInput, setPresetNameInput] = useState('');
   const [muteKeywordInput, setMuteKeywordInput] = useState('');
   const [showViewOptions, setShowViewOptions] = useState(false);
+  const [showProfileModal, setShowProfileModal] = useState(false);
   const [focusedRowIdx, setFocusedRowIdx] = useState<number>(-1);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const viewPrefs = workspace.viewPrefs;
@@ -223,6 +231,34 @@ export function ShortlistView({
       };
     });
   }, [jobs, config.scoring, nowMs]);
+
+  const upfrontByJobId = useMemo(() => {
+    const map = new Map<string, UpfrontCardInfo>();
+    for (const item of evaluated) {
+      map.set(
+        item.job.id,
+        extractUpfrontCardInfo(item.job, workspace.userSkillProfile, item.ageHours, item.liveBand)
+      );
+    }
+    return map;
+  }, [evaluated, workspace.userSkillProfile]);
+
+  const handleToggleProfileSkill = (skill: string) => {
+    onUpdateWorkspace((prev) => {
+      const exists = prev.userSkillProfile.some((s) => s.toLowerCase() === skill.toLowerCase());
+      const next = exists
+        ? prev.userSkillProfile.filter((s) => s.toLowerCase() !== skill.toLowerCase())
+        : [...prev.userSkillProfile, skill];
+      return { ...prev, userSkillProfile: next };
+    });
+  };
+
+  const handleAddProfileSkill = (skill: string) => {
+    onUpdateWorkspace((prev) => {
+      if (prev.userSkillProfile.some((s) => s.toLowerCase() === skill.toLowerCase())) return prev;
+      return { ...prev, userSkillProfile: [...prev.userSkillProfile, skill] };
+    });
+  };
 
   const qualifiedAll = useMemo(
     () => evaluated.filter((item) => !item.liveExcluded && !item.job.closed && item.job.score),
@@ -862,20 +898,19 @@ export function ShortlistView({
         </div>
       </section>
 
-      {/* Top 10 Ranked Action List */}
-      <section className="border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-lg overflow-hidden">
-        <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
-          <div>
-            <h2 className="text-sm font-bold text-slate-950 dark:text-white">
-              Top {top10.length} Fresh Remote Roles (≤{top10Hours >= 168 ? '7d' : `${top10Hours}h`})
-              {verticalFilter !== 'all' && ` · ${verticalMap.get(verticalFilter)?.shortName}`}
+      {/* Top 10 Ranked Action Cards (2-column upfront-info layout) */}
+      <section className="space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-3">
+            <h2 className="text-base font-bold text-slate-950 dark:text-white tracking-tight">
+              Top {top10.length} to apply
+              {verticalFilter !== 'all' && (
+                <span className="text-slate-500 dark:text-slate-400 font-semibold text-sm">
+                  {' '}· {verticalMap.get(verticalFilter)?.shortName}
+                </span>
+              )}
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Freshness-capped (≤7d) · Credit Risk, Analytics &amp; Data Engineering (8+ yrs) · SAS &gt; SQL &gt; Python &gt; Excel &ge; Power BI &gt; AWS
-            </p>
-          </div>
-          <div className="flex items-center gap-3 shrink-0">
-            <div className="inline-flex rounded border border-slate-200 dark:border-slate-700 overflow-hidden text-[11px] font-semibold">
+            <div className="inline-flex rounded-md border border-slate-200 dark:border-slate-700 overflow-hidden text-[11px] font-semibold">
               {([10, 25] as const).map((n) => (
                 <button
                   key={n}
@@ -894,153 +929,60 @@ export function ShortlistView({
             <button
               type="button"
               onClick={() => setShowTop10((v) => !v)}
-              className="text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white shrink-0"
+              className="text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white shrink-0"
             >
               {showTop10 ? 'Collapse' : 'Expand'}
+            </button>
+          </div>
+          <div className="text-xs text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-1.5">
+            <span>Last {top10Hours >= 168 ? '7d' : `${top10Hours}h`}, ranked by score then freshness ·</span>
+            <button
+              type="button"
+              data-testid="profile-fit-btn"
+              onClick={() => setShowProfileModal(true)}
+              className="font-semibold text-slate-800 dark:text-slate-200 underline underline-offset-2 hover:text-emerald-700 dark:hover:text-emerald-400"
+            >
+              Set your profile to see your fit
             </button>
           </div>
         </div>
 
         {showTop10 && (
-          <div className="divide-y divide-slate-100 dark:divide-slate-800/80">
-            {top10.length === 0 ? (
-              <div className="p-6 text-center text-xs text-slate-500 dark:text-slate-400">
-                No qualified remote roles match this vertical filter yet.
-              </div>
-            ) : (
-              top10.map((item, idx) => {
-                const { job, liveTotal, liveBand, ageHours } = item;
-                const href = safeExternalUrl(resolveDirectApplyUrl(job));
+          top10.length === 0 ? (
+            <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-center text-xs text-slate-500 dark:text-slate-400">
+              No qualified remote roles match this vertical filter yet.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3" data-testid="top10-cards-grid">
+              {top10.map((item, idx) => {
+                const { job, liveTotal, liveBand, liveExcluded, ageHours } = item;
                 const st = tracking[job.id] || 'new';
+                const rk = stableRoleKey(job);
+                const info =
+                  upfrontByJobId.get(job.id) ||
+                  extractUpfrontCardInfo(job, workspace.userSkillProfile, ageHours, liveBand);
                 return (
-                  <div
+                  <TopRoleCard
                     key={job.id}
-                    className="px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors"
-                  >
-                    <div className="flex items-start gap-3 min-w-0">
-                      <span className="font-mono tabular text-xs text-slate-400 w-5 pt-0.5 shrink-0">
-                        {String(idx + 1).padStart(2, '0')}
-                      </span>
-                      <span
-                        className={`font-mono tabular text-sm font-bold w-8 pt-0.5 shrink-0 ${
-                          liveBand === 'Tier 1'
-                            ? 'text-emerald-700 dark:text-emerald-400'
-                            : liveBand === 'Tier 2'
-                              ? 'text-sky-700 dark:text-sky-400'
-                              : 'text-amber-700 dark:text-amber-400'
-                        }`}
-                      >
-                        {liveTotal}
-                      </span>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5 min-w-0">
-                          <button
-                            type="button"
-                            onClick={() => onSelectJob(job)}
-                            className="text-left text-sm font-semibold text-slate-900 dark:text-slate-100 hover:text-emerald-700 dark:hover:text-emerald-400 truncate block max-w-full"
-                          >
-                            {job.title}
-                          </button>
-                          {ageHours !== null && ageHours <= 24 && !job.reposted && (
-                            <span className="shrink-0 px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 text-[10px] font-bold uppercase">
-                              New
-                            </span>
-                          )}
-                          {job.reposted && (
-                            <span
-                              title={
-                                job.original_posted_at
-                                  ? `Originally posted: ${formatUtcAndIst(job.original_posted_at)}`
-                                  : 'Detected repost'
-                              }
-                              className="shrink-0 px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-[10px] font-bold uppercase"
-                            >
-                              Repost
-                            </span>
-                          )}
-                        </div>
-                        <div className="text-xs text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                          <span className="font-medium text-slate-700 dark:text-slate-300">{job.company}</span>
-                          <span>·</span>
-                          <span>{verticalMap.get(job.primary_vertical)?.shortName}</span>
-                          <span>·</span>
-                          <span className="text-emerald-700 dark:text-emerald-400">{job.remote_label}</span>
-                          {(job.cities?.length ?? 0) > 1 && (
-                            <span
-                              title={`All cities: ${job.cities.join(', ')}`}
-                              className="px-1 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] font-mono font-semibold"
-                            >
-                              +{job.cities.length - 1}
-                            </span>
-                          )}
-                          <span>·</span>
-                          <span className="font-mono tabular">{formatAgeHours(ageHours)}</span>
-                          {st !== 'new' && (
-                            <>
-                              <span>·</span>
-                              <span className="uppercase text-[10px] font-bold text-slate-600 dark:text-slate-300">
-                                {st}
-                              </span>
-                            </>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-between sm:justify-end gap-4 pl-8 sm:pl-0 shrink-0">
-                      <div className="flex items-center gap-2 font-mono text-[11px]">
-                        {PRIORITY_TOOLS.map((tool) => {
-                          const hit = job.matched.priority_tools.includes(tool);
-                          return (
-                            <span
-                              key={tool}
-                              className={
-                                hit
-                                  ? 'font-bold text-slate-900 dark:text-white underline decoration-emerald-600 decoration-2 underline-offset-4'
-                                  : 'text-slate-300 dark:text-slate-700'
-                              }
-                            >
-                              {tool}
-                            </span>
-                          );
-                        })}
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          data-testid="top10-skip-btn"
-                          onClick={() => onTrackingChange(job.id, st === 'skipped' ? 'new' : 'skipped')}
-                          title={st === 'skipped' ? 'Restore job' : 'Skip job and save to Skipped Log'}
-                          className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400"
-                        >
-                          <Ban className="w-3 h-3" />
-                          <span>{st === 'skipped' ? 'Undo' : 'Skip'}</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => onSelectJob(job)}
-                          className="text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white"
-                        >
-                          Inspect
-                        </button>
-                        {href && (
-                          <a
-                            href={href}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline"
-                          >
-                            Apply
-                            <ExternalLink className="w-3 h-3" />
-                          </a>
-                        )}
-                      </div>
-                    </div>
-                  </div>
+                    rank={idx + 1}
+                    job={job}
+                    info={info}
+                    liveTotal={liveTotal}
+                    liveBand={liveBand}
+                    liveExcluded={liveExcluded}
+                    ageHours={ageHours}
+                    trackingStatus={st}
+                    pinned={pinnedSet.has(rk)}
+                    highlightTerms={highlightTerms}
+                    top10Mode
+                    onSelectJob={onSelectJob}
+                    onTogglePin={onTogglePin}
+                    onSkipToggle={(target) => onTrackingChange(target.id, st === 'skipped' ? 'new' : 'skipped')}
+                  />
                 );
-              })
-            )}
-          </div>
+              })}
+            </div>
+          )
         )}
       </section>
 
@@ -1937,7 +1879,7 @@ export function ShortlistView({
 
         {/* High-Density Data Table OR Card Grid */}
         {viewPrefs.layout === 'cards' ? (
-          <div data-testid="cards-grid-view" className="p-4 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+          <div data-testid="cards-grid-view" className="p-4 bg-slate-50/40 dark:bg-slate-950/30 grid grid-cols-1 lg:grid-cols-2 gap-3">
             {visibleRows.length === 0 ? (
               <div className="col-span-full py-12 text-center text-xs text-slate-500 dark:text-slate-400">
                 No matching roles. Try clearing a filter.
@@ -1945,92 +1887,26 @@ export function ShortlistView({
             ) : (
               visibleRows.map(({ job, liveTotal, liveBand, liveExcluded, ageHours }) => {
                 const st = tracking[job.id] || 'new';
-                const href = safeExternalUrl(resolveDirectApplyUrl(job));
                 const rk = stableRoleKey(job);
-                const pinned = pinnedSet.has(rk);
+                const info =
+                  upfrontByJobId.get(job.id) ||
+                  extractUpfrontCardInfo(job, workspace.userSkillProfile, ageHours, liveBand);
                 return (
-                  <div
+                  <TopRoleCard
                     key={job.id}
-                    className={`p-3.5 rounded-lg border transition-colors space-y-2.5 ${
-                      pinned
-                        ? 'border-amber-400 dark:border-amber-600 bg-amber-50/30 dark:bg-amber-950/15'
-                        : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'
-                    } ${liveExcluded ? 'opacity-60' : ''}`}
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <button
-                          type="button"
-                          onClick={() => onSelectJob(job)}
-                          className="text-left text-sm font-bold text-slate-900 dark:text-white hover:text-emerald-700 dark:hover:text-emerald-400 line-clamp-2"
-                        >
-                          <HighlightText text={job.title} terms={highlightTerms} />
-                        </button>
-                        <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 flex flex-wrap items-center gap-1.5">
-                          <span className="font-semibold text-slate-700 dark:text-slate-200">
-                            <HighlightText text={job.company} terms={highlightTerms} />
-                          </span>
-                          <span>·</span>
-                          <span className="text-emerald-700 dark:text-emerald-400">{job.remote_label}</span>
-                        </div>
-                      </div>
-                      <div className="text-right shrink-0">
-                        <div className="font-mono tabular text-lg font-bold text-emerald-700 dark:text-emerald-400 leading-none">
-                          {liveTotal}
-                        </div>
-                        <div className="text-[10px] font-mono text-slate-400 mt-0.5">
-                          {liveBand || '—'}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px]">
-                      {PRIORITY_TOOLS.map((tool) => {
-                        const hit = job.matched.priority_tools.includes(tool);
-                        return (
-                          <span
-                            key={tool}
-                            className={`px-1.5 py-0.5 rounded ${
-                              hit
-                                ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 font-bold'
-                                : 'text-slate-300 dark:text-slate-700'
-                            }`}
-                          >
-                            {tool}
-                          </span>
-                        );
-                      })}
-                    </div>
-                    <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 text-xs">
-                      <span className="font-mono tabular text-[11px] text-slate-500">{formatAgeHours(ageHours)}</span>
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => onTogglePin(job)}
-                          aria-label={pinned ? `Unpin ${job.title}` : `Pin ${job.title}`}
-                          className={pinned ? 'text-amber-600 dark:text-amber-400' : 'text-slate-400 hover:text-amber-600'}
-                        >
-                          {pinned ? <PinOff className="w-3.5 h-3.5" /> : <Pin className="w-3.5 h-3.5" />}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => onTrackingChange(job.id, st === 'skipped' ? 'new' : 'skipped')}
-                          className="text-[11px] font-semibold text-slate-500 hover:text-rose-600"
-                        >
-                          {st === 'skipped' ? 'Undo' : 'Skip'}
-                        </button>
-                        {href && (
-                          <a
-                            href={href}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 hover:underline"
-                          >
-                            Apply <ExternalLink className="w-3 h-3" />
-                          </a>
-                        )}
-                      </div>
-                    </div>
-                  </div>
+                    job={job}
+                    info={info}
+                    liveTotal={liveTotal}
+                    liveBand={liveBand}
+                    liveExcluded={liveExcluded}
+                    ageHours={ageHours}
+                    trackingStatus={st}
+                    pinned={pinnedSet.has(rk)}
+                    highlightTerms={highlightTerms}
+                    onSelectJob={onSelectJob}
+                    onTogglePin={onTogglePin}
+                    onSkipToggle={(target) => onTrackingChange(target.id, st === 'skipped' ? 'new' : 'skipped')}
+                  />
                 );
               })
             )}
@@ -2049,20 +1925,20 @@ export function ShortlistView({
                     className="rounded border-slate-300 text-emerald-700 focus:ring-emerald-600"
                   />
                 </th>
-                <th className="py-2.5 px-2 w-16 text-right">Score</th>
-                <th className="py-2.5 px-3">Role &amp; Employer</th>
-                {viewPrefs.columns.vertical && <th className="py-2.5 px-3">Vertical</th>}
-                {viewPrefs.columns.tools && <th className="py-2.5 px-3">JD Tool Priority</th>}
-                {viewPrefs.columns.remote && <th className="py-2.5 px-3">Remote Scope</th>}
+                <th className="py-2.5 px-2 w-16">Score</th>
+                <th className="py-2.5 px-3">Role</th>
+                {viewPrefs.columns.remote && <th className="py-2.5 px-3">Location</th>}
+                {viewPrefs.columns.posted && <th className="py-2.5 px-3">Posted ↓</th>}
+                <th className="py-2.5 px-3">Applicants</th>
+                {viewPrefs.columns.vertical && <th className="py-2.5 px-3">Found On</th>}
                 {viewPrefs.columns.signals && <th className="py-2.5 px-3">Comp / Exp</th>}
-                {viewPrefs.columns.posted && <th className="py-2.5 px-3 text-right">Posted</th>}
-                <th className="py-2.5 pl-2 pr-4 text-right">Track / Link</th>
+                <th className="py-2.5 pl-2 pr-4">Track</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 text-xs">
               {visibleRows.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-12 px-4 text-center">
+                  <td colSpan={9} className="py-12 px-4 text-center">
                     <SlidersHorizontal className="w-6 h-6 text-slate-300 dark:text-slate-700 mx-auto mb-2" />
                     <div className="text-sm font-semibold text-slate-700 dark:text-slate-200">
                       No remote credit risk analytics roles match these filters
@@ -2087,19 +1963,23 @@ export function ShortlistView({
                   const pinned = pinnedSet.has(rk);
                   const roleNote = workspace.notes[rk];
                   const roleTags = workspace.tags[rk] || [];
+                  const info =
+                    upfrontByJobId.get(job.id) ||
+                    extractUpfrontCardInfo(job, workspace.userSkillProfile, ageHours, liveBand);
                   const jdSig = viewPrefs.columns.signals ? extractJdSignals(job) : null;
                   const st = tracking[job.id] || 'new';
                   const href = safeExternalUrl(resolveDirectApplyUrl(job));
-                  const py = viewPrefs.density === 'compact' ? 'py-1.5' : 'py-2.5';
+                  const py = viewPrefs.density === 'compact' ? 'py-2' : 'py-3';
+                  const isNew = ageHours !== null && ageHours <= 24 && !job.reposted;
                   return (
                     <tr
                       key={job.id}
                       data-focused={focused ? 'true' : undefined}
                       onClick={() => setFocusedRowIdx(rowIdx)}
-                      className={`hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors ${
+                      className={`hover:bg-slate-50/90 dark:hover:bg-slate-800/40 transition-colors ${
                         liveExcluded ? 'opacity-60' : ''
                       } ${selected ? 'bg-emerald-50/40 dark:bg-emerald-950/20' : ''} ${
-                        pinned ? 'bg-amber-50/30 dark:bg-amber-950/15' : ''
+                        pinned ? 'bg-amber-50/25 dark:bg-amber-950/15' : ''
                       } ${focused ? 'ring-1 ring-inset ring-emerald-500/80' : ''}`}
                     >
                       <td className={`${py} pl-4 pr-2 align-top`}>
@@ -2108,26 +1988,11 @@ export function ShortlistView({
                           checked={selected}
                           onChange={() => toggleOne(job.id)}
                           aria-label={`Select ${job.title}`}
-                          className="mt-0.5 rounded border-slate-300 text-emerald-700 focus:ring-emerald-600"
+                          className="mt-3 rounded border-slate-300 text-emerald-700 focus:ring-emerald-600"
                         />
                       </td>
-                      <td className={`${py} px-2 text-right align-top`}>
-                        <div
-                          className={`font-mono tabular text-sm font-bold ${
-                            liveExcluded
-                              ? 'text-rose-600 dark:text-rose-400'
-                              : liveBand === 'Tier 1'
-                                ? 'text-emerald-700 dark:text-emerald-400'
-                                : liveBand === 'Tier 2'
-                                  ? 'text-sky-700 dark:text-sky-400'
-                                  : 'text-amber-700 dark:text-amber-400'
-                          }`}
-                        >
-                          {liveTotal}
-                        </div>
-                        <div className="text-[10px] text-slate-400 font-mono">
-                          {liveExcluded ? liveExcluded.replace(/_/g, ' ') : liveBand || '—'}
-                        </div>
+                      <td className={`${py} px-2 align-top`}>
+                        <ScoreBadge score={liveTotal} band={liveBand} excluded={liveExcluded} size="sm" />
                       </td>
                       <td className={`${py} px-3 align-top max-w-md`}>
                         <div className="flex flex-wrap items-center gap-1.5">
@@ -2135,7 +2000,7 @@ export function ShortlistView({
                             <span
                               data-testid="pinned-badge"
                               title="Pinned priority role"
-                              className="text-amber-600 dark:text-amber-400 shrink-0"
+                              className="text-amber-500 shrink-0"
                             >
                               <Pin className="w-3 h-3 fill-current" />
                             </span>
@@ -2143,12 +2008,12 @@ export function ShortlistView({
                           <button
                             type="button"
                             onClick={() => onSelectJob(job)}
-                            className="text-left text-xs sm:text-[13px] font-semibold text-slate-900 dark:text-slate-100 hover:text-emerald-700 dark:hover:text-emerald-400 leading-snug"
+                            className="text-left text-[13px] font-bold text-slate-950 dark:text-white hover:text-emerald-700 dark:hover:text-emerald-400 leading-snug"
                           >
                             <HighlightText text={job.title} terms={highlightTerms} />
                           </button>
-                          {ageHours !== null && ageHours <= 24 && !job.reposted && (
-                            <span className="px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 text-[10px] font-bold uppercase">
+                          {isNew && (
+                            <span className="px-1.5 py-0.5 rounded bg-emerald-800 dark:bg-emerald-600 text-white text-[10px] font-bold">
                               New
                             </span>
                           )}
@@ -2184,10 +2049,16 @@ export function ShortlistView({
                             </span>
                           ))}
                         </div>
-                        <div className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-x-1.5">
+
+                        <div className="mt-1 text-xs text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-1.5">
                           <span className="font-medium text-slate-700 dark:text-slate-300">
                             <HighlightText text={job.company} terms={highlightTerms} />
                           </span>
+                          {job.tier && (
+                            <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px] font-mono font-semibold">
+                              {job.tier}
+                            </span>
+                          )}
                           <button
                             type="button"
                             onClick={() => onMuteCompany(job.company)}
@@ -2197,59 +2068,40 @@ export function ShortlistView({
                           >
                             <Ban className="w-3 h-3" />
                           </button>
-                          {job.tier && (
-                            <>
-                              <span>·</span>
-                              <span className="font-mono">Tier {job.tier}</span>
-                            </>
+                        </div>
+
+                        <div className="mt-1.5 flex flex-wrap items-center gap-1">
+                          {info.seniorityBadge && (
+                            <span className="px-1.5 py-0.5 rounded bg-sky-50 dark:bg-sky-950/50 border border-sky-200 dark:border-sky-800 text-sky-800 dark:text-sky-300 text-[10px] font-semibold whitespace-nowrap">
+                              {info.seniorityBadge}
+                            </span>
                           )}
-                          <span>·</span>
-                          <span>{job.platforms.join(' + ')}</span>
+                          {info.experienceBadge && (
+                            <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-[10px] font-mono whitespace-nowrap">
+                              {info.experienceBadge}
+                            </span>
+                          )}
+                          {info.compensationBadge && (
+                            <span className="px-1.5 py-0.5 rounded bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 text-[10px] font-mono font-semibold whitespace-nowrap">
+                              {info.compensationBadge}
+                            </span>
+                          )}
+                          <SkillPills
+                            matched={info.matchedSkills}
+                            missing={info.missingSkills}
+                            maxMatched={4}
+                            maxMissing={4}
+                          />
                         </div>
                       </td>
-                      {viewPrefs.columns.vertical && (
-                        <td className={`${py} px-3 align-top whitespace-nowrap`}>
-                          <div className="font-medium text-slate-800 dark:text-slate-200">
-                            {verticalMap.get(job.primary_vertical)?.shortName || job.primary_vertical}
-                          </div>
-                          {job.verticals.length > 1 && (
-                            <div className="text-[10px] text-slate-400">
-                              +{job.verticals.length - 1} cross-vertical
-                            </div>
-                          )}
-                        </td>
-                      )}
-                      {viewPrefs.columns.tools && (
-                        <td className={`${py} px-3 align-top whitespace-nowrap`}>
-                          <div className="flex items-center gap-1.5 font-mono text-[11px]">
-                            {PRIORITY_TOOLS.map((tool) => {
-                              const hit = job.matched.priority_tools.includes(tool);
-                              return (
-                                <span
-                                  key={tool}
-                                  className={
-                                    hit
-                                      ? 'font-bold text-slate-900 dark:text-white underline decoration-emerald-600 decoration-2 underline-offset-4'
-                                      : 'text-slate-300 dark:text-slate-700'
-                                  }
-                                >
-                                  {tool}
-                                </span>
-                              );
-                            })}
-                          </div>
-                          <div className="mt-0.5 text-[10px] font-mono tabular text-slate-400">
-                            {job.score?.tools ?? 0}/{config.scoring.weights.tools} tool pts
-                          </div>
-                        </td>
-                      )}
+
                       {viewPrefs.columns.remote && (
-                        <td className={`${py} px-3 align-top whitespace-nowrap`}>
-                          <div className="inline-flex items-center gap-1.5">
+                        <td className={`${py} px-3 align-top`}>
+                          <div className="flex flex-wrap items-center gap-1.5">
                             <span
                               className={
                                 job.is_remote
-                                  ? 'text-emerald-700 dark:text-emerald-400 font-medium'
+                                  ? 'text-slate-800 dark:text-slate-200 font-medium'
                                   : 'text-rose-600 dark:text-rose-400 font-medium'
                               }
                             >
@@ -2265,8 +2117,42 @@ export function ShortlistView({
                               </span>
                             )}
                           </div>
+                          <div className="mt-1 text-[11px] text-slate-400 truncate max-w-[160px]">
+                            {verticalMap.get(job.primary_vertical)?.shortName || job.primary_vertical}
+                          </div>
                         </td>
                       )}
+
+                      {viewPrefs.columns.posted && (
+                        <td className={`${py} px-3 align-top whitespace-nowrap`}>
+                          <div className="font-mono tabular text-xs font-medium text-slate-800 dark:text-slate-200">
+                            {formatAgeHours(ageHours)}
+                          </div>
+                          <div className="mt-1">
+                            <FreshnessPill freshness={info.freshness} originalPostedAt={job.original_posted_at} />
+                          </div>
+                        </td>
+                      )}
+
+                      <td className={`${py} px-3 align-top whitespace-nowrap text-xs text-slate-700 dark:text-slate-300`}>
+                        {info.applicantsLabel || <span className="text-slate-400">—</span>}
+                      </td>
+
+                      {viewPrefs.columns.vertical && (
+                        <td className={`${py} px-3 align-top whitespace-nowrap`}>
+                          <div className="flex flex-wrap gap-1 max-w-[130px]">
+                            {(job.platforms || []).slice(0, 2).map((p) => (
+                              <span
+                                key={p}
+                                className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-[11px] font-medium capitalize"
+                              >
+                                {p}
+                              </span>
+                            ))}
+                          </div>
+                        </td>
+                      )}
+
                       {viewPrefs.columns.signals && jdSig && (
                         <td className={`${py} px-3 align-top whitespace-nowrap font-mono text-[11px]`}>
                           <div className="text-slate-800 dark:text-slate-200">
@@ -2277,16 +2163,40 @@ export function ShortlistView({
                           </div>
                         </td>
                       )}
-                      {viewPrefs.columns.posted && (
-                        <td className={`${py} px-3 align-top text-right whitespace-nowrap font-mono tabular text-slate-600 dark:text-slate-300`}>
-                          <div>{formatAgeHours(ageHours)}</div>
-                          {job.applicants_n !== null && job.applicants_n !== undefined && (
-                            <div className="text-[10px] text-slate-400">{job.applicants_n} appl.</div>
+
+                      <td className={`${py} pl-2 pr-4 align-top whitespace-nowrap`}>
+                        <div className="inline-flex items-center gap-1.5">
+                          <select
+                            aria-label={`Track status for ${job.title}`}
+                            value={st}
+                            onChange={(e) => onTrackingChange(job.id, e.target.value as TrackingStatus)}
+                            className={`h-8 px-2.5 rounded-lg border text-xs font-medium bg-white dark:bg-slate-950 ${
+                              st === 'applied'
+                                ? 'border-emerald-300 text-emerald-700 dark:border-emerald-800 dark:text-emerald-400'
+                                : st === 'saved'
+                                  ? 'border-sky-300 text-sky-700 dark:border-sky-800 dark:text-sky-400'
+                                  : st === 'skipped'
+                                    ? 'border-rose-300 text-rose-600 dark:border-rose-800 dark:text-rose-400'
+                                    : 'border-slate-200 text-slate-800 dark:border-slate-700 dark:text-slate-100'
+                            }`}
+                          >
+                            <option value="new">New</option>
+                            <option value="saved">Saved</option>
+                            <option value="applied">Applied</option>
+                            <option value="skipped">Skipped</option>
+                          </select>
+                          {href && (
+                            <a
+                              href={href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              aria-label={`Apply to ${job.title}`}
+                              className="h-8 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-emerald-600 hover:text-emerald-700 dark:hover:text-emerald-400 text-xs font-semibold text-slate-800 dark:text-slate-100 inline-flex items-center gap-1 transition-colors"
+                            >
+                              <span>Apply</span>
+                              <ExternalLink className="w-3 h-3" />
+                            </a>
                           )}
-                        </td>
-                      )}
-                      <td className={`${py} pl-2 pr-4 align-top text-right whitespace-nowrap`}>
-                        <div className="inline-flex items-center gap-2">
                           <button
                             type="button"
                             onClick={(e) => {
@@ -2295,54 +2205,23 @@ export function ShortlistView({
                             }}
                             aria-label={pinned ? `Unpin ${job.title}` : `Pin ${job.title}`}
                             title={pinned ? 'Unpin role' : 'Pin priority role to top'}
-                            className={
+                            className={`p-1 rounded ${
                               pinned
-                                ? 'text-amber-600 dark:text-amber-400'
-                                : 'text-slate-300 dark:text-slate-600 hover:text-amber-600 dark:hover:text-amber-400'
-                            }
+                                ? 'text-amber-500'
+                                : 'text-slate-300 dark:text-slate-600 hover:text-amber-500'
+                            }`}
                           >
                             {pinned ? <PinOff className="w-3.5 h-3.5" /> : <Pin className="w-3.5 h-3.5" />}
                           </button>
-                          <select
-                            aria-label={`Track status for ${job.title}`}
-                            value={st}
-                            onChange={(e) => onTrackingChange(job.id, e.target.value as TrackingStatus)}
-                            className={`h-6 px-1.5 rounded border text-[10px] font-bold uppercase bg-white dark:bg-slate-950 ${
-                              st === 'applied'
-                                ? 'border-emerald-300 text-emerald-700 dark:border-emerald-800 dark:text-emerald-400'
-                                : st === 'saved'
-                                  ? 'border-sky-300 text-sky-700 dark:border-sky-800 dark:text-sky-400'
-                                  : st === 'skipped'
-                                    ? 'border-rose-300 text-rose-600 dark:border-rose-800 dark:text-rose-400'
-                                    : 'border-slate-200 text-slate-500 dark:border-slate-700 dark:text-slate-400'
-                            }`}
-                          >
-                            <option value="new">New</option>
-                            <option value="saved">Saved</option>
-                            <option value="applied">Applied</option>
-                            <option value="skipped">Skipped</option>
-                          </select>
                           <button
                             type="button"
                             onClick={() => onTrackingChange(job.id, st === 'skipped' ? 'new' : 'skipped')}
                             title={st === 'skipped' ? 'Restore job' : 'Skip job and save to Skipped Log'}
                             aria-label={st === 'skipped' ? `Restore ${job.title}` : `Skip ${job.title}`}
-                            className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-slate-500 hover:text-rose-600 dark:hover:text-rose-400"
+                            className="p-1 rounded text-slate-400 hover:text-rose-600 dark:hover:text-rose-400"
                           >
-                            <Ban className="w-3 h-3" />
-                            <span>{st === 'skipped' ? 'Undo' : 'Skip'}</span>
+                            <Ban className="w-3.5 h-3.5" />
                           </button>
-                          {href && (
-                            <a
-                              href={href}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              aria-label={`Apply to ${job.title}`}
-                              className="text-slate-500 hover:text-emerald-700 dark:hover:text-emerald-400"
-                            >
-                              <ExternalLink className="w-3.5 h-3.5" />
-                            </a>
-                          )}
                         </div>
                       </td>
                     </tr>
@@ -2401,6 +2280,14 @@ export function ShortlistView({
           </div>
         )}
       </section>
+
+      <ProfileFitModal
+        open={showProfileModal}
+        userSkills={workspace.userSkillProfile}
+        onToggleSkill={handleToggleProfileSkill}
+        onAddSkill={handleAddProfileSkill}
+        onClose={() => setShowProfileModal(false)}
+      />
     </div>
   );
 }

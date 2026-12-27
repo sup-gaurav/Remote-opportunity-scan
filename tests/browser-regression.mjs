@@ -441,7 +441,23 @@ async function run() {
     await page.getByLabel('Filter by tag').selectOption('all');
     await page.getByTestId('more-filters-btn').click();
 
-    // 17. Mobile viewport sanity check (390x844, zero fatal horizontal overflow on document)
+    // 17. Upfront-Info Cards & Table Upgrade + Profile Fit Modal
+    assert.ok((await page.getByTestId('top10-role-card').count()) >= 1, 'Top-10 2-column role cards should render');
+    assert.ok((await page.getByTestId('score-badge').count()) >= 1, 'ScoreBadge squares should render');
+    assert.ok((await page.getByTestId('freshness-pill').count()) >= 1, 'Freshness pills should render upfront');
+    await page.getByTestId('profile-fit-btn').click();
+    await page.waitForTimeout(80);
+    assert.equal(await page.getByTestId('profile-fit-modal').isVisible(), true, 'Profile Fit modal should open');
+    // Toggle Python off -> Python should surface as a red -Python missing-skill pill live
+    await page.getByTestId('profile-skill-Python').click();
+    await page.waitForTimeout(80);
+    assert.ok((await page.getByTestId('missing-skill-pill').filter({ hasText: 'Python' }).count()) >= 1, 'Unchecked profile skill should show as red missing pill');
+    // Toggle Python back on to leave profile clean
+    await page.getByTestId('profile-skill-Python').click();
+    await page.getByLabel('Close skill profile modal').click();
+    await page.waitForTimeout(80);
+
+    // 18. Mobile viewport sanity check (390x844, zero fatal horizontal overflow on document)
     await page.setViewportSize({ width: 390, height: 844 });
     await page.waitForTimeout(150);
     const mobileOverflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

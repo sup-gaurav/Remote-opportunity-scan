@@ -165,6 +165,12 @@ export const DEFAULT_USER_SKILLS: string[] = [
   'Excel',
   'Power BI',
   'AWS',
+  'Tableau',
+  'Snowflake',
+  'Databricks',
+  'Spark',
+  'Alteryx',
+  'Dashboarding',
 ];
 
 export const STARTER_TAGS: string[] = [

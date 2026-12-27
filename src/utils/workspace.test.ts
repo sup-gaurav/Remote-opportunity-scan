@@ -7,7 +7,7 @@ import {
   parseSearchQuery,
   splitHighlightSegments,
 } from './searchQuery';
-import { extractJdSignals, findSimilarRoles } from './jdSignals';
+import { extractJdSignals, extractUpfrontCardInfo, findSimilarRoles } from './jdSignals';
 import {
   createDefaultWorkspaceState,
   isJobMuted,
@@ -155,4 +155,43 @@ test('Batch 3: findSimilarRoles ranks overlapping tool & vertical roles highest'
   const sims = findSimilarRoles(target, [target, far, close], 3);
   assert.equal(sims[0].job.id, 'b');
   assert.ok(sims[0].similarityPct > 60);
+});
+
+test('Upfront cards: extractUpfrontCardInfo extracts seniority, experience, freshness & skill fit gaps', () => {
+  const job = sampleJob({
+    title: 'Data Platform Engineer - Assistant Vice President',
+    description: '7+ years experience with Python, SQL, Snowflake, Databricks, Java, and Scala.',
+    platforms: ['linkedin', 'greenhouse'],
+    precision: 'hour',
+    applicants_n: 143,
+  });
+  const info = extractUpfrontCardInfo(job, ['SAS', 'SQL', 'Python', 'Snowflake', 'Databricks'], 12, 'Tier 1');
+  assert.equal(info.seniorityBadge, 'AVP');
+  assert.equal(info.experienceBadge, '7+ yrs');
+  assert.equal(info.freshness.kind, 'verified');
+  assert.equal(info.freshness.label, 'Verified fresh');
+  assert.equal(info.tierShort, 'T1');
+  assert.equal(info.applicantsLabel, '143 applicants');
+  assert.ok(info.matchedSkills.includes('Python'));
+  assert.ok(info.matchedSkills.includes('Snowflake'));
+  assert.ok(info.missingSkills.includes('Java'));
+  assert.ok(info.missingSkills.includes('Scala'));
+
+  // Single-source day-precision role shows Fresh · one source
+  const single = extractUpfrontCardInfo(
+    sampleJob({
+      title: 'Associate Director, Risk Analytics',
+      description: '8-12 years experience with Python, SQL, Power BI, and MATLAB.',
+      platforms: ['greenhouse'],
+      sources: [{ platform: 'greenhouse', url: 'https://x.com/1', via: ['ats'] }],
+      precision: 'day',
+    }),
+    ['Python', 'SQL', 'Power BI'],
+    40,
+    'Tier 2'
+  );
+  assert.equal(single.seniorityBadge, 'Associate Director');
+  assert.equal(single.experienceBadge, '8–12 yrs');
+  assert.equal(single.freshness.kind, 'one_source');
+  assert.equal(single.missingSkills.includes('MATLAB'), true);
 });

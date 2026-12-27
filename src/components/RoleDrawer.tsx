@@ -104,10 +104,15 @@ export function RoleDrawer({
 
   useEffect(() => {
     if (job) {
-      setNoteDraft(note?.text || '');
       setActiveTab('overview');
       setJdMode('excerpt');
       setCustomTagInput('');
+    }
+  }, [job?.id]);
+
+  useEffect(() => {
+    if (job) {
+      setNoteDraft(note?.text || '');
     }
   }, [job?.id, note?.text]);
 
