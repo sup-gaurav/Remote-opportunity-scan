@@ -39,6 +39,7 @@ After syncing this repository to GitHub, follow these 3 quick steps once:
 | **Live Career-Portal (ATS) Feeds** | **165+ verified direct feeds across 6 vendors**: Workday CXS, Oracle HCM, Greenhouse, Lever, SmartRecruiters, and Ashby | Round-robin by vendor across **Batches 1, 2, and 3** |
 | **Established Non-LinkedIn Remote Job Boards** | **7 live public feeds**: Remotive, Himalayas (Batch 1) · Jobicy, Working Nomads, We Work Remotely RSS (Batch 2) · RemoteOK, Arbeitnow (Batch 3) | **Batches 1, 2, and 3** |
 | **LinkedIn Remote Queries (`f_WT=2`)** | **280+ keyword searches**: 8 credit title groups across 8 Indian cities, India-wide and worldwide, then the other credit, SAS and data/BI searches | Credit first in every batch; rate-limited searches resume where they stopped |
+| **Naukri, iimjobs and hirist** | Roles listed in your own job alert emails, because Naukri blocks the scanner (optional, see [set-up](#optional-naukri-and-iimjobs-through-your-job-alert-emails)) | One batch reads the mailbox |
 | **Launcher Manual Remote Platforms** | Wellfound, FlexJobs, Remote.co, Built In Remote, HiringCafe, Welcome to the Jungle (Otta), iimjobs, eFinancialCareers, Instahyre, Cutshort, & Naukri WFH (`wfhType=2`) | One-click links in **Launcher** |
 
 ---
@@ -46,10 +47,12 @@ After syncing this repository to GitHub, follow these 3 quick steps once:
 ## Core Methodology
 
 ### 1. Strict Remote-Only Filtering (v3.0 Zero-Tolerance Gate)
-- **LinkedIn Public Search** combines `f_WT=2` with explicit `AND (remote OR "work from home" OR WFH)` search terms, never forges `"Remote · "` prefixes or `is_remote_flag: true`, fetches full job descriptions, and drops any posting that lacks explicit positive remote-work evidence or mentions hybrid/on-site/in-office arrangements.
+- **LinkedIn Public Search** combines `f_WT=2` with explicit `AND (remote OR "work from home" OR WFH)` search terms, never forges `"Remote · "` prefixes or `is_remote_flag: true`, fetches full job descriptions, and drops any posting that lacks explicit positive remote-work evidence or mentions hybrid/on-site/in-office arrangements. Credit descriptions that failed to load are asked for again at the end of the batch.
 - **Public ATS Feeds** (Workday, Oracle HCM, Greenhouse, Lever, SmartRecruiters, Ashby) verify native workplace metadata (`workplaceType`, `remoteType`, `location.hybrid`) and full JD text — immediately rejecting `Hybrid`/`OnSite` even if a loose `isRemote` flag is set.
 - **Established Remote Job Boards** (Remotive, Himalayas, Jobicy, Working Nomads, We Work Remotely, RemoteOK, Arbeitnow) are re-verified against the full JD body so listings mentioning hybrid, in-office days, or `"not remote-only"` are disqualified.
 - **Central Scorer (`classifyRemote`)** never lets `is_remote_flag` override an explicit hybrid/onsite/in-office signal anywhere in the title, location, or full JD, strips negative remote disclaimers (`"not a remote role"`, `"no remote"`) before testing positive remote proof, and excludes any non-verified posting as `non_remote`.
+
+**Credit roles to verify.** A credit risk role with no remote evidence either way is listed in its own dashboard and digest section, with the reason: the description could not be loaded, it never mentions remote, an alert email did not state the work mode, or the employer's own site says office while a job board says remote. These roles never count as qualified. Later scans re-read LinkedIn postings on this list and move each one to the main list or drop it once the description settles the question.
 
 ### 2. JD Tool Priority Hierarchy (`SAS > SQL > Python > Excel`)
 Roles are scored out of 100 points with explicit priority weighting on tools detected in the job description:
@@ -93,6 +96,21 @@ A title such as "Lending Strategy Manager" is credit risk on its own. An ambiguo
    - Downloads all 3 batch artifacts, deduplicates and merges observations into `state/archive.json` (preferring richer JD text), scores every role using `SAS > SQL > Python > Excel`, commits updated data, builds `dist/`, and uploads the GitHub Pages artifact.
 3. **Deploy (`deploy`)**
    - Publishes the updated static dashboard to GitHub Pages.
+
+---
+
+## Optional: Naukri and iimjobs through your job alert emails
+
+Without this set-up the scan works as before and Coverage shows the step as "Not set up".
+
+1. **Use a separate Gmail account for alerts.** A Gmail app password opens the whole mailbox, so do not use your main account. In your main Gmail, create a filter for `from:(naukrialerts@naukri.com OR jobalert@naukri.com OR iimjobs.com OR hirist.com)` that forwards to the new account.
+2. In the new account, turn on 2-Step Verification, then create an app password at <https://myaccount.google.com/apppasswords>.
+3. In this repository open **Settings → Secrets and variables → Actions** and add `GMAIL_ALERTS_USER` (the new address) and `GMAIL_ALERTS_APP_PASSWORD` (the 16 letters).
+4. On Naukri and iimjobs, create alerts for credit risk titles with the work-from-home filter on.
+
+**Check it:** after the next scan, Coverage shows how many alert emails were read. "Gmail refused the sign-in" means a wrong address or app password. "0 alert emails" means none arrived in the last 2 days, or the forwarding filter does not match.
+
+This repository is public. The scan stores only the job title, employer, city, experience range, date and a link without tracking or login codes. It opens the mailbox read-only and reads digest senders only, not recruiter emails.
 
 ---
 

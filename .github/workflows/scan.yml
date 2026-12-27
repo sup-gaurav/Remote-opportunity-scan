@@ -20,6 +20,7 @@ on:
       - "src/scanner/scoring.ts"
       - "src/server/liveScanner.ts"
       - "src/server/linkedinScanner.ts"
+      - "src/server/emailAlerts.ts"
   workflow_dispatch:
     inputs:
       mode:
@@ -76,6 +77,9 @@ jobs:
         env:
           REMOTE_ONLY: "true"
           LINKEDIN_REMOTE_FILTER: "f_WT=2"
+          # Optional mailbox with Naukri/iimjobs job alerts (see README). Only batch 1 reads it, so only batch 1 gets it.
+          GMAIL_ALERTS_USER: ${{ matrix.batch == 1 && secrets.GMAIL_ALERTS_USER || '' }}
+          GMAIL_ALERTS_APP_PASSWORD: ${{ matrix.batch == 1 && secrets.GMAIL_ALERTS_APP_PASSWORD || '' }}
           SCAN_TRIGGER: ${{ github.event_name == 'schedule' && 'schedule_6h' || github.event_name == 'issues' && 'issue_request' || github.event_name == 'push' && 'code_push' || 'manual' }}
         run: npx tsx src/server/cliScan.ts --mode=${{ inputs.mode || 'full' }} --batch=${{ matrix.batch }} --total-batches=16 --output=batch-results/batch-${{ matrix.batch }}.json
 

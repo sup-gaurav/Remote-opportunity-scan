@@ -610,6 +610,10 @@ const EMPLOYER_SEEDS: Seed[] = [
   { id: 'deliveroo', name: 'Deliveroo', cat: 'H', tier: 'H', focus: 'India & Global Data Science, BI & Analytics Engineering', url: 'https://careers.deliveroo.co.uk/', ats: ash('deliveroo'), remote: true },
   { id: 'hevo-data', name: 'Hevo Data', cat: 'E', tier: 'E1', focus: 'India & Global Automated Data Pipeline, ETL & Analytics Engineering', url: 'https://hevodata.com/careers/', ats: lv('hevodata'), remote: true },
   { id: 'zeta-tech', name: 'Zeta', cat: 'G', tier: 'G2', focus: 'India & Global Banking Tech, Credit Card Risk & Data Engineering', url: 'https://careers.zeta.tech/', ats: lv('zeta'), remote: true, aliases: ['Zeta', 'Zeta Tech'] },
+  // Source of most credit roles shortlisted on 27 Dec 2026
+  { id: 'mashreq', name: 'Mashreq', cat: 'B', tier: 'B4', focus: 'Retail & Wholesale Credit Risk Models, IFRS 9, Risk Analytics (Bengaluru GCC)', url: 'https://hcld.fa.em2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/jobs', ats: ora('https://hcld.fa.em2.oraclecloud.com', 'CX_1'), remote: true, aliases: ['Mashreq', 'Mashreq Bank', 'Mashreq Global Services', 'Mashreq Corporate & Investment Banking Group'] },
+  { id: 'fairmoney', name: 'FairMoney', cat: 'G', tier: 'G2', focus: 'Digital Lending, Credit Risk & Collections Analytics (India & Nigeria)', url: 'https://apply.workable.com/fairmoney/', remote: true, aliases: ['FairMoney', 'Fair Money'], note: 'Collected by a company search on the Workable job board' },
+  { id: 'banco-plata', name: 'Banco Plata', cat: 'G', tier: 'G3', focus: 'Digital Bank Credit Risk, Portfolio & Integrated Risk Analytics', url: 'https://job-boards.greenhouse.io/platacard', ats: gh('platacard'), remote: true, aliases: ['Banco Plata', 'Plata Card', 'Banco Plata, S.A., Institución de Banca Múltiple'] },
 ];
 
 function buildEmployersCatalog(seeds: Seed[]): EmployerRecord[] {

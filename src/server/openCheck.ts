@@ -6,14 +6,22 @@ export interface PostingCheck {
   id: string;
   state: PostingState;
   checked_at: string;
+  /** Full JD, returned only for roles whose remote status is still unknown. */
+  description?: string;
 }
 
 /** Most postings one batch runner re-reads. */
 export const OPEN_CHECKS_PER_BATCH = 14;
 
+/** Shortlisted credit roles, then other shortlisted roles, then credit roles still to be verified. */
+function checkRank(j: ScoredJobRecord): number {
+  if (j.excluded === 'verify_remote') return 0;
+  return j.lane === 'credit' ? 2 : 1;
+}
+
 /**
- * Splits the live shortlist across batch runners for a direct "is it still open" check: credit
- * risk roles first, then the postings that have gone longest without confirmation.
+ * Splits the live shortlist across batch runners for a direct "is it still open" check, by rank and
+ * then by how long a posting has gone without confirmation.
  */
 export function selectOpenChecks(
   jobs: ScoredJobRecord[],
@@ -24,10 +32,10 @@ export function selectOpenChecks(
   const confirmed = (j: ScoredJobRecord) =>
     Math.max(Date.parse(j.last_seen) || 0, Date.parse(j.verified_open_at || '') || 0);
   return jobs
-    .filter((j) => !j.closed && j.score && (!j.excluded || j.excluded === 'unverified_open'))
+    .filter((j) => !j.closed && j.score && (!j.excluded || j.excluded === 'unverified_open' || j.excluded === 'verify_remote'))
     .sort(
       (a, b) =>
-        Number(b.lane === 'credit') - Number(a.lane === 'credit') ||
+        checkRank(b) - checkRank(a) ||
         confirmed(a) - confirmed(b) ||
         a.id.localeCompare(b.id)
     )
@@ -50,6 +58,11 @@ export function applyOpenChecks(
   for (const check of checks) {
     const job = jobs[check.id] || jobs[byAltId.get(check.id) || ''];
     if (!job) continue;
+    if (check.description && check.description.length > (job.description?.length ?? 0)) {
+      job.description = check.description.slice(0, 16000);
+      job.excerpt = check.description.slice(0, 680);
+      job.desc_chars = check.description.length;
+    }
     if (check.state === 'open') {
       job.verified_open_at = check.checked_at;
       confirmed += 1;

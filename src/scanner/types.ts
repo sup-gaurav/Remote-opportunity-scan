@@ -364,9 +364,15 @@ export interface RawJobInput {
   closed_at?: string | null;
   /** Last time the posting itself was fetched and found open. */
   verified_open_at?: string | null;
+  /** Came from a remote-worded search or an alert email, so silence about remote work is worth a manual check. */
+  remote_hint?: 'remote_search' | 'email_alert' | null;
+  /** Set when the employer's own career site marks the role hybrid or onsite. */
+  employer_workplace?: 'office' | null;
 }
 
 export interface ScoredJobRecord extends RawJobInput {
+  /** Set when `excluded` is `verify_remote`. */
+  verify_reason?: 'jd_not_loaded' | 'no_remote_wording' | 'email_alert' | 'employer_says_office';
   /** Credit risk and data/BI roles are aged, scored and cut off separately. */
   lane?: 'credit' | 'data';
   role_key: string;
@@ -502,6 +508,8 @@ export interface ScanStatus {
     excluded_non_remote: number;
     qualified_total: number;
     qualified_credit?: number;
+    /** Credit roles listed for a manual remote check; not part of any qualified count. */
+    verify_remote?: number;
     qualified_primary: number;
     qualified_secondary: number;
     tier1_primary: number;
