@@ -1,68 +1,23 @@
-import type { AtsStatusRecord, EmployerRecord } from '../scanner/types';
+import type { RawJobInput } from '../scanner/types';
 import { creditTitleKind } from '../scanner/lanes';
 
-/** Tenants scanned per run on top of those that have proved reliable. */
-export const WORKDAY_TENANTS_PER_RUN = 20;
-/** Consecutive successes after which a tenant is scanned on every run. */
-const RELIABLE_STREAK = 3;
-/** A blocked tenant jumps the queue this many times in a row, then waits its normal turn. */
-const MAX_BLOCKED_RETRIES = 2;
-/** Banks, bureaus, card issuers and lenders: the tenants that hire for credit risk. */
-const CREDIT_HIRING_CATEGORIES = new Set(['A', 'B', 'C', 'F', 'G']);
-
-export function isBlockedState(state: string | undefined): boolean {
-  return Boolean(state) && state !== 'ok' && state !== 'partial';
-}
+type AtsResult = { rows: RawJobInput[]; state: string; error?: string };
 
 /**
- * Chooses which Workday tenants this run scans. Workday answered HTTP 429 to 57 of 78 tenants when
- * all were scanned together, so each run takes ~20: recently blocked ones first (up to half), then
- * whichever has waited longest, with credit-hiring firms ageing twice as fast. Every batch runner computes this
- * from the same committed archive, so it must not depend on the current time.
+ * Workday answers HTTP 429 to about 3 in 4 tenants, whichever ones are asked and however many
+ * (25 archived runs, Dec 2026). So every run asks all of them, and asks the unanswered ones once more
+ * at the end of the batch.
  */
-export function selectWorkdayTenants(
-  employers: EmployerRecord[],
-  previous: Record<string, AtsStatusRecord>,
-  limit = WORKDAY_TENANTS_PER_RUN
-): EmployerRecord[] {
-  const workday = employers.filter((e) => e.ats?.type === 'workday');
-  const attemptMs = (e: EmployerRecord) => Date.parse(previous[e.id]?.last_attempt_at || '') || 0;
-  const newestMs = Math.max(0, ...workday.map(attemptMs));
-
-  const ranked = workday.map((emp, idx) => {
-    const prev = previous[emp.id];
-    const blockedStreak = prev?.blocked_streak ?? (isBlockedState(prev?.state) ? 1 : 0);
-    const retry = blockedStreak >= 1 && blockedStreak <= MAX_BLOCKED_RETRIES;
-    const last = attemptMs(emp);
-    const waitedHours = last === 0 ? 10_000 : (newestMs - last) / 3_600_000 + 1;
-    const priority = CREDIT_HIRING_CATEGORIES.has(emp.category);
-    return { emp, idx, retry, priority, due: waitedHours * (priority ? 2 : 1), reliable: (prev?.ok_streak ?? 0) >= RELIABLE_STREAK };
-  });
-
-  const byDue = ranked
-    .filter((r) => !r.reliable)
-    .sort((a, b) => b.due - a.due || Number(b.priority) - Number(a.priority) || a.idx - b.idx);
-  // Retries get at most half the slots, otherwise chronically blocked tenants would starve the rest.
-  const retries = byDue.filter((r) => r.retry).slice(0, Math.floor(limit / 2));
-  const rotating = [...retries, ...byDue.filter((r) => !retries.includes(r))].slice(0, limit);
-  return [...ranked.filter((r) => r.reliable), ...rotating].map((r) => r.emp);
+export function needsSecondTry(state: string): boolean {
+  return state !== 'ok' && state !== 'no_adapter';
 }
 
-/** Adds rotation history to a fresh result, given the tenant's previous record. */
-export function withAttemptHistory(
-  current: AtsStatusRecord,
-  previous: AtsStatusRecord | undefined,
-  attemptedAt: string
-): AtsStatusRecord {
-  const blocked = isBlockedState(current.state);
-  return {
-    ...current,
-    scanned_this_run: true,
-    last_attempt_at: attemptedAt,
-    last_ok_at: blocked ? previous?.last_ok_at ?? null : attemptedAt,
-    blocked_streak: blocked ? (previous?.blocked_streak ?? 0) + 1 : 0,
-    ok_streak: blocked ? 0 : (previous?.ok_streak ?? 0) + 1,
-  };
+/** Joins both tries of one tenant. Rows from a cut-short first try are kept. */
+export function mergeTries(first: AtsResult, second: AtsResult): AtsResult {
+  const rows = [...new Map([...first.rows, ...second.rows].map((r) => [r.id, r])).values()];
+  if (second.state === 'ok') return { rows, state: 'ok' };
+  const partial = [second, first].find((r) => r.state === 'partial');
+  return { ...(partial || second), rows };
 }
 
 interface FacetNode {

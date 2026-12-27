@@ -439,12 +439,8 @@ export interface AtsStatusRecord {
   requests?: number;
   previously_verified?: boolean;
   error?: string;
-  /** False when the tenant was rotated out of this run and the record is carried forward. */
-  scanned_this_run?: boolean;
-  last_attempt_at?: string | null;
-  last_ok_at?: string | null;
-  ok_streak?: number;
-  blocked_streak?: number;
+  /** True when a blocked Workday employer was tried again at the end of its batch. */
+  retried?: boolean;
 }
 
 export interface RunHistoryRecord {
