@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 import type { AtsStatusRecord, EmployerRecord, RawJobInput, ScoredJobRecord, SkillQueryDef } from '../scanner/types';
-import { detailPriority, findIndiaFacet, selectWorkdayTenants, withAttemptHistory } from './workdayPlan';
+import { detailPriority, findIndiaFacet, mergeTries, needsSecondTry } from './workdayPlan';
 import { applyOpenChecks, selectOpenChecks } from './openCheck';
 import { orderCreditFirst, scanLinkedinBatch } from './linkedinScanner';
 import { EMPLOYERS } from '../scanner/config';
@@ -56,41 +56,17 @@ const job = (over: Partial<RawJobInput>): RawJobInput => ({
   ...over,
 });
 
-describe('Workday rotation', () => {
-  const ids = EMPLOYERS.filter((e) => e.ats?.type === 'workday').map((e) => e.id);
-  const blocked = (over: Partial<AtsStatusRecord> = {}): AtsStatusRecord => ({ name: '', type: 'workday', state: 'throttled', ...over });
-
-  it('reaches most tenants within six runs and all within ten, even when 3 in 4 are blocked', () => {
-    let status: Record<string, AtsStatusRecord> = {};
-    const seen = new Set<string>();
-    for (let run = 0; run < 10; run += 1) {
-      const picked = selectWorkdayTenants(EMPLOYERS, status);
-      assert.equal(new Set(picked.map((e) => e.id)).size, picked.length);
-      assert.ok(picked.length <= 20 + 5, `run ${run} took ${picked.length}`);
-      if (run === 0) assert.ok(picked.every((e) => ['A', 'B', 'C', 'F', 'G'].includes(e.category)), 'credit employers first');
-      const at = new Date(Date.UTC(2026, 11, 27) + run * 6 * HOUR).toISOString();
-      for (const e of picked) {
-        seen.add(e.id);
-        status = { ...status, [e.id]: withAttemptHistory(blocked({ state: ids.indexOf(e.id) % 4 === 0 ? 'ok' : 'throttled' }), status[e.id], at) };
-      }
-      if (run === 5) assert.ok(seen.size >= ids.length * 0.7, `only ${seen.size} of ${ids.length} reached in 6 runs`);
-    }
-    assert.equal(seen.size, ids.length);
-  });
-
-  it('puts a newly blocked tenant first, then stops retrying it out of turn', () => {
-    const at = '2026-12-27T06:00:00.000Z';
-    const ok = Object.fromEntries(ids.map((id) => [id, blocked({ state: 'ok', ok_streak: 1, last_attempt_at: at })]));
-    const target = ids[ids.length - 1];
-    const once = { ...ok, [target]: blocked({ blocked_streak: 1, last_attempt_at: at }) };
-    assert.equal(selectWorkdayTenants(EMPLOYERS, once)[0].id, target);
-    const often = { ...ok, [target]: blocked({ blocked_streak: 5, last_attempt_at: at }) };
-    assert.notEqual(selectWorkdayTenants(EMPLOYERS, often)[0].id, target);
-  });
-
-  it('scans tenants with a run of successes every time', () => {
-    const status = { [ids[70]]: blocked({ state: 'ok', ok_streak: 3, last_attempt_at: '2026-12-27T06:00:00.000Z' }) };
-    assert.ok(selectWorkdayTenants(EMPLOYERS, status).some((e) => e.id === ids[70]));
+describe('Workday second try', () => {
+  it('retries anything but a full answer, and keeps rows from both tries', () => {
+    assert.deepEqual(['ok', 'no_adapter', 'throttled', 'partial', 'error'].filter(needsSecondTry), ['throttled', 'partial', 'error']);
+    const [a, b] = [job({ id: 'a' }), job({ id: 'b' })];
+    const blocked = { rows: [], state: 'throttled', error: 'HTTP 429' };
+    const partial = { rows: [a], state: 'partial', error: 'HTTP 429' };
+    const ok = { rows: [a, b], state: 'ok' };
+    assert.deepEqual(mergeTries(blocked, ok), ok);
+    assert.deepEqual(mergeTries(partial, ok), ok);
+    assert.deepEqual(mergeTries(partial, blocked), partial);
+    assert.deepEqual(mergeTries(blocked, blocked), blocked);
   });
 });
 
@@ -284,22 +260,40 @@ describe('Workday, Oracle and merge through ScannerRepository', () => {
     assert.equal(res.rows[0].is_remote_flag, true);
   });
 
-  it('full run: 16 batches share 20 Workday tenants, every query once, and the still-open checks', async () => {
+  it('full run: all Workday employers are tried, blocked ones twice, and every query runs once', async () => {
     repo.store.status.ats = {};
     repo.store.jobs = { j1: job({}) };
-    handler = (url) => (url.pathname.includes('/jobPosting/') ? new Response('', { status: 404 }) : new Response('', { status: 200 }));
+    // One employer answers only on the second try, one never does, the rest answer straight away.
+    const wd = EMPLOYERS.filter((e) => e.ats?.type === 'workday');
+    const hostOf = (e: EmployerRecord) => e.ats!.host!.replace(/^https?:\/\//, '');
+    const searches = new Map<string, number>();
+    handler = (url) => {
+      if (url.pathname.includes('/jobPosting/')) return new Response('', { status: 404 });
+      if (!url.pathname.startsWith('/wday/cxs/') || !url.pathname.endsWith('/jobs')) return new Response('');
+      const n = (searches.get(url.host) || 0) + 1;
+      searches.set(url.host, n);
+      const blocked = url.host === hostOf(wd[1]) || (url.host === hostOf(wd[0]) && n <= 3);
+      return blocked ? new Response('', { status: 429 }) : json({ total: 0, jobPostings: [] });
+    };
     const outs = [];
     for (let b = 1; b <= 16; b += 1) outs.push(await repo.runBatchScan(b, 16, 'full', 'test'));
     const workday = outs.flatMap((o) => Object.entries(o.ats as Record<string, AtsStatusRecord>).filter(([, a]) => a.type === 'workday').map(([id]) => id));
-    assert.equal(workday.length, 20);
-    assert.equal(new Set(workday).size, 20);
+    assert.deepEqual([...workday].sort(), wd.map((e) => e.id).sort());
+    const ats: Record<string, AtsStatusRecord> = Object.assign({}, ...outs.map((o) => o.ats));
+    assert.deepEqual([ats[wd[0].id].state, ats[wd[0].id].retried], ['ok', true]);
+    assert.deepEqual([ats[wd[1].id].state, ats[wd[1].id].retried], ['throttled', true]);
+    assert.deepEqual([ats[wd[2].id].state, ats[wd[2].id].retried], ['ok', undefined]);
+    assert.equal(searches.get(hostOf(wd[1])), 6, 'two tries of three requests, then it is left alone');
+    repo.mergeBatchResults(outs);
+    const phase = repo.store.status.phases.find((x: { id: number }) => x.id === 4);
+    assert.equal(phase.note, `${wd.length - 1} of ${wd.length} Workday employers answered, 1 of them on the second try`);
     const queries = outs.flatMap((o) => o.queries);
     assert.equal(queries.length, repo.getConfig().search.linkedin.skill_queries.length);
     assert.ok(outs.every((o) => o.queries[0].id.startsWith('CR-')), 'each batch starts with a credit title query');
     assert.deepEqual(outs.flatMap((o) => o.open_checks).map((c) => [c.id, c.state]), [['j1', 'closed']]);
   });
 
-  it('merge: resets scan flags, applies closures, keeps old credit roles and carries rotated tenants', () => {
+  it('merge: resets scan flags, applies closures and keeps old credit roles', () => {
     const src = (n: number) => ({ apply_url: `https://www.linkedin.com/jobs/view/40000000${n}`, sources: [{ platform: 'linkedin', job_id: `40000000${n}`, url: `https://www.linkedin.com/jobs/view/40000000${n}`, via: ['V1-01'] }] });
     const [seen, unseen, closed, oldData] = [
       job({ id: 'seen', title: 'Credit Risk Manager', ...src(11) }),
@@ -329,8 +323,7 @@ describe('Workday, Oracle and merge through ScannerRepository', () => {
     assert.equal(jobs.closed.closed, true);
     assert.equal(jobs.oldData, undefined, '20-day-old data role is purged');
     const { ats, funnel } = repo.store.status;
-    assert.deepEqual([ats[a.id].scanned_this_run, ats[a.id].ok_streak], [true, 1]);
-    assert.deepEqual([ats[b.id].scanned_this_run, ats[b.id].blocked_streak], [false, 1]);
+    assert.deepEqual(Object.keys(ats), [a.id], 'only this run is reported');
     assert.equal(funnel.qualified_credit, 2);
   });
 });

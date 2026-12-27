@@ -1127,6 +1127,13 @@ describe('v9.0 Credit lane: titles, domain score, cut-off, still-open rule and q
     }
   });
 
+  it('rejects remote roles that require US work eligibility, but not ones located in India', () => {
+    const description = `${creditJd} All persons hired will be required to verify identity and eligibility to work in the United States.`;
+    const at = (location: string) => scorer.score(makeJob({ title: 'Underwriting Manager', location, description })).excluded;
+    assert.equal(at('Remote'), 'geo_restricted');
+    assert.equal(at('Remote · India'), null);
+  });
+
   it('uses the JD to place ambiguous titles and never treats other risk types as credit', () => {
     assert.equal(creditTitleKind('Risk Analytics Manager'), 'possible');
     assert.equal(resolveLane('Risk Analytics Manager', 0), 'data');

@@ -41,11 +41,13 @@ export function EmployersView({ config, status, jobs }: EmployersViewProps) {
       });
       return map;
     }
+    let workdayIdx = 0;
     let otherAtsIdx = 0;
     let nonAtsIdx = 0;
     for (const e of config.employers) {
       if (e.ats_type === 'workday') {
-        continue; // Workday tenants rotate between batches
+        map.set(e.id, (workdayIdx % totalBatches) + 1);
+        workdayIdx += 1;
       } else if (e.ats_type) {
         map.set(e.id, (otherAtsIdx % totalBatches) + 1);
         otherAtsIdx += 1;
@@ -241,7 +243,7 @@ export function EmployersView({ config, status, jobs }: EmployersViewProps) {
                             </span>
                           ) : atsStat ? (
                             <span className="ml-1.5 text-[11px] font-mono text-amber-600 dark:text-amber-400">
-                              · {atsStat.scanned_this_run === false ? `waiting, last ${atsStat.state}` : atsStat.state}
+                              · {atsStat.state}
                             </span>
                           ) : (
                             <span className="ml-1.5 text-[11px] font-mono text-slate-400">· auto</span>

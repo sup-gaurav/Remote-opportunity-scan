@@ -12,7 +12,6 @@ export function CoverageView({ status }: CoverageViewProps) {
 
   const skillQueries = status.queries.filter((q) => q.kind === 'skill');
   const atsEntries = Object.entries(status.ats);
-  const scannedAts = atsEntries.filter(([, a]) => a.scanned_this_run !== false);
   const remoteBoardEntries = Object.entries(status.remote_boards || {});
   const batches = status.batches || [];
 
@@ -270,10 +269,9 @@ export function CoverageView({ status }: CoverageViewProps) {
             className="w-full px-4 py-3 flex items-center justify-between text-xs font-bold text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800/40"
           >
             <span>
-              Public ATS Career Portal Feeds ({scannedAts.length} this run
-              {atsEntries.length > scannedAts.length ? `, ${atsEntries.length - scannedAts.length} rotated to later runs` : ''}) ·{' '}
+              Public ATS Career Portal Feeds ({atsEntries.length}) ·{' '}
               <span className="font-mono text-emerald-700 dark:text-emerald-400">
-                {scannedAts.filter(([, a]) => a.state === 'ok').length} ok
+                {atsEntries.filter(([, a]) => a.state === 'ok').length} ok
               </span>
             </span>
             {openSection === 'ats' ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
@@ -296,7 +294,8 @@ export function CoverageView({ status }: CoverageViewProps) {
                       <td className="py-2 pl-4 pr-3 font-medium text-slate-800 dark:text-slate-200">{ats.name}</td>
                       <td className="py-2 px-3 font-mono text-slate-500">{ats.type}</td>
                       <td className={`py-2 px-3 font-mono font-semibold ${stateTone(ats.state)}`}>
-                        {ats.scanned_this_run === false ? `waiting (last: ${ats.state})` : ats.state}
+                        {ats.state}
+                        {ats.retried && <span className="ml-1.5 font-sans font-normal text-slate-400">(tried twice)</span>}
                         {ats.error && <span className="ml-1.5 font-sans font-normal text-slate-400">({ats.error})</span>}
                       </td>
                       <td className="py-2 px-3 text-right font-mono tabular">{ats.remote_matched ?? ats.returned ?? 0}</td>

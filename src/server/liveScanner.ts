@@ -52,9 +52,8 @@ import {
   type IndiaFacet,
   detailPriority,
   findIndiaFacet,
-  isBlockedState,
-  selectWorkdayTenants,
-  withAttemptHistory,
+  mergeTries,
+  needsSecondTry,
 } from './workdayPlan';
 
 const ROOT_DIR = process.cwd();
@@ -2802,26 +2801,21 @@ export class ScannerRepository {
     const config = this.getConfig();
     const quickMode = mode === 'quick';
 
-    const previousAts = this.store.status.ats || {};
-    const workdayThisRun = selectWorkdayTenants(config.employers, previousAts);
-    const workdaySlot = new Map(workdayThisRun.map((e, idx) => [e.id, idx]));
-
     // Distribute employers evenly across N batches (preserving ATS vs non-ATS balance)
     let batchEmployers: EmployerRecord[];
     let batchRemoteBoards: RemoteBoardSourceDef[];
     if (totalBatches === 3) {
-      batchEmployers = config.employers.filter(
-        (e, idx) =>
-          (e.batch ?? ((idx % 3) + 1)) === batch && (e.ats?.type !== 'workday' || workdaySlot.has(e.id))
-      );
+      batchEmployers = config.employers.filter((e, idx) => (e.batch ?? ((idx % 3) + 1)) === batch);
       batchRemoteBoards = (config.search.remote_boards || []).filter((b) => b.batch === batch);
     } else {
+      let workdayIdx = 0;
       let otherAtsIdx = 0;
       let nonAtsIdx = 0;
       batchEmployers = config.employers.filter((e) => {
         if (e.ats?.type === 'workday') {
-          const slot = workdaySlot.get(e.id);
-          return slot !== undefined && (slot % totalBatches) + 1 === batch;
+          const hit = (workdayIdx % totalBatches) + 1 === batch;
+          workdayIdx += 1;
+          return hit;
         }
         if (e.ats) {
           const hit = (otherAtsIdx % totalBatches) + 1 === batch;
@@ -2887,57 +2881,20 @@ export class ScannerRepository {
     const workdayTargets = atsTargets.filter((e) => e.ats?.type === 'workday');
     const fastAtsTargets = atsTargets.filter((e) => e.ats?.type !== 'workday');
 
+    const scanAts = async (emp: EmployerRecord) => {
+      const t0 = Date.now();
+      const res = await this.fetchAtsForEmployer(emp, quickMode).catch((err: unknown) => ({
+        rows: [] as RawJobInput[],
+        state: 'error',
+        error: err instanceof Error ? err.message.slice(0, 120) : 'Fetch error',
+      }));
+      if (emp.ats?.type === 'workday') await sleep(1400);
+      return { emp, res, sec: Number(((Date.now() - t0) / 1000).toFixed(1)), retried: false };
+    };
     const [fastResults, workdayResults] = await Promise.all([
-      runWithConcurrency(fastAtsTargets, 4, async (emp) => {
-        const t0 = Date.now();
-        try {
-          const res = await this.fetchAtsForEmployer(emp, quickMode);
-          return { emp, res, sec: Number(((Date.now() - t0) / 1000).toFixed(1)) };
-        } catch (err) {
-          return {
-            emp,
-            res: { rows: [], state: 'error', error: err instanceof Error ? err.message.slice(0, 120) : 'Fetch error' },
-            sec: Number(((Date.now() - t0) / 1000).toFixed(1)),
-          };
-        }
-      }),
-      runWithConcurrency(workdayTargets, 1, async (emp) => {
-        const t0 = Date.now();
-        try {
-          const res = await this.fetchAtsForEmployer(emp, quickMode);
-          await sleep(1400);
-          return { emp, res, sec: Number(((Date.now() - t0) / 1000).toFixed(1)) };
-        } catch (err) {
-          await sleep(1400);
-          return {
-            emp,
-            res: { rows: [], state: 'error', error: err instanceof Error ? err.message.slice(0, 120) : 'Fetch error' },
-            sec: Number(((Date.now() - t0) / 1000).toFixed(1)),
-          };
-        }
-      }),
+      runWithConcurrency(fastAtsTargets, 4, scanAts),
+      runWithConcurrency(workdayTargets, 1, scanAts),
     ]);
-
-    const atsResults = [...fastResults, ...workdayResults];
-
-    for (const item of atsResults) {
-      if (item.res.state === 'ok') atsOk += 1;
-      observations.push(...item.res.rows);
-      const remoteMatched = item.res.rows.filter((r) => r.is_remote_flag).length;
-      atsMap[item.emp.id] = {
-        name: item.emp.name,
-        type: item.emp.ats?.type || 'unknown',
-        state: item.res.state,
-        returned: item.res.rows.length,
-        remote_matched: remoteMatched,
-        qualified_primary: remoteMatched,
-        qualified_secondary: remoteMatched,
-        seconds: item.sec,
-        requests: 1,
-        previously_verified: true,
-        error: item.res.error,
-      };
-    }
 
     // 3. Re-read shortlisted postings to see which are still open, before LinkedIn searches use the rate limit.
     const openChecks = quickMode ? [] : await this.checkOpenPostings(batch, totalBatches, config);
@@ -2953,6 +2910,36 @@ export class ScannerRepository {
     queryRecords.push(...liResult.queries);
     const liAttempted = liResult.attempted;
     const liOk = liResult.ok;
+
+    // 5. Second try, minutes later, for Workday tenants that were blocked the first time.
+    if (!quickMode) {
+      for (const item of workdayResults.filter((w) => needsSecondTry(w.res.state))) {
+        const again = await scanAts(item.emp);
+        item.res = mergeTries(item.res, again.res);
+        item.sec = Number((item.sec + again.sec).toFixed(1));
+        item.retried = true;
+      }
+    }
+
+    for (const item of [...fastResults, ...workdayResults]) {
+      if (item.res.state === 'ok') atsOk += 1;
+      observations.push(...item.res.rows);
+      const remoteMatched = item.res.rows.filter((row) => row.is_remote_flag).length;
+      atsMap[item.emp.id] = {
+        name: item.emp.name,
+        type: item.emp.ats?.type || 'unknown',
+        state: item.res.state,
+        returned: item.res.rows.length,
+        remote_matched: remoteMatched,
+        qualified_primary: remoteMatched,
+        qualified_secondary: remoteMatched,
+        seconds: item.sec,
+        requests: 1,
+        previously_verified: true,
+        error: item.res.error,
+        ...(item.retried ? { retried: true } : {}),
+      };
+    }
 
     const finishedMs = Date.now();
     const totalOk = atsOk + boardsOk + liOk;
@@ -3277,7 +3264,6 @@ export class ScannerRepository {
     const totalLiThrottle = sortedBatches.reduce((sum, b) => sum + (b.linkedin_throttle_events ?? 0), 0);
 
     // Rebuild status maps fresh on multi-batch merges so stale/retired sources (e.g. removed ATS) are cleared
-    const previousAts = this.store.status.ats || {};
     const queryRecords: QueryStatusRecord[] = isFullMerge ? [] : [...this.store.status.queries];
     const atsMap: Record<string, AtsStatusRecord> = isFullMerge ? {} : { ...this.store.status.ats };
     const remoteBoardsMap: Record<string, RemoteBoardStatusRecord> = isFullMerge
@@ -3290,24 +3276,8 @@ export class ScannerRepository {
         if (idx >= 0) queryRecords[idx] = q;
         else queryRecords.push(q);
       }
-      for (const [id, rec] of Object.entries(bo.ats)) {
-        atsMap[id] = withAttemptHistory(rec, previousAts[id], bo.batch.finished);
-      }
+      Object.assign(atsMap, bo.ats);
       Object.assign(remoteBoardsMap, bo.remote_boards);
-    }
-
-    if (isFullMerge) {
-      // Workday tenants rotated out of this run keep their last result, which also drives the next rotation.
-      for (const emp of config.employers) {
-        const prev = previousAts[emp.id];
-        if (emp.ats?.type === 'workday' && !atsMap[emp.id] && prev) {
-          atsMap[emp.id] = {
-            ...prev,
-            scanned_this_run: false,
-            blocked_streak: prev.blocked_streak ?? (isBlockedState(prev.state) ? 1 : 0),
-          };
-        }
-      }
     }
 
     const finishedMs = Date.now();
@@ -3340,10 +3310,10 @@ export class ScannerRepository {
     );
 
     const allLiOk = queryRecords.filter((q) => q.state === 'ok').length;
-    const scannedAts = Object.values(atsMap).filter((a) => a.scanned_this_run !== false);
-    const allAtsOk = scannedAts.filter((a) => a.state === 'ok').length;
-    const allAtsTotal = scannedAts.length;
-    const rotatedOut = Object.keys(atsMap).length - allAtsTotal;
+    const allAtsOk = Object.values(atsMap).filter((a) => a.state === 'ok').length;
+    const allAtsTotal = Object.keys(atsMap).length;
+    const workdayRecords = Object.values(atsMap).filter((a) => a.type === 'workday');
+    const workdayOk = workdayRecords.filter((a) => a.state === 'ok');
     const allBoardsOk = Object.values(remoteBoardsMap).filter((b) => b.state === 'ok').length;
     const allBoardsTotal = Object.keys(remoteBoardsMap).length;
     const totalDuration = Math.max(1, Math.round((finishedMs - startedMs) / 1000));
@@ -3384,7 +3354,7 @@ export class ScannerRepository {
         started: startedIso,
         portals: allAtsTotal,
         responded: allAtsOk,
-        note: rotatedOut > 0 ? `${rotatedOut} Workday tenants wait for a later run` : undefined,
+        note: `${workdayOk.length} of ${workdayRecords.length} Workday employers answered, ${workdayOk.filter((a) => a.retried).length} of them on the second try`,
       },
       {
         id: 5,
@@ -3455,7 +3425,7 @@ export class ScannerRepository {
       batches: sortedBatches.map((b) => b.batch),
       history: nextHistory,
       coverage_note:
-        `${sortedBatches.length}-batch scan: ${allAtsTotal} career-portal feeds this run${rotatedOut > 0 ? ` (${rotatedOut} Workday tenants rotated to later runs)` : ''}, ${allBoardsTotal} remote job boards, and ${queryRecords.length} LinkedIn remote searches with credit titles first. Credit risk roles count for 45 days, data/BI for 7.`,
+        `${sortedBatches.length}-batch scan: ${allAtsTotal} career-portal feeds, ${allBoardsTotal} remote job boards, and ${queryRecords.length} LinkedIn remote searches with credit titles first. Credit risk roles count for 45 days, data/BI for 7.`,
     };
 
     this.store.digest = buildDigestMarkdown(scoredJobs, this.store.status, config);
