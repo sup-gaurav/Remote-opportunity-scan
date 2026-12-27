@@ -301,7 +301,7 @@ export const TOOL_PRIORITY_CONFIG: PriorityToolConfig[] = [
 ];
 
 export const DEFAULT_SCORING_CONFIG: ScoringConfig = {
-  version: '9.1-verify-remote',
+  version: '9.2-verify-trimmed',
   remote_only: true,
   note: 'Two-lane (credit risk <=45d with its own domain score and cut-off; data/BI <=7d) India Remote & Worldwide-Only Credit Risk + Analytics + Data Engineering scoring model (8+ yrs focus) with JD Tool Priority (SAS 10 > SQL 7 > Python 5 > Excel 3 >= Power BI 3 > AWS 2), 7 verticals, 16 concurrent batches, disjoint-offset deep LinkedIn pagination (start_offset 0..400), Credit Risk/SAS detail prioritization, Workable India/Global/Analytics public API, 4dayweek full JDs, Jobicy unified cursor pagination, and zero-leak geo/remote enforcement.',
   weights: {
