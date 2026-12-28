@@ -952,7 +952,7 @@ export default function App() {
             {activeTab === 'launcher' && (
               <LauncherView config={data.config} status={data.status} />
             )}
-            {activeTab === 'coverage' && <CoverageView status={data.status} />}
+            {activeTab === 'coverage' && <CoverageView status={data.status} employers={data.config.employers} />}
             {activeTab === 'logic' && (
               <LogicView
                 config={data.config}

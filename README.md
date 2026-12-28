@@ -89,7 +89,7 @@ A title such as "Lending Strategy Manager" is credit risk on its own. An ambiguo
 ## 3-Batch Concurrent Scanning Pipeline
 
 1. **Parallel Fan-Out (`scan-batch` matrix `[1, 2, 3]`)**
-   - Each batch runner scans ~1/3 of target employers, ~55 verified ATS feeds (6 vendors), 2–3 established remote job boards, and its share of the LinkedIn keyword searches. Every Workday employer is tried each run, and blocked ones are tried again at the end of the batch.
+   - Each batch runner scans ~1/3 of target employers, ~55 verified ATS feeds (6 vendors), 2–3 established remote job boards, and its share of the LinkedIn keyword searches. Every Workday employer is tried each run. Workday's bot check refuses about half of them, a different half each time, so any portal that failed is tried once more and the dashboard also counts portals answered in the last 24 hours. The Coverage tab lists the ones to check by hand.
    - Batch 1 also runs the full unit test suite (`scoring.test.ts`).
    - Each runner uploads `batch-results/batch-{1,2,3}.json` as a short-lived artifact.
 2. **Merge & Publish (`merge-and-publish`)**

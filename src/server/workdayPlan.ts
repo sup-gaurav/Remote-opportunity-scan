@@ -4,9 +4,10 @@ import { creditTitleKind } from '../scanner/lanes';
 type AtsResult = { rows: RawJobInput[]; state: string; error?: string };
 
 /**
- * Workday answers HTTP 429 to about 3 in 4 tenants, whichever ones are asked and however many
- * (25 archived runs, Dec 2026). So every run asks all of them, and asks the unanswered ones once more
- * at the end of the batch.
+ * Workday sits behind a Cloudflare bot check that refuses about half its tenants per run, a different
+ * half each time (probe and 40 archived runs, Dec 2026). Waiting rarely clears it, and the check is not
+ * to be worked around. So every run asks all tenants and tries the refused ones once more, and coverage
+ * builds up across runs. Other portals get the same second try for passing errors.
  */
 export function needsSecondTry(state: string): boolean {
   return state !== 'ok' && state !== 'no_adapter';
