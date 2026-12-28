@@ -257,7 +257,7 @@ export function CoverageView({ status, employers }: CoverageViewProps) {
                     <tr key={q.id}>
                       <td className="py-2 pl-4 pr-2 font-mono text-slate-400">{q.id}</td>
                       <td className="py-2 px-3 text-slate-800 dark:text-slate-200">{q.label}</td>
-                      <td className={`py-2 px-3 font-mono font-semibold ${stateTone(q.state)}`}>{q.state}{q.resumed ? ' (resumed)' : ''}</td>
+                      <td className={`py-2 px-3 font-mono font-semibold ${stateTone(q.state)}`}>{q.state}{q.resumed ? ' (resumed)' : ''}{q.cut_by ? ` (${q.cut_by})` : ''}</td>
                       <td className="py-2 pl-3 pr-4 text-right font-mono tabular">{q.returned}</td>
                     </tr>
                   ))}

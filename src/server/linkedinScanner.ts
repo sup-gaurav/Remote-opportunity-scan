@@ -77,6 +77,31 @@ function sleep(ms: number): Promise<void> {
   return new Promise((r) => setTimeout(r, ms));
 }
 
+/** Long waits are taken in short steps. */
+async function pause(ms: number): Promise<void> {
+  for (let left = ms; left > 0; left -= 5000) await sleep(Math.min(left, 5000));
+}
+
+const MIN_SEARCH_GAP_MS = 400;
+const MAX_SEARCH_GAP_MS = 3000;
+
+/** Gap between search pages: doubles each time LinkedIn says "too many requests", then eases back. */
+class SearchPacer {
+  gapMs = MIN_SEARCH_GAP_MS;
+  slowDown() {
+    this.gapMs = Math.min(MAX_SEARCH_GAP_MS, this.gapMs * 2);
+  }
+  easeOff() {
+    this.gapMs = Math.max(MIN_SEARCH_GAP_MS, this.gapMs * 0.93);
+  }
+}
+
+/** LinkedIn's own Retry-After if it sends one, within reason. */
+function retryAfterMs(resp: Response, fallbackMs: number): number {
+  const seconds = Number(resp.headers.get('retry-after'));
+  return Number.isFinite(seconds) && seconds > 0 ? Math.min(seconds, 60) * 1000 : fallbackMs;
+}
+
 function looksBlocked(html: string): boolean {
   const low = (html || '').slice(0, 6000).toLowerCase();
   return (
@@ -233,7 +258,8 @@ async function fetchLinkedinPaginatedQuery(
   queryId: string,
   hours: number,
   maxPages: number,
-  startOffset = 0
+  startOffset: number,
+  pacer: SearchPacer
 ): Promise<{
   cards: LinkedinCard[];
   state: string;
@@ -242,6 +268,7 @@ async function fetchLinkedinPaginatedQuery(
   throttled: boolean;
   /** Where to continue if the query was cut short. */
   nextStart: number;
+  cutBy?: string;
 }> {
   const cards: LinkedinCard[] = [];
   const seenIds = new Set<string>();
@@ -250,6 +277,7 @@ async function fetchLinkedinPaginatedQuery(
   let capped = false;
   let state = 'ok';
   let throttled = false;
+  let cutBy: string | undefined;
 
   // LinkedIn's logged-out guest API ignores f_WT=2 and returns identical on-site
   // cards unless an explicit remote term appears in `keywords`. Always keep the
@@ -276,10 +304,12 @@ async function fetchLinkedinPaginatedQuery(
     try {
       resp = await liFetch(url);
       if (resp.status === 429) {
-        await sleep(3000);
+        pacer.slowDown();
+        await pause(retryAfterMs(resp, 5000));
         resp = await liFetch(url);
       }
     } catch {
+      cutBy = 'network error';
       state = pages === 0 ? 'network_error' : 'partial';
       break;
     }
@@ -291,17 +321,21 @@ async function fetchLinkedinPaginatedQuery(
     }
     if (resp.status === 429) {
       state = pages === 1 ? 'throttled' : 'partial';
+      cutBy = 'rate limit';
       throttled = true;
       break;
     }
     if (!resp.ok) {
       state = pages === 1 ? `http_${resp.status}` : 'partial';
+      cutBy = `HTTP ${resp.status}`;
       break;
     }
 
     const html = await resp.text();
+    pacer.easeOff();
     if (looksBlocked(html)) {
       state = pages === 1 ? 'blocked' : 'partial';
+      cutBy = 'sign-in page';
       throttled = true;
       break;
     }
@@ -320,11 +354,11 @@ async function fetchLinkedinPaginatedQuery(
       capped = true;
     }
     if (pages < maxPages) {
-      await sleep(400);
+      await sleep(pacer.gapMs);
     }
   }
 
-  return { cards, state, pages, capped, throttled, nextStart: start };
+  return { cards, state, pages, capped, throttled, nextStart: start, cutBy };
 }
 
 async function fetchLinkedinJobDetail(jobId: string): Promise<LinkedinDetail> {
@@ -368,7 +402,15 @@ export async function checkLinkedinPosting(
 const RETRY_CAP = 80;
 const VERIFY_CAP = 40;
 
-const RESUME_QUERY_CAP = 30;
+/** Waits before each catch-up round for unfinished searches, and the time after which no new one is started. */
+const CATCH_UP_WAITS_MS = [10_000, 30_000, 45_000, 60_000];
+const CATCH_UP_LIMIT_MS = 6 * 60_000;
+/** Total time the first pass may spend cooling down after cut-short searches. */
+const FIRST_PASS_COOLDOWN_MS = 3 * 60_000;
+/** Pauses the JD reader may take after six refusals in a row, before it gives up on that list. */
+const DETAIL_COOLDOWNS = 5;
+const DETAIL_COOLDOWN_MS = 30_000;
+const CAN_CONTINUE_RE = /^(?:partial|throttled|skipped_rate_limit|network_error|http_5\d\d)$/;
 
 const CREDIT_QUERY_VERTICALS = new Set<string>([
   'retail_consumer',
@@ -399,6 +441,9 @@ export interface LinkedinBatchScanResult {
   /** Credit JDs that failed to load and were asked for again, and how many of those then loaded. */
   retried: number;
   recovered: number;
+  /** Searches cut short in the first pass, and those still unfinished at the end. */
+  cutShort: number;
+  unfinished: number;
   /** Rows kept only for a manual remote check. */
   toVerify: number;
   dropped: {
@@ -426,6 +471,8 @@ export async function scanLinkedinBatch(options: {
       throttleEvents: 0,
       retried: 0,
       recovered: 0,
+      cutShort: 0,
+      unfinished: 0,
       toVerify: 0,
       dropped: { closed: 0, hybrid: 0, geo: 0, noRemote: 0 },
     };
@@ -446,7 +493,7 @@ export async function scanLinkedinBatch(options: {
   let cooldownResets = 0;
   let searchAborted = false;
   let detailsRead = 0;
-  let detailsFailed = 0;
+  let detailCooldownsLeft = DETAIL_COOLDOWNS;
 
   const registerCards = (incoming: LinkedinCard[]) => {
     for (const c of incoming) {
@@ -490,11 +537,13 @@ export async function scanLinkedinBatch(options: {
     if (targets.length === 0) return;
     let detailConsecutiveThrottles = 0;
     let detailAborted = false;
+    let coolingDown: Promise<void> | null = null;
     let nextIdx = 0;
     const workerCount = Math.min(3, targets.length);
     await Promise.all(
       Array.from({ length: workerCount }, async () => {
         while (!detailAborted) {
+          if (coolingDown) await coolingDown;
           const idx = nextIdx;
           nextIdx += 1;
           if (idx >= targets.length) return;
@@ -506,13 +555,19 @@ export async function scanLinkedinBatch(options: {
             if (detail.description) detailsRead += 1;
             detailConsecutiveThrottles = 0;
           } else {
-            detailsFailed += 1;
             if (detail.throttled) {
               throttleEvents += 1;
               detailConsecutiveThrottles += 1;
               if (detailConsecutiveThrottles >= 6) {
-                detailAborted = true;
-                return;
+                if (detailCooldownsLeft === 0) {
+                  detailAborted = true;
+                  return;
+                }
+                detailCooldownsLeft -= 1;
+                detailConsecutiveThrottles = 0;
+                coolingDown = pause(DETAIL_COOLDOWN_MS).then(() => {
+                  coolingDown = null;
+                });
               }
             }
           }
@@ -523,6 +578,8 @@ export async function scanLinkedinBatch(options: {
   };
 
   // Phase A: every query, credit first so a later rate limit costs data/BI coverage, not credit.
+  const pacer = new SearchPacer();
+  let cooldownLeftMs = FIRST_PASS_COOLDOWN_MS;
   const nextStartById = new Map<string, { start: number; pagesLeft: number }>();
   const skillsToRun = quickMode ? skillQueries.slice(0, 5) : skillQueries;
   for (const sq of skillsToRun) {
@@ -552,11 +609,20 @@ export async function scanLinkedinBatch(options: {
       sq.id,
       windowFor(sq),
       maxPagesPerQuery,
-      sq.start_offset ?? 0
+      sq.start_offset ?? 0,
+      pacer
     );
     if (res.state === 'ok' || res.state === 'partial') {
       ok += 1;
       consecutiveThrottles = 0;
+      // Starting the next search at once would only get that one cut short too.
+      if (res.throttled) {
+        throttleEvents += 1;
+        if (cooldownLeftMs > 0) {
+          cooldownLeftMs -= 12_000;
+          await pause(12_000);
+        }
+      }
     } else if (res.throttled) {
       throttleEvents += 1;
       consecutiveThrottles += 1;
@@ -590,8 +656,9 @@ export async function scanLinkedinBatch(options: {
       pages: res.pages,
       capped: res.capped,
       remote_filter: true,
+      ...(res.cutBy ? { cut_by: res.cutBy } : {}),
     });
-    await sleep(350);
+    await sleep(pacer.gapMs);
   }
 
   // Phase B: read full JDs before more searches use up LinkedIn's per-IP rate limit.
@@ -599,56 +666,62 @@ export async function scanLinkedinBatch(options: {
   const skillDetailTargets = rankRelevantCards(Array.from(cardByJobId.values())).slice(0, skillDetailCap);
   await fetchDetailsForCards(skillDetailTargets);
 
-  // Phase C: continue queries that were cut short or skipped. The list is already credit first.
-  // A partial query resumes at the page where it stopped instead of repeating the pages it has.
+  // Phase C: continue queries that were cut short or skipped, in rounds with longer waits between them.
+  // The list is already credit first. A query resumes at the page where it stopped.
+  const unfinishedNow = () => queries.filter((q) => CAN_CONTINUE_RE.test(q.state));
+  const cutShort = unfinishedNow().length;
   if (!quickMode) {
-    const unfinished = queries
-      .map((q, idx) => ({ q, idx, sq: skillQueries.find((x) => x.id === q.id) }))
-      .filter(
-        (item): item is { q: QueryStatusRecord; idx: number; sq: SkillQueryDef } =>
-          Boolean(item.sq) && ['partial', 'throttled', 'skipped_rate_limit'].includes(item.q.state)
-      );
-    if (unfinished.length > 0) await sleep(6000);
-    let resumeThrottles = 0;
-    for (const { q, idx, sq } of unfinished.slice(0, RESUME_QUERY_CAP)) {
-      if (resumeThrottles >= 4) break;
-      const resumeAt = nextStartById.get(sq.id);
-      const res = await fetchLinkedinPaginatedQuery(
-        sq.keywords,
-        sq.location,
-        sq.id,
-        windowFor(sq),
-        resumeAt?.pagesLeft ?? maxPagesPerQuery,
-        resumeAt?.start ?? sq.start_offset ?? 0
-      );
-      if (res.state === 'ok' || res.state === 'partial') {
-        if (q.state !== 'partial') ok += 1; // Partial queries were already counted in Phase A
-        resumeThrottles = 0;
-        registerCards(res.cards);
-        queries[idx] = {
-          ...q,
-          state: res.state,
-          returned: q.returned + res.cards.length,
-          pages: (q.pages ?? 0) + res.pages,
-          capped: res.capped,
-          resumed: true,
-        };
-      }
-      if (res.throttled) {
-        throttleEvents += 1;
-        if (res.cards.length === 0) {
-          resumeThrottles += 1;
-          await sleep(5000);
+    const deadline = Date.now() + CATCH_UP_LIMIT_MS;
+    for (const waitMs of CATCH_UP_WAITS_MS) {
+      const round = unfinishedNow();
+      if (round.length === 0 || Date.now() + waitMs > deadline) break;
+      await pause(waitMs);
+      let resumeThrottles = 0;
+      for (const q of round) {
+        if (resumeThrottles >= 3 || Date.now() > deadline) break;
+        const sq = skillQueries.find((x) => x.id === q.id);
+        if (!sq) continue;
+        const resumeAt = nextStartById.get(q.id) ?? { start: sq.start_offset ?? 0, pagesLeft: maxPagesPerQuery };
+        const res = await fetchLinkedinPaginatedQuery(
+          sq.keywords,
+          sq.location,
+          sq.id,
+          windowFor(sq),
+          resumeAt.pagesLeft,
+          resumeAt.start,
+          pacer
+        );
+        if (res.state === 'ok' || res.state === 'partial') {
+          if (q.state !== 'partial') ok += 1; // Partial queries were already counted in Phase A
+          resumeThrottles = 0;
+          registerCards(res.cards);
+          if (res.state === 'partial') {
+            nextStartById.set(q.id, { start: res.nextStart, pagesLeft: Math.max(1, resumeAt.pagesLeft - res.pages + 1) });
+          }
+          q.state = res.state;
+          q.returned += res.cards.length;
+          q.pages = (q.pages ?? 0) + res.pages;
+          q.capped = res.capped;
+          q.resumed = true;
+          q.cut_by = res.cutBy;
         }
+        if (res.throttled) {
+          throttleEvents += 1;
+          if (res.cards.length === 0) resumeThrottles += 1;
+          await pause(12_000);
+        }
+        await sleep(Math.max(750, pacer.gapMs));
       }
-      await sleep(750);
     }
   }
 
-  // Phase D: read JDs for cards not covered in Phase B.
+  // Phase D: read JDs for cards not covered in Phase B. Credit JDs that were refused wait for Phase E.
   const relevantCards = rankRelevantCards(Array.from(cardByJobId.values()));
   const remainingTargets = relevantCards
-    .filter((c) => !detailByJobId.has(c.jobId))
+    .filter((c) => {
+      const seen = detailByJobId.get(c.jobId);
+      return !seen || (!seen.ok && titlePriority(c.title) === 0);
+    })
     .slice(0, quickMode ? 10 : 240);
   await fetchDetailsForCards(remainingTargets);
 
@@ -663,15 +736,14 @@ export async function scanLinkedinBatch(options: {
       if (targets.length === 0) break;
       retried = Math.max(retried, targets.length);
       for (let i = 0; i < cooldownSteps; i += 1) await sleep(5000);
-      const alreadyFailed = targets.filter((c) => detailByJobId.has(c.jobId)).length;
-      const failedBefore = detailsFailed;
       await fetchDetailsForCards(targets);
       const loaded = targets.filter((c) => detailByJobId.get(c.jobId)?.ok).length;
       recovered += loaded;
-      // One posting counts once, however often it was asked for.
-      detailsFailed = failedBefore - alreadyFailed + targets.filter((c) => detailByJobId.get(c.jobId)?.ok === false).length;
     }
   }
+
+  // One posting counts once, however often it was asked for.
+  const detailsFailed = [...detailByJobId.values()].filter((d) => !d.ok).length;
 
   const nowMs = Date.now();
   const nowIso = new Date(nowMs).toISOString();
@@ -788,6 +860,8 @@ export async function scanLinkedinBatch(options: {
     throttleEvents,
     retried,
     recovered,
+    cutShort,
+    unfinished: unfinishedNow().length,
     toVerify,
     dropped,
   };
