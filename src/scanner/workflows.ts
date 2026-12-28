@@ -6,7 +6,7 @@ export function generateGitHubWorkflows(config: SiteConfig): {
 } {
   const cron = config.search.schedule.cron_utc;
 
-  const scanYml = `name: Remote Credit Risk Analytics Scan (6h · 16 Batches)
+  const scanYml = `name: Remote Credit Risk Analytics Scan (daily · 16 Batches)
 
 # Runs automatically every 6 hours at 00:30, 06:30, 12:30 & 18:30 UTC (06:00, 12:00, 18:00 & 00:00 IST),
 # on push to scanner code/workflow paths, on demand via Actions -> Run workflow,

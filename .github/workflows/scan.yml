@@ -1,6 +1,6 @@
-name: Remote Credit Risk Analytics Scan (6h · 16 Batches)
+name: Remote Credit Risk Analytics Scan (daily · 16 Batches)
 
-# Runs automatically every 6 hours at 00:30, 06:30, 12:30 & 18:30 UTC (06:00, 12:00, 18:00 & 00:00 IST),
+# Runs automatically once a day at 21:30 UTC (03:00 IST),
 # on push to scanner code/workflow paths, on demand via Actions -> Run workflow,
 # or via a [SCAN] issue opened by the repo owner.
 # Splits 520+ target employers, 230+ verified ATS feeds (dedicated paced Workday lane),
@@ -9,7 +9,7 @@ name: Remote Credit Risk Analytics Scan (6h · 16 Batches)
 # India/Worldwide LinkedIn Remote (f_WT=2) queries across 16 concurrent batch runners.
 on:
   schedule:
-    - cron: "30 */6 * * *"
+    - cron: "30 21 * * *"
   push:
     branches: [main]
     paths:
