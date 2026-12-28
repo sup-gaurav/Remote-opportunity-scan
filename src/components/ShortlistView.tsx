@@ -22,7 +22,6 @@ import {
   X,
 } from 'lucide-react';
 import type {
-  PriorityToolKey,
   ScanStatus,
   ScoredJobRecord,
   SiteConfig,
@@ -33,7 +32,6 @@ import { VERIFY_REASON_TEXT, laneMaxAgeHours, laneThreshold } from '../scanner/l
 import {
   exportJobsToCsv,
   formatAgeHours,
-  formatCountdown,
   formatUtcAndIst,
   loadShortlistFilters,
   safeExternalUrl,
@@ -101,7 +99,6 @@ type WindowFilter = '24' | '30' | '72' | '168' | '1080' | 'all';
 type ToolFilter = 'all' | 'SAS' | 'SQL' | 'Python' | 'Excel' | 'Power BI' | 'AWS' | 'SAS+SQL';
 type SortKey = ShortlistSortKey;
 
-const PRIORITY_TOOLS: PriorityToolKey[] = ['SAS', 'SQL', 'Python', 'Excel', 'Power BI', 'AWS'];
 const CREDIT_RISK_VERTICALS: Set<VerticalId> = new Set([
   'retail_consumer',
   'wholesale_corporate',
@@ -288,23 +285,6 @@ export function ShortlistView({
       return { vertical: v, count: inVert.length, withSas, withSql };
     });
   }, [config.verticals, activeQualified]);
-
-  const toolSummary = useMemo(() => {
-    const counts: Record<PriorityToolKey, number> = {
-      SAS: 0,
-      SQL: 0,
-      Python: 0,
-      Excel: 0,
-      'Power BI': 0,
-      AWS: 0,
-    };
-    for (const item of activeQualified) {
-      for (const t of item.job.matched.priority_tools) {
-        counts[t] += 1;
-      }
-    }
-    return counts;
-  }, [activeQualified]);
 
   const hiddenDoneCount = useMemo(() => {
     if (!hideHandled) return 0;
@@ -825,57 +805,6 @@ export function ShortlistView({
   return (
     <div className="space-y-6">
       <SummaryCard summary={summarizeRoles(activeQualified)} status={status} config={config} />
-
-      {/* KPI Strip — Single-elevation bordered ledger */}
-      <section
-        aria-label="Key metrics"
-        className="grid grid-cols-1 lg:grid-cols-3 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-lg divide-y lg:divide-y-0 lg:divide-x divide-slate-200 dark:divide-slate-800"
-      >
-        <div className="p-4">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Qualified Remote Roles
-          </div>
-          <div className="mt-1 flex items-baseline gap-2">
-            <span className="font-mono tabular text-2xl font-bold text-slate-950 dark:text-white">
-              {activeQualified.length}
-            </span>
-          </div>
-          <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
-            {status.funnel.excluded_non_remote} onsite/hybrid excluded by Remote-Only gate
-          </div>
-        </div>
-
-        <div className="p-4">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            JD Tool Priority Hits
-          </div>
-          <div className="mt-1.5 grid grid-cols-3 sm:grid-cols-6 gap-1 font-mono tabular text-xs">
-            {PRIORITY_TOOLS.map((tool, i) => (
-              <div key={tool}>
-                <div className="text-[10px] text-slate-400 truncate">P{i + 1} {tool}</div>
-                <div className="font-bold text-slate-900 dark:text-white text-sm">{toolSummary[tool]}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="p-4">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            6-Hour Auto Schedule
-          </div>
-          <div className="mt-1 flex items-baseline gap-2">
-            <span className="font-mono tabular text-lg font-bold text-slate-950 dark:text-white">
-              {status.auto_schedule_enabled ? formatCountdown(status.next_auto_run, nowMs) : 'Paused'}
-            </span>
-            <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
-              {config.search.schedule.cron_utc}
-            </span>
-          </div>
-          <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
-            Runs every 6h (00:00, 06:00, 12:00 &amp; 18:00 IST) · LinkedIn f_WT=2
-          </div>
-        </div>
-      </section>
 
       {/* Credit risk roles: own cut-off and 45-day window, always listed first */}
       <section className="space-y-2.5" data-testid="credit-roles" aria-label="Credit risk roles">
