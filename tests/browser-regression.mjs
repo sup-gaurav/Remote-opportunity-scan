@@ -271,11 +271,19 @@ async function run() {
     assert.equal(await multiCityBadge.textContent(), '+2', 'Multi-city badge should show +2 for 3 cities');
     await hideRepostsBox.check();
 
+    // Summary card sits on top and follows skips
+    const summaryCard = page.getByTestId('summary-card');
+    const freshCount = async () => Number(await summaryCard.locator('div > div').first().textContent());
+    assert.match((await summaryCard.textContent()) || '', /Fresh roles, last 30h.*Verified fresh.*Tier 1.*Tier 2.*Target employers hiring.*LinkedIn queries answered/);
+    const freshBefore = await freshCount();
+    assert.ok(freshBefore > 0, `Summary card should count fresh roles, got: ${freshBefore}`);
+
     // 3. Quick Skip on Top-10 pick (Experian) hides it from Top-10, table, and KPIs
     const expTop10Row = page.locator('div').filter({ hasText: /^01.*Senior Credit Risk Manager/ }).first();
     await page.getByTestId('top10-skip-btn').first().click();
     await page.waitForTimeout(100);
     assert.equal(await page.locator('tbody tr').filter({ hasText: 'Senior Credit Risk Manager' }).count(), 0, 'Skipped Top-10 job must disappear from table');
+    assert.equal(await freshCount(), freshBefore - 1, 'Skipping a fresh role must lower the summary card count');
     void expTop10Row;
 
     // 4. Dropdown Skip on FICO (alt_ids), Equifax (normalized URL), and ControlCo Skip (shared URL)
