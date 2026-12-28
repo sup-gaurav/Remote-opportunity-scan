@@ -47,6 +47,7 @@ import {
 } from '../utils/format';
 
 import { HighlightText } from './HighlightText';
+import { SummaryCard } from './SummaryCard';
 import {
   FreshnessPill,
   ProfileFitModal,
@@ -54,6 +55,7 @@ import {
   SkillPills,
   TopRoleCard,
 } from './RoleCards';
+import { summarizeRoles } from '../utils/summary';
 import { extractJdSignals, extractUpfrontCardInfo, type UpfrontCardInfo } from '../utils/jdSignals';
 import {
   SEARCH_SYNTAX_EXAMPLES,
@@ -792,10 +794,6 @@ export function ShortlistView({
     showExcluded ||
     activeAdvancedCount > 0;
 
-  const q30Count = activeQualified.filter((e) => e.ageHours !== null && e.ageHours <= 30).length;
-  const q72Count = activeQualified.filter((e) => e.ageHours !== null && e.ageHours <= 72).length;
-  const tier1Count = activeQualified.filter((e) => e.liveBand === 'Tier 1').length;
-
   const renderRoleCard = (item: (typeof evaluated)[number], idx: number) => {
     const { job, liveTotal, liveBand, liveExcluded, ageHours } = item;
     const st = tracking[job.id] || 'new';
@@ -826,10 +824,12 @@ export function ShortlistView({
 
   return (
     <div className="space-y-6">
+      <SummaryCard summary={summarizeRoles(activeQualified)} status={status} config={config} />
+
       {/* KPI Strip — Single-elevation bordered ledger */}
       <section
         aria-label="Key metrics"
-        className="grid grid-cols-2 lg:grid-cols-4 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-lg divide-y lg:divide-y-0 lg:divide-x divide-slate-200 dark:divide-slate-800"
+        className="grid grid-cols-1 lg:grid-cols-3 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-lg divide-y lg:divide-y-0 lg:divide-x divide-slate-200 dark:divide-slate-800"
       >
         <div className="p-4">
           <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
@@ -839,29 +839,9 @@ export function ShortlistView({
             <span className="font-mono tabular text-2xl font-bold text-slate-950 dark:text-white">
               {activeQualified.length}
             </span>
-            <span className="text-xs text-emerald-700 dark:text-emerald-400 font-mono tabular font-medium">
-              {q30Count} in 30h · {q72Count} in 72h
-            </span>
           </div>
           <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
             {status.funnel.excluded_non_remote} onsite/hybrid excluded by Remote-Only gate
-          </div>
-        </div>
-
-        <div className="p-4">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Tier 1 Apply-First
-          </div>
-          <div className="mt-1 flex items-baseline gap-2">
-            <span className="font-mono tabular text-2xl font-bold text-emerald-700 dark:text-emerald-400">
-              {tier1Count}
-            </span>
-            <span className="text-xs text-slate-500 dark:text-slate-400 font-mono tabular">
-              score 85–100
-            </span>
-          </div>
-          <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
-            High SAS/SQL priority + verified remote credit analytics
           </div>
         </div>
 

@@ -7,6 +7,7 @@ import {
   parseSearchQuery,
   splitHighlightSegments,
 } from './searchQuery';
+import { summarizeRoles } from './summary';
 import { extractJdSignals, extractUpfrontCardInfo, findSimilarRoles } from './jdSignals';
 import {
   createDefaultWorkspaceState,
@@ -195,4 +196,24 @@ test('Upfront cards: extractUpfrontCardInfo extracts seniority, experience, fres
   assert.equal(single.freshness.kind, 'one_source');
   assert.equal(extractUpfrontCardInfo(sampleJob({ reposted: false }), [], 400, 'Tier 2').freshness.label, 'Older posting');
   assert.equal(single.missingSkills.includes('MATLAB'), true);
+});
+
+test('summary card counts fresh, verified, tier and employer figures', () => {
+  const role = (ageHours: number | null, liveBand: string, over: Partial<ScoredJobRecord> = {}) => ({
+    job: sampleJob({ platforms: ['linkedin'], employer_id: null, ...over }),
+    ageHours,
+    liveBand,
+  });
+  assert.deepEqual(
+    summarizeRoles([
+      role(5, 'Tier 1', { employer_id: 'tu' }),
+      role(20, 'Tier 2'),
+      role(29, 'Tier 2', { platforms: ['linkedin', 'oracle'], employer_id: 'tu' }),
+      role(60, 'Tier 3', { employer_id: 'mashreq' }),
+      role(2, 'Tier 2', { reposted: true, employer_id: 'fico' }),
+      role(200, 'Tier 1', { employer_id: 'experian' }),
+      role(null, 'Tier 3'),
+    ]),
+    { fresh: 3, recent: 4, verifiedFresh: 2, tier1: 2, tier2: 3, employersHiring: 2 }
+  );
 });
