@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 import type { AtsStatusRecord, EmployerRecord, RawJobInput, ScoredJobRecord, SkillQueryDef } from '../scanner/types';
+import { portalCoverage, stampLastAnswered } from '../scanner/portalCoverage';
 import { detailPriority, findIndiaFacet, mergeTries, needsSecondTry } from './workdayPlan';
 import { applyOpenChecks, selectOpenChecks } from './openCheck';
 import { orderCreditFirst, scanLinkedinBatch } from './linkedinScanner';
@@ -55,6 +56,21 @@ const job = (over: Partial<RawJobInput>): RawJobInput => ({
   sources: [{ platform: 'linkedin', job_id: '4000000001', url: 'https://www.linkedin.com/jobs/view/4000000001', via: ['V1-01'] }],
   apply_url: 'https://www.linkedin.com/jobs/view/4000000001',
   ...over,
+});
+
+describe('portal coverage', () => {
+  it('counts part answers and remembers the last answer across scans', () => {
+    const rec = (state: string, last_answered?: string) => ({ name: 'x', type: 'workday', state, ...(last_answered ? { last_answered } : {}) });
+    const t = (h: number) => new Date(Date.UTC(2026, 11, 28, 12) - h * 3_600_000).toISOString();
+    const stamped = stampLastAnswered(
+      { a: rec('ok'), b: rec('partial'), c: rec('throttled'), d: rec('throttled'), e: rec('error'), f: rec('throttled') },
+      { c: rec('partial'), d: rec('throttled', t(30)), e: rec('throttled', t(20)) },
+      t(6),
+      t(0)
+    );
+    assert.deepEqual(Object.values(stamped).map((r) => r.last_answered), [t(0), t(0), t(6), t(30), t(20), null]);
+    assert.deepEqual(portalCoverage(stamped, Date.parse(t(0))), { answered: 2, partial: 1, answered24h: 4 });
+  });
 });
 
 describe('Workday second try', () => {
@@ -341,16 +357,24 @@ describe('Workday, Oracle and merge through ScannerRepository', () => {
     repo.store.status.ats = {};
     repo.store.jobs = { j1: job({}) };
     // One employer answers only on the second try, one never does, the rest answer straight away.
+    // JPMorgan (Oracle) fails its first round of searches and must also get a second try.
+    let jpmSearches = 0;
     const wd = EMPLOYERS.filter((e) => e.ats?.type === 'workday');
     const hostOf = (e: EmployerRecord) => e.ats!.host!.replace(/^https?:\/\//, '');
     const searches = new Map<string, number>();
     handler = (url) => {
+      if (url.host === 'jpmc.fa.oraclecloud.com') {
+        jpmSearches += 1;
+        return jpmSearches <= 11 ? new Response('', { status: 302 }) : json({ items: [{ requisitionList: [] }] });
+      }
       if (url.pathname.includes('/jobPosting/')) return new Response('', { status: 404 });
       if (!url.pathname.startsWith('/wday/cxs/') || !url.pathname.endsWith('/jobs')) return new Response('');
       const n = (searches.get(url.host) || 0) + 1;
       searches.set(url.host, n);
       const blocked = url.host === hostOf(wd[1]) || (url.host === hostOf(wd[0]) && n <= 3);
-      return blocked ? new Response('', { status: 429 }) : json({ total: 0, jobPostings: [] });
+      return blocked
+        ? new Response('', { status: 429, headers: { 'cf-mitigated': 'challenge' } })
+        : json({ total: 0, jobPostings: [] });
     };
     const outs = [];
     for (let b = 1; b <= 16; b += 1) outs.push(await repo.runBatchScan(b, 16, 'full', 'test'));
@@ -360,10 +384,15 @@ describe('Workday, Oracle and merge through ScannerRepository', () => {
     assert.deepEqual([ats[wd[0].id].state, ats[wd[0].id].retried], ['ok', true]);
     assert.deepEqual([ats[wd[1].id].state, ats[wd[1].id].retried], ['throttled', true]);
     assert.deepEqual([ats[wd[2].id].state, ats[wd[2].id].retried], ['ok', undefined]);
+    assert.equal(ats[wd[1].id].error, 'refused by bot check');
+    assert.deepEqual([ats['jpmorgan-chase'].state, ats['jpmorgan-chase'].retried], ['ok', true]);
     assert.equal(searches.get(hostOf(wd[1])), 6, 'two tries of three requests, then it is left alone');
     repo.mergeBatchResults(outs);
     const phase = repo.store.status.phases.find((x: { id: number }) => x.id === 4);
-    assert.equal(phase.note, `${wd.length - 1} of ${wd.length} Workday employers answered, 1 of them on the second try`);
+    assert.match(phase.note, new RegExp(`Workday: ${wd.length - 1} of ${wd.length} answered, 0 of them only in part`));
+    assert.equal(phase.responded, repo.store.status.sources.ats.answered);
+    assert.equal(repo.store.status.ats[wd[1].id].last_answered, null);
+    assert.equal(repo.store.status.ats[wd[0].id].last_answered, repo.store.status.finished);
     const queries = outs.flatMap((o) => o.queries);
     assert.equal(queries.length, repo.getConfig().search.linkedin.skill_queries.length);
     assert.ok(outs.every((o) => o.queries[0].id.startsWith('CR-')), 'each batch starts with a credit title query');

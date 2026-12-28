@@ -1,17 +1,23 @@
 import { useState } from 'react';
 import { ChevronDown, ChevronRight } from 'lucide-react';
-import type { ScanStatus } from '../scanner/types';
-import { formatUtcAndIst } from '../utils/format';
+import { portalAnswered } from '../scanner/portalCoverage';
+import type { EmployerRecord, ScanStatus } from '../scanner/types';
+import { formatUtcAndIst, safeExternalUrl } from '../utils/format';
 
 interface CoverageViewProps {
   status: ScanStatus;
+  employers: EmployerRecord[];
 }
 
-export function CoverageView({ status }: CoverageViewProps) {
+export function CoverageView({ status, employers }: CoverageViewProps) {
   const [openSection, setOpenSection] = useState<'skill' | 'ats' | 'boards' | null>('boards');
 
   const skillQueries = status.queries.filter((q) => q.kind === 'skill');
-  const atsEntries = Object.entries(status.ats);
+  // Portals that gave nothing this time come first, with a link to check them by hand.
+  const atsEntries = Object.entries(status.ats).sort(
+    ([, a], [, b]) => Number(portalAnswered(a)) - Number(portalAnswered(b)) || a.name.localeCompare(b.name)
+  );
+  const careersUrl = new Map(employers.map((e) => [e.id, safeExternalUrl(e.careers_url)]));
   const remoteBoardEntries = Object.entries(status.remote_boards || {});
   const batches = status.batches || [];
 
@@ -271,7 +277,7 @@ export function CoverageView({ status }: CoverageViewProps) {
             <span>
               Public ATS Career Portal Feeds ({atsEntries.length}) ·{' '}
               <span className="font-mono text-emerald-700 dark:text-emerald-400">
-                {atsEntries.filter(([, a]) => a.state === 'ok').length} ok
+                {atsEntries.filter(([, a]) => portalAnswered(a)).length} answered
               </span>
             </span>
             {openSection === 'ats' ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
@@ -284,6 +290,7 @@ export function CoverageView({ status }: CoverageViewProps) {
                     <th className="py-2 pl-4 pr-3">Employer</th>
                     <th className="py-2 px-3">Vendor</th>
                     <th className="py-2 px-3">State</th>
+                    <th className="py-2 px-3">Last answered</th>
                     <th className="py-2 px-3 text-right">Remote Matched</th>
                     <th className="py-2 pl-3 pr-4 text-right">Time</th>
                   </tr>
@@ -297,6 +304,19 @@ export function CoverageView({ status }: CoverageViewProps) {
                         {ats.state}
                         {ats.retried && <span className="ml-1.5 font-sans font-normal text-slate-400">(tried twice)</span>}
                         {ats.error && <span className="ml-1.5 font-sans font-normal text-slate-400">({ats.error})</span>}
+                      </td>
+                      <td className="py-2 px-3 text-slate-600 dark:text-slate-300">
+                        {ats.last_answered ? formatUtcAndIst(ats.last_answered) : portalAnswered(ats) ? 'This scan' : 'Not yet recorded'}
+                        {!portalAnswered(ats) && careersUrl.get(id) && (
+                          <a
+                            href={careersUrl.get(id) ?? undefined}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="ml-2 font-medium text-emerald-700 dark:text-emerald-400 hover:underline"
+                          >
+                            Open careers page
+                          </a>
+                        )}
                       </td>
                       <td className="py-2 px-3 text-right font-mono tabular">{ats.remote_matched ?? ats.returned ?? 0}</td>
                       <td className="py-2 pl-3 pr-4 text-right font-mono tabular text-slate-500">

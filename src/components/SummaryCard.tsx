@@ -29,7 +29,11 @@ export function SummaryCard({ summary, status, config }: SummaryCardProps) {
     {
       value: `${linkedin.ok}/${linkedin.queries}`,
       label: 'LinkedIn queries answered',
-      detail: `${boards ? `${boards.ok}/${boards.configured} job boards · ` : ''}${ats.ok}/${ats.configured} portals`,
+      detail: `${boards ? `${boards.ok}/${boards.configured} job boards · ` : ''}${
+        ats.answered_24h === undefined
+          ? `${ats.answered ?? ats.ok}/${ats.configured} portals`
+          : `${ats.answered_24h}/${ats.configured} portals in 24h`
+      }`,
     },
   ];
 

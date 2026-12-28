@@ -445,8 +445,10 @@ export interface AtsStatusRecord {
   requests?: number;
   previously_verified?: boolean;
   error?: string;
-  /** True when a blocked Workday employer was tried again at the end of its batch. */
+  /** True when a portal that did not fully answer was tried again at the end of its batch. */
   retried?: boolean;
+  /** Last scan in which the portal answered at least one search. */
+  last_answered?: string | null;
 }
 
 export interface RunHistoryRecord {
@@ -491,7 +493,11 @@ export interface ScanStatus {
     };
     ats: {
       configured: number;
+      /** Portals that answered every search. */
       ok: number;
+      /** Portals that answered at least one search, in the latest scan and in the last 24 hours. */
+      answered?: number;
+      answered_24h?: number;
       state: string;
     };
     remote_boards?: {

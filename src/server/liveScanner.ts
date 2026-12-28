@@ -46,6 +46,7 @@ import {
   queryWindowHours,
 } from '../scanner/lanes';
 import { buildDigestMarkdown, buildSeedDataset, computeFunnel } from '../scanner/seed';
+import { portalCoverage, stampLastAnswered } from '../scanner/portalCoverage';
 import { type EmailAlertStatus, collectEmailAlerts, emailAlertPhase } from './emailAlerts';
 import { checkLinkedinPosting, scanLinkedinBatch } from './linkedinScanner';
 import { type PostingCheck, type PostingState, applyOpenChecks, selectOpenChecks } from './openCheck';
@@ -635,6 +636,8 @@ export class ScannerRepository {
       if (!resp.ok) {
         lastError = `HTTP ${resp.status}`;
         if (resp.status === 429) {
+          // Workday's Cloudflare front answers unwanted automated traffic with a 429 challenge page.
+          if (resp.headers.get('cf-mitigated') === 'challenge') lastError = 'refused by bot check';
           rateLimited = true;
           blockedSearches += 1;
         }
@@ -2953,9 +2956,9 @@ export class ScannerRepository {
     const liAttempted = liResult.attempted;
     const liOk = liResult.ok;
 
-    // 5. Second try, minutes later, for Workday tenants that were blocked the first time.
+    // 5. Second try, minutes later, for portals that failed or were cut off the first time.
     if (!quickMode) {
-      for (const item of workdayResults.filter((w) => needsSecondTry(w.res.state))) {
+      for (const item of [...fastResults, ...workdayResults].filter((w) => needsSecondTry(w.res.state))) {
         const again = await scanAts(item.emp);
         item.res = mergeTries(item.res, again.res);
         item.sec = Number((item.sec + again.sec).toFixed(1));
@@ -3328,7 +3331,7 @@ export class ScannerRepository {
 
     // Rebuild status maps fresh on multi-batch merges so stale/retired sources (e.g. removed ATS) are cleared
     const queryRecords: QueryStatusRecord[] = isFullMerge ? [] : [...this.store.status.queries];
-    const atsMap: Record<string, AtsStatusRecord> = isFullMerge ? {} : { ...this.store.status.ats };
+    let atsMap: Record<string, AtsStatusRecord> = isFullMerge ? {} : { ...this.store.status.ats };
     const remoteBoardsMap: Record<string, RemoteBoardStatusRecord> = isFullMerge
       ? {}
       : { ...(this.store.status.remote_boards || {}) };
@@ -3344,6 +3347,12 @@ export class ScannerRepository {
     }
 
     const finishedMs = Date.now();
+    atsMap = stampLastAnswered(
+      atsMap,
+      this.store.status.ats,
+      this.store.status.finished,
+      new Date(finishedMs).toISOString()
+    );
     const startedMs = sortedBatches.length > 0
       ? Math.min(...sortedBatches.map((b) => Date.parse(b.batch.started) || finishedMs))
       : finishedMs;
@@ -3376,7 +3385,8 @@ export class ScannerRepository {
     const allAtsOk = Object.values(atsMap).filter((a) => a.state === 'ok').length;
     const allAtsTotal = Object.keys(atsMap).length;
     const workdayRecords = Object.values(atsMap).filter((a) => a.type === 'workday');
-    const workdayOk = workdayRecords.filter((a) => a.state === 'ok');
+    const workdayCoverage = portalCoverage(Object.fromEntries(workdayRecords.map((a, i) => [i, a])), finishedMs);
+    const coverage = portalCoverage(atsMap, finishedMs);
     const allBoardsOk = Object.values(remoteBoardsMap).filter((b) => b.state === 'ok').length;
     const allBoardsTotal = Object.keys(remoteBoardsMap).length;
     const totalDuration = Math.max(1, Math.round((finishedMs - startedMs) / 1000));
@@ -3414,8 +3424,8 @@ export class ScannerRepository {
         state: allAtsOk === allAtsTotal ? 'ok' : allAtsOk > 0 ? 'partial' : 'failed',
         started: startedIso,
         portals: allAtsTotal,
-        responded: allAtsOk,
-        note: `${workdayOk.length} of ${workdayRecords.length} Workday employers answered, ${workdayOk.filter((a) => a.retried).length} of them on the second try`,
+        responded: coverage.answered,
+        note: `${coverage.answered24h} answered in the last 24h. Workday: ${workdayCoverage.answered} of ${workdayRecords.length} answered, ${workdayCoverage.partial} of them only in part; the rest refused automated requests`,
       },
       {
         id: 5,
@@ -3471,6 +3481,8 @@ export class ScannerRepository {
         ats: {
           configured: allAtsTotal,
           ok: allAtsOk,
+          answered: coverage.answered,
+          answered_24h: coverage.answered24h,
           state: allAtsOk === allAtsTotal ? 'ok' : allAtsOk > 0 ? 'partial' : 'failed',
         },
         remote_boards: {
