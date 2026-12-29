@@ -3010,7 +3010,7 @@ export class ScannerRepository {
     };
 
     console.log(
-      `[Batch ${batch}/${totalBatches} · ${trigger}] employers=${batchEmployers.length} ats=${atsOk}/${atsTargets.length} boards=${boardsOk}/${batchRemoteBoards.length} li=${liOk}/${liAttempted} liDetails=${liResult.detailsRead} liKept=${liResult.rows.length} liVerify=${liResult.toVerify} liRetry=${liResult.recovered}/${liResult.retried} liDrop=${liResult.dropped.hybrid}h/${liResult.dropped.geo}g/${liResult.dropped.noRemote}nr obs=${observations.length} duration=${batchSummary.duration_seconds}s`
+      `[Batch ${batch}/${totalBatches} · ${trigger}] employers=${batchEmployers.length} ats=${atsOk}/${atsTargets.length} boards=${boardsOk}/${batchRemoteBoards.length} li=${liOk}/${liAttempted} liDetails=${liResult.detailsRead} liKept=${liResult.rows.length} liVerify=${liResult.toVerify} liRetry=${liResult.recovered}/${liResult.retried} liCut=${liResult.cutShort}>${liResult.unfinished} liDrop=${liResult.dropped.hybrid}h/${liResult.dropped.geo}g/${liResult.dropped.noRemote}nr obs=${observations.length} duration=${batchSummary.duration_seconds}s`
     );
 
     return {

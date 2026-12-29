@@ -431,6 +431,8 @@ export interface QueryStatusRecord {
   remote_filter?: boolean;
   /** True when a rate-limited query was continued from where it stopped. */
   resumed?: boolean;
+  /** What ended an unfinished query, e.g. "rate limit". */
+  cut_by?: string;
 }
 
 export interface AtsStatusRecord {

@@ -233,6 +233,45 @@ describe('LinkedIn batch', () => {
     assert.deepEqual(res.dropped, { closed: 0, hybrid: 1, geo: 0, noRemote: 2 });
   });
 
+  it('keeps going back to cut-short searches, and says why one stayed unfinished', async () => {
+    const tries = new Map<number, number>();
+    handler = (url) => {
+      if (url.pathname.includes('/jobPosting/')) return new Response('<div class="show-more-less-html__markup">Fully remote credit risk role.</div>');
+      const start = Number(url.searchParams.get('start'));
+      const n = (tries.get(start) || 0) + 1;
+      tries.set(start, n);
+      const never = url.searchParams.get('keywords')!.includes('IFRS');
+      if (never) return new Response('', { status: 429 });
+      // Page 2 loads on the fifth request and page 3 on the third, so one catch-up round is not enough.
+      if ((start === 10 && n < 5) || (start === 20 && n < 3)) return new Response('', { status: 429 });
+      return new Response(start < 30 ? Array.from({ length: 10 }, (_, i) => card(300 + start + i, `Credit Risk Manager ${start + i}`)).join('') : '');
+    };
+    const res = await scanLinkedinBatch({
+      skillQueries: [sq('V1-01', 'retail_consumer', '"credit risk" remote'), sq('V3-01', 'regulatory_ifrs9', '"IFRS 9" remote')],
+      mode: 'full',
+    });
+    const [done, stuck] = ['V1-01', 'V3-01'].map((id) => res.queries.find((q) => q.id === id)!);
+    assert.deepEqual([done.state, done.returned, done.cut_by], ['ok', 30, undefined]);
+    assert.deepEqual([stuck.state, stuck.cut_by], ['throttled', 'rate limit']);
+    assert.deepEqual([res.cutShort, res.unfinished, res.ok], [2, 1, 1]);
+  });
+
+  it('pauses after a run of refused JDs instead of giving up on the rest', async () => {
+    let jdRequests = 0;
+    handler = (url) => {
+      if (url.pathname.includes('/jobPosting/')) {
+        jdRequests += 1;
+        // Long enough to refuse more than six postings in a row.
+        if (jdRequests <= 16) return new Response('', { status: 429 });
+        return new Response('<div class="show-more-less-html__markup">Fully remote data engineering role.</div>');
+      }
+      const page = Array.from({ length: 30 }, (_, i) => card(500 + i, `Senior Data Engineer ${i}`).replace('2 weeks ago', '2 days ago'));
+      return new Response(url.searchParams.get('start') === '0' ? page.join('') : '');
+    };
+    const res = await scanLinkedinBatch({ skillQueries: [sq('V7-01', 'data_engineering', '"data engineer" remote')], mode: 'full' });
+    assert.deepEqual([res.detailsRead, res.detailsFailed, res.rows.length], [30, 0, 30]);
+  });
+
   it('orders title-by-city queries ahead of other credit and data queries', () => {
     const ids = orderCreditFirst([sq('V7-01', 'data_engineering', ''), sq('V1-01', 'retail_consumer', ''), sq('CR-ANL-MUM', 'retail_consumer', '')]).map((q) => q.id);
     assert.deepEqual(ids, ['CR-ANL-MUM', 'V1-01', 'V7-01']);
