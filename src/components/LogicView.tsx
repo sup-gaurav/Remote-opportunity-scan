@@ -81,7 +81,7 @@ export function LogicView({ config, status, onUpdateScoring, onToggleSchedule }:
     <div className="space-y-6">
       <div>
         <h1 className="text-base font-bold text-slate-950 dark:text-white">
-          Scoring Logic, Verticals &amp; Daily Automation
+          Scoring Logic, Verticals &amp; 6-Hour Automation
         </h1>
         <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
           Every score on the Shortlist is computed deterministically from these rules. Adjust tool weights or remote gating below to rescore immediately.
@@ -178,7 +178,7 @@ export function LogicView({ config, status, onUpdateScoring, onToggleSchedule }:
           </div>
         </section>
 
-        {/* Composite Formula & Daily Schedule Card */}
+        {/* Composite Formula & 6h Schedule Card */}
         <section className="border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-lg p-5 space-y-4">
           <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             100-Point Composite Scoring Formula
@@ -202,13 +202,13 @@ export function LogicView({ config, status, onUpdateScoring, onToggleSchedule }:
             ))}
           </div>
 
-          {/* Daily Schedule Control */}
+          {/* 6-Hour Schedule Control */}
           <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Clock className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
                 <span className="text-xs font-bold text-slate-900 dark:text-white">
-                  Automatic Daily Scan Schedule
+                  Automatic 6-Hour Scan Schedule
                 </span>
               </div>
               <button
@@ -220,11 +220,11 @@ export function LogicView({ config, status, onUpdateScoring, onToggleSchedule }:
                     : 'border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300'
                 }`}
               >
-                {status.auto_schedule_enabled ? 'Enabled (Daily)' : 'Paused'}
+                {status.auto_schedule_enabled ? 'Enabled (Every 6h)' : 'Paused'}
               </button>
             </div>
             <div className="text-xs text-slate-600 dark:text-slate-300 space-y-1 font-mono tabular">
-              <div>Cron (UTC): {config.search.schedule.cron_utc} · 21:30 UTC (03:00 IST)</div>
+              <div>Cron (UTC): {config.search.schedule.cron_utc} · 00:30, 06:30, 12:30 &amp; 18:30 UTC (06:00, 12:00, 18:00 &amp; 00:00 IST)</div>
               <div>
                 Next automatic scan:{' '}
                 {status.auto_schedule_enabled
@@ -283,15 +283,15 @@ export function LogicView({ config, status, onUpdateScoring, onToggleSchedule }:
         </div>
       </section>
 
-      {/* Exportable Daily GitHub Actions Workflows */}
+      {/* Exportable 6-Hour GitHub Actions Workflows */}
       <section className="border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-lg overflow-hidden">
         <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              GitHub Actions Daily Workflow Export (.github/workflows/)
+              GitHub Actions 6-Hour Workflow Export (.github/workflows/)
             </h2>
             <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-              Drop these into your GitHub repository to run the exact same remote-only daily scan schedule on GitHub Actions.
+              Drop these into your GitHub repository to run the exact same remote-only 6-hour scan schedule on GitHub Actions.
             </p>
           </div>
           <div className="flex items-center gap-2">

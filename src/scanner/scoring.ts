@@ -116,12 +116,25 @@ export function ageHours(isoStamp: string | null | undefined, nowMs: number = Da
 }
 
 /**
- * Computes the next scheduled daily run for cron "30 21 * * *" (21:30 UTC, 03:00 IST).
+ * Computes the next scheduled 6-hour run in UTC for cron "30 * /6 * * *" (00:30, 06:30, 12:30 and 18:30 UTC).
  */
 export function nextScheduledRunUtc(now: Date = new Date()): Date {
-  const next = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 21, 30, 0));
-  if (next.getTime() <= now.getTime()) next.setUTCDate(next.getUTCDate() + 1);
-  return next;
+  const year = now.getUTCFullYear();
+  const month = now.getUTCMonth();
+  const day = now.getUTCDate();
+  const candidates = [
+    new Date(Date.UTC(year, month, day, 0, 30, 0)),
+    new Date(Date.UTC(year, month, day, 6, 30, 0)),
+    new Date(Date.UTC(year, month, day, 12, 30, 0)),
+    new Date(Date.UTC(year, month, day, 18, 30, 0)),
+    new Date(Date.UTC(year, month, day + 1, 0, 30, 0)),
+  ];
+  for (const dt of candidates) {
+    if (dt.getTime() > now.getTime()) {
+      return dt;
+    }
+  }
+  return candidates[candidates.length - 1];
 }
 
 export function parseRelativeBounds(text: string | null | undefined): { low: number; high: number; precision: 'hour' | 'day' | 'coarse' } | null {
