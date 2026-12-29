@@ -1,38 +1,38 @@
 {
   "schema": 2,
   "state": "complete",
-  "started": "2026-12-28T19:08:46.207Z",
-  "finished": "2026-12-28T19:22:49.559Z",
-  "duration_seconds": 843,
-  "trigger": "code_push_full_16batch",
+  "started": "2026-12-29T03:54:15.644Z",
+  "finished": "2026-12-29T04:10:01.483Z",
+  "duration_seconds": 946,
+  "trigger": "schedule_6h_full_16batch",
   "secondary_window_used": false,
   "auto_schedule_enabled": true,
-  "next_auto_run": "2026-12-28T21:30:00.000Z",
+  "next_auto_run": "2026-12-29T21:30:00.000Z",
   "phases": [
     {
       "id": 1,
       "name": "LinkedIn Remote Searches (credit titles by city first · 16 batches)",
       "state": "partial",
-      "started": "2026-12-28T19:08:46.207Z",
-      "seconds": 805,
+      "started": "2026-12-29T03:54:15.644Z",
+      "seconds": 909,
       "queries": 284,
-      "completed": 225,
+      "completed": 217,
       "attempted": 284,
       "window_hours": 1080,
       "descriptions": {
-        "read": 6821,
-        "failed": 579,
+        "read": 7000,
+        "failed": 760,
         "unread": 0,
-        "retried": 389,
-        "recovered": 391
+        "retried": 355,
+        "recovered": 357
       },
-      "note": "6821 full LinkedIn JDs read, 579 could not be loaded (995 throttle events). 391 of 389 unread credit JDs loaded on a later try. 10 credit roles listed to verify"
+      "note": "7000 full LinkedIn JDs read, 760 could not be loaded (1174 throttle events). 357 of 355 unread credit JDs loaded on a later try. 2 credit roles listed to verify"
     },
     {
       "id": 2,
       "name": "Established Remote Job Boards (Workable India/Global, Himalayas Unfiltered, Jobicy Unified, WWR, RemoteOK, 4dayweek Full-JD, etc.)",
       "state": "partial",
-      "started": "2026-12-28T19:08:46.207Z",
+      "started": "2026-12-29T03:54:15.644Z",
       "portals": 21,
       "responded": 20
     },
@@ -46,18 +46,18 @@
       "id": 4,
       "name": "Public Career-Portal (ATS) Remote Feeds (6 vendors · 16 batches)",
       "state": "partial",
-      "started": "2026-12-28T19:08:46.207Z",
+      "started": "2026-12-29T03:54:15.644Z",
       "portals": 234,
-      "responded": 183,
-      "note": "222 answered in the last 24h. Workday: 27 of 78 answered, 21 of them only in part; the rest refused automated requests"
+      "responded": 200,
+      "note": "218 answered in the last 24h. Workday: 44 of 78 answered, 29 of them only in part; the rest refused automated requests"
     },
     {
       "id": 5,
       "name": "Deduplication, JD Tool Parsing & Vertical Tagging",
       "state": "ok",
       "seconds": 0.5,
-      "unique_roles": 2131,
-      "note": "232 new roles merged, 0 duplicates collapsed from 2004 observations across 16 batches; 117 postings re-checked: 75 open, 7 closed"
+      "unique_roles": 2126,
+      "note": "256 new roles merged, 0 duplicates collapsed from 2036 observations across 16 batches; 112 postings re-checked: 85 open, 0 closed"
     },
     {
       "id": 6,
@@ -69,18 +69,18 @@
   "sources": {
     "linkedin": {
       "queries": 284,
-      "ok": 225,
+      "ok": 217,
       "capped": 1,
-      "throttle_events": 995,
+      "throttle_events": 1174,
       "aborted": false,
       "requests": 94,
       "state": "partial",
       "details": {
-        "read": 6821,
-        "failed": 579,
+        "read": 7000,
+        "failed": 760,
         "unread": 0,
-        "retried": 389,
-        "recovered": 391
+        "retried": 355,
+        "recovered": 357
       }
     },
     "naukri": {
@@ -90,9 +90,9 @@
     },
     "ats": {
       "configured": 234,
-      "ok": 162,
-      "answered": 183,
-      "answered_24h": 222,
+      "ok": 171,
+      "answered": 200,
+      "answered_24h": 218,
       "state": "partial"
     },
     "remote_boards": {
@@ -102,35 +102,35 @@
     }
   },
   "funnel": {
-    "observations": 71378,
-    "roles_in_archive": 2131,
-    "published": 2131,
+    "observations": 73414,
+    "roles_in_archive": 2126,
+    "published": 2126,
     "dropped_low_relevance": 441,
-    "excluded_non_remote": 810,
-    "qualified_total": 112,
+    "excluded_non_remote": 809,
+    "qualified_total": 108,
     "qualified_credit": 14,
-    "verify_remote": 10,
-    "qualified_primary": 14,
+    "verify_remote": 2,
+    "qualified_primary": 13,
     "qualified_secondary": 27,
     "tier1_primary": 0,
-    "tier2_primary": 3,
-    "tier3_primary": 11,
+    "tier2_primary": 6,
+    "tier3_primary": 7,
     "vertical_counts": {
       "retail_consumer": 2,
       "wholesale_corporate": 1,
       "regulatory_ifrs9": 2,
       "portfolio_strategy": 9,
       "model_risk_validation": 2,
-      "data_bi_analytics": 51,
-      "data_engineering": 45
+      "data_bi_analytics": 48,
+      "data_engineering": 44
     },
     "tool_counts": {
       "SAS": 11,
-      "SQL": 79,
-      "Python": 51,
-      "Excel": 32,
-      "Power BI": 23,
-      "AWS": 27
+      "SQL": 77,
+      "Python": 50,
+      "Excel": 31,
+      "Power BI": 22,
+      "AWS": 24
     }
   },
   "queries": [
@@ -144,7 +144,7 @@
       "location": "India",
       "window_hours": 1080,
       "state": "ok",
-      "returned": 80,
+      "returned": 79,
       "pages": 9,
       "capped": true,
       "remote_filter": true,
@@ -207,9 +207,10 @@
       "window_hours": 1080,
       "state": "ok",
       "returned": 80,
-      "pages": 8,
+      "pages": 9,
       "capped": true,
-      "remote_filter": true
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "V4-01",
@@ -236,10 +237,11 @@
       "location": "India",
       "window_hours": 168,
       "state": "ok",
-      "returned": 77,
-      "pages": 8,
+      "returned": 79,
+      "pages": 9,
       "capped": true,
-      "remote_filter": true
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "V6-11",
@@ -250,12 +252,11 @@
       "keywords": "\"Power BI\" remote",
       "location": "India",
       "window_hours": 168,
-      "state": "ok",
-      "returned": 70,
-      "pages": 9,
-      "capped": true,
-      "remote_filter": true,
-      "resumed": true
+      "state": "partial",
+      "returned": 30,
+      "pages": 4,
+      "capped": false,
+      "remote_filter": true
     },
     {
       "id": "V7-11",
@@ -283,8 +284,8 @@
       "location": "India",
       "window_hours": 168,
       "state": "partial",
-      "returned": 70,
-      "pages": 9,
+      "returned": 30,
+      "pages": 5,
       "capped": false,
       "remote_filter": true,
       "resumed": true
@@ -300,9 +301,10 @@
       "window_hours": 168,
       "state": "ok",
       "returned": 79,
-      "pages": 8,
+      "pages": 9,
       "capped": true,
-      "remote_filter": true
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "V7-34",
@@ -313,11 +315,12 @@
       "keywords": "\"Data Engineer\" remote",
       "location": "Bengaluru, Karnataka, India",
       "window_hours": 168,
-      "state": "ok",
-      "returned": 79,
-      "pages": 8,
-      "capped": true,
-      "remote_filter": true
+      "state": "partial",
+      "returned": 30,
+      "pages": 5,
+      "capped": false,
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "V7-35",
@@ -330,10 +333,9 @@
       "window_hours": 168,
       "state": "ok",
       "returned": 80,
-      "pages": 9,
+      "pages": 8,
       "capped": true,
-      "remote_filter": true,
-      "resumed": true
+      "remote_filter": true
     },
     {
       "id": "V7-36",
@@ -344,11 +346,12 @@
       "keywords": "\"Data Engineer\" remote",
       "location": "Hyderabad, Telangana, India",
       "window_hours": 168,
-      "state": "ok",
-      "returned": 80,
-      "pages": 8,
-      "capped": true,
-      "remote_filter": true
+      "state": "partial",
+      "returned": 50,
+      "pages": 7,
+      "capped": false,
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "V7-37",
@@ -376,10 +379,9 @@
       "window_hours": 168,
       "state": "partial",
       "returned": 60,
-      "pages": 8,
+      "pages": 7,
       "capped": false,
-      "remote_filter": true,
-      "resumed": true
+      "remote_filter": true
     },
     {
       "id": "V7-39",
@@ -390,12 +392,11 @@
       "keywords": "\"Microsoft Fabric\" remote",
       "location": "India",
       "window_hours": 168,
-      "state": "ok",
-      "returned": 80,
-      "pages": 9,
-      "capped": true,
-      "remote_filter": true,
-      "resumed": true
+      "state": "partial",
+      "returned": 20,
+      "pages": 3,
+      "capped": false,
+      "remote_filter": true
     },
     {
       "id": "V6-68",
@@ -407,11 +408,10 @@
       "location": "Worldwide",
       "window_hours": 168,
       "state": "ok",
-      "returned": 80,
-      "pages": 9,
+      "returned": 78,
+      "pages": 8,
       "capped": true,
-      "remote_filter": true,
-      "resumed": true
+      "remote_filter": true
     },
     {
       "id": "CR-ANL-MUM",
@@ -422,9 +422,9 @@
       "keywords": "(\"credit risk analytics\" OR \"credit risk analyst\" OR \"credit analytics\") remote",
       "location": "Mumbai, Maharashtra, India",
       "window_hours": 1080,
-      "state": "partial",
-      "returned": 20,
-      "pages": 3,
+      "state": "throttled",
+      "returned": 0,
+      "pages": 1,
       "capped": false,
       "remote_filter": true
     },
@@ -438,10 +438,11 @@
       "location": "Noida, Uttar Pradesh, India",
       "window_hours": 1080,
       "state": "ok",
-      "returned": 74,
-      "pages": 8,
+      "returned": 73,
+      "pages": 9,
       "capped": false,
-      "remote_filter": true
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "CR-POR-HYD",
@@ -453,7 +454,7 @@
       "location": "Hyderabad, Telangana, India",
       "window_hours": 1080,
       "state": "ok",
-      "returned": 80,
+      "returned": 79,
       "pages": 9,
       "capped": true,
       "remote_filter": true,
@@ -469,11 +470,10 @@
       "location": "Worldwide",
       "window_hours": 1080,
       "state": "ok",
-      "returned": 77,
-      "pages": 9,
+      "returned": 78,
+      "pages": 8,
       "capped": true,
-      "remote_filter": true,
-      "resumed": true
+      "remote_filter": true
     },
     {
       "id": "CR-REG-GGN",
@@ -484,10 +484,10 @@
       "keywords": "(\"IFRS 9\" OR CECL OR \"expected credit loss\" OR \"Basel credit\") remote",
       "location": "Gurugram, Haryana, India",
       "window_hours": 1080,
-      "state": "ok",
-      "returned": 80,
+      "state": "partial",
+      "returned": 70,
       "pages": 9,
-      "capped": true,
+      "capped": false,
       "remote_filter": true,
       "resumed": true
     },
@@ -501,7 +501,7 @@
       "location": "India",
       "window_hours": 168,
       "state": "ok",
-      "returned": 71,
+      "returned": 76,
       "pages": 8,
       "capped": true,
       "remote_filter": true
@@ -515,12 +515,11 @@
       "keywords": "\"Power BI\" remote",
       "location": "India",
       "window_hours": 168,
-      "state": "partial",
-      "returned": 40,
-      "pages": 6,
+      "state": "ok",
+      "returned": 0,
+      "pages": 1,
       "capped": false,
-      "remote_filter": true,
-      "resumed": true
+      "remote_filter": true
     },
     {
       "id": "V6-23",
@@ -533,10 +532,9 @@
       "window_hours": 168,
       "state": "ok",
       "returned": 80,
-      "pages": 9,
+      "pages": 8,
       "capped": true,
-      "remote_filter": true,
-      "resumed": true
+      "remote_filter": true
     },
     {
       "id": "TP-01",
@@ -547,10 +545,10 @@
       "keywords": "\"SAS\" remote",
       "location": "India",
       "window_hours": 168,
-      "state": "ok",
-      "returned": 73,
-      "pages": 9,
-      "capped": true,
+      "state": "partial",
+      "returned": 30,
+      "pages": 5,
+      "capped": false,
       "remote_filter": true,
       "resumed": true
     },
@@ -563,11 +561,12 @@
       "keywords": "\"Azure Data Engineer\" remote",
       "location": "India",
       "window_hours": 168,
-      "state": "ok",
-      "returned": 77,
-      "pages": 8,
-      "capped": true,
-      "remote_filter": true
+      "state": "partial",
+      "returned": 40,
+      "pages": 6,
+      "capped": false,
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "V6-42",
@@ -579,11 +578,10 @@
       "location": "India",
       "window_hours": 168,
       "state": "ok",
-      "returned": 80,
-      "pages": 9,
+      "returned": 78,
+      "pages": 8,
       "capped": true,
-      "remote_filter": true,
-      "resumed": true
+      "remote_filter": true
     },
     {
       "id": "TP-04",
@@ -594,12 +592,11 @@
       "keywords": "\"SAS\" analytics remote",
       "location": "India",
       "window_hours": 168,
-      "state": "partial",
-      "returned": 50,
-      "pages": 7,
-      "capped": false,
-      "remote_filter": true,
-      "resumed": true
+      "state": "ok",
+      "returned": 72,
+      "pages": 8,
+      "capped": true,
+      "remote_filter": true
     },
     {
       "id": "TP-05",
@@ -612,10 +609,9 @@
       "window_hours": 168,
       "state": "ok",
       "returned": 80,
-      "pages": 9,
+      "pages": 8,
       "capped": true,
-      "remote_filter": true,
-      "resumed": true
+      "remote_filter": true
     },
     {
       "id": "TP-06",
@@ -627,7 +623,7 @@
       "location": "Hyderabad, Telangana, India",
       "window_hours": 168,
       "state": "ok",
-      "returned": 69,
+      "returned": 79,
       "pages": 8,
       "capped": true,
       "remote_filter": true
@@ -642,10 +638,11 @@
       "location": "India",
       "window_hours": 168,
       "state": "ok",
-      "returned": 77,
-      "pages": 8,
+      "returned": 68,
+      "pages": 9,
       "capped": true,
-      "remote_filter": true
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "V7-40",
@@ -657,7 +654,7 @@
       "location": "India",
       "window_hours": 168,
       "state": "ok",
-      "returned": 79,
+      "returned": 77,
       "pages": 8,
       "capped": true,
       "remote_filter": true
@@ -671,11 +668,12 @@
       "keywords": "\"Data Engineer\" \"work from anywhere\"",
       "location": "Worldwide",
       "window_hours": 168,
-      "state": "ok",
-      "returned": 80,
-      "pages": 8,
-      "capped": true,
-      "remote_filter": true
+      "state": "partial",
+      "returned": 50,
+      "pages": 7,
+      "capped": false,
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "CR-ANL-BLR",
@@ -686,11 +684,12 @@
       "keywords": "(\"credit risk analytics\" OR \"credit risk analyst\" OR \"credit analytics\") remote",
       "location": "Bengaluru, Karnataka, India",
       "window_hours": 1080,
-      "state": "ok",
-      "returned": 80,
-      "pages": 8,
-      "capped": true,
-      "remote_filter": true
+      "state": "partial",
+      "returned": 20,
+      "pages": 4,
+      "capped": false,
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "CR-MGR-DEL",
@@ -703,10 +702,9 @@
       "window_hours": 1080,
       "state": "ok",
       "returned": 17,
-      "pages": 4,
+      "pages": 3,
       "capped": false,
-      "remote_filter": true,
-      "resumed": true
+      "remote_filter": true
     },
     {
       "id": "CR-POR-PNQ",
@@ -717,10 +715,10 @@
       "keywords": "(\"credit portfolio\" OR \"loan portfolio\" OR \"portfolio risk\" OR \"loss forecasting\") remote",
       "location": "Pune, Maharashtra, India",
       "window_hours": 1080,
-      "state": "ok",
-      "returned": 80,
-      "pages": 8,
-      "capped": true,
+      "state": "throttled",
+      "returned": 0,
+      "pages": 1,
+      "capped": false,
       "remote_filter": true
     },
     {
@@ -734,9 +732,10 @@
       "window_hours": 1080,
       "state": "ok",
       "returned": 79,
-      "pages": 8,
+      "pages": 9,
       "capped": true,
-      "remote_filter": true
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "CR-REG-MAA",
@@ -747,12 +746,11 @@
       "keywords": "(\"IFRS 9\" OR CECL OR \"expected credit loss\" OR \"Basel credit\") remote",
       "location": "Chennai, Tamil Nadu, India",
       "window_hours": 1080,
-      "state": "partial",
-      "returned": 70,
-      "pages": 9,
-      "capped": false,
-      "remote_filter": true,
-      "resumed": true
+      "state": "ok",
+      "returned": 80,
+      "pages": 8,
+      "capped": true,
+      "remote_filter": true
     },
     {
       "id": "V7-03",
@@ -764,11 +762,10 @@
       "location": "India",
       "window_hours": 168,
       "state": "ok",
-      "returned": 78,
-      "pages": 9,
+      "returned": 77,
+      "pages": 8,
       "capped": true,
-      "remote_filter": true,
-      "resumed": true
+      "remote_filter": true
     },
     {
       "id": "V6-13",
@@ -779,12 +776,11 @@
       "keywords": "\"Data Scientist\" remote",
       "location": "India",
       "window_hours": 168,
-      "state": "partial",
-      "returned": 59,
+      "state": "ok",
+      "returned": 80,
       "pages": 8,
-      "capped": false,
-      "remote_filter": true,
-      "resumed": true
+      "capped": true,
+      "remote_filter": true
     },
     {
       "id": "V6-26",
@@ -811,10 +807,11 @@
       "location": "India",
       "window_hours": 168,
       "state": "ok",
-      "returned": 77,
-      "pages": 8,
+      "returned": 72,
+      "pages": 9,
       "capped": true,
-      "remote_filter": true
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "V7-30",
@@ -826,7 +823,7 @@
       "location": "India",
       "window_hours": 168,
       "state": "ok",
-      "returned": 78,
+      "returned": 76,
       "pages": 8,
       "capped": true,
       "remote_filter": true
@@ -841,7 +838,7 @@
       "location": "Worldwide",
       "window_hours": 168,
       "state": "ok",
-      "returned": 77,
+      "returned": 80,
       "pages": 8,
       "capped": true,
       "remote_filter": true
@@ -856,7 +853,7 @@
       "location": "India",
       "window_hours": 168,
       "state": "ok",
-      "returned": 67,
+      "returned": 74,
       "pages": 9,
       "capped": true,
       "remote_filter": true,
@@ -872,7 +869,7 @@
       "location": "Worldwide",
       "window_hours": 168,
       "state": "ok",
-      "returned": 75,
+      "returned": 76,
       "pages": 9,
       "capped": true,
       "remote_filter": true,
@@ -888,10 +885,11 @@
       "location": "India",
       "window_hours": 168,
       "state": "ok",
-      "returned": 67,
-      "pages": 8,
-      "capped": false,
-      "remote_filter": true
+      "returned": 75,
+      "pages": 9,
+      "capped": true,
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "V7-41",
@@ -919,10 +917,9 @@
       "window_hours": 168,
       "state": "ok",
       "returned": 77,
-      "pages": 9,
+      "pages": 8,
       "capped": true,
-      "remote_filter": true,
-      "resumed": true
+      "remote_filter": true
     },
     {
       "id": "V6-74",
@@ -949,7 +946,7 @@
       "location": "Hyderabad, Telangana, India",
       "window_hours": 1080,
       "state": "ok",
-      "returned": 80,
+      "returned": 79,
       "pages": 9,
       "capped": true,
       "remote_filter": true,
@@ -965,7 +962,7 @@
       "location": "Worldwide",
       "window_hours": 1080,
       "state": "ok",
-      "returned": 77,
+      "returned": 78,
       "pages": 8,
       "capped": true,
       "remote_filter": true
@@ -981,10 +978,9 @@
       "window_hours": 1080,
       "state": "ok",
       "returned": 80,
-      "pages": 9,
+      "pages": 8,
       "capped": true,
-      "remote_filter": true,
-      "resumed": true
+      "remote_filter": true
     },
     {
       "id": "CR-MOD-MUM",
@@ -995,10 +991,10 @@
       "keywords": "(\"credit risk modeling\" OR \"credit risk modelling\" OR scorecard OR \"model validation\") remote",
       "location": "Mumbai, Maharashtra, India",
       "window_hours": 1080,
-      "state": "partial",
-      "returned": 30,
-      "pages": 5,
-      "capped": false,
+      "state": "ok",
+      "returned": 80,
+      "pages": 9,
+      "capped": true,
       "remote_filter": true,
       "resumed": true
     },
@@ -1011,10 +1007,10 @@
       "keywords": "(\"IFRS 9\" OR CECL OR \"expected credit loss\" OR \"Basel credit\") remote",
       "location": "Noida, Uttar Pradesh, India",
       "window_hours": 1080,
-      "state": "partial",
-      "returned": 30,
-      "pages": 4,
-      "capped": false,
+      "state": "ok",
+      "returned": 80,
+      "pages": 8,
+      "capped": true,
       "remote_filter": true
     },
     {
@@ -1026,11 +1022,12 @@
       "keywords": "\"Data Engineer\" remote",
       "location": "India",
       "window_hours": 168,
-      "state": "ok",
-      "returned": 74,
+      "state": "partial",
+      "returned": 60,
       "pages": 8,
-      "capped": true,
-      "remote_filter": true
+      "capped": false,
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "V6-14",
@@ -1042,7 +1039,7 @@
       "location": "India",
       "window_hours": 168,
       "state": "ok",
-      "returned": 78,
+      "returned": 74,
       "pages": 8,
       "capped": true,
       "remote_filter": true
@@ -1056,11 +1053,12 @@
       "keywords": "\"Analytics Manager\" remote",
       "location": "India",
       "window_hours": 168,
-      "state": "ok",
-      "returned": 78,
-      "pages": 8,
-      "capped": true,
-      "remote_filter": true
+      "state": "partial",
+      "returned": 70,
+      "pages": 9,
+      "capped": false,
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "V7-16",
@@ -1071,10 +1069,10 @@
       "keywords": "\"Snowflake\" remote",
       "location": "India",
       "window_hours": 168,
-      "state": "ok",
-      "returned": 78,
-      "pages": 8,
-      "capped": true,
+      "state": "partial",
+      "returned": 10,
+      "pages": 2,
+      "capped": false,
       "remote_filter": true
     },
     {
@@ -1104,10 +1102,9 @@
       "window_hours": 168,
       "state": "ok",
       "returned": 80,
-      "pages": 9,
+      "pages": 8,
       "capped": true,
-      "remote_filter": true,
-      "resumed": true
+      "remote_filter": true
     },
     {
       "id": "V6-49",
@@ -1120,10 +1117,9 @@
       "window_hours": 168,
       "state": "ok",
       "returned": 80,
-      "pages": 9,
+      "pages": 8,
       "capped": true,
-      "remote_filter": true,
-      "resumed": true
+      "remote_filter": true
     },
     {
       "id": "V6-52",
@@ -1136,9 +1132,10 @@
       "window_hours": 168,
       "state": "ok",
       "returned": 80,
-      "pages": 8,
+      "pages": 9,
       "capped": true,
-      "remote_filter": true
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "V6-55",
@@ -1149,10 +1146,10 @@
       "keywords": "\"Data Scientist\" remote",
       "location": "Pune, Maharashtra, India",
       "window_hours": 168,
-      "state": "ok",
-      "returned": 80,
-      "pages": 9,
-      "capped": true,
+      "state": "partial",
+      "returned": 40,
+      "pages": 6,
+      "capped": false,
       "remote_filter": true,
       "resumed": true
     },
@@ -1165,12 +1162,11 @@
       "keywords": "\"Data Scientist\" remote",
       "location": "Gurugram, Haryana, India",
       "window_hours": 168,
-      "state": "partial",
-      "returned": 50,
-      "pages": 7,
-      "capped": false,
-      "remote_filter": true,
-      "resumed": true
+      "state": "ok",
+      "returned": 80,
+      "pages": 8,
+      "capped": true,
+      "remote_filter": true
     },
     {
       "id": "TP-12",
@@ -1181,12 +1177,11 @@
       "keywords": "\"Statistical Programmer\" SAS remote",
       "location": "India",
       "window_hours": 168,
-      "state": "ok",
-      "returned": 76,
-      "pages": 9,
+      "state": "partial",
+      "returned": 20,
+      "pages": 3,
       "capped": false,
-      "remote_filter": true,
-      "resumed": true
+      "remote_filter": true
     },
     {
       "id": "TP-13",
@@ -1197,12 +1192,11 @@
       "keywords": "\"Statistical Programmer\" SAS worldwide remote",
       "location": "Worldwide",
       "window_hours": 168,
-      "state": "ok",
-      "returned": 66,
-      "pages": 9,
-      "capped": true,
-      "remote_filter": true,
-      "resumed": true
+      "state": "partial",
+      "returned": 20,
+      "pages": 3,
+      "capped": false,
+      "remote_filter": true
     },
     {
       "id": "TP-14",
@@ -1213,10 +1207,10 @@
       "keywords": "\"SAS\" \"work from home\"",
       "location": "India",
       "window_hours": 168,
-      "state": "ok",
-      "returned": 75,
-      "pages": 9,
-      "capped": true,
+      "state": "partial",
+      "returned": 50,
+      "pages": 7,
+      "capped": false,
       "remote_filter": true,
       "resumed": true
     },
@@ -1230,7 +1224,7 @@
       "location": "India",
       "window_hours": 168,
       "state": "ok",
-      "returned": 79,
+      "returned": 80,
       "pages": 8,
       "capped": true,
       "remote_filter": true
@@ -1260,11 +1254,10 @@
       "location": "Worldwide",
       "window_hours": 168,
       "state": "ok",
-      "returned": 73,
-      "pages": 9,
+      "returned": 80,
+      "pages": 8,
       "capped": true,
-      "remote_filter": true,
-      "resumed": true
+      "remote_filter": true
     },
     {
       "id": "CR-ANL-PNQ",
@@ -1275,11 +1268,12 @@
       "keywords": "(\"credit risk analytics\" OR \"credit risk analyst\" OR \"credit analytics\") remote",
       "location": "Pune, Maharashtra, India",
       "window_hours": 1080,
-      "state": "partial",
-      "returned": 30,
-      "pages": 4,
-      "capped": false,
-      "remote_filter": true
+      "state": "ok",
+      "returned": 80,
+      "pages": 9,
+      "capped": true,
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "CR-STR-IND",
@@ -1292,9 +1286,10 @@
       "window_hours": 1080,
       "state": "ok",
       "returned": 80,
-      "pages": 8,
+      "pages": 9,
       "capped": true,
-      "remote_filter": true
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "CR-POR-MAA",
@@ -1305,11 +1300,12 @@
       "keywords": "(\"credit portfolio\" OR \"loan portfolio\" OR \"portfolio risk\" OR \"loss forecasting\") remote",
       "location": "Chennai, Tamil Nadu, India",
       "window_hours": 1080,
-      "state": "partial",
-      "returned": 50,
-      "pages": 6,
-      "capped": false,
-      "remote_filter": true
+      "state": "ok",
+      "returned": 79,
+      "pages": 9,
+      "capped": true,
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "CR-MOD-BLR",
@@ -1336,8 +1332,8 @@
       "location": "Delhi, India",
       "window_hours": 1080,
       "state": "ok",
-      "returned": 61,
-      "pages": 8,
+      "returned": 59,
+      "pages": 7,
       "capped": false,
       "remote_filter": true
     },
@@ -1350,12 +1346,11 @@
       "keywords": "\"risk analytics\" remote",
       "location": "India",
       "window_hours": 1080,
-      "state": "partial",
-      "returned": 60,
+      "state": "ok",
+      "returned": 80,
       "pages": 8,
-      "capped": false,
-      "remote_filter": true,
-      "resumed": true
+      "capped": true,
+      "remote_filter": true
     },
     {
       "id": "V4-04",
@@ -1367,11 +1362,10 @@
       "location": "India",
       "window_hours": 1080,
       "state": "ok",
-      "returned": 80,
-      "pages": 9,
+      "returned": 79,
+      "pages": 8,
       "capped": true,
-      "remote_filter": true,
-      "resumed": true
+      "remote_filter": true
     },
     {
       "id": "V4-05",
@@ -1382,10 +1376,10 @@
       "keywords": "\"credit strategy\" remote",
       "location": "India",
       "window_hours": 1080,
-      "state": "partial",
-      "returned": 30,
-      "pages": 5,
-      "capped": false,
+      "state": "ok",
+      "returned": 79,
+      "pages": 9,
+      "capped": true,
       "remote_filter": true,
       "resumed": true
     },
@@ -1400,10 +1394,9 @@
       "window_hours": 1080,
       "state": "ok",
       "returned": 80,
-      "pages": 9,
+      "pages": 8,
       "capped": true,
-      "remote_filter": true,
-      "resumed": true
+      "remote_filter": true
     },
     {
       "id": "V4-07",
@@ -1430,7 +1423,7 @@
       "location": "Worldwide",
       "window_hours": 1080,
       "state": "ok",
-      "returned": 80,
+      "returned": 79,
       "pages": 9,
       "capped": true,
       "remote_filter": true,
@@ -1446,10 +1439,11 @@
       "location": "India",
       "window_hours": 168,
       "state": "ok",
-      "returned": 70,
-      "pages": 8,
+      "returned": 80,
+      "pages": 9,
       "capped": true,
-      "remote_filter": true
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "V6-15",
@@ -1460,11 +1454,12 @@
       "keywords": "\"Data Scientist\" remote",
       "location": "India",
       "window_hours": 168,
-      "state": "ok",
-      "returned": 80,
-      "pages": 8,
-      "capped": true,
-      "remote_filter": true
+      "state": "partial",
+      "returned": 30,
+      "pages": 5,
+      "capped": false,
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "V7-12",
@@ -1476,11 +1471,10 @@
       "location": "India",
       "window_hours": 168,
       "state": "ok",
-      "returned": 79,
-      "pages": 9,
+      "returned": 80,
+      "pages": 8,
       "capped": true,
-      "remote_filter": true,
-      "resumed": true
+      "remote_filter": true
     },
     {
       "id": "V7-18",
@@ -1493,10 +1487,9 @@
       "window_hours": 168,
       "state": "ok",
       "returned": 80,
-      "pages": 9,
+      "pages": 8,
       "capped": true,
-      "remote_filter": true,
-      "resumed": true
+      "remote_filter": true
     },
     {
       "id": "V6-32",
@@ -1507,10 +1500,10 @@
       "keywords": "\"Product Analyst\" remote",
       "location": "India",
       "window_hours": 168,
-      "state": "partial",
-      "returned": 20,
-      "pages": 4,
-      "capped": false,
+      "state": "ok",
+      "returned": 78,
+      "pages": 9,
+      "capped": true,
       "remote_filter": true,
       "resumed": true
     },
@@ -1524,7 +1517,7 @@
       "location": "India",
       "window_hours": 168,
       "state": "ok",
-      "returned": 80,
+      "returned": 79,
       "pages": 8,
       "capped": true,
       "remote_filter": true
@@ -1555,9 +1548,10 @@
       "window_hours": 1080,
       "state": "ok",
       "returned": 80,
-      "pages": 8,
+      "pages": 9,
       "capped": true,
-      "remote_filter": true
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "CR-STR-MUM",
@@ -1568,10 +1562,10 @@
       "keywords": "(\"credit strategy\" OR \"credit policy\" OR \"lending strategy\" OR \"underwriting strategy\") remote",
       "location": "Mumbai, Maharashtra, India",
       "window_hours": 1080,
-      "state": "ok",
-      "returned": 80,
-      "pages": 8,
-      "capped": true,
+      "state": "partial",
+      "returned": 20,
+      "pages": 3,
+      "capped": false,
       "remote_filter": true
     },
     {
@@ -1584,7 +1578,7 @@
       "location": "Noida, Uttar Pradesh, India",
       "window_hours": 1080,
       "state": "ok",
-      "returned": 78,
+      "returned": 80,
       "pages": 8,
       "capped": true,
       "remote_filter": true
@@ -1599,8 +1593,8 @@
       "location": "Hyderabad, Telangana, India",
       "window_hours": 1080,
       "state": "partial",
-      "returned": 60,
-      "pages": 8,
+      "returned": 30,
+      "pages": 5,
       "capped": false,
       "remote_filter": true,
       "resumed": true
@@ -1615,11 +1609,10 @@
       "location": "Worldwide",
       "window_hours": 1080,
       "state": "ok",
-      "returned": 73,
-      "pages": 9,
+      "returned": 80,
+      "pages": 8,
       "capped": true,
-      "remote_filter": true,
-      "resumed": true
+      "remote_filter": true
     },
     {
       "id": "V4-09",
@@ -1631,10 +1624,11 @@
       "location": "India",
       "window_hours": 1080,
       "state": "ok",
-      "returned": 78,
-      "pages": 8,
+      "returned": 80,
+      "pages": 9,
       "capped": true,
-      "remote_filter": true
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "V4-10",
@@ -1647,9 +1641,10 @@
       "window_hours": 1080,
       "state": "ok",
       "returned": 80,
-      "pages": 8,
+      "pages": 9,
       "capped": true,
-      "remote_filter": true
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "V4-11",
@@ -1662,9 +1657,10 @@
       "window_hours": 1080,
       "state": "ok",
       "returned": 80,
-      "pages": 8,
+      "pages": 9,
       "capped": true,
-      "remote_filter": true
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "V4-12",
@@ -1677,10 +1673,9 @@
       "window_hours": 1080,
       "state": "ok",
       "returned": 80,
-      "pages": 9,
+      "pages": 8,
       "capped": true,
-      "remote_filter": true,
-      "resumed": true
+      "remote_filter": true
     },
     {
       "id": "V4-13",
@@ -1692,7 +1687,7 @@
       "location": "Worldwide",
       "window_hours": 1080,
       "state": "ok",
-      "returned": 72,
+      "returned": 63,
       "pages": 8,
       "capped": true,
       "remote_filter": true
@@ -1706,12 +1701,11 @@
       "keywords": "\"Data Engineer\" remote",
       "location": "India",
       "window_hours": 168,
-      "state": "partial",
-      "returned": 65,
-      "pages": 9,
+      "state": "ok",
+      "returned": 60,
+      "pages": 7,
       "capped": false,
-      "remote_filter": true,
-      "resumed": true
+      "remote_filter": true
     },
     {
       "id": "V6-16",
@@ -1723,9 +1717,9 @@
       "location": "India",
       "window_hours": 168,
       "state": "ok",
-      "returned": 20,
-      "pages": 3,
-      "capped": false,
+      "returned": 65,
+      "pages": 8,
+      "capped": true,
       "remote_filter": true
     },
     {
@@ -1738,7 +1732,7 @@
       "location": "India",
       "window_hours": 168,
       "state": "ok",
-      "returned": 78,
+      "returned": 79,
       "pages": 8,
       "capped": true,
       "remote_filter": true
@@ -1752,10 +1746,10 @@
       "keywords": "\"SAS\" remote",
       "location": "India",
       "window_hours": 168,
-      "state": "throttled",
-      "returned": 0,
-      "pages": 1,
-      "capped": false,
+      "state": "ok",
+      "returned": 72,
+      "pages": 8,
+      "capped": true,
       "remote_filter": true
     },
     {
@@ -1767,11 +1761,12 @@
       "keywords": "\"Analytics Engineer\" remote",
       "location": "India",
       "window_hours": 168,
-      "state": "partial",
-      "returned": 30,
-      "pages": 4,
-      "capped": false,
-      "remote_filter": true
+      "state": "ok",
+      "returned": 80,
+      "pages": 9,
+      "capped": true,
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "V6-34",
@@ -1783,7 +1778,7 @@
       "location": "India",
       "window_hours": 168,
       "state": "ok",
-      "returned": 75,
+      "returned": 70,
       "pages": 9,
       "capped": true,
       "remote_filter": true,
@@ -1798,11 +1793,12 @@
       "keywords": "\"Database Engineer\" SQL remote",
       "location": "India",
       "window_hours": 168,
-      "state": "ok",
-      "returned": 79,
-      "pages": 8,
-      "capped": true,
-      "remote_filter": true
+      "state": "partial",
+      "returned": 40,
+      "pages": 6,
+      "capped": false,
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "V7-49",
@@ -1813,10 +1809,10 @@
       "keywords": "\"Analytics Engineer\" \"work from anywhere\"",
       "location": "Worldwide",
       "window_hours": 168,
-      "state": "partial",
-      "returned": 30,
-      "pages": 5,
-      "capped": false,
+      "state": "ok",
+      "returned": 74,
+      "pages": 9,
+      "capped": true,
       "remote_filter": true,
       "resumed": true
     },
@@ -1860,11 +1856,10 @@
       "location": "Delhi, India",
       "window_hours": 1080,
       "state": "ok",
-      "returned": 70,
-      "pages": 9,
+      "returned": 71,
+      "pages": 8,
       "capped": false,
-      "remote_filter": true,
-      "resumed": true
+      "remote_filter": true
     },
     {
       "id": "CR-MOD-PNQ",
@@ -1875,12 +1870,11 @@
       "keywords": "(\"credit risk modeling\" OR \"credit risk modelling\" OR scorecard OR \"model validation\") remote",
       "location": "Pune, Maharashtra, India",
       "window_hours": 1080,
-      "state": "partial",
-      "returned": 70,
-      "pages": 9,
-      "capped": false,
-      "remote_filter": true,
-      "resumed": true
+      "state": "ok",
+      "returned": 79,
+      "pages": 8,
+      "capped": true,
+      "remote_filter": true
     },
     {
       "id": "CR-WHO-IND",
@@ -1909,9 +1903,10 @@
       "window_hours": 168,
       "state": "ok",
       "returned": 80,
-      "pages": 8,
+      "pages": 9,
       "capped": true,
-      "remote_filter": true
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "V6-17",
@@ -1938,7 +1933,7 @@
       "location": "India",
       "window_hours": 168,
       "state": "ok",
-      "returned": 79,
+      "returned": 78,
       "pages": 9,
       "capped": true,
       "remote_filter": true,
@@ -1953,10 +1948,10 @@
       "keywords": "\"ETL Developer\" remote",
       "location": "India",
       "window_hours": 168,
-      "state": "partial",
-      "returned": 40,
-      "pages": 6,
-      "capped": false,
+      "state": "ok",
+      "returned": 79,
+      "pages": 9,
+      "capped": true,
       "remote_filter": true,
       "resumed": true
     },
@@ -1969,10 +1964,10 @@
       "keywords": "\"Senior Data Analyst\" remote",
       "location": "India",
       "window_hours": 168,
-      "state": "partial",
-      "returned": 30,
-      "pages": 4,
-      "capped": false,
+      "state": "ok",
+      "returned": 80,
+      "pages": 8,
+      "capped": true,
       "remote_filter": true
     },
     {
@@ -1984,10 +1979,10 @@
       "keywords": "\"Data Analyst\" remote",
       "location": "Bengaluru, Karnataka, India",
       "window_hours": 168,
-      "state": "partial",
-      "returned": 60,
-      "pages": 8,
-      "capped": false,
+      "state": "ok",
+      "returned": 80,
+      "pages": 9,
+      "capped": true,
       "remote_filter": true,
       "resumed": true
     },
@@ -2000,11 +1995,12 @@
       "keywords": "\"Data Analyst\" remote",
       "location": "Mumbai, Maharashtra, India",
       "window_hours": 168,
-      "state": "ok",
-      "returned": 80,
-      "pages": 8,
-      "capped": true,
-      "remote_filter": true
+      "state": "partial",
+      "returned": 69,
+      "pages": 9,
+      "capped": false,
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "V6-50",
@@ -2015,11 +2011,12 @@
       "keywords": "\"Data Analyst\" remote",
       "location": "Hyderabad, Telangana, India",
       "window_hours": 168,
-      "state": "partial",
-      "returned": 30,
-      "pages": 4,
-      "capped": false,
-      "remote_filter": true
+      "state": "ok",
+      "returned": 77,
+      "pages": 9,
+      "capped": true,
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "V6-53",
@@ -2031,7 +2028,7 @@
       "location": "Pune, Maharashtra, India",
       "window_hours": 168,
       "state": "ok",
-      "returned": 80,
+      "returned": 79,
       "pages": 9,
       "capped": true,
       "remote_filter": true,
@@ -2048,10 +2045,9 @@
       "window_hours": 168,
       "state": "ok",
       "returned": 80,
-      "pages": 9,
+      "pages": 8,
       "capped": true,
-      "remote_filter": true,
-      "resumed": true
+      "remote_filter": true
     },
     {
       "id": "V7-45",
@@ -2063,7 +2059,7 @@
       "location": "India",
       "window_hours": 168,
       "state": "ok",
-      "returned": 79,
+      "returned": 80,
       "pages": 8,
       "capped": true,
       "remote_filter": true
@@ -2077,12 +2073,11 @@
       "keywords": "\"Analytics Manager\" \"work from anywhere\"",
       "location": "Worldwide",
       "window_hours": 168,
-      "state": "partial",
-      "returned": 40,
-      "pages": 6,
-      "capped": false,
-      "remote_filter": true,
-      "resumed": true
+      "state": "ok",
+      "returned": 80,
+      "pages": 8,
+      "capped": true,
+      "remote_filter": true
     },
     {
       "id": "CR-ANL-NOI",
@@ -2109,11 +2104,10 @@
       "location": "Hyderabad, Telangana, India",
       "window_hours": 1080,
       "state": "ok",
-      "returned": 70,
-      "pages": 9,
+      "returned": 69,
+      "pages": 8,
       "capped": false,
-      "remote_filter": true,
-      "resumed": true
+      "remote_filter": true
     },
     {
       "id": "CR-POR-WW",
@@ -2125,10 +2119,11 @@
       "location": "Worldwide",
       "window_hours": 1080,
       "state": "ok",
-      "returned": 74,
-      "pages": 8,
+      "returned": 80,
+      "pages": 9,
       "capped": true,
-      "remote_filter": true
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "CR-MOD-GGN",
@@ -2140,7 +2135,7 @@
       "location": "Gurugram, Haryana, India",
       "window_hours": 1080,
       "state": "ok",
-      "returned": 80,
+      "returned": 79,
       "pages": 9,
       "capped": true,
       "remote_filter": true,
@@ -2172,7 +2167,7 @@
       "location": "India",
       "window_hours": 168,
       "state": "ok",
-      "returned": 76,
+      "returned": 75,
       "pages": 8,
       "capped": true,
       "remote_filter": true
@@ -2187,10 +2182,11 @@
       "location": "India",
       "window_hours": 168,
       "state": "ok",
-      "returned": 0,
-      "pages": 1,
-      "capped": false,
-      "remote_filter": true
+      "returned": 80,
+      "pages": 9,
+      "capped": true,
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "V6-30",
@@ -2234,8 +2230,8 @@
       "location": "India",
       "window_hours": 168,
       "state": "partial",
-      "returned": 30,
-      "pages": 5,
+      "returned": 48,
+      "pages": 7,
       "capped": false,
       "remote_filter": true,
       "resumed": true
@@ -2264,11 +2260,12 @@
       "keywords": "\"Data Analyst\" \"work from home\"",
       "location": "India",
       "window_hours": 168,
-      "state": "ok",
-      "returned": 80,
-      "pages": 8,
-      "capped": true,
-      "remote_filter": true
+      "state": "partial",
+      "returned": 50,
+      "pages": 7,
+      "capped": false,
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "V6-63",
@@ -2279,10 +2276,10 @@
       "keywords": "\"BI Analyst\" remote",
       "location": "India",
       "window_hours": 168,
-      "state": "partial",
-      "returned": 30,
-      "pages": 4,
-      "capped": false,
+      "state": "ok",
+      "returned": 79,
+      "pages": 8,
+      "capped": true,
       "remote_filter": true
     },
     {
@@ -2295,10 +2292,11 @@
       "location": "Worldwide",
       "window_hours": 168,
       "state": "ok",
-      "returned": 75,
-      "pages": 8,
+      "returned": 80,
+      "pages": 9,
       "capped": true,
-      "remote_filter": true
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "V7-56",
@@ -2309,11 +2307,12 @@
       "keywords": "\"BI Developer\" remote",
       "location": "India",
       "window_hours": 168,
-      "state": "ok",
-      "returned": 80,
-      "pages": 8,
-      "capped": true,
-      "remote_filter": true
+      "state": "partial",
+      "returned": 40,
+      "pages": 6,
+      "capped": false,
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "V7-57",
@@ -2325,8 +2324,8 @@
       "location": "India",
       "window_hours": 168,
       "state": "partial",
-      "returned": 60,
-      "pages": 7,
+      "returned": 20,
+      "pages": 3,
       "capped": false,
       "remote_filter": true
     },
@@ -2341,9 +2340,10 @@
       "window_hours": 1080,
       "state": "ok",
       "returned": 67,
-      "pages": 8,
+      "pages": 9,
       "capped": false,
-      "remote_filter": true
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "CR-STR-PNQ",
@@ -2354,11 +2354,12 @@
       "keywords": "(\"credit strategy\" OR \"credit policy\" OR \"lending strategy\" OR \"underwriting strategy\") remote",
       "location": "Pune, Maharashtra, India",
       "window_hours": 1080,
-      "state": "ok",
-      "returned": 80,
-      "pages": 8,
-      "capped": true,
-      "remote_filter": true
+      "state": "partial",
+      "returned": 30,
+      "pages": 5,
+      "capped": false,
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "CR-COL-IND",
@@ -2385,10 +2386,10 @@
       "keywords": "(\"credit risk modeling\" OR \"credit risk modelling\" OR scorecard OR \"model validation\") remote",
       "location": "Chennai, Tamil Nadu, India",
       "window_hours": 1080,
-      "state": "partial",
-      "returned": 40,
-      "pages": 6,
-      "capped": false,
+      "state": "ok",
+      "returned": 80,
+      "pages": 9,
+      "capped": true,
       "remote_filter": true,
       "resumed": true
     },
@@ -2416,10 +2417,10 @@
       "keywords": "\"risk analytics\" remote",
       "location": "India",
       "window_hours": 1080,
-      "state": "ok",
-      "returned": 76,
-      "pages": 9,
-      "capped": true,
+      "state": "partial",
+      "returned": 20,
+      "pages": 4,
+      "capped": false,
       "remote_filter": true,
       "resumed": true
     },
@@ -2432,11 +2433,12 @@
       "keywords": "\"model validation\" remote",
       "location": "India",
       "window_hours": 1080,
-      "state": "ok",
-      "returned": 80,
-      "pages": 8,
-      "capped": true,
-      "remote_filter": true
+      "state": "partial",
+      "returned": 50,
+      "pages": 7,
+      "capped": false,
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "V5-02",
@@ -2448,10 +2450,11 @@
       "location": "Bengaluru, Karnataka, India",
       "window_hours": 1080,
       "state": "ok",
-      "returned": 75,
-      "pages": 8,
+      "returned": 78,
+      "pages": 9,
       "capped": true,
-      "remote_filter": true
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "V5-03",
@@ -2463,7 +2466,7 @@
       "location": "Worldwide",
       "window_hours": 1080,
       "state": "ok",
-      "returned": 77,
+      "returned": 73,
       "pages": 8,
       "capped": true,
       "remote_filter": true
@@ -2477,10 +2480,10 @@
       "keywords": "\"model risk\" remote",
       "location": "India",
       "window_hours": 1080,
-      "state": "ok",
-      "returned": 80,
+      "state": "partial",
+      "returned": 70,
       "pages": 9,
-      "capped": true,
+      "capped": false,
       "remote_filter": true,
       "resumed": true
     },
@@ -2495,10 +2498,9 @@
       "window_hours": 1080,
       "state": "ok",
       "returned": 80,
-      "pages": 9,
+      "pages": 8,
       "capped": true,
-      "remote_filter": true,
-      "resumed": true
+      "remote_filter": true
     },
     {
       "id": "V6-03",
@@ -2510,7 +2512,7 @@
       "location": "India",
       "window_hours": 168,
       "state": "ok",
-      "returned": 70,
+      "returned": 69,
       "pages": 8,
       "capped": true,
       "remote_filter": true
@@ -2524,10 +2526,10 @@
       "keywords": "\"Business Analyst\" remote",
       "location": "India",
       "window_hours": 168,
-      "state": "ok",
-      "returned": 80,
-      "pages": 8,
-      "capped": true,
+      "state": "partial",
+      "returned": 49,
+      "pages": 6,
+      "capped": false,
       "remote_filter": true
     },
     {
@@ -2540,7 +2542,7 @@
       "location": "India",
       "window_hours": 168,
       "state": "ok",
-      "returned": 65,
+      "returned": 72,
       "pages": 9,
       "capped": true,
       "remote_filter": true,
@@ -2556,11 +2558,10 @@
       "location": "India",
       "window_hours": 168,
       "state": "ok",
-      "returned": 70,
-      "pages": 9,
+      "returned": 76,
+      "pages": 8,
       "capped": true,
-      "remote_filter": true,
-      "resumed": true
+      "remote_filter": true
     },
     {
       "id": "V6-41",
@@ -2572,10 +2573,11 @@
       "location": "India",
       "window_hours": 168,
       "state": "ok",
-      "returned": 80,
-      "pages": 8,
+      "returned": 79,
+      "pages": 9,
       "capped": true,
-      "remote_filter": true
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "V6-72",
@@ -2586,11 +2588,12 @@
       "keywords": "\"Business Intelligence\" \"work from anywhere\"",
       "location": "Worldwide",
       "window_hours": 168,
-      "state": "partial",
-      "returned": 57,
-      "pages": 7,
-      "capped": false,
-      "remote_filter": true
+      "state": "ok",
+      "returned": 77,
+      "pages": 9,
+      "capped": true,
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "CR-ANL-WW",
@@ -2601,10 +2604,10 @@
       "keywords": "(\"credit risk analytics\" OR \"credit risk analyst\" OR \"credit analytics\") remote",
       "location": "Worldwide",
       "window_hours": 1080,
-      "state": "ok",
-      "returned": 80,
-      "pages": 9,
-      "capped": true,
+      "state": "partial",
+      "returned": 37,
+      "pages": 6,
+      "capped": false,
       "remote_filter": true,
       "resumed": true
     },
@@ -2635,10 +2638,9 @@
       "window_hours": 1080,
       "state": "ok",
       "returned": 80,
-      "pages": 9,
+      "pages": 8,
       "capped": true,
-      "remote_filter": true,
-      "resumed": true
+      "remote_filter": true
     },
     {
       "id": "CR-MOD-NOI",
@@ -2649,10 +2651,10 @@
       "keywords": "(\"credit risk modeling\" OR \"credit risk modelling\" OR scorecard OR \"model validation\") remote",
       "location": "Noida, Uttar Pradesh, India",
       "window_hours": 1080,
-      "state": "partial",
-      "returned": 49,
-      "pages": 7,
-      "capped": false,
+      "state": "ok",
+      "returned": 78,
+      "pages": 9,
+      "capped": true,
       "remote_filter": true,
       "resumed": true
     },
@@ -2665,11 +2667,12 @@
       "keywords": "(\"wholesale credit\" OR \"corporate credit risk\" OR \"counterparty credit\" OR \"commercial credit\") remote",
       "location": "Hyderabad, Telangana, India",
       "window_hours": 1080,
-      "state": "ok",
+      "state": "partial",
       "returned": 69,
-      "pages": 8,
+      "pages": 9,
       "capped": false,
-      "remote_filter": true
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "V5-06",
@@ -2696,8 +2699,8 @@
       "location": "India",
       "window_hours": 1080,
       "state": "partial",
-      "returned": 69,
-      "pages": 9,
+      "returned": 57,
+      "pages": 8,
       "capped": false,
       "remote_filter": true,
       "resumed": true
@@ -2711,10 +2714,10 @@
       "keywords": "\"SR 11-7\" worldwide remote",
       "location": "Worldwide",
       "window_hours": 1080,
-      "state": "partial",
-      "returned": 30,
-      "pages": 5,
-      "capped": false,
+      "state": "ok",
+      "returned": 78,
+      "pages": 9,
+      "capped": true,
       "remote_filter": true,
       "resumed": true
     },
@@ -2728,8 +2731,8 @@
       "location": "India",
       "window_hours": 1080,
       "state": "partial",
-      "returned": 40,
-      "pages": 6,
+      "returned": 60,
+      "pages": 8,
       "capped": false,
       "remote_filter": true,
       "resumed": true
@@ -2744,7 +2747,7 @@
       "location": "India",
       "window_hours": 1080,
       "state": "ok",
-      "returned": 78,
+      "returned": 80,
       "pages": 8,
       "capped": true,
       "remote_filter": true
@@ -2759,7 +2762,7 @@
       "location": "India",
       "window_hours": 168,
       "state": "ok",
-      "returned": 71,
+      "returned": 80,
       "pages": 8,
       "capped": true,
       "remote_filter": true
@@ -2774,7 +2777,7 @@
       "location": "India",
       "window_hours": 168,
       "state": "ok",
-      "returned": 79,
+      "returned": 77,
       "pages": 8,
       "capped": true,
       "remote_filter": true
@@ -2789,7 +2792,7 @@
       "location": "India",
       "window_hours": 168,
       "state": "ok",
-      "returned": 80,
+      "returned": 71,
       "pages": 8,
       "capped": true,
       "remote_filter": true
@@ -2804,10 +2807,11 @@
       "location": "India",
       "window_hours": 168,
       "state": "ok",
-      "returned": 70,
-      "pages": 8,
+      "returned": 80,
+      "pages": 9,
       "capped": true,
-      "remote_filter": true
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "V7-29",
@@ -2819,11 +2823,10 @@
       "location": "India",
       "window_hours": 168,
       "state": "ok",
-      "returned": 74,
-      "pages": 9,
+      "returned": 62,
+      "pages": 8,
       "capped": true,
-      "remote_filter": true,
-      "resumed": true
+      "remote_filter": true
     },
     {
       "id": "V6-43",
@@ -2836,10 +2839,9 @@
       "window_hours": 168,
       "state": "ok",
       "returned": 76,
-      "pages": 9,
+      "pages": 8,
       "capped": true,
-      "remote_filter": true,
-      "resumed": true
+      "remote_filter": true
     },
     {
       "id": "V7-51",
@@ -2851,11 +2853,10 @@
       "location": "Worldwide",
       "window_hours": 168,
       "state": "ok",
-      "returned": 80,
-      "pages": 9,
+      "returned": 72,
+      "pages": 8,
       "capped": true,
-      "remote_filter": true,
-      "resumed": true
+      "remote_filter": true
     },
     {
       "id": "V7-58",
@@ -2866,11 +2867,12 @@
       "keywords": "\"Data Engineering\" remote",
       "location": "India",
       "window_hours": 168,
-      "state": "ok",
-      "returned": 72,
+      "state": "partial",
+      "returned": 60,
       "pages": 8,
-      "capped": true,
-      "remote_filter": true
+      "capped": false,
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "CR-MGR-IND",
@@ -2881,12 +2883,11 @@
       "keywords": "(\"credit risk manager\" OR \"head of credit risk\" OR \"credit risk lead\") remote",
       "location": "India",
       "window_hours": 1080,
-      "state": "partial",
-      "returned": 60,
+      "state": "ok",
+      "returned": 80,
       "pages": 8,
-      "capped": false,
-      "remote_filter": true,
-      "resumed": true
+      "capped": true,
+      "remote_filter": true
     },
     {
       "id": "CR-STR-MAA",
@@ -2912,10 +2913,10 @@
       "keywords": "(\"collections strategy\" OR \"collections analytics\" OR \"credit decisioning\" OR delinquency) remote",
       "location": "Bengaluru, Karnataka, India",
       "window_hours": 1080,
-      "state": "partial",
-      "returned": 30,
-      "pages": 4,
-      "capped": false,
+      "state": "ok",
+      "returned": 80,
+      "pages": 8,
+      "capped": true,
       "remote_filter": true
     },
     {
@@ -2928,10 +2929,11 @@
       "location": "Delhi, India",
       "window_hours": 1080,
       "state": "ok",
-      "returned": 80,
-      "pages": 8,
+      "returned": 79,
+      "pages": 9,
       "capped": true,
-      "remote_filter": true
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "CR-WHO-PNQ",
@@ -2942,7 +2944,7 @@
       "keywords": "(\"wholesale credit\" OR \"corporate credit risk\" OR \"counterparty credit\" OR \"commercial credit\") remote",
       "location": "Pune, Maharashtra, India",
       "window_hours": 1080,
-      "state": "ok",
+      "state": "partial",
       "returned": 51,
       "pages": 8,
       "capped": false,
@@ -2960,10 +2962,9 @@
       "window_hours": 1080,
       "state": "ok",
       "returned": 79,
-      "pages": 9,
+      "pages": 8,
       "capped": true,
-      "remote_filter": true,
-      "resumed": true
+      "remote_filter": true
     },
     {
       "id": "V2-02",
@@ -2976,9 +2977,10 @@
       "window_hours": 1080,
       "state": "ok",
       "returned": 78,
-      "pages": 8,
+      "pages": 9,
       "capped": true,
-      "remote_filter": true
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "V2-03",
@@ -2989,12 +2991,11 @@
       "keywords": "\"corporate credit\" remote",
       "location": "India",
       "window_hours": 1080,
-      "state": "ok",
-      "returned": 79,
-      "pages": 9,
-      "capped": true,
-      "remote_filter": true,
-      "resumed": true
+      "state": "partial",
+      "returned": 20,
+      "pages": 3,
+      "capped": false,
+      "remote_filter": true
     },
     {
       "id": "V2-04",
@@ -3007,10 +3008,9 @@
       "window_hours": 1080,
       "state": "ok",
       "returned": 79,
-      "pages": 9,
+      "pages": 8,
       "capped": true,
-      "remote_filter": true,
-      "resumed": true
+      "remote_filter": true
     },
     {
       "id": "V6-05",
@@ -3022,7 +3022,7 @@
       "location": "India",
       "window_hours": 168,
       "state": "ok",
-      "returned": 61,
+      "returned": 60,
       "pages": 8,
       "capped": true,
       "remote_filter": true
@@ -3036,10 +3036,10 @@
       "keywords": "\"Business Analyst\" remote",
       "location": "India",
       "window_hours": 168,
-      "state": "ok",
-      "returned": 73,
-      "pages": 8,
-      "capped": true,
+      "state": "partial",
+      "returned": 20,
+      "pages": 3,
+      "capped": false,
       "remote_filter": true
     },
     {
@@ -3052,7 +3052,7 @@
       "location": "India",
       "window_hours": 168,
       "state": "ok",
-      "returned": 73,
+      "returned": 69,
       "pages": 9,
       "capped": true,
       "remote_filter": true,
@@ -3068,7 +3068,7 @@
       "location": "India",
       "window_hours": 168,
       "state": "ok",
-      "returned": 75,
+      "returned": 70,
       "pages": 9,
       "capped": true,
       "remote_filter": true,
@@ -3084,7 +3084,7 @@
       "location": "India",
       "window_hours": 168,
       "state": "ok",
-      "returned": 69,
+      "returned": 72,
       "pages": 8,
       "capped": true,
       "remote_filter": true
@@ -3100,10 +3100,9 @@
       "window_hours": 168,
       "state": "ok",
       "returned": 77,
-      "pages": 9,
+      "pages": 8,
       "capped": true,
-      "remote_filter": true,
-      "resumed": true
+      "remote_filter": true
     },
     {
       "id": "V6-65",
@@ -3115,11 +3114,10 @@
       "location": "India",
       "window_hours": 168,
       "state": "ok",
-      "returned": 80,
-      "pages": 9,
+      "returned": 78,
+      "pages": 8,
       "capped": true,
-      "remote_filter": true,
-      "resumed": true
+      "remote_filter": true
     },
     {
       "id": "V6-73",
@@ -3131,10 +3129,11 @@
       "location": "Worldwide",
       "window_hours": 168,
       "state": "ok",
-      "returned": 75,
-      "pages": 8,
+      "returned": 80,
+      "pages": 9,
       "capped": true,
-      "remote_filter": true
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "CR-MGR-MUM",
@@ -3145,10 +3144,10 @@
       "keywords": "(\"credit risk manager\" OR \"head of credit risk\" OR \"credit risk lead\") remote",
       "location": "Mumbai, Maharashtra, India",
       "window_hours": 1080,
-      "state": "partial",
-      "returned": 50,
-      "pages": 7,
-      "capped": false,
+      "state": "ok",
+      "returned": 80,
+      "pages": 9,
+      "capped": true,
       "remote_filter": true,
       "resumed": true
     },
@@ -3163,10 +3162,9 @@
       "window_hours": 1080,
       "state": "ok",
       "returned": 78,
-      "pages": 9,
+      "pages": 8,
       "capped": true,
-      "remote_filter": true,
-      "resumed": true
+      "remote_filter": true
     },
     {
       "id": "CR-COL-HYD",
@@ -3193,7 +3191,7 @@
       "location": "Worldwide",
       "window_hours": 1080,
       "state": "ok",
-      "returned": 75,
+      "returned": 72,
       "pages": 8,
       "capped": true,
       "remote_filter": true
@@ -3207,12 +3205,11 @@
       "keywords": "(\"wholesale credit\" OR \"corporate credit risk\" OR \"counterparty credit\" OR \"commercial credit\") remote",
       "location": "Gurugram, Haryana, India",
       "window_hours": 1080,
-      "state": "ok",
-      "returned": 80,
-      "pages": 9,
-      "capped": true,
-      "remote_filter": true,
-      "resumed": true
+      "state": "partial",
+      "returned": 30,
+      "pages": 4,
+      "capped": false,
+      "remote_filter": true
     },
     {
       "id": "V2-05",
@@ -3223,10 +3220,10 @@
       "keywords": "\"commercial credit\" remote",
       "location": "India",
       "window_hours": 1080,
-      "state": "ok",
-      "returned": 79,
-      "pages": 8,
-      "capped": true,
+      "state": "partial",
+      "returned": 30,
+      "pages": 4,
+      "capped": false,
       "remote_filter": true
     },
     {
@@ -3239,11 +3236,10 @@
       "location": "India",
       "window_hours": 1080,
       "state": "partial",
-      "returned": 69,
-      "pages": 9,
+      "returned": 20,
+      "pages": 3,
       "capped": false,
-      "remote_filter": true,
-      "resumed": true
+      "remote_filter": true
     },
     {
       "id": "V2-07",
@@ -3254,10 +3250,10 @@
       "keywords": "\"counterparty credit\" \"work from anywhere\"",
       "location": "Worldwide",
       "window_hours": 1080,
-      "state": "partial",
-      "returned": 20,
-      "pages": 3,
-      "capped": false,
+      "state": "ok",
+      "returned": 80,
+      "pages": 8,
+      "capped": true,
       "remote_filter": true
     },
     {
@@ -3270,10 +3266,11 @@
       "location": "India",
       "window_hours": 1080,
       "state": "ok",
-      "returned": 78,
-      "pages": 8,
+      "returned": 79,
+      "pages": 9,
       "capped": true,
-      "remote_filter": true
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "V2-09",
@@ -3300,10 +3297,10 @@
       "keywords": "\"credit risk\" \"work from anywhere\"",
       "location": "Worldwide",
       "window_hours": 1080,
-      "state": "partial",
-      "returned": 20,
-      "pages": 3,
-      "capped": false,
+      "state": "ok",
+      "returned": 74,
+      "pages": 8,
+      "capped": true,
       "remote_filter": true
     },
     {
@@ -3315,9 +3312,9 @@
       "keywords": "\"Data Analyst\" remote",
       "location": "India",
       "window_hours": 168,
-      "state": "ok",
-      "returned": 10,
-      "pages": 2,
+      "state": "partial",
+      "returned": 30,
+      "pages": 5,
       "capped": false,
       "remote_filter": true
     },
@@ -3330,11 +3327,12 @@
       "keywords": "\"Business Analyst\" remote",
       "location": "India",
       "window_hours": 168,
-      "state": "ok",
-      "returned": 49,
-      "pages": 6,
+      "state": "partial",
+      "returned": 48,
+      "pages": 7,
       "capped": false,
-      "remote_filter": true
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "V6-31",
@@ -3346,7 +3344,7 @@
       "location": "India",
       "window_hours": 168,
       "state": "ok",
-      "returned": 80,
+      "returned": 76,
       "pages": 8,
       "capped": true,
       "remote_filter": true
@@ -3376,11 +3374,10 @@
       "location": "India",
       "window_hours": 168,
       "state": "ok",
-      "returned": 80,
-      "pages": 9,
+      "returned": 75,
+      "pages": 8,
       "capped": true,
-      "remote_filter": true,
-      "resumed": true
+      "remote_filter": true
     },
     {
       "id": "V6-66",
@@ -3407,10 +3404,11 @@
       "location": "Worldwide",
       "window_hours": 168,
       "state": "ok",
-      "returned": 78,
-      "pages": 8,
+      "returned": 73,
+      "pages": 9,
       "capped": true,
-      "remote_filter": true
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "CR-MGR-BLR",
@@ -3423,10 +3421,9 @@
       "window_hours": 1080,
       "state": "ok",
       "returned": 72,
-      "pages": 9,
+      "pages": 8,
       "capped": false,
-      "remote_filter": true,
-      "resumed": true
+      "remote_filter": true
     },
     {
       "id": "CR-STR-DEL",
@@ -3438,7 +3435,7 @@
       "location": "Delhi, India",
       "window_hours": 1080,
       "state": "ok",
-      "returned": 42,
+      "returned": 43,
       "pages": 7,
       "capped": false,
       "remote_filter": true,
@@ -3468,11 +3465,12 @@
       "keywords": "(\"IFRS 9\" OR CECL OR \"expected credit loss\" OR \"Basel credit\") remote",
       "location": "India",
       "window_hours": 1080,
-      "state": "ok",
-      "returned": 79,
-      "pages": 8,
-      "capped": true,
-      "remote_filter": true
+      "state": "partial",
+      "returned": 70,
+      "pages": 9,
+      "capped": false,
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "CR-WHO-MAA",
@@ -3483,12 +3481,11 @@
       "keywords": "(\"wholesale credit\" OR \"corporate credit risk\" OR \"counterparty credit\" OR \"commercial credit\") remote",
       "location": "Chennai, Tamil Nadu, India",
       "window_hours": 1080,
-      "state": "ok",
-      "returned": 47,
-      "pages": 8,
+      "state": "partial",
+      "returned": 20,
+      "pages": 3,
       "capped": false,
-      "remote_filter": true,
-      "resumed": true
+      "remote_filter": true
     },
     {
       "id": "V1-01",
@@ -3501,9 +3498,10 @@
       "window_hours": 1080,
       "state": "ok",
       "returned": 80,
-      "pages": 8,
+      "pages": 9,
       "capped": true,
-      "remote_filter": true
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "V1-05",
@@ -3514,10 +3512,10 @@
       "keywords": "\"credit risk\" remote",
       "location": "Bengaluru, Karnataka, India",
       "window_hours": 1080,
-      "state": "partial",
-      "returned": 30,
-      "pages": 5,
-      "capped": false,
+      "state": "ok",
+      "returned": 80,
+      "pages": 9,
+      "capped": true,
       "remote_filter": true,
       "resumed": true
     },
@@ -3531,10 +3529,11 @@
       "location": "Mumbai, Maharashtra, India",
       "window_hours": 1080,
       "state": "ok",
-      "returned": 80,
-      "pages": 8,
+      "returned": 79,
+      "pages": 9,
       "capped": true,
-      "remote_filter": true
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "V1-07",
@@ -3545,10 +3544,10 @@
       "keywords": "\"credit risk\" remote",
       "location": "Hyderabad, Telangana, India",
       "window_hours": 1080,
-      "state": "ok",
-      "returned": 80,
-      "pages": 9,
-      "capped": true,
+      "state": "partial",
+      "returned": 30,
+      "pages": 5,
+      "capped": false,
       "remote_filter": true,
       "resumed": true
     },
@@ -3593,10 +3592,10 @@
       "keywords": "\"credit risk\" \"work from home\"",
       "location": "Bengaluru, Karnataka, India",
       "window_hours": 1080,
-      "state": "ok",
-      "returned": 80,
-      "pages": 9,
-      "capped": true,
+      "state": "partial",
+      "returned": 30,
+      "pages": 5,
+      "capped": false,
       "remote_filter": true,
       "resumed": true
     },
@@ -3610,10 +3609,11 @@
       "location": "India",
       "window_hours": 168,
       "state": "ok",
-      "returned": 78,
-      "pages": 8,
+      "returned": 80,
+      "pages": 9,
       "capped": true,
-      "remote_filter": true
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "V7-07",
@@ -3624,12 +3624,11 @@
       "keywords": "\"SQL\" remote",
       "location": "India",
       "window_hours": 168,
-      "state": "partial",
-      "returned": 30,
-      "pages": 5,
-      "capped": false,
-      "remote_filter": true,
-      "resumed": true
+      "state": "ok",
+      "returned": 80,
+      "pages": 8,
+      "capped": true,
+      "remote_filter": true
     },
     {
       "id": "V7-19",
@@ -3641,7 +3640,7 @@
       "location": "India",
       "window_hours": 168,
       "state": "ok",
-      "returned": 75,
+      "returned": 74,
       "pages": 8,
       "capped": true,
       "remote_filter": true
@@ -3656,10 +3655,11 @@
       "location": "India",
       "window_hours": 168,
       "state": "ok",
-      "returned": 76,
-      "pages": 8,
+      "returned": 80,
+      "pages": 9,
       "capped": true,
-      "remote_filter": true
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "V6-67",
@@ -3671,8 +3671,8 @@
       "location": "India",
       "window_hours": 168,
       "state": "partial",
-      "returned": 60,
-      "pages": 7,
+      "returned": 20,
+      "pages": 3,
       "capped": false,
       "remote_filter": true
     },
@@ -3685,7 +3685,7 @@
       "keywords": "(\"credit risk manager\" OR \"head of credit risk\" OR \"credit risk lead\") remote",
       "location": "Hyderabad, Telangana, India",
       "window_hours": 1080,
-      "state": "ok",
+      "state": "partial",
       "returned": 23,
       "pages": 5,
       "capped": false,
@@ -3701,10 +3701,10 @@
       "keywords": "(\"credit strategy\" OR \"credit policy\" OR \"lending strategy\" OR \"underwriting strategy\") remote",
       "location": "Worldwide",
       "window_hours": 1080,
-      "state": "partial",
-      "returned": 30,
-      "pages": 5,
-      "capped": false,
+      "state": "ok",
+      "returned": 79,
+      "pages": 9,
+      "capped": true,
       "remote_filter": true,
       "resumed": true
     },
@@ -3717,11 +3717,12 @@
       "keywords": "(\"collections strategy\" OR \"collections analytics\" OR \"credit decisioning\" OR delinquency) remote",
       "location": "Gurugram, Haryana, India",
       "window_hours": 1080,
-      "state": "ok",
-      "returned": 80,
-      "pages": 8,
-      "capped": true,
-      "remote_filter": true
+      "state": "partial",
+      "returned": 30,
+      "pages": 5,
+      "capped": false,
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "CR-REG-MUM",
@@ -3732,10 +3733,10 @@
       "keywords": "(\"IFRS 9\" OR CECL OR \"expected credit loss\" OR \"Basel credit\") remote",
       "location": "Mumbai, Maharashtra, India",
       "window_hours": 1080,
-      "state": "ok",
-      "returned": 80,
-      "pages": 9,
-      "capped": true,
+      "state": "partial",
+      "returned": 60,
+      "pages": 8,
+      "capped": false,
       "remote_filter": true,
       "resumed": true
     },
@@ -3763,11 +3764,12 @@
       "keywords": "\"credit risk\" remote",
       "location": "India",
       "window_hours": 1080,
-      "state": "ok",
-      "returned": 80,
-      "pages": 8,
-      "capped": true,
-      "remote_filter": true
+      "state": "partial",
+      "returned": 70,
+      "pages": 9,
+      "capped": false,
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "V1-10",
@@ -3778,10 +3780,10 @@
       "keywords": "\"credit risk\" \"work from home\"",
       "location": "India",
       "window_hours": 1080,
-      "state": "ok",
-      "returned": 80,
-      "pages": 9,
-      "capped": true,
+      "state": "partial",
+      "returned": 50,
+      "pages": 7,
+      "capped": false,
       "remote_filter": true,
       "resumed": true
     },
@@ -3795,11 +3797,10 @@
       "location": "India",
       "window_hours": 1080,
       "state": "partial",
-      "returned": 60,
-      "pages": 8,
+      "returned": 20,
+      "pages": 3,
       "capped": false,
-      "remote_filter": true,
-      "resumed": true
+      "remote_filter": true
     },
     {
       "id": "V6-08",
@@ -3810,11 +3811,12 @@
       "keywords": "\"Power BI\" remote",
       "location": "India",
       "window_hours": 168,
-      "state": "partial",
-      "returned": 15,
-      "pages": 3,
-      "capped": false,
-      "remote_filter": true
+      "state": "ok",
+      "returned": 69,
+      "pages": 9,
+      "capped": true,
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "V7-08",
@@ -3826,10 +3828,11 @@
       "location": "India",
       "window_hours": 168,
       "state": "ok",
-      "returned": 79,
-      "pages": 8,
+      "returned": 80,
+      "pages": 9,
       "capped": true,
-      "remote_filter": true
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "V7-21",
@@ -3841,7 +3844,7 @@
       "location": "India",
       "window_hours": 168,
       "state": "ok",
-      "returned": 80,
+      "returned": 75,
       "pages": 8,
       "capped": true,
       "remote_filter": true
@@ -3856,11 +3859,10 @@
       "location": "India",
       "window_hours": 168,
       "state": "ok",
-      "returned": 72,
-      "pages": 9,
+      "returned": 66,
+      "pages": 8,
       "capped": true,
-      "remote_filter": true,
-      "resumed": true
+      "remote_filter": true
     },
     {
       "id": "V6-45",
@@ -3872,11 +3874,10 @@
       "location": "Bengaluru, Karnataka, India",
       "window_hours": 168,
       "state": "ok",
-      "returned": 77,
-      "pages": 9,
+      "returned": 78,
+      "pages": 8,
       "capped": true,
-      "remote_filter": true,
-      "resumed": true
+      "remote_filter": true
     },
     {
       "id": "V6-48",
@@ -3888,10 +3889,11 @@
       "location": "Mumbai, Maharashtra, India",
       "window_hours": 168,
       "state": "ok",
-      "returned": 80,
-      "pages": 8,
+      "returned": 77,
+      "pages": 9,
       "capped": true,
-      "remote_filter": true
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "V6-51",
@@ -3918,7 +3920,7 @@
       "location": "Pune, Maharashtra, India",
       "window_hours": 168,
       "state": "ok",
-      "returned": 80,
+      "returned": 75,
       "pages": 9,
       "capped": true,
       "remote_filter": true,
@@ -3934,7 +3936,7 @@
       "location": "Gurugram, Haryana, India",
       "window_hours": 168,
       "state": "ok",
-      "returned": 71,
+      "returned": 70,
       "pages": 9,
       "capped": true,
       "remote_filter": true,
@@ -3949,10 +3951,10 @@
       "keywords": "\"Power BI\" \"work from home\"",
       "location": "India",
       "window_hours": 168,
-      "state": "ok",
-      "returned": 80,
-      "pages": 9,
-      "capped": true,
+      "state": "partial",
+      "returned": 30,
+      "pages": 5,
+      "capped": false,
       "remote_filter": true,
       "resumed": true
     },
@@ -3965,10 +3967,10 @@
       "keywords": "\"Power BI Developer\" remote",
       "location": "India",
       "window_hours": 168,
-      "state": "partial",
-      "returned": 40,
-      "pages": 6,
-      "capped": false,
+      "state": "ok",
+      "returned": 80,
+      "pages": 9,
+      "capped": true,
       "remote_filter": true,
       "resumed": true
     },
@@ -3981,11 +3983,12 @@
       "keywords": "\"Data Architect\" worldwide remote",
       "location": "Worldwide",
       "window_hours": 168,
-      "state": "partial",
-      "returned": 20,
-      "pages": 3,
-      "capped": false,
-      "remote_filter": true
+      "state": "ok",
+      "returned": 77,
+      "pages": 9,
+      "capped": true,
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "CR-MGR-PNQ",
@@ -4011,12 +4014,11 @@
       "keywords": "(\"credit portfolio\" OR \"loan portfolio\" OR \"portfolio risk\" OR \"loss forecasting\") remote",
       "location": "India",
       "window_hours": 1080,
-      "state": "ok",
-      "returned": 79,
-      "pages": 9,
-      "capped": true,
-      "remote_filter": true,
-      "resumed": true
+      "state": "partial",
+      "returned": 30,
+      "pages": 4,
+      "capped": false,
+      "remote_filter": true
     },
     {
       "id": "CR-COL-MAA",
@@ -4029,10 +4031,9 @@
       "window_hours": 1080,
       "state": "ok",
       "returned": 80,
-      "pages": 9,
+      "pages": 8,
       "capped": true,
-      "remote_filter": true,
-      "resumed": true
+      "remote_filter": true
     },
     {
       "id": "CR-REG-BLR",
@@ -4058,12 +4059,11 @@
       "keywords": "(\"wholesale credit\" OR \"corporate credit risk\" OR \"counterparty credit\" OR \"commercial credit\") remote",
       "location": "Delhi, India",
       "window_hours": 1080,
-      "state": "partial",
-      "returned": 25,
-      "pages": 5,
+      "state": "ok",
+      "returned": 26,
+      "pages": 4,
       "capped": false,
-      "remote_filter": true,
-      "resumed": true
+      "remote_filter": true
     },
     {
       "id": "V1-03",
@@ -4074,12 +4074,11 @@
       "keywords": "\"credit risk\" remote",
       "location": "India",
       "window_hours": 1080,
-      "state": "ok",
-      "returned": 67,
-      "pages": 9,
-      "capped": true,
-      "remote_filter": true,
-      "resumed": true
+      "state": "partial",
+      "returned": 38,
+      "pages": 5,
+      "capped": false,
+      "remote_filter": true
     },
     {
       "id": "V1-12",
@@ -4091,7 +4090,7 @@
       "location": "India",
       "window_hours": 1080,
       "state": "ok",
-      "returned": 79,
+      "returned": 78,
       "pages": 9,
       "capped": true,
       "remote_filter": true,
@@ -4107,7 +4106,7 @@
       "location": "Worldwide",
       "window_hours": 1080,
       "state": "ok",
-      "returned": 76,
+      "returned": 78,
       "pages": 8,
       "capped": true,
       "remote_filter": true
@@ -4123,10 +4122,9 @@
       "window_hours": 1080,
       "state": "ok",
       "returned": 78,
-      "pages": 9,
+      "pages": 8,
       "capped": true,
-      "remote_filter": true,
-      "resumed": true
+      "remote_filter": true
     },
     {
       "id": "V3-02",
@@ -4137,10 +4135,10 @@
       "keywords": "\"IFRS 9\" worldwide remote",
       "location": "Worldwide",
       "window_hours": 1080,
-      "state": "partial",
-      "returned": 68,
+      "state": "ok",
+      "returned": 77,
       "pages": 9,
-      "capped": false,
+      "capped": true,
       "remote_filter": true,
       "resumed": true
     },
@@ -4154,10 +4152,11 @@
       "location": "India",
       "window_hours": 1080,
       "state": "ok",
-      "returned": 80,
-      "pages": 8,
+      "returned": 79,
+      "pages": 9,
       "capped": true,
-      "remote_filter": true
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "V3-04",
@@ -4168,11 +4167,12 @@
       "keywords": "\"CECL\" worldwide remote",
       "location": "Worldwide",
       "window_hours": 1080,
-      "state": "partial",
-      "returned": 10,
-      "pages": 2,
-      "capped": false,
-      "remote_filter": true
+      "state": "ok",
+      "returned": 75,
+      "pages": 9,
+      "capped": true,
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "V6-09",
@@ -4184,7 +4184,7 @@
       "location": "India",
       "window_hours": 168,
       "state": "ok",
-      "returned": 64,
+      "returned": 70,
       "pages": 8,
       "capped": true,
       "remote_filter": true
@@ -4198,12 +4198,11 @@
       "keywords": "\"SQL\" remote",
       "location": "India",
       "window_hours": 168,
-      "state": "partial",
-      "returned": 30,
-      "pages": 5,
-      "capped": false,
-      "remote_filter": true,
-      "resumed": true
+      "state": "ok",
+      "returned": 69,
+      "pages": 8,
+      "capped": true,
+      "remote_filter": true
     },
     {
       "id": "V7-23",
@@ -4214,10 +4213,10 @@
       "keywords": "\"ETL Developer\" remote",
       "location": "India",
       "window_hours": 168,
-      "state": "partial",
-      "returned": 20,
-      "pages": 3,
-      "capped": false,
+      "state": "ok",
+      "returned": 79,
+      "pages": 8,
+      "capped": true,
       "remote_filter": true
     },
     {
@@ -4230,10 +4229,11 @@
       "location": "India",
       "window_hours": 168,
       "state": "ok",
-      "returned": 75,
-      "pages": 8,
+      "returned": 80,
+      "pages": 9,
       "capped": true,
-      "remote_filter": true
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "V7-54",
@@ -4246,10 +4246,9 @@
       "window_hours": 168,
       "state": "ok",
       "returned": 80,
-      "pages": 9,
+      "pages": 8,
       "capped": true,
-      "remote_filter": true,
-      "resumed": true
+      "remote_filter": true
     },
     {
       "id": "CR-MGR-GGN",
@@ -4260,12 +4259,11 @@
       "keywords": "(\"credit risk manager\" OR \"head of credit risk\" OR \"credit risk lead\") remote",
       "location": "Gurugram, Haryana, India",
       "window_hours": 1080,
-      "state": "partial",
-      "returned": 40,
-      "pages": 6,
-      "capped": false,
-      "remote_filter": true,
-      "resumed": true
+      "state": "ok",
+      "returned": 80,
+      "pages": 8,
+      "capped": true,
+      "remote_filter": true
     },
     {
       "id": "CR-POR-MUM",
@@ -4278,10 +4276,9 @@
       "window_hours": 1080,
       "state": "ok",
       "returned": 80,
-      "pages": 9,
+      "pages": 8,
       "capped": true,
-      "remote_filter": true,
-      "resumed": true
+      "remote_filter": true
     },
     {
       "id": "CR-COL-NOI",
@@ -4293,7 +4290,7 @@
       "location": "Noida, Uttar Pradesh, India",
       "window_hours": 1080,
       "state": "ok",
-      "returned": 79,
+      "returned": 80,
       "pages": 9,
       "capped": true,
       "remote_filter": true,
@@ -4308,10 +4305,10 @@
       "keywords": "(\"IFRS 9\" OR CECL OR \"expected credit loss\" OR \"Basel credit\") remote",
       "location": "Hyderabad, Telangana, India",
       "window_hours": 1080,
-      "state": "ok",
-      "returned": 80,
-      "pages": 8,
-      "capped": true,
+      "state": "partial",
+      "returned": 20,
+      "pages": 3,
+      "capped": false,
       "remote_filter": true
     },
     {
@@ -4324,11 +4321,10 @@
       "location": "Worldwide",
       "window_hours": 1080,
       "state": "partial",
-      "returned": 28,
-      "pages": 5,
+      "returned": 50,
+      "pages": 6,
       "capped": false,
-      "remote_filter": true,
-      "resumed": true
+      "remote_filter": true
     },
     {
       "id": "V1-04",
@@ -4339,11 +4335,12 @@
       "keywords": "\"credit risk\" remote",
       "location": "India",
       "window_hours": 1080,
-      "state": "ok",
-      "returned": 10,
-      "pages": 2,
+      "state": "partial",
+      "returned": 50,
+      "pages": 7,
       "capped": false,
-      "remote_filter": true
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "V1-14",
@@ -4355,7 +4352,7 @@
       "location": "India",
       "window_hours": 1080,
       "state": "ok",
-      "returned": 80,
+      "returned": 78,
       "pages": 9,
       "capped": true,
       "remote_filter": true,
@@ -4386,10 +4383,10 @@
       "keywords": "\"Basel\" \"credit risk\" remote",
       "location": "India",
       "window_hours": 1080,
-      "state": "ok",
-      "returned": 79,
-      "pages": 9,
-      "capped": true,
+      "state": "partial",
+      "returned": 60,
+      "pages": 8,
+      "capped": false,
       "remote_filter": true,
       "resumed": true
     },
@@ -4404,9 +4401,10 @@
       "window_hours": 1080,
       "state": "ok",
       "returned": 1,
-      "pages": 2,
+      "pages": 3,
       "capped": false,
-      "remote_filter": true
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "V3-07",
@@ -4418,11 +4416,10 @@
       "location": "India",
       "window_hours": 1080,
       "state": "ok",
-      "returned": 79,
-      "pages": 9,
+      "returned": 80,
+      "pages": 8,
       "capped": true,
-      "remote_filter": true,
-      "resumed": true
+      "remote_filter": true
     },
     {
       "id": "V3-08",
@@ -4433,12 +4430,11 @@
       "keywords": "\"stress testing\" credit worldwide remote",
       "location": "Worldwide",
       "window_hours": 1080,
-      "state": "partial",
-      "returned": 30,
-      "pages": 5,
-      "capped": false,
-      "remote_filter": true,
-      "resumed": true
+      "state": "ok",
+      "returned": 68,
+      "pages": 8,
+      "capped": true,
+      "remote_filter": true
     },
     {
       "id": "V3-09",
@@ -4449,10 +4445,10 @@
       "keywords": "\"expected credit loss\" remote",
       "location": "India",
       "window_hours": 1080,
-      "state": "partial",
-      "returned": 20,
-      "pages": 3,
-      "capped": false,
+      "state": "ok",
+      "returned": 79,
+      "pages": 8,
+      "capped": true,
       "remote_filter": true
     },
     {
@@ -4464,11 +4460,12 @@
       "keywords": "\"Power BI\" remote",
       "location": "India",
       "window_hours": 168,
-      "state": "ok",
-      "returned": 50,
-      "pages": 6,
+      "state": "partial",
+      "returned": 30,
+      "pages": 5,
       "capped": false,
-      "remote_filter": true
+      "remote_filter": true,
+      "resumed": true
     },
     {
       "id": "V7-10",
@@ -4480,8 +4477,8 @@
       "location": "India",
       "window_hours": 168,
       "state": "ok",
-      "returned": 19,
-      "pages": 3,
+      "returned": 10,
+      "pages": 2,
       "capped": false,
       "remote_filter": true
     },
@@ -4495,7 +4492,7 @@
       "location": "India",
       "window_hours": 168,
       "state": "ok",
-      "returned": 79,
+      "returned": 78,
       "pages": 8,
       "capped": true,
       "remote_filter": true
@@ -4511,10 +4508,9 @@
       "window_hours": 168,
       "state": "ok",
       "returned": 77,
-      "pages": 9,
+      "pages": 8,
       "capped": true,
-      "remote_filter": true,
-      "resumed": true
+      "remote_filter": true
     },
     {
       "id": "V7-55",
@@ -4526,11 +4522,10 @@
       "location": "Worldwide",
       "window_hours": 168,
       "state": "ok",
-      "returned": 80,
-      "pages": 9,
+      "returned": 78,
+      "pages": 8,
       "capped": true,
-      "remote_filter": true,
-      "resumed": true
+      "remote_filter": true
     }
   ],
   "ats": {
@@ -4538,14 +4533,14 @@
       "name": "JPMorgan Chase",
       "type": "oracle",
       "state": "ok",
-      "returned": 57,
+      "returned": 44,
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 28.6,
+      "seconds": 27.3,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "perplexity": {
       "name": "Perplexity",
@@ -4558,20 +4553,20 @@
       "seconds": 0.1,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "sofi": {
       "name": "SoFi",
       "type": "greenhouse",
       "state": "ok",
-      "returned": 8,
-      "remote_matched": 8,
-      "qualified_primary": 8,
-      "qualified_secondary": 8,
+      "returned": 9,
+      "remote_matched": 9,
+      "qualified_primary": 9,
+      "qualified_secondary": 9,
       "seconds": 0.3,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "gocardless": {
       "name": "GoCardless",
@@ -4581,10 +4576,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.4,
+      "seconds": 0.3,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "method-financial": {
       "name": "Method Financial",
@@ -4594,23 +4589,23 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0,
+      "seconds": 0.1,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "elastic": {
       "name": "Elastic",
       "type": "greenhouse",
       "state": "ok",
-      "returned": 12,
+      "returned": 1,
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.7,
+      "seconds": 0.6,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "figma": {
       "name": "Figma",
@@ -4623,7 +4618,7 @@
       "seconds": 0.2,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "celonis": {
       "name": "Celonis",
@@ -4633,10 +4628,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.8,
+      "seconds": 0.3,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "prefect": {
       "name": "Prefect",
@@ -4646,10 +4641,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0,
+      "seconds": 0.2,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "crypto-com": {
       "name": "Crypto.com",
@@ -4659,38 +4654,39 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.8,
+      "seconds": 0.6,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "morgan-stanley": {
       "name": "Morgan Stanley",
       "type": "workday",
       "state": "partial",
-      "returned": 6,
+      "returned": 9,
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 48.1,
+      "seconds": 103.7,
       "requests": 1,
       "previously_verified": true,
       "error": "refused by bot check",
       "retried": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "usaa": {
       "name": "USAA",
       "type": "workday",
       "state": "ok",
-      "returned": 8,
+      "returned": 7,
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 14.8,
+      "seconds": 46.5,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "retried": true,
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "accenture": {
       "name": "Accenture",
@@ -4700,7 +4696,7 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 21.6,
+      "seconds": 21.5,
       "requests": 1,
       "previously_verified": true,
       "error": "refused by bot check",
@@ -4710,45 +4706,44 @@
     "nasdaq": {
       "name": "Nasdaq",
       "type": "workday",
-      "state": "throttled",
+      "state": "partial",
       "returned": 0,
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 18.8,
+      "seconds": 53.3,
       "requests": 1,
       "previously_verified": true,
       "error": "refused by bot check",
       "retried": true,
-      "last_answered": "2026-12-28T03:49:37.326Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "massmutual": {
       "name": "MassMutual",
       "type": "workday",
-      "state": "partial",
-      "returned": 2,
+      "state": "ok",
+      "returned": 3,
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 29.1,
+      "seconds": 39.4,
       "requests": 1,
       "previously_verified": true,
-      "error": "refused by bot check",
       "retried": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "tata-capital": {
       "name": "Tata Capital",
       "type": "oracle",
       "state": "ok",
-      "returned": 35,
+      "returned": 32,
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 26.6,
+      "seconds": 22.7,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "experian": {
       "name": "Experian",
@@ -4758,10 +4753,10 @@
       "remote_matched": 1,
       "qualified_primary": 1,
       "qualified_secondary": 1,
-      "seconds": 4.4,
+      "seconds": 3.8,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "upstart": {
       "name": "Upstart",
@@ -4771,10 +4766,10 @@
       "remote_matched": 1,
       "qualified_primary": 1,
       "qualified_secondary": 1,
-      "seconds": 0.3,
+      "seconds": 0.4,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "form3": {
       "name": "Form3",
@@ -4787,7 +4782,7 @@
       "seconds": 0.3,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "canopy-servicing": {
       "name": "Canopy Servicing",
@@ -4800,7 +4795,7 @@
       "seconds": 0.1,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "cloudflare": {
       "name": "Cloudflare",
@@ -4813,7 +4808,7 @@
       "seconds": 0.7,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "airtable": {
       "name": "Airtable",
@@ -4826,7 +4821,7 @@
       "seconds": 0.1,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "braze": {
       "name": "Braze",
@@ -4836,10 +4831,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.8,
+      "seconds": 1,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "hightouch": {
       "name": "Hightouch",
@@ -4849,10 +4844,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.3,
+      "seconds": 0,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "coupa": {
       "name": "Coupa",
@@ -4862,10 +4857,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.2,
+      "seconds": 0.9,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "citi": {
       "name": "Citi",
@@ -4875,7 +4870,7 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 18.8,
+      "seconds": 18.5,
       "requests": 1,
       "previously_verified": true,
       "error": "refused by bot check",
@@ -4885,12 +4880,12 @@
     "state-street": {
       "name": "State Street",
       "type": "workday",
-      "state": "partial",
-      "returned": 16,
+      "state": "throttled",
+      "returned": 0,
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 57.9,
+      "seconds": 18.1,
       "requests": 1,
       "previously_verified": true,
       "error": "refused by bot check",
@@ -4900,12 +4895,12 @@
     "rsm": {
       "name": "RSM",
       "type": "workday",
-      "state": "partial",
-      "returned": 2,
+      "state": "throttled",
+      "returned": 0,
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 58.1,
+      "seconds": 18.3,
       "requests": 1,
       "previously_verified": true,
       "error": "refused by bot check",
@@ -4915,17 +4910,17 @@
     "mastercard": {
       "name": "Mastercard",
       "type": "workday",
-      "state": "throttled",
-      "returned": 0,
+      "state": "partial",
+      "returned": 2,
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 18.4,
+      "seconds": 46.2,
       "requests": 1,
       "previously_verified": true,
       "error": "refused by bot check",
       "retried": true,
-      "last_answered": null
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "manulife": {
       "name": "Manulife",
@@ -4935,7 +4930,7 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 22.2,
+      "seconds": 20.6,
       "requests": 1,
       "previously_verified": true,
       "error": "refused by bot check",
@@ -4950,10 +4945,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 9.8,
+      "seconds": 10.2,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "alphasense": {
       "name": "AlphaSense",
@@ -4963,23 +4958,23 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.5,
+      "seconds": 0.2,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "brex": {
       "name": "Brex",
       "type": "greenhouse",
       "state": "ok",
-      "returned": 18,
+      "returned": 15,
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.4,
+      "seconds": 0.3,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "mercury": {
       "name": "Mercury",
@@ -4989,10 +4984,10 @@
       "remote_matched": 2,
       "qualified_primary": 2,
       "qualified_secondary": 2,
-      "seconds": 0.2,
+      "seconds": 0.1,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "wealthfront": {
       "name": "Wealthfront",
@@ -5002,11 +4997,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 9.1,
+      "seconds": 0.1,
       "requests": 1,
       "previously_verified": true,
-      "retried": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "okta": {
       "name": "Okta",
@@ -5019,7 +5013,7 @@
       "seconds": 0.3,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "pinterest": {
       "name": "Pinterest",
@@ -5029,10 +5023,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.3,
+      "seconds": 0.2,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "intercom": {
       "name": "Intercom",
@@ -5045,7 +5039,7 @@
       "seconds": 0.3,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "omni": {
       "name": "Omni",
@@ -5055,10 +5049,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.2,
+      "seconds": 0.3,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "klaviyo": {
       "name": "Klaviyo",
@@ -5071,7 +5065,7 @@
       "seconds": 0.2,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "bank-of-america": {
       "name": "Bank of America",
@@ -5081,7 +5075,7 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 18.4,
+      "seconds": 18.2,
       "requests": 1,
       "previously_verified": true,
       "error": "refused by bot check",
@@ -5107,14 +5101,14 @@
       "name": "Genpact",
       "type": "workday",
       "state": "ok",
-      "returned": 27,
+      "returned": 26,
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 43.5,
+      "seconds": 42.8,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "paypal": {
       "name": "PayPal",
@@ -5139,7 +5133,7 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 22,
+      "seconds": 21.7,
       "requests": 1,
       "previously_verified": true,
       "error": "refused by bot check",
@@ -5154,10 +5148,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 3,
+      "seconds": 2.6,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "taktile": {
       "name": "Taktile",
@@ -5170,7 +5164,7 @@
       "seconds": 0.2,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "ramp": {
       "name": "Ramp",
@@ -5180,10 +5174,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.2,
+      "seconds": 0.1,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "carta": {
       "name": "Carta",
@@ -5193,10 +5187,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.4,
+      "seconds": 0.3,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "prosper": {
       "name": "Prosper Marketplace",
@@ -5206,10 +5200,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.4,
+      "seconds": 0.5,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "twilio": {
       "name": "Twilio",
@@ -5222,7 +5216,7 @@
       "seconds": 0.3,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "instacart": {
       "name": "Instacart",
@@ -5232,10 +5226,10 @@
       "remote_matched": 1,
       "qualified_primary": 1,
       "qualified_secondary": 1,
-      "seconds": 0.2,
+      "seconds": 0.1,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "asana": {
       "name": "Asana",
@@ -5248,7 +5242,7 @@
       "seconds": 0.2,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "lightdash": {
       "name": "Lightdash",
@@ -5261,7 +5255,7 @@
       "seconds": 0.1,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "samsara": {
       "name": "Samsara",
@@ -5271,25 +5265,25 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.5,
+      "seconds": 0.4,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "barclays": {
       "name": "Barclays",
       "type": "workday",
-      "state": "throttled",
-      "returned": 0,
+      "state": "partial",
+      "returned": 5,
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 22,
+      "seconds": 51.9,
       "requests": 1,
       "previously_verified": true,
       "error": "refused by bot check",
       "retried": true,
-      "last_answered": "2026-12-28T07:22:43.929Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "bmo-financial": {
       "name": "BMO Financial",
@@ -5299,12 +5293,12 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 43.8,
+      "seconds": 40.3,
       "requests": 1,
       "previously_verified": true,
       "error": "refused by bot check",
       "retried": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "fractal-analytics": {
       "name": "Fractal Analytics",
@@ -5314,40 +5308,40 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 64.3,
+      "seconds": 33.4,
       "requests": 1,
       "previously_verified": true,
       "retried": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "nelnet": {
       "name": "Nelnet",
       "type": "workday",
-      "state": "partial",
-      "returned": 0,
+      "state": "ok",
+      "returned": 1,
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 36.6,
+      "seconds": 27.7,
       "requests": 1,
       "previously_verified": true,
-      "error": "refused by bot check",
       "retried": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "aviva": {
       "name": "Aviva",
       "type": "workday",
-      "state": "ok",
+      "state": "partial",
       "returned": 3,
-      "remote_matched": 1,
-      "qualified_primary": 1,
-      "qualified_secondary": 1,
-      "seconds": 47.5,
+      "remote_matched": 0,
+      "qualified_primary": 0,
+      "qualified_secondary": 0,
+      "seconds": 45.3,
       "requests": 1,
       "previously_verified": true,
+      "error": "refused by bot check",
       "retried": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "sutherland": {
       "name": "Sutherland",
@@ -5357,10 +5351,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 2.6,
+      "seconds": 2.5,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "oscilar": {
       "name": "Oscilar",
@@ -5370,10 +5364,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.1,
+      "seconds": 0,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "plaid": {
       "name": "Plaid",
@@ -5386,7 +5380,7 @@
       "seconds": 0.1,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "gusto": {
       "name": "Gusto",
@@ -5396,10 +5390,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.3,
+      "seconds": 0.1,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "paytm": {
       "name": "Paytm",
@@ -5409,10 +5403,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.7,
+      "seconds": 0.8,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "gitlab": {
       "name": "GitLab",
@@ -5422,10 +5416,10 @@
       "remote_matched": 2,
       "qualified_primary": 2,
       "qualified_secondary": 2,
-      "seconds": 0.4,
+      "seconds": 0.3,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "turing": {
       "name": "Turing",
@@ -5435,10 +5429,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.3,
+      "seconds": 0.1,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "calendly": {
       "name": "Calendly",
@@ -5448,10 +5442,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.1,
+      "seconds": 0.2,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "cube": {
       "name": "Cube",
@@ -5464,7 +5458,7 @@
       "seconds": 0,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "pagerduty": {
       "name": "PagerDuty",
@@ -5477,22 +5471,22 @@
       "seconds": 0.1,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "deutsche-bank": {
       "name": "Deutsche Bank",
       "type": "workday",
-      "state": "throttled",
-      "returned": 0,
+      "state": "partial",
+      "returned": 8,
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 21,
+      "seconds": 51.2,
       "requests": 1,
       "previously_verified": true,
       "error": "refused by bot check",
       "retried": true,
-      "last_answered": null
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "royal-bank-of-canada": {
       "name": "Royal Bank of Canada",
@@ -5502,7 +5496,7 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 20.9,
+      "seconds": 20.5,
       "requests": 1,
       "previously_verified": true,
       "error": "refused by bot check",
@@ -5512,12 +5506,12 @@
     "iqvia": {
       "name": "IQVIA",
       "type": "workday",
-      "state": "partial",
-      "returned": 2,
+      "state": "throttled",
+      "returned": 0,
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 46.2,
+      "seconds": 18.1,
       "requests": 1,
       "previously_verified": true,
       "error": "refused by bot check",
@@ -5527,12 +5521,12 @@
     "blackrock": {
       "name": "BlackRock",
       "type": "workday",
-      "state": "partial",
-      "returned": 13,
+      "state": "throttled",
+      "returned": 0,
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 37.1,
+      "seconds": 18,
       "requests": 1,
       "previously_verified": true,
       "error": "refused by bot check",
@@ -5542,30 +5536,30 @@
     "cigna": {
       "name": "The Cigna Group",
       "type": "workday",
-      "state": "throttled",
-      "returned": 0,
-      "remote_matched": 0,
-      "qualified_primary": 0,
-      "qualified_secondary": 0,
-      "seconds": 18.3,
+      "state": "partial",
+      "returned": 2,
+      "remote_matched": 1,
+      "qualified_primary": 1,
+      "qualified_secondary": 1,
+      "seconds": 52.3,
       "requests": 1,
       "previously_verified": true,
       "error": "refused by bot check",
       "retried": true,
-      "last_answered": "2026-12-28T07:22:43.929Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "nielseniq": {
       "name": "NielsenIQ",
       "type": "smartrecruiters",
       "state": "ok",
-      "returned": 27,
+      "returned": 26,
       "remote_matched": 2,
       "qualified_primary": 2,
       "qualified_secondary": 2,
-      "seconds": 3.5,
+      "seconds": 2.7,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "ocrolus": {
       "name": "Ocrolus",
@@ -5578,7 +5572,7 @@
       "seconds": 0,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "razorpay": {
       "name": "Razorpay",
@@ -5588,10 +5582,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.1,
+      "seconds": 0.2,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "toast": {
       "name": "Toast",
@@ -5601,10 +5595,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.3,
+      "seconds": 0.4,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "cred": {
       "name": "CRED",
@@ -5614,10 +5608,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.3,
+      "seconds": 0.7,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "squarespace": {
       "name": "Squarespace",
@@ -5627,10 +5621,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.1,
+      "seconds": 0.2,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "inmobi": {
       "name": "InMobi",
@@ -5640,10 +5634,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.2,
+      "seconds": 0.1,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "contentful": {
       "name": "Contentful",
@@ -5653,10 +5647,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.1,
+      "seconds": 0,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "clickhouse": {
       "name": "ClickHouse",
@@ -5669,7 +5663,7 @@
       "seconds": 0.1,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "algolia": {
       "name": "Algolia",
@@ -5682,7 +5676,7 @@
       "seconds": 0.1,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "mufg": {
       "name": "MUFG",
@@ -5692,7 +5686,7 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 22.1,
+      "seconds": 20.9,
       "requests": 1,
       "previously_verified": true,
       "error": "refused by bot check",
@@ -5702,12 +5696,12 @@
     "td-bank": {
       "name": "TD Bank",
       "type": "workday",
-      "state": "partial",
-      "returned": 14,
+      "state": "throttled",
+      "returned": 0,
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 47.8,
+      "seconds": 20.8,
       "requests": 1,
       "previously_verified": true,
       "error": "refused by bot check",
@@ -5722,7 +5716,7 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 18.2,
+      "seconds": 18.5,
       "requests": 1,
       "previously_verified": true,
       "error": "refused by bot check",
@@ -5732,17 +5726,17 @@
     "fidelity-investments": {
       "name": "Fidelity Investments",
       "type": "workday",
-      "state": "throttled",
+      "state": "partial",
       "returned": 0,
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 18.5,
+      "seconds": 46.1,
       "requests": 1,
       "previously_verified": true,
       "error": "refused by bot check",
       "retried": true,
-      "last_answered": "2026-12-28T07:22:43.929Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "cvs-health": {
       "name": "CVS Health",
@@ -5752,7 +5746,7 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 18.2,
+      "seconds": 18.4,
       "requests": 1,
       "previously_verified": true,
       "error": "refused by bot check",
@@ -5763,14 +5757,14 @@
       "name": "Bosch Global Software",
       "type": "smartrecruiters",
       "state": "ok",
-      "returned": 10,
+      "returned": 11,
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 4.7,
+      "seconds": 4.1,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "sardine": {
       "name": "Sardine",
@@ -5783,7 +5777,7 @@
       "seconds": 0.1,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "coinbase": {
       "name": "Coinbase",
@@ -5796,7 +5790,7 @@
       "seconds": 0.3,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "blend": {
       "name": "Blend",
@@ -5806,10 +5800,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.2,
+      "seconds": 0.1,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "lendingkart": {
       "name": "Lendingkart",
@@ -5819,10 +5813,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 1.8,
+      "seconds": 1.6,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "linear": {
       "name": "Linear",
@@ -5835,7 +5829,7 @@
       "seconds": 0,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "airbyte": {
       "name": "Airbyte",
@@ -5845,10 +5839,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.1,
+      "seconds": 0,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "tailscale": {
       "name": "Tailscale",
@@ -5861,7 +5855,7 @@
       "seconds": 0.2,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "neon": {
       "name": "Neon",
@@ -5874,30 +5868,30 @@
       "seconds": 0,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "wikimedia-foundation": {
       "name": "Wikimedia Foundation",
       "type": "greenhouse",
       "state": "ok",
-      "returned": 1,
-      "remote_matched": 1,
-      "qualified_primary": 1,
-      "qualified_secondary": 1,
+      "returned": 0,
+      "remote_matched": 0,
+      "qualified_primary": 0,
+      "qualified_secondary": 0,
       "seconds": 0.1,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "wells-fargo": {
       "name": "Wells Fargo",
       "type": "workday",
-      "state": "partial",
-      "returned": 27,
+      "state": "throttled",
+      "returned": 0,
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 92.1,
+      "seconds": 18.3,
       "requests": 1,
       "previously_verified": true,
       "error": "refused by bot check",
@@ -5912,12 +5906,12 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 52.4,
+      "seconds": 45.4,
       "requests": 1,
       "previously_verified": true,
       "error": "refused by bot check",
       "retried": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "equifax": {
       "name": "Equifax",
@@ -5927,12 +5921,12 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 31.7,
+      "seconds": 39.1,
       "requests": 1,
       "previously_verified": true,
       "error": "refused by bot check",
       "retried": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "vanguard": {
       "name": "Vanguard",
@@ -5942,7 +5936,7 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 18.6,
+      "seconds": 18.4,
       "requests": 1,
       "previously_verified": true,
       "error": "refused by bot check",
@@ -5952,12 +5946,12 @@
     "humana": {
       "name": "Humana",
       "type": "workday",
-      "state": "partial",
-      "returned": 5,
-      "remote_matched": 4,
-      "qualified_primary": 4,
-      "qualified_secondary": 4,
-      "seconds": 33.3,
+      "state": "throttled",
+      "returned": 0,
+      "remote_matched": 0,
+      "qualified_primary": 0,
+      "qualified_secondary": 0,
+      "seconds": 18.4,
       "requests": 1,
       "previously_verified": true,
       "error": "refused by bot check",
@@ -5972,10 +5966,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.7,
+      "seconds": 0.8,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "alloy": {
       "name": "Alloy",
@@ -5985,23 +5979,23 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.2,
+      "seconds": 0.3,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "robinhood": {
       "name": "Robinhood",
       "type": "greenhouse",
       "state": "ok",
-      "returned": 10,
+      "returned": 8,
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
       "seconds": 0.4,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "earnin": {
       "name": "EarnIn",
@@ -6011,10 +6005,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.2,
+      "seconds": 0.3,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "groww": {
       "name": "Groww",
@@ -6027,7 +6021,7 @@
       "seconds": 0,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "notion": {
       "name": "Notion",
@@ -6040,7 +6034,7 @@
       "seconds": 0.2,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "posthog": {
       "name": "PostHog",
@@ -6053,7 +6047,7 @@
       "seconds": 0.2,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "planetscale": {
       "name": "PlanetScale",
@@ -6066,7 +6060,7 @@
       "seconds": 0,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "render": {
       "name": "Render",
@@ -6079,7 +6073,7 @@
       "seconds": 0,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "deliveroo": {
       "name": "Deliveroo",
@@ -6089,23 +6083,23 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0,
+      "seconds": 0.3,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "capital-one": {
       "name": "Capital One",
       "type": "workday",
       "state": "ok",
-      "returned": 8,
+      "returned": 9,
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 12.3,
+      "seconds": 13.3,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "santander": {
       "name": "Santander",
@@ -6175,10 +6169,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.2,
+      "seconds": 0.1,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "persona": {
       "name": "Persona",
@@ -6191,7 +6185,7 @@
       "seconds": 0.1,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "chime": {
       "name": "Chime",
@@ -6204,7 +6198,7 @@
       "seconds": 0.3,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "current": {
       "name": "Current",
@@ -6217,7 +6211,7 @@
       "seconds": 0.2,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "point72": {
       "name": "Point72",
@@ -6230,7 +6224,7 @@
       "seconds": 0.3,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "vercel": {
       "name": "Vercel",
@@ -6243,7 +6237,7 @@
       "seconds": 0,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "zapier": {
       "name": "Zapier",
@@ -6256,7 +6250,7 @@
       "seconds": 0,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "cockroach-labs": {
       "name": "Cockroach Labs",
@@ -6266,10 +6260,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.1,
+      "seconds": 0.2,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "mercor": {
       "name": "Mercor",
@@ -6282,7 +6276,7 @@
       "seconds": 0.1,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "hevo-data": {
       "name": "Hevo Data",
@@ -6292,10 +6286,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.2,
+      "seconds": 1.5,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "us-bank": {
       "name": "US Bank",
@@ -6305,7 +6299,7 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 18.4,
+      "seconds": 18.6,
       "requests": 1,
       "previously_verified": true,
       "error": "refused by bot check",
@@ -6320,7 +6314,7 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 22.2,
+      "seconds": 20.7,
       "requests": 1,
       "previously_verified": true,
       "error": "refused by bot check",
@@ -6330,32 +6324,32 @@
     "sp-global-crisil": {
       "name": "S&P Global / CRISIL",
       "type": "workday",
-      "state": "throttled",
-      "returned": 0,
+      "state": "partial",
+      "returned": 9,
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 18.3,
+      "seconds": 46.5,
       "requests": 1,
       "previously_verified": true,
       "error": "refused by bot check",
       "retried": true,
-      "last_answered": "2026-12-28T07:22:43.929Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "blackstone": {
       "name": "Blackstone",
       "type": "workday",
-      "state": "throttled",
-      "returned": 0,
+      "state": "partial",
+      "returned": 8,
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 23.3,
+      "seconds": 46.2,
       "requests": 1,
       "previously_verified": true,
       "error": "refused by bot check",
       "retried": true,
-      "last_answered": "2026-12-28T07:22:43.929Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "salesforce": {
       "name": "Salesforce",
@@ -6365,10 +6359,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 16.5,
+      "seconds": 17.1,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "fivetran": {
       "name": "Fivetran",
@@ -6381,7 +6375,7 @@
       "seconds": 0.3,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "checkr": {
       "name": "Checkr",
@@ -6391,10 +6385,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.1,
+      "seconds": 0.2,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "nubank": {
       "name": "Nubank",
@@ -6404,23 +6398,23 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.1,
+      "seconds": 0.2,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "figure-lending": {
       "name": "Figure Lending",
       "type": "greenhouse",
       "state": "ok",
-      "returned": 3,
+      "returned": 4,
       "remote_matched": 3,
       "qualified_primary": 3,
       "qualified_secondary": 3,
-      "seconds": 0.1,
+      "seconds": 0.2,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "jane-street": {
       "name": "Jane Street",
@@ -6430,10 +6424,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.1,
+      "seconds": 0.2,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "supabase": {
       "name": "Supabase",
@@ -6446,7 +6440,7 @@
       "seconds": 0.2,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "replit": {
       "name": "Replit",
@@ -6459,7 +6453,7 @@
       "seconds": 0.2,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "starburst": {
       "name": "Starburst",
@@ -6472,7 +6466,7 @@
       "seconds": 0.1,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "phantom": {
       "name": "Phantom",
@@ -6482,10 +6476,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0,
+      "seconds": 0.1,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "zeta-tech": {
       "name": "Zeta",
@@ -6495,25 +6489,23 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.2,
+      "seconds": 0.4,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "pnc-financial": {
       "name": "PNC Financial",
       "type": "workday",
-      "state": "throttled",
-      "returned": 0,
+      "state": "ok",
+      "returned": 16,
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 18.2,
+      "seconds": 14.7,
       "requests": 1,
       "previously_verified": true,
-      "error": "refused by bot check",
-      "retried": true,
-      "last_answered": "2026-12-28T07:22:43.929Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "ing-bank": {
       "name": "ING Bank",
@@ -6523,7 +6515,7 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 22,
+      "seconds": 21,
       "requests": 1,
       "previously_verified": true,
       "error": "refused by bot check",
@@ -6533,47 +6525,47 @@
     "morningstar": {
       "name": "Morningstar",
       "type": "workday",
-      "state": "throttled",
+      "state": "partial",
       "returned": 0,
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 18.2,
+      "seconds": 62.2,
       "requests": 1,
       "previously_verified": true,
       "error": "refused by bot check",
       "retried": true,
-      "last_answered": "2026-12-28T03:49:37.326Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "aig": {
       "name": "AIG",
       "type": "workday",
-      "state": "throttled",
-      "returned": 0,
+      "state": "partial",
+      "returned": 1,
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 18.2,
+      "seconds": 93.4,
       "requests": 1,
       "previously_verified": true,
       "error": "refused by bot check",
       "retried": true,
-      "last_answered": "2026-12-27T22:47:43.001Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "workday-inc": {
       "name": "Workday",
       "type": "workday",
-      "state": "throttled",
-      "returned": 0,
+      "state": "partial",
+      "returned": 3,
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 18.2,
+      "seconds": 55,
       "requests": 1,
       "previously_verified": true,
       "error": "refused by bot check",
       "retried": true,
-      "last_answered": "2026-12-28T03:49:37.326Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "scale-ai": {
       "name": "Scale AI",
@@ -6583,10 +6575,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.3,
+      "seconds": 0.4,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "vanta": {
       "name": "Vanta",
@@ -6596,10 +6588,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0,
+      "seconds": 0.1,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "adyen": {
       "name": "Adyen",
@@ -6609,10 +6601,10 @@
       "remote_matched": 1,
       "qualified_primary": 1,
       "qualified_secondary": 1,
-      "seconds": 0.2,
+      "seconds": 0.5,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "sezzle": {
       "name": "Sezzle",
@@ -6625,7 +6617,7 @@
       "seconds": 0.3,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "coalition": {
       "name": "Coalition",
@@ -6635,10 +6627,10 @@
       "remote_matched": 2,
       "qualified_primary": 2,
       "qualified_secondary": 2,
-      "seconds": 0.1,
+      "seconds": 0.3,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "canonical": {
       "name": "Canonical",
@@ -6651,7 +6643,7 @@
       "seconds": 0.4,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "astronomer": {
       "name": "Astronomer",
@@ -6664,7 +6656,7 @@
       "seconds": 0.1,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "dremio": {
       "name": "Dremio",
@@ -6677,48 +6669,48 @@
       "seconds": 0.1,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "ashby-hq": {
       "name": "Ashby",
       "type": "ashby",
       "state": "ok",
       "returned": 1,
-      "remote_matched": 0,
-      "qualified_primary": 0,
-      "qualified_secondary": 0,
+      "remote_matched": 1,
+      "qualified_primary": 1,
+      "qualified_secondary": 1,
       "seconds": 0.1,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "mashreq": {
       "name": "Mashreq",
       "type": "oracle",
       "state": "ok",
-      "returned": 18,
-      "remote_matched": 10,
-      "qualified_primary": 10,
-      "qualified_secondary": 10,
-      "seconds": 13.9,
+      "returned": 17,
+      "remote_matched": 9,
+      "qualified_primary": 9,
+      "qualified_secondary": 9,
+      "seconds": 14.8,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "truist": {
       "name": "Truist Financial",
       "type": "workday",
-      "state": "throttled",
-      "returned": 0,
+      "state": "partial",
+      "returned": 7,
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 18.4,
+      "seconds": 39.9,
       "requests": 1,
       "previously_verified": true,
       "error": "refused by bot check",
       "retried": true,
-      "last_answered": "2026-12-28T07:22:43.929Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "lloyds-banking-group": {
       "name": "Lloyds Banking Group",
@@ -6728,7 +6720,7 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 20.3,
+      "seconds": 22,
       "requests": 1,
       "previously_verified": true,
       "error": "refused by bot check",
@@ -6743,7 +6735,7 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 20.4,
+      "seconds": 22,
       "requests": 1,
       "previously_verified": true,
       "error": "refused by bot check",
@@ -6753,32 +6745,32 @@
     "allstate": {
       "name": "Allstate",
       "type": "workday",
-      "state": "throttled",
+      "state": "partial",
       "returned": 0,
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 18.1,
+      "seconds": 45.4,
       "requests": 1,
       "previously_verified": true,
       "error": "refused by bot check",
       "retried": true,
-      "last_answered": "2026-12-28T07:22:43.929Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "ebay": {
       "name": "eBay",
       "type": "workday",
-      "state": "throttled",
+      "state": "partial",
       "returned": 0,
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 18.1,
+      "seconds": 39.4,
       "requests": 1,
       "previously_verified": true,
       "error": "refused by bot check",
       "retried": true,
-      "last_answered": "2026-12-28T07:22:43.929Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "atlan": {
       "name": "Atlan",
@@ -6791,7 +6783,7 @@
       "seconds": 0.1,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "drata": {
       "name": "Drata",
@@ -6804,7 +6796,7 @@
       "seconds": 0.1,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "wise": {
       "name": "Wise",
@@ -6814,10 +6806,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 3.5,
+      "seconds": 4.1,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "oyster": {
       "name": "Oyster",
@@ -6830,7 +6822,7 @@
       "seconds": 0.1,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "at-bay": {
       "name": "At-Bay",
@@ -6843,7 +6835,7 @@
       "seconds": 0.1,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "grafana-labs": {
       "name": "Grafana Labs",
@@ -6856,7 +6848,7 @@
       "seconds": 0.2,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "buffer": {
       "name": "Buffer",
@@ -6869,7 +6861,7 @@
       "seconds": 0,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "slice": {
       "name": "slice",
@@ -6882,7 +6874,7 @@
       "seconds": 0.1,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "unit": {
       "name": "Unit",
@@ -6892,10 +6884,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0,
+      "seconds": 0.1,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "banco-plata": {
       "name": "Banco Plata",
@@ -6905,10 +6897,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.1,
+      "seconds": 0.2,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "fifth-third": {
       "name": "Fifth Third Bank",
@@ -6918,12 +6910,12 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 38.8,
+      "seconds": 39.7,
       "requests": 1,
       "previously_verified": true,
       "error": "refused by bot check",
       "retried": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "dbs-bank": {
       "name": "DBS Bank",
@@ -6933,7 +6925,7 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 20.5,
+      "seconds": 21.9,
       "requests": 1,
       "previously_verified": true,
       "error": "refused by bot check",
@@ -6943,47 +6935,47 @@
     "lexisnexis-relx": {
       "name": "LexisNexis Risk Solutions / RELX",
       "type": "workday",
-      "state": "throttled",
+      "state": "partial",
       "returned": 0,
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 20.5,
+      "seconds": 58.9,
       "requests": 1,
       "previously_verified": true,
       "error": "refused by bot check",
       "retried": true,
-      "last_answered": null
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "assurant": {
       "name": "Assurant",
       "type": "workday",
-      "state": "throttled",
+      "state": "partial",
       "returned": 0,
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 18.2,
+      "seconds": 43.9,
       "requests": 1,
       "previously_verified": true,
       "error": "refused by bot check",
       "retried": true,
-      "last_answered": "2026-12-28T07:22:43.929Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "target": {
       "name": "Target",
       "type": "workday",
-      "state": "throttled",
+      "state": "partial",
       "returned": 0,
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 18.3,
+      "seconds": 36.6,
       "requests": 1,
       "previously_verified": true,
       "error": "refused by bot check",
       "retried": true,
-      "last_answered": "2026-12-28T07:22:43.929Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "hex-tech": {
       "name": "Hex",
@@ -6993,10 +6985,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.1,
+      "seconds": 0.2,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "rogo": {
       "name": "Rogo",
@@ -7006,10 +6998,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.2,
+      "seconds": 0.1,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "payoneer": {
       "name": "Payoneer",
@@ -7019,10 +7011,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.3,
+      "seconds": 0.5,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "capchase": {
       "name": "Capchase",
@@ -7032,10 +7024,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.1,
+      "seconds": 0.2,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "oscar-health": {
       "name": "Oscar Health",
@@ -7045,10 +7037,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.3,
+      "seconds": 0.4,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "mixpanel": {
       "name": "Mixpanel",
@@ -7058,10 +7050,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.2,
+      "seconds": 0.4,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "druva": {
       "name": "Druva",
@@ -7074,7 +7066,7 @@
       "seconds": 0.2,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "commvault": {
       "name": "Commvault",
@@ -7084,10 +7076,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.1,
+      "seconds": 0.2,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "clerk": {
       "name": "Clerk",
@@ -7100,22 +7092,20 @@
       "seconds": 0.1,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "keybank": {
       "name": "KeyBank",
       "type": "workday",
-      "state": "throttled",
-      "returned": 0,
+      "state": "ok",
+      "returned": 10,
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 18.6,
+      "seconds": 11.6,
       "requests": 1,
       "previously_verified": true,
-      "error": "refused by bot check",
-      "retried": true,
-      "last_answered": "2026-12-27T22:47:43.001Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "cba": {
       "name": "Commonwealth Bank of Australia",
@@ -7125,7 +7115,7 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 21.5,
+      "seconds": 21,
       "requests": 1,
       "previously_verified": true,
       "error": "refused by bot check",
@@ -7135,17 +7125,17 @@
     "broadridge": {
       "name": "Broadridge",
       "type": "workday",
-      "state": "throttled",
-      "returned": 0,
+      "state": "partial",
+      "returned": 5,
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 18.6,
+      "seconds": 34.6,
       "requests": 1,
       "previously_verified": true,
       "error": "refused by bot check",
       "retried": true,
-      "last_answered": "2026-12-28T03:49:37.326Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "travelers": {
       "name": "Travelers",
@@ -7155,27 +7145,27 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 34.5,
+      "seconds": 36.1,
       "requests": 1,
       "previously_verified": true,
       "error": "refused by bot check",
       "retried": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "hp": {
       "name": "HP",
       "type": "workday",
       "state": "partial",
-      "returned": 1,
+      "returned": 0,
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 59.3,
+      "seconds": 46.6,
       "requests": 1,
       "previously_verified": true,
       "error": "refused by bot check",
       "retried": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "palantir": {
       "name": "Palantir",
@@ -7185,11 +7175,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 9.9,
+      "seconds": 0.8,
       "requests": 1,
       "previously_verified": true,
-      "retried": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "block": {
       "name": "Block / Cash App",
@@ -7199,10 +7188,10 @@
       "remote_matched": 6,
       "qualified_primary": 6,
       "qualified_secondary": 6,
-      "seconds": 0.3,
+      "seconds": 0.5,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "monzo": {
       "name": "Monzo",
@@ -7215,7 +7204,7 @@
       "seconds": 0.3,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "column": {
       "name": "Column",
@@ -7225,10 +7214,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.1,
+      "seconds": 0.2,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "clover-health": {
       "name": "Clover Health",
@@ -7238,10 +7227,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.2,
+      "seconds": 0.4,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "dropbox": {
       "name": "Dropbox",
@@ -7251,23 +7240,23 @@
       "remote_matched": 1,
       "qualified_primary": 1,
       "qualified_secondary": 1,
-      "seconds": 0.1,
+      "seconds": 0.3,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "rubrik": {
       "name": "Rubrik",
       "type": "greenhouse",
       "state": "ok",
-      "returned": 1,
+      "returned": 0,
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.2,
+      "seconds": 0.3,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "zscaler": {
       "name": "Zscaler",
@@ -7277,98 +7266,93 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.3,
+      "seconds": 0.4,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "resend": {
       "name": "Resend",
       "type": "ashby",
       "state": "ok",
-      "returned": 2,
-      "remote_matched": 2,
-      "qualified_primary": 2,
-      "qualified_secondary": 2,
-      "seconds": 0,
+      "returned": 0,
+      "remote_matched": 0,
+      "qualified_primary": 0,
+      "qualified_secondary": 0,
+      "seconds": 0.2,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "regions-bank": {
       "name": "Regions Bank",
       "type": "workday",
-      "state": "throttled",
-      "returned": 0,
+      "state": "ok",
+      "returned": 8,
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 18.3,
+      "seconds": 25.7,
       "requests": 1,
       "previously_verified": true,
-      "error": "refused by bot check",
-      "retried": true,
-      "last_answered": "2026-12-28T03:49:37.326Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "nab": {
       "name": "National Australia Bank",
       "type": "workday",
-      "state": "throttled",
-      "returned": 0,
+      "state": "ok",
+      "returned": 10,
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 20.9,
+      "seconds": 18,
       "requests": 1,
       "previously_verified": true,
-      "error": "refused by bot check",
-      "retried": true,
-      "last_answered": null
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "fis": {
       "name": "FIS",
       "type": "workday",
-      "state": "throttled",
-      "returned": 0,
+      "state": "partial",
+      "returned": 3,
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 18.2,
+      "seconds": 39.3,
       "requests": 1,
       "previously_verified": true,
       "error": "refused by bot check",
       "retried": true,
-      "last_answered": "2026-12-28T03:49:37.326Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "the-hartford": {
       "name": "The Hartford",
-      "type": "workday",
-      "state": "throttled",
-      "returned": 0,
-      "remote_matched": 0,
-      "qualified_primary": 0,
-      "qualified_secondary": 0,
-      "seconds": 18.4,
-      "requests": 1,
-      "previously_verified": true,
-      "error": "refused by bot check",
-      "retried": true,
-      "last_answered": "2026-12-27T22:47:43.001Z"
-    },
-    "nvidia": {
-      "name": "NVIDIA",
       "type": "workday",
       "state": "partial",
       "returned": 0,
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 50.7,
+      "seconds": 33.8,
       "requests": 1,
       "previously_verified": true,
       "error": "refused by bot check",
       "retried": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
+    },
+    "nvidia": {
+      "name": "NVIDIA",
+      "type": "workday",
+      "state": "ok",
+      "returned": 0,
+      "remote_matched": 0,
+      "qualified_primary": 0,
+      "qualified_secondary": 0,
+      "seconds": 44.9,
+      "requests": 1,
+      "previously_verified": true,
+      "retried": true,
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "openai": {
       "name": "OpenAI",
@@ -7378,10 +7362,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.3,
+      "seconds": 0.9,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "affirm": {
       "name": "Affirm",
@@ -7391,10 +7375,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.4,
+      "seconds": 0.3,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "n26": {
       "name": "N26",
@@ -7407,7 +7391,7 @@
       "seconds": 0.2,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "parafin": {
       "name": "Parafin",
@@ -7420,7 +7404,7 @@
       "seconds": 0.1,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "mongodb": {
       "name": "MongoDB",
@@ -7430,10 +7414,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.5,
+      "seconds": 0.7,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "reddit": {
       "name": "Reddit",
@@ -7443,10 +7427,10 @@
       "remote_matched": 1,
       "qualified_primary": 1,
       "qualified_secondary": 1,
-      "seconds": 0.2,
+      "seconds": 0.3,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "sigma-computing": {
       "name": "Sigma Computing",
@@ -7459,7 +7443,7 @@
       "seconds": 0.2,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "pendo": {
       "name": "Pendo",
@@ -7472,7 +7456,7 @@
       "seconds": 0.1,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "meesho": {
       "name": "Meesho",
@@ -7482,20 +7466,20 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.6,
+      "seconds": 0.8,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "mt-bank": {
       "name": "M&T Bank",
       "type": "workday",
-      "state": "partial",
-      "returned": 8,
+      "state": "throttled",
+      "returned": 0,
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 39.6,
+      "seconds": 18.5,
       "requests": 1,
       "previously_verified": true,
       "error": "refused by bot check",
@@ -7505,12 +7489,12 @@
     "oliver-wyman": {
       "name": "Oliver Wyman",
       "type": "workday",
-      "state": "partial",
-      "returned": 7,
+      "state": "throttled",
+      "returned": 0,
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 49.6,
+      "seconds": 18.2,
       "requests": 1,
       "previously_verified": true,
       "error": "refused by bot check",
@@ -7520,12 +7504,12 @@
     "fiserv": {
       "name": "Fiserv",
       "type": "workday",
-      "state": "partial",
-      "returned": 3,
+      "state": "throttled",
+      "returned": 0,
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 75,
+      "seconds": 18.3,
       "requests": 1,
       "previously_verified": true,
       "error": "refused by bot check",
@@ -7535,17 +7519,15 @@
     "nationwide": {
       "name": "Nationwide",
       "type": "workday",
-      "state": "partial",
-      "returned": 3,
-      "remote_matched": 0,
-      "qualified_primary": 0,
-      "qualified_secondary": 0,
-      "seconds": 38.9,
+      "state": "ok",
+      "returned": 6,
+      "remote_matched": 3,
+      "qualified_primary": 3,
+      "qualified_secondary": 3,
+      "seconds": 16.7,
       "requests": 1,
       "previously_verified": true,
-      "error": "refused by bot check",
-      "retried": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "cohere": {
       "name": "Cohere",
@@ -7555,10 +7537,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.1,
+      "seconds": 0.2,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "stripe": {
       "name": "Stripe",
@@ -7568,10 +7550,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.4,
+      "seconds": 0.8,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "tide": {
       "name": "Tide",
@@ -7581,10 +7563,10 @@
       "remote_matched": 1,
       "qualified_primary": 1,
       "qualified_secondary": 1,
-      "seconds": 0.3,
+      "seconds": 0.4,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "slope": {
       "name": "Slope",
@@ -7594,10 +7576,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.1,
+      "seconds": 0.2,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "datadog": {
       "name": "Datadog",
@@ -7610,7 +7592,7 @@
       "seconds": 0.5,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "discord": {
       "name": "Discord",
@@ -7620,10 +7602,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.1,
+      "seconds": 0.2,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "collibra": {
       "name": "Collibra",
@@ -7636,7 +7618,7 @@
       "seconds": 0.1,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "motherduck": {
       "name": "MotherDuck",
@@ -7646,10 +7628,10 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 0.2,
+      "seconds": 0.1,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "binance": {
       "name": "Binance",
@@ -7659,25 +7641,23 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 1.7,
+      "seconds": 0.6,
       "requests": 1,
       "previously_verified": true,
-      "last_answered": "2026-12-28T19:22:49.559Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "ally-financial": {
       "name": "Ally Financial",
       "type": "workday",
-      "state": "throttled",
-      "returned": 0,
+      "state": "ok",
+      "returned": 5,
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 18.5,
+      "seconds": 9.6,
       "requests": 1,
       "previously_verified": true,
-      "error": "refused by bot check",
-      "retried": true,
-      "last_answered": "2026-12-28T03:49:37.326Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "pwc": {
       "name": "PwC",
@@ -7687,7 +7667,7 @@
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 20.7,
+      "seconds": 21,
       "requests": 1,
       "previously_verified": true,
       "error": "refused by bot check",
@@ -7697,46 +7677,33 @@
     "global-payments-tsys": {
       "name": "Global Payments / TSYS",
       "type": "workday",
-      "state": "throttled",
-      "returned": 0,
+      "state": "ok",
+      "returned": 7,
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 18.2,
+      "seconds": 31.5,
       "requests": 1,
       "previously_verified": true,
-      "error": "refused by bot check",
-      "retried": true,
-      "last_answered": "2026-12-28T03:49:37.326Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     },
     "unum": {
       "name": "Unum",
       "type": "workday",
-      "state": "throttled",
+      "state": "partial",
       "returned": 0,
       "remote_matched": 0,
       "qualified_primary": 0,
       "qualified_secondary": 0,
-      "seconds": 18.4,
+      "seconds": 44.4,
       "requests": 1,
       "previously_verified": true,
       "error": "refused by bot check",
       "retried": true,
-      "last_answered": "2026-12-27T22:47:43.001Z"
+      "last_answered": "2026-12-29T04:10:01.483Z"
     }
   },
   "history": [
-    {
-      "started": "2026-12-19T20:10:32.495Z",
-      "duration_seconds": 161,
-      "trigger": "schedule_12h",
-      "qualified_primary": 13,
-      "qualified_secondary": 21,
-      "linkedin_ok": 34,
-      "linkedin_queries": 36,
-      "ats_ok": 35,
-      "observations": 134
-    },
     {
       "started": "2026-12-20T08:10:32.495Z",
       "duration_seconds": 159,
@@ -8220,6 +8187,17 @@
       "linkedin_queries": 284,
       "ats_ok": 162,
       "observations": 2004
+    },
+    {
+      "started": "2026-12-29T03:54:15.644Z",
+      "duration_seconds": 946,
+      "trigger": "schedule_6h_full_16batch",
+      "qualified_primary": 13,
+      "qualified_secondary": 27,
+      "linkedin_ok": 217,
+      "linkedin_queries": 284,
+      "ats_ok": 171,
+      "observations": 2036
     }
   ],
   "coverage_note": "16-batch scan: 234 career-portal feeds, 21 remote job boards, and 284 LinkedIn remote searches with credit titles first. Credit risk roles count for 45 days, data/BI for 7.",
@@ -8232,7 +8210,7 @@
       "state": "ok",
       "returned": 0,
       "remote_matched": 0,
-      "seconds": 0.5
+      "seconds": 0.4
     },
     "remotefirstjobs": {
       "id": "remotefirstjobs",
@@ -8240,9 +8218,9 @@
       "kind": "remotefirstjobs",
       "batch": 1,
       "state": "ok",
-      "returned": 7,
-      "remote_matched": 7,
-      "seconds": 0.3
+      "returned": 12,
+      "remote_matched": 12,
+      "seconds": 0.2
     },
     "himalayas": {
       "id": "himalayas",
@@ -8250,9 +8228,9 @@
       "kind": "himalayas",
       "batch": 2,
       "state": "ok",
-      "returned": 165,
-      "remote_matched": 163,
-      "seconds": 25.3
+      "returned": 130,
+      "remote_matched": 126,
+      "seconds": 12.5
     },
     "fourdayweek": {
       "id": "fourdayweek",
@@ -8260,9 +8238,9 @@
       "kind": "fourdayweek",
       "batch": 2,
       "state": "ok",
-      "returned": 4,
-      "remote_matched": 4,
-      "seconds": 1.4
+      "returned": 3,
+      "remote_matched": 3,
+      "seconds": 0.7
     },
     "jobicy": {
       "id": "jobicy",
@@ -8270,9 +8248,9 @@
       "kind": "jobicy",
       "batch": 3,
       "state": "ok",
-      "returned": 121,
-      "remote_matched": 110,
-      "seconds": 9.6
+      "returned": 114,
+      "remote_matched": 105,
+      "seconds": 11.8
     },
     "workable_india": {
       "id": "workable_india",
@@ -8280,9 +8258,9 @@
       "kind": "workable_india",
       "batch": 3,
       "state": "ok",
-      "returned": 13,
-      "remote_matched": 13,
-      "seconds": 25.7
+      "returned": 16,
+      "remote_matched": 15,
+      "seconds": 16.4
     },
     "workingnomads": {
       "id": "workingnomads",
@@ -8290,8 +8268,8 @@
       "kind": "workingnomads",
       "batch": 4,
       "state": "ok",
-      "returned": 1,
-      "remote_matched": 1,
+      "returned": 0,
+      "remote_matched": 0,
       "seconds": 0.4
     },
     "workable_global": {
@@ -8300,9 +8278,9 @@
       "kind": "workable_global",
       "batch": 4,
       "state": "ok",
-      "returned": 32,
+      "returned": 33,
       "remote_matched": 32,
-      "seconds": 40.7
+      "seconds": 39.6
     },
     "weworkremotely": {
       "id": "weworkremotely",
@@ -8310,9 +8288,9 @@
       "kind": "weworkremotely",
       "batch": 5,
       "state": "ok",
-      "returned": 26,
-      "remote_matched": 23,
-      "seconds": 0.7
+      "returned": 27,
+      "remote_matched": 24,
+      "seconds": 0.5
     },
     "workable_analytics": {
       "id": "workable_analytics",
@@ -8320,9 +8298,9 @@
       "kind": "workable_analytics",
       "batch": 5,
       "state": "ok",
-      "returned": 95,
-      "remote_matched": 95,
-      "seconds": 29.3
+      "returned": 96,
+      "remote_matched": 96,
+      "seconds": 28.9
     },
     "remoteok": {
       "id": "remoteok",
@@ -8330,9 +8308,9 @@
       "kind": "remoteok",
       "batch": 6,
       "state": "ok",
-      "returned": 3,
-      "remote_matched": 3,
-      "seconds": 14.9
+      "returned": 14,
+      "remote_matched": 13,
+      "seconds": 2.8
     },
     "arbeitnow": {
       "id": "arbeitnow",
@@ -8340,9 +8318,9 @@
       "kind": "arbeitnow",
       "batch": 7,
       "state": "ok",
-      "returned": 9,
-      "remote_matched": 9,
-      "seconds": 0.8
+      "returned": 8,
+      "remote_matched": 8,
+      "seconds": 0.7
     },
     "realworkfromanywhere": {
       "id": "realworkfromanywhere",
@@ -8360,9 +8338,9 @@
       "kind": "jobspresso",
       "batch": 9,
       "state": "ok",
-      "returned": 2,
-      "remote_matched": 2,
-      "seconds": 0.2
+      "returned": 0,
+      "remote_matched": 0,
+      "seconds": 0.1
     },
     "nodesk": {
       "id": "nodesk",
@@ -8382,7 +8360,7 @@
       "state": "ok",
       "returned": 0,
       "remote_matched": 0,
-      "seconds": 1
+      "seconds": 2.6
     },
     "pythonorg": {
       "id": "pythonorg",
@@ -8402,7 +8380,7 @@
       "state": "http_403",
       "returned": 0,
       "remote_matched": 0,
-      "seconds": 0.2,
+      "seconds": 0.3,
       "error": "HTTP 403"
     },
     "hasjob": {
@@ -8413,7 +8391,7 @@
       "state": "ok",
       "returned": 0,
       "remote_matched": 0,
-      "seconds": 1.1
+      "seconds": 1.2
     },
     "himalayas_india": {
       "id": "himalayas_india",
@@ -8421,9 +8399,9 @@
       "kind": "himalayas_india",
       "batch": 15,
       "state": "ok",
-      "returned": 27,
-      "remote_matched": 27,
-      "seconds": 3.5
+      "returned": 29,
+      "remote_matched": 29,
+      "seconds": 3.4
     },
     "himalayas_worldwide": {
       "id": "himalayas_worldwide",
@@ -8441,57 +8419,57 @@
       "batch": 1,
       "total_batches": 16,
       "state": "partial",
-      "started": "2026-12-28T19:08:52.882Z",
-      "finished": "2026-12-28T19:19:17.007Z",
-      "duration_seconds": 624,
+      "started": "2026-12-29T03:54:19.901Z",
+      "finished": "2026-12-29T04:09:28.882Z",
+      "duration_seconds": 909,
       "employers_assigned": 34,
       "ats_attempted": 15,
-      "ats_ok": 11,
+      "ats_ok": 12,
       "remote_boards_attempted": 2,
       "remote_boards_ok": 2,
       "linkedin_queries_attempted": 18,
       "linkedin_queries_ok": 18,
-      "observations": 176
+      "observations": 143
     },
     {
       "batch": 2,
       "total_batches": 16,
       "state": "partial",
-      "started": "2026-12-28T19:08:50.542Z",
-      "finished": "2026-12-28T19:21:44.405Z",
-      "duration_seconds": 774,
+      "started": "2026-12-29T03:54:19.119Z",
+      "finished": "2026-12-29T04:03:38.797Z",
+      "duration_seconds": 560,
       "employers_assigned": 34,
       "ats_attempted": 15,
       "ats_ok": 10,
       "remote_boards_attempted": 2,
       "remote_boards_ok": 2,
       "linkedin_queries_attempted": 17,
-      "linkedin_queries_ok": 17,
-      "observations": 298
+      "linkedin_queries_ok": 16,
+      "observations": 283
     },
     {
       "batch": 3,
       "total_batches": 16,
       "state": "partial",
-      "started": "2026-12-28T19:08:51.589Z",
-      "finished": "2026-12-28T19:20:18.323Z",
-      "duration_seconds": 687,
+      "started": "2026-12-29T03:54:33.791Z",
+      "finished": "2026-12-29T04:04:17.212Z",
+      "duration_seconds": 583,
       "employers_assigned": 34,
       "ats_attempted": 15,
       "ats_ok": 11,
       "remote_boards_attempted": 2,
       "remote_boards_ok": 2,
       "linkedin_queries_attempted": 17,
-      "linkedin_queries_ok": 17,
-      "observations": 276
+      "linkedin_queries_ok": 16,
+      "observations": 267
     },
     {
       "batch": 4,
       "total_batches": 16,
       "state": "partial",
-      "started": "2026-12-28T19:08:52.859Z",
-      "finished": "2026-12-28T19:22:18.059Z",
-      "duration_seconds": 805,
+      "started": "2026-12-29T03:54:21.040Z",
+      "finished": "2026-12-29T04:07:26.266Z",
+      "duration_seconds": 785,
       "employers_assigned": 33,
       "ats_attempted": 15,
       "ats_ok": 12,
@@ -8499,15 +8477,15 @@
       "remote_boards_ok": 2,
       "linkedin_queries_attempted": 21,
       "linkedin_queries_ok": 21,
-      "observations": 155
+      "observations": 129
     },
     {
       "batch": 5,
       "total_batches": 16,
       "state": "partial",
-      "started": "2026-12-28T19:08:50.119Z",
-      "finished": "2026-12-28T19:18:20.286Z",
-      "duration_seconds": 570,
+      "started": "2026-12-29T03:54:29.840Z",
+      "finished": "2026-12-29T04:06:44.561Z",
+      "duration_seconds": 735,
       "employers_assigned": 33,
       "ats_attempted": 15,
       "ats_ok": 10,
@@ -8515,31 +8493,31 @@
       "remote_boards_ok": 2,
       "linkedin_queries_attempted": 18,
       "linkedin_queries_ok": 18,
-      "observations": 204
+      "observations": 246
     },
     {
       "batch": 6,
       "total_batches": 16,
       "state": "partial",
-      "started": "2026-12-28T19:09:05.427Z",
-      "finished": "2026-12-28T19:19:11.442Z",
-      "duration_seconds": 606,
+      "started": "2026-12-29T03:54:17.581Z",
+      "finished": "2026-12-29T04:04:22.364Z",
+      "duration_seconds": 605,
       "employers_assigned": 33,
       "ats_attempted": 15,
       "ats_ok": 10,
       "remote_boards_attempted": 1,
       "remote_boards_ok": 1,
       "linkedin_queries_attempted": 18,
-      "linkedin_queries_ok": 17,
-      "observations": 105
+      "linkedin_queries_ok": 18,
+      "observations": 100
     },
     {
       "batch": 7,
       "total_batches": 16,
       "state": "partial",
-      "started": "2026-12-28T19:08:49.724Z",
-      "finished": "2026-12-28T19:20:33.450Z",
-      "duration_seconds": 704,
+      "started": "2026-12-29T03:54:15.839Z",
+      "finished": "2026-12-29T04:03:34.410Z",
+      "duration_seconds": 559,
       "employers_assigned": 33,
       "ats_attempted": 15,
       "ats_ok": 10,
@@ -8547,15 +8525,15 @@
       "remote_boards_ok": 1,
       "linkedin_queries_attempted": 17,
       "linkedin_queries_ok": 17,
-      "observations": 145
+      "observations": 109
     },
     {
       "batch": 8,
       "total_batches": 16,
       "state": "partial",
-      "started": "2026-12-28T19:08:50.574Z",
-      "finished": "2026-12-28T19:17:58.153Z",
-      "duration_seconds": 548,
+      "started": "2026-12-29T03:54:19.520Z",
+      "finished": "2026-12-29T04:06:52.370Z",
+      "duration_seconds": 753,
       "employers_assigned": 33,
       "ats_attempted": 15,
       "ats_ok": 11,
@@ -8563,15 +8541,15 @@
       "remote_boards_ok": 1,
       "linkedin_queries_attempted": 16,
       "linkedin_queries_ok": 16,
-      "observations": 93
+      "observations": 83
     },
     {
       "batch": 9,
       "total_batches": 16,
       "state": "partial",
-      "started": "2026-12-28T19:08:50.227Z",
-      "finished": "2026-12-28T19:20:11.323Z",
-      "duration_seconds": 681,
+      "started": "2026-12-29T03:54:17.620Z",
+      "finished": "2026-12-29T04:05:40.931Z",
+      "duration_seconds": 683,
       "employers_assigned": 33,
       "ats_attempted": 15,
       "ats_ok": 11,
@@ -8579,31 +8557,31 @@
       "remote_boards_ok": 1,
       "linkedin_queries_attempted": 17,
       "linkedin_queries_ok": 17,
-      "observations": 101
+      "observations": 119
     },
     {
       "batch": 10,
       "total_batches": 16,
       "state": "partial",
-      "started": "2026-12-28T19:08:56.867Z",
-      "finished": "2026-12-28T19:19:14.480Z",
-      "duration_seconds": 618,
+      "started": "2026-12-29T03:54:15.644Z",
+      "finished": "2026-12-29T04:07:10.255Z",
+      "duration_seconds": 775,
       "employers_assigned": 33,
       "ats_attempted": 15,
-      "ats_ok": 10,
+      "ats_ok": 11,
       "remote_boards_attempted": 1,
       "remote_boards_ok": 1,
       "linkedin_queries_attempted": 18,
       "linkedin_queries_ok": 18,
-      "observations": 59
+      "observations": 96
     },
     {
       "batch": 11,
       "total_batches": 16,
       "state": "partial",
-      "started": "2026-12-28T19:09:03.215Z",
-      "finished": "2026-12-28T19:17:44.789Z",
-      "duration_seconds": 522,
+      "started": "2026-12-29T03:54:21.156Z",
+      "finished": "2026-12-29T04:05:33.224Z",
+      "duration_seconds": 672,
       "employers_assigned": 33,
       "ats_attempted": 15,
       "ats_ok": 10,
@@ -8611,15 +8589,15 @@
       "remote_boards_ok": 1,
       "linkedin_queries_attempted": 17,
       "linkedin_queries_ok": 17,
-      "observations": 54
+      "observations": 81
     },
     {
       "batch": 12,
       "total_batches": 16,
       "state": "partial",
-      "started": "2026-12-28T19:08:47.075Z",
-      "finished": "2026-12-28T19:19:25.579Z",
-      "duration_seconds": 639,
+      "started": "2026-12-29T03:54:18.616Z",
+      "finished": "2026-12-29T04:05:45.396Z",
+      "duration_seconds": 687,
       "employers_assigned": 33,
       "ats_attempted": 15,
       "ats_ok": 10,
@@ -8627,71 +8605,71 @@
       "remote_boards_ok": 1,
       "linkedin_queries_attempted": 18,
       "linkedin_queries_ok": 18,
-      "observations": 70
+      "observations": 74
     },
     {
       "batch": 13,
       "total_batches": 16,
       "state": "partial",
-      "started": "2026-12-28T19:08:48.886Z",
-      "finished": "2026-12-28T19:19:39.982Z",
-      "duration_seconds": 651,
+      "started": "2026-12-29T03:54:18.564Z",
+      "finished": "2026-12-29T04:05:20.031Z",
+      "duration_seconds": 661,
       "employers_assigned": 32,
       "ats_attempted": 14,
-      "ats_ok": 9,
+      "ats_ok": 10,
       "remote_boards_attempted": 1,
       "remote_boards_ok": 0,
       "linkedin_queries_attempted": 17,
       "linkedin_queries_ok": 17,
-      "observations": 49
+      "observations": 65
     },
     {
       "batch": 14,
       "total_batches": 16,
       "state": "partial",
-      "started": "2026-12-28T19:08:46.374Z",
-      "finished": "2026-12-28T19:19:45.131Z",
-      "duration_seconds": 659,
+      "started": "2026-12-29T03:54:22.727Z",
+      "finished": "2026-12-29T04:06:26.045Z",
+      "duration_seconds": 723,
       "employers_assigned": 32,
       "ats_attempted": 14,
-      "ats_ok": 9,
+      "ats_ok": 12,
       "remote_boards_attempted": 1,
       "remote_boards_ok": 1,
       "linkedin_queries_attempted": 20,
       "linkedin_queries_ok": 20,
-      "observations": 67
+      "observations": 81
     },
     {
       "batch": 15,
       "total_batches": 16,
       "state": "partial",
-      "started": "2026-12-28T19:08:53.061Z",
-      "finished": "2026-12-28T19:19:55.145Z",
-      "duration_seconds": 662,
+      "started": "2026-12-29T03:54:20.545Z",
+      "finished": "2026-12-29T04:02:51.413Z",
+      "duration_seconds": 511,
       "employers_assigned": 31,
       "ats_attempted": 13,
-      "ats_ok": 9,
+      "ats_ok": 10,
       "remote_boards_attempted": 1,
       "remote_boards_ok": 1,
       "linkedin_queries_attempted": 17,
       "linkedin_queries_ok": 17,
-      "observations": 111
+      "observations": 109
     },
     {
       "batch": 16,
       "total_batches": 16,
       "state": "partial",
-      "started": "2026-12-28T19:08:46.207Z",
-      "finished": "2026-12-28T19:17:10.258Z",
-      "duration_seconds": 504,
+      "started": "2026-12-29T03:54:16.763Z",
+      "finished": "2026-12-29T04:04:06.763Z",
+      "duration_seconds": 590,
       "employers_assigned": 31,
       "ats_attempted": 13,
-      "ats_ok": 9,
+      "ats_ok": 11,
       "remote_boards_attempted": 1,
       "remote_boards_ok": 1,
       "linkedin_queries_attempted": 18,
       "linkedin_queries_ok": 18,
-      "observations": 41
+      "observations": 51
     }
   ]
 }
