@@ -6,10 +6,10 @@ export function generateGitHubWorkflows(config: SiteConfig): {
 } {
   const cron = config.search.schedule.cron_utc;
 
-  const scanYml = `name: Remote Credit Risk Analytics Scan (3h · 16 Batches)
+  const scanYml = `name: Remote Credit Risk Analytics Scan (4h · 16 Batches)
 
-# Runs automatically every 3 hours at odd times: 01:47, 04:47, 07:47, 10:47, 13:47, 16:47, 19:47 & 22:47 UTC
-# (07:17, 10:17, 13:17, 16:17, 19:17, 22:17, 01:17 & 04:17 IST),
+# Runs automatically every 4 hours at odd times: 01:17, 05:17, 09:17, 13:17, 17:17 & 21:17 UTC
+# (02:47, 06:47, 10:47, 14:47, 18:47 & 22:47 IST),
 # on push to scanner code/workflow paths, on demand via Actions -> Run workflow,
 # or via a [SCAN] issue opened by the repo owner.
 # Splits ${config.employers.length} target employers, live ATS feeds, remote job boards, and
@@ -77,7 +77,7 @@ jobs:
         env:
           REMOTE_ONLY: "true"
           LINKEDIN_REMOTE_FILTER: "f_WT=2"
-          SCAN_TRIGGER: \${{ github.event_name == 'schedule' && 'schedule_3h' || github.event_name == 'issues' && 'issue_request' || github.event_name == 'push' && 'code_push' || 'manual' }}
+          SCAN_TRIGGER: \${{ github.event_name == 'schedule' && 'schedule_4h' || github.event_name == 'issues' && 'issue_request' || github.event_name == 'push' && 'code_push' || 'manual' }}
         run: npx tsx src/server/cliScan.ts --mode=\${{ inputs.mode || 'full' }} --batch=\${{ matrix.batch }} --total-batches=16 --output=batch-results/batch-\${{ matrix.batch }}.json
       - name: Upload batch \${{ matrix.batch }} results
         uses: actions/upload-artifact@v7
@@ -116,7 +116,7 @@ jobs:
         env:
           REMOTE_ONLY: "true"
           LINKEDIN_REMOTE_FILTER: "f_WT=2"
-          SCAN_TRIGGER: \${{ github.event_name == 'schedule' && 'schedule_3h' || github.event_name == 'issues' && 'issue_request' || github.event_name == 'push' && 'code_push' || 'manual' }}
+          SCAN_TRIGGER: \${{ github.event_name == 'schedule' && 'schedule_4h' || github.event_name == 'issues' && 'issue_request' || github.event_name == 'push' && 'code_push' || 'manual' }}
         run: npx tsx src/server/cliScan.ts --merge-dir=batch-results --mode=\${{ inputs.mode || 'full' }}
       - name: Commit updated scan data
         run: |

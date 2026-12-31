@@ -149,10 +149,10 @@ export function ScanModal({
           <div className="space-y-3">
             <div className="p-3.5 rounded-md border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-xs space-y-1.5">
               <div className="font-bold text-slate-900 dark:text-white">
-                Hosted on GitHub Pages (Automated 3h GitHub Actions)
+                Hosted on GitHub Pages (Automated 4h GitHub Actions)
               </div>
               <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-                GitHub Actions runs the 6-phase remote scanner automatically every 3 hours at odd off-peak times (:47 UTC / :17 IST) and republishes this dashboard. Trigger an on-demand scan directly on GitHub:
+                GitHub Actions runs the 6-phase remote scanner automatically every 4 hours at odd off-peak times (:17 UTC / :47 IST, backed by an hourly watchdog) and republishes this dashboard. Trigger an on-demand scan directly on GitHub:
               </p>
             </div>
             <a
@@ -231,18 +231,18 @@ export function ScanModal({
           </div>
         )}
 
-        {/* 3-Hour Schedule Control */}
+        {/* 4-Hour Schedule Control */}
         <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
           <div className="flex items-start gap-2.5">
             <Clock className="w-4 h-4 text-emerald-700 dark:text-emerald-400 mt-0.5 shrink-0" />
             <div>
               <div className="text-xs font-semibold text-slate-900 dark:text-white">
-                Automatic 3-Hour Odd-Time Schedule
+                Automatic 4-Hour Odd-Time Schedule
               </div>
               <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono tabular">
                 {status.auto_schedule_enabled
                   ? `Next run ${formatCountdown(status.next_auto_run)} · ${formatUtcAndIst(status.next_auto_run)}`
-                  : 'Automatic 3h runs paused'}
+                  : 'Automatic 4h runs paused'}
               </div>
             </div>
           </div>
@@ -256,7 +256,7 @@ export function ScanModal({
                   : 'border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300'
               }`}
             >
-              {status.auto_schedule_enabled ? '3h Auto: ON' : '3h Auto: OFF'}
+              {status.auto_schedule_enabled ? '4h Auto: ON' : '4h Auto: OFF'}
             </button>
           )}
         </div>

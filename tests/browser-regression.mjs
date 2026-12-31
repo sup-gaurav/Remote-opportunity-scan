@@ -450,6 +450,7 @@ async function run() {
     await page.getByTestId('more-filters-btn').click();
 
     // 17. Upfront-Info Cards & Table Upgrade + Profile Fit Modal
+    assert.equal(await page.getByTestId('verify-roles').count(), 0, 'Credit roles to verify card must be removed');
     assert.ok((await page.getByTestId('top10-role-card').count()) >= 1, 'Top-10 2-column role cards should render');
     assert.ok((await page.getByTestId('score-badge').count()) >= 1, 'ScoreBadge squares should render');
     assert.ok((await page.getByTestId('freshness-pill').count()) >= 1, 'Freshness pills should render upfront');

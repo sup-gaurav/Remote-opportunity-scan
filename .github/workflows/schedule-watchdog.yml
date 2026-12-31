@@ -1,0 +1,73 @@
+name: 4-Hour Scan Schedule Watchdog
+
+# Self-healing hourly watchdog for GitHub Actions cron reliability.
+# Checks scan.yml runs every hour at minute :37 UTC; if no scan is running/queued
+# and >= 3h 45m (225 min) has elapsed since the last non-cancelled run, dispatches scan.yml.
+on:
+  schedule:
+    - cron: "37 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: scan-schedule-watchdog
+  cancel-in-progress: true
+
+jobs:
+  ensure-4h-scan:
+    name: Ensure 4-hour scan cadence
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check last scan.yml run and dispatch if overdue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          node -e '
+            const { execFileSync } = require("node:child_process");
+            const repo = process.env.GITHUB_REPOSITORY;
+            const MAX_GAP_MS = 225 * 60 * 1000; // 3h 45m
+            const ACTIVE = new Set(["in_progress", "queued", "waiting", "pending", "requested"]);
+
+            const raw = execFileSync(
+              "gh",
+              ["api", `repos/${repo}/actions/workflows/scan.yml/runs?branch=main&per_page=10`],
+              { encoding: "utf-8" }
+            );
+            const runs = JSON.parse(raw).workflow_runs || [];
+
+            const activeRun = runs.find((r) => ACTIVE.has(r.status));
+            if (activeRun) {
+              console.log(`scan.yml already ${activeRun.status} (run ${activeRun.id}); nothing to do.`);
+              process.exit(0);
+            }
+
+            const lastRun = runs.find((r) => r.conclusion !== "cancelled");
+            if (!lastRun) {
+              console.log("::notice title=Watchdog Dispatch::No prior non-cancelled scan.yml run found; dispatching full scan.");
+              execFileSync("gh", ["workflow", "run", "scan.yml", "--ref", "main", "-f", "mode=full", "-f", "trigger_source=schedule_4h"], { stdio: "inherit" });
+              process.exit(0);
+            }
+
+            const lastTs = Date.parse(lastRun.created_at || lastRun.run_started_at || "");
+            if (Number.isNaN(lastTs)) {
+              console.log("::notice title=Watchdog Dispatch::Could not parse last run timestamp; dispatching full scan.");
+              execFileSync("gh", ["workflow", "run", "scan.yml", "--ref", "main", "-f", "mode=full", "-f", "trigger_source=schedule_4h"], { stdio: "inherit" });
+              process.exit(0);
+            }
+
+            const elapsedMs = Date.now() - lastTs;
+            const elapsedMins = Math.round(elapsedMs / 60000);
+            console.log(`Last non-cancelled scan.yml run ${lastRun.id} (${lastRun.event}) started ${elapsedMins}m ago.`);
+
+            if (elapsedMs >= MAX_GAP_MS) {
+              console.log(`::notice title=Watchdog Dispatch::Last scan was ${elapsedMins}m ago (>= 225m); dispatching scan.yml to maintain 4h cadence.`);
+              execFileSync("gh", ["workflow", "run", "scan.yml", "--ref", "main", "-f", "mode=full", "-f", "trigger_source=schedule_4h"], { stdio: "inherit" });
+            } else {
+              console.log(`Within 4h window (${elapsedMins}m < 225m); skipping dispatch.`);
+            }
+          '

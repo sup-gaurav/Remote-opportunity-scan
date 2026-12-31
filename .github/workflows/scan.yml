@@ -1,7 +1,8 @@
-name: Remote Credit Risk Analytics Scan (3h · 16 Batches)
+name: Remote Credit Risk Analytics Scan (4h · 16 Batches)
 
-# Runs automatically every 3 hours at odd off-peak times: 01:47, 04:47, 07:47, 10:47, 13:47, 16:47, 19:47 & 22:47 UTC
-# (07:17, 10:17, 13:17, 16:17, 19:17, 22:17, 01:17 & 04:17 IST),
+# Runs automatically every 4 hours at odd off-peak times: 01:17, 05:17, 09:17, 13:17, 17:17 & 21:17 UTC
+# (02:47, 06:47, 10:47, 14:47, 18:47 & 22:47 IST),
+# backed by .github/workflows/schedule-watchdog.yml so dropped GitHub cron triggers self-heal automatically.
 # on push to scanner code/workflow paths, on demand via Actions -> Run workflow,
 # or via a [SCAN] issue opened by the repo owner.
 # Splits 520+ target employers, 230+ verified ATS feeds (dedicated paced Workday lane),
@@ -10,7 +11,7 @@ name: Remote Credit Risk Analytics Scan (3h · 16 Batches)
 # India/Worldwide LinkedIn Remote (f_WT=2) queries across 16 concurrent batch runners.
 on:
   schedule:
-    - cron: "47 1-23/3 * * *"
+    - cron: "17 1,5,9,13,17,21 * * *"
   push:
     branches: [main]
     paths:
@@ -33,6 +34,14 @@ on:
           - full
           - quick
           - ats
+      trigger_source:
+        description: "Trigger label recorded in scan status"
+        required: false
+        default: "manual"
+        type: choice
+        options:
+          - manual
+          - schedule_4h
   issues:
     types: [opened]
 
@@ -84,7 +93,7 @@ jobs:
           # Optional mailbox with Naukri/iimjobs job alerts (see README). Only batch 1 reads it, so only batch 1 gets it.
           GMAIL_ALERTS_USER: ${{ matrix.batch == 1 && secrets.GMAIL_ALERTS_USER || '' }}
           GMAIL_ALERTS_APP_PASSWORD: ${{ matrix.batch == 1 && secrets.GMAIL_ALERTS_APP_PASSWORD || '' }}
-          SCAN_TRIGGER: ${{ github.event_name == 'schedule' && 'schedule_3h' || github.event_name == 'issues' && 'issue_request' || github.event_name == 'push' && 'code_push' || 'manual' }}
+          SCAN_TRIGGER: ${{ github.event_name == 'schedule' && 'schedule_4h' || github.event_name == 'issues' && 'issue_request' || github.event_name == 'push' && 'code_push' || inputs.trigger_source || 'manual' }}
         run: npx tsx src/server/cliScan.ts --mode=${{ inputs.mode || 'full' }} --batch=${{ matrix.batch }} --total-batches=16 --output=batch-results/batch-${{ matrix.batch }}.json
 
       - name: Upload batch ${{ matrix.batch }} results
@@ -130,7 +139,7 @@ jobs:
         env:
           REMOTE_ONLY: "true"
           LINKEDIN_REMOTE_FILTER: "f_WT=2"
-          SCAN_TRIGGER: ${{ github.event_name == 'schedule' && 'schedule_3h' || github.event_name == 'issues' && 'issue_request' || github.event_name == 'push' && 'code_push' || 'manual' }}
+          SCAN_TRIGGER: ${{ github.event_name == 'schedule' && 'schedule_4h' || github.event_name == 'issues' && 'issue_request' || github.event_name == 'push' && 'code_push' || inputs.trigger_source || 'manual' }}
           SCAN_MODE: ${{ inputs.mode || 'full' }}
         run: |
           BRANCH="${GITHUB_REF_NAME:-main}"

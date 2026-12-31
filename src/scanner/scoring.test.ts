@@ -442,18 +442,18 @@ describe('RemoteCreditRiskScorer — Exclusions, Freshness, Schedule & URLs', ()
     assert.ok(liveNow.live_total >= live5DaysLater.live_total);
   });
 
-  it('computes 3-hour odd-time schedule runs for cron 47 1-23/3 * * *', () => {
+  it('computes 4-hour odd-time schedule runs for cron 17 1,5,9,13,17,21 * * *', () => {
     const early = new Date('2026-05-01T00:30:00Z');
-    assert.equal(nextScheduledRunUtc(early).toISOString(), '2026-05-01T01:47:00.000Z');
+    assert.equal(nextScheduledRunUtc(early).toISOString(), '2026-05-01T01:17:00.000Z');
 
-    const morning = new Date('2026-05-01T05:00:00Z');
-    assert.equal(nextScheduledRunUtc(morning).toISOString(), '2026-05-01T07:47:00.000Z');
+    const morning = new Date('2026-05-01T05:18:00Z');
+    assert.equal(nextScheduledRunUtc(morning).toISOString(), '2026-05-01T09:17:00.000Z');
 
-    const exact = new Date('2026-05-01T13:47:00Z');
-    assert.equal(nextScheduledRunUtc(exact).toISOString(), '2026-05-01T16:47:00.000Z');
+    const exact = new Date('2026-05-01T13:17:00Z');
+    assert.equal(nextScheduledRunUtc(exact).toISOString(), '2026-05-01T17:17:00.000Z');
 
-    const lateNight = new Date('2026-05-01T23:00:00Z');
-    assert.equal(nextScheduledRunUtc(lateNight).toISOString(), '2026-05-02T01:47:00.000Z');
+    const lateNight = new Date('2026-05-01T22:00:00Z');
+    assert.equal(nextScheduledRunUtc(lateNight).toISOString(), '2026-05-02T01:17:00.000Z');
   });
 
   it('embeds LinkedIn remote work-type filter f_WT=2 and normalizes dedup keys', () => {
