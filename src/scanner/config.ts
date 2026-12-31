@@ -3587,11 +3587,11 @@ export const MANUAL_PLATFORMS: ManualPlatformDef[] = [
 ];
 
 export const SCHEDULE_CONFIG: ScheduleConfig = {
-  cron_utc: '30 */6 * * *',
-  interval_hours: 6,
-  label: 'Every 6 hours (00:30, 06:30, 12:30 & 18:30 UTC · 06:00, 12:00, 18:00 & 00:00 IST)',
-  runs_utc: ['00:30', '06:30', '12:30', '18:30'],
-  runs_ist: ['06:00', '12:00', '18:00', '00:00'],
+  cron_utc: '47 1-23/3 * * *',
+  interval_hours: 3,
+  label: 'Every 3 hours at odd times (01:47, 04:47, 07:47, 10:47, 13:47, 16:47, 19:47 & 22:47 UTC · 01:17, 04:17, 07:17, 10:17, 13:17, 16:17, 19:17 & 22:17 IST)',
+  runs_utc: ['01:47', '04:47', '07:47', '10:47', '13:47', '16:47', '19:47', '22:47'],
+  runs_ist: ['01:17', '04:17', '07:17', '10:17', '13:17', '16:17', '19:17', '22:17'],
   auto_enabled: true,
 };
 

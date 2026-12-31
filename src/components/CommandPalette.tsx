@@ -80,7 +80,7 @@ export function CommandPalette({
       { id: 'nav-employers', group: 'Navigate', label: 'Go to Employers', subtitle: `${employers.length} tracked employers`, action: () => onTabChange('employers') },
       { id: 'nav-launcher', group: 'Navigate', label: 'Go to Launcher', subtitle: 'LinkedIn & Naukri remote searches', action: () => onTabChange('launcher') },
       { id: 'nav-coverage', group: 'Navigate', label: 'Go to Coverage', subtitle: '6-phase scan health & boards', action: () => onTabChange('coverage') },
-      { id: 'nav-logic', group: 'Navigate', label: 'Go to Logic & 6h', subtitle: 'Scoring weights & schedule', action: () => onTabChange('logic') },
+      { id: 'nav-logic', group: 'Navigate', label: 'Go to Logic & 3h', subtitle: 'Scoring weights & schedule', action: () => onTabChange('logic') },
     ];
 
     const quickActions: PaletteItem[] = [

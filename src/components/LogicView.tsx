@@ -81,7 +81,7 @@ export function LogicView({ config, status, onUpdateScoring, onToggleSchedule }:
     <div className="space-y-6">
       <div>
         <h1 className="text-base font-bold text-slate-950 dark:text-white">
-          Scoring Logic, Verticals &amp; 6-Hour Automation
+          Scoring Logic, Verticals &amp; 3-Hour Automation
         </h1>
         <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
           Every score on the Shortlist is computed deterministically from these rules. Adjust tool weights or remote gating below to rescore immediately.
@@ -178,7 +178,7 @@ export function LogicView({ config, status, onUpdateScoring, onToggleSchedule }:
           </div>
         </section>
 
-        {/* Composite Formula & 6h Schedule Card */}
+        {/* Composite Formula & 3h Schedule Card */}
         <section className="border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-lg p-5 space-y-4">
           <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             100-Point Composite Scoring Formula
@@ -202,13 +202,13 @@ export function LogicView({ config, status, onUpdateScoring, onToggleSchedule }:
             ))}
           </div>
 
-          {/* 6-Hour Schedule Control */}
+          {/* 3-Hour Schedule Control */}
           <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Clock className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
                 <span className="text-xs font-bold text-slate-900 dark:text-white">
-                  Automatic 6-Hour Scan Schedule
+                  Automatic 3-Hour Odd-Time Scan Schedule
                 </span>
               </div>
               <button
@@ -220,11 +220,11 @@ export function LogicView({ config, status, onUpdateScoring, onToggleSchedule }:
                     : 'border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300'
                 }`}
               >
-                {status.auto_schedule_enabled ? 'Enabled (Every 6h)' : 'Paused'}
+                {status.auto_schedule_enabled ? 'Enabled (Every 3h)' : 'Paused'}
               </button>
             </div>
             <div className="text-xs text-slate-600 dark:text-slate-300 space-y-1 font-mono tabular">
-              <div>Cron (UTC): {config.search.schedule.cron_utc} · 00:30, 06:30, 12:30 &amp; 18:30 UTC (06:00, 12:00, 18:00 &amp; 00:00 IST)</div>
+              <div>Cron (UTC): {config.search.schedule.cron_utc} · 01:47, 04:47, 07:47, 10:47, 13:47, 16:47, 19:47 &amp; 22:47 UTC (01:17, 04:17, 07:17, 10:17, 13:17, 16:17, 19:17 &amp; 22:17 IST)</div>
               <div>
                 Next automatic scan:{' '}
                 {status.auto_schedule_enabled
