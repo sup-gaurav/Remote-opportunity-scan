@@ -18,6 +18,7 @@ on:
       - ".github/workflows/scan.yml"
       - "src/scanner/types.ts"
       - "src/scanner/config.ts"
+      - "src/scanner/lanes.ts"
       - "src/scanner/employersCatalog.ts"
       - "src/scanner/scoring.ts"
       - "src/server/liveScanner.ts"
@@ -26,12 +27,13 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "Scan mode (full, quick, or ats)"
+        description: "Scan mode (full, fast, quick, or ats)"
         required: false
         default: "full"
         type: choice
         options:
           - full
+          - fast
           - quick
           - ats
       trigger_source:
@@ -65,6 +67,7 @@ jobs:
     timeout-minutes: 45
     strategy:
       fail-fast: false
+      max-parallel: 6
       matrix:
         batch: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
     steps:
@@ -82,19 +85,31 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Run scoring, catalog & vertical unit tests
+      - name: Run full scanner & dashboard unit test suite
         if: matrix.batch == 1
-        run: npx tsx --test src/scanner/scoring.test.ts
+        run: npm test
 
       - name: Run Batch ${{ matrix.batch }}/16 remote scan
         env:
           REMOTE_ONLY: "true"
           LINKEDIN_REMOTE_FILTER: "f_WT=2"
-          # Optional mailbox with Naukri/iimjobs job alerts (see README). Only batch 1 reads it, so only batch 1 gets it.
+          BATCH_NUM: ${{ matrix.batch }}
+          # Optional mailbox with job alerts (10 sites). Only batch 1 reads it.
           GMAIL_ALERTS_USER: ${{ matrix.batch == 1 && secrets.GMAIL_ALERTS_USER || '' }}
           GMAIL_ALERTS_APP_PASSWORD: ${{ matrix.batch == 1 && secrets.GMAIL_ALERTS_APP_PASSWORD || '' }}
+          # Optional free-tier aggregator API keys (auto-activate when configured).
+          SERPER_API_KEY: ${{ matrix.batch == 1 && secrets.SERPER_API_KEY || '' }}
+          ADZUNA_APP_ID: ${{ matrix.batch == 1 && secrets.ADZUNA_APP_ID || '' }}
+          ADZUNA_APP_KEY: ${{ matrix.batch == 1 && secrets.ADZUNA_APP_KEY || '' }}
+          JOOBLE_API_KEY: ${{ matrix.batch == 1 && secrets.JOOBLE_API_KEY || '' }}
           SCAN_TRIGGER: ${{ github.event_name == 'schedule' && 'schedule_4h' || github.event_name == 'issues' && 'issue_request' || github.event_name == 'push' && 'code_push' || inputs.trigger_source || 'manual' }}
-        run: npx tsx src/server/cliScan.ts --mode=${{ inputs.mode || 'full' }} --batch=${{ matrix.batch }} --total-batches=16 --output=batch-results/batch-${{ matrix.batch }}.json
+        run: |
+          STAGGER=$(( (BATCH_NUM - 1) % 6 * 12 ))
+          if [ "$STAGGER" -gt 0 ]; then
+            echo "Staggering batch $BATCH_NUM by ${STAGGER}s to avoid LinkedIn burst throttling..."
+            sleep "$STAGGER"
+          fi
+          npx tsx src/server/cliScan.ts --mode=${{ inputs.mode || 'full' }} --batch=${{ matrix.batch }} --total-batches=16 --output=batch-results/batch-${{ matrix.batch }}.json
 
       - name: Upload batch ${{ matrix.batch }} results
         uses: actions/upload-artifact@v7

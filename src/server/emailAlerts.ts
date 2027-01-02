@@ -11,7 +11,17 @@ import type { PhaseRecord, RawJobInput } from '../scanner/types';
 import { canonicalJobId, isDirectJobUrl } from '../scanner/scoring';
 import { RELEVANT_TITLE_RE, creditTitleKind, isTooOldToCollect } from '../scanner/lanes';
 
-type AlertSite = 'naukri' | 'iimjobs' | 'hirist';
+type AlertSite =
+  | 'naukri'
+  | 'iimjobs'
+  | 'hirist'
+  | 'linkedin'
+  | 'indeed'
+  | 'foundit'
+  | 'cutshort'
+  | 'instahyre'
+  | 'wellfound'
+  | 'efinancialcareers';
 
 export interface AlertRole {
   site: AlertSite;
@@ -33,11 +43,12 @@ export interface EmailAlertStatus {
   error?: string;
 }
 
-/** Digest senders only. Recruiter mails come from encoded addresses at naukri.com and are left out. */
-const SENDER_RE = /(?:^|[<\s])(?:(?:jobalerts?|naukrialerts?)@naukri\.com|[\w.+-]+@(?:[\w-]+\.)?(?:iimjobs|hirist)\.(?:com|tech))>?\s*$/i;
+/** Digest senders only. Recruiter mails come from encoded addresses and are left out. */
+const SENDER_RE =
+  /(?:^|[<\s])(?:(?:jobalerts?|naukrialerts?)@naukri\.com|[\w.+-]+@(?:[\w-]+\.)?(?:iimjobs|hirist)\.(?:com|tech)|(?:jobalerts?|jobs)-noreply@linkedin\.com|(?:alert|donotreply)@(?:jobalert\.)?indeed\.com|(?:jobalerts?|alerts)@foundit\.in|(?:alerts|noreply)@cutshort\.io|(?:alerts|noreply)@instahyre\.com|(?:noreply|jobs)@wellfound\.com|(?:jobalerts?|alerts)@efinancialcareers\.com)>?\s*$/i;
 const GMAIL_QUERY =
-  'newer_than:2d {from:jobalert@naukri.com from:jobalerts@naukri.com from:naukrialerts@naukri.com from:iimjobs.com from:hirist.com from:hirist.tech}';
-const MAX_EMAILS = 40;
+  'newer_than:2d {from:jobalert@naukri.com from:jobalerts@naukri.com from:naukrialerts@naukri.com from:iimjobs.com from:hirist.com from:hirist.tech from:jobalerts-noreply@linkedin.com from:jobs-noreply@linkedin.com from:alert@indeed.com from:jobalert.indeed.com from:foundit.in from:cutshort.io from:instahyre.com from:wellfound.com from:efinancialcareers.com}';
+const MAX_EMAILS = 60;
 
 export function isAlertSender(from: string): boolean {
   return SENDER_RE.test(from.trim());
@@ -54,6 +65,26 @@ export function cleanJobLink(href: string): { site: AlertSite; jobId: string; ur
       const site = iim[1].toLowerCase() as AlertSite;
       return { site, jobId: iim[4], url: `https://www.${site}.${iim[2].toLowerCase()}${iim[3]}` };
     }
+    const li = text.match(/https?:\/\/(?:www\.)?linkedin\.com\/(?:comm\/)?jobs\/view\/(?:[\w-]*-)?(\d{7,})(?![\w-])/i);
+    if (li) return { site: 'linkedin', jobId: li[1], url: `https://www.linkedin.com/jobs/view/${li[1]}` };
+    const ind = text.match(/https?:\/\/(in|www)\.indeed\.com\/(?:rc\/clk|viewjob|pagead\/clk)\?[^"'<>\s]*?\bjk=([a-f0-9]{8,24})/i);
+    if (ind) {
+      const sub = ind[1].toLowerCase();
+      return { site: 'indeed', jobId: ind[2], url: `https://${sub}.indeed.com/viewjob?jk=${ind[2]}` };
+    }
+    const foundit = text.match(/https?:\/\/(?:www\.)?foundit\.in\/job\/([\w-]*?(\d{6,}))(?![\w-])/i);
+    if (foundit) return { site: 'foundit', jobId: foundit[2], url: `https://www.foundit.in/job/${foundit[1]}` };
+    const cut = text.match(/https?:\/\/(?:www\.)?cutshort\.io\/job\/([\w-]{5,})(?![\w-])/i);
+    if (cut) return { site: 'cutshort', jobId: cut[1], url: `https://cutshort.io/job/${cut[1]}` };
+    const insta = text.match(/https?:\/\/(?:www\.)?instahyre\.com\/job-(\d{4,})-([\w-]+)\/?/i);
+    if (insta) return { site: 'instahyre', jobId: insta[1], url: `https://www.instahyre.com/job-${insta[1]}-${insta[2]}/` };
+    const wf = text.match(/https?:\/\/(?:www\.)?wellfound\.com\/jobs\/(\d{5,}-[\w-]+)(?![\w-])/i);
+    if (wf) {
+      const id = wf[1].match(/^(\d+)/)?.[1] || wf[1];
+      return { site: 'wellfound', jobId: id, url: `https://wellfound.com/jobs/${wf[1]}` };
+    }
+    const efc = text.match(/https?:\/\/(?:www\.)?efinancialcareers\.com\/jobs-([\w-]+?\.id(\d{5,}))(?![\w-])/i);
+    if (efc) return { site: 'efinancialcareers', jobId: efc[2], url: `https://www.efinancialcareers.com/jobs-${efc[1]}` };
     try {
       const next = decodeURIComponent(text);
       if (next === text) return null;

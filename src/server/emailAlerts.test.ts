@@ -135,4 +135,48 @@ describe('Alert mailbox', () => {
     assert.equal(none.status.state, 'not_configured');
     assert.equal(emailAlertPhase(none.status).state, 'manual');
   });
+
+  it('recognizes expanded digest senders and extracts clean direct links for 7 new sites', () => {
+    for (const ok of [
+      'LinkedIn Job Alerts <jobalerts-noreply@linkedin.com>',
+      'Indeed <alert@indeed.com>',
+      'Foundit <jobalert@foundit.in>',
+      'Cutshort <alerts@cutshort.io>',
+      'Instahyre <alerts@instahyre.com>',
+      'Wellfound <noreply@wellfound.com>',
+      'eFinancialCareers <jobalerts@efinancialcareers.com>',
+    ]) {
+      assert.equal(isAlertSender(ok), true, `Expected valid alert sender: ${ok}`);
+    }
+    assert.equal(isAlertSender('spoof <jobalerts-noreply@linkedin.com.evil.example>'), false);
+
+    assert.deepEqual(
+      cleanJobLink('https://www.linkedin.com/comm/jobs/view/4486916599/?trackingId=abc&refId=xyz'),
+      { site: 'linkedin', jobId: '4486916599', url: 'https://www.linkedin.com/jobs/view/4486916599' }
+    );
+    assert.deepEqual(
+      cleanJobLink('https://in.indeed.com/rc/clk?jk=1234abcd5678&utm_source=email'),
+      { site: 'indeed', jobId: '1234abcd5678', url: 'https://in.indeed.com/viewjob?jk=1234abcd5678' }
+    );
+    assert.deepEqual(
+      cleanJobLink('https://www.foundit.in/job/credit-risk-manager-2512260001?utm_medium=email'),
+      { site: 'foundit', jobId: '2512260001', url: 'https://www.foundit.in/job/credit-risk-manager-2512260001' }
+    );
+    assert.deepEqual(
+      cleanJobLink('https://cutshort.io/job/senior-data-analyst-remote?utm=1'),
+      { site: 'cutshort', jobId: 'senior-data-analyst-remote', url: 'https://cutshort.io/job/senior-data-analyst-remote' }
+    );
+    assert.deepEqual(
+      cleanJobLink('https://www.instahyre.com/job-32145-credit-risk-lead/?utm=x'),
+      { site: 'instahyre', jobId: '32145', url: 'https://www.instahyre.com/job-32145-credit-risk-lead/' }
+    );
+    assert.deepEqual(
+      cleanJobLink('https://wellfound.com/jobs/987654-senior-risk-analyst?utm_campaign=alert'),
+      { site: 'wellfound', jobId: '987654', url: 'https://wellfound.com/jobs/987654-senior-risk-analyst' }
+    );
+    assert.deepEqual(
+      cleanJobLink('https://www.efinancialcareers.com/jobs-credit-risk-vp.id22334455?trk=email'),
+      { site: 'efinancialcareers', jobId: '22334455', url: 'https://www.efinancialcareers.com/jobs-credit-risk-vp.id22334455' }
+    );
+  });
 });

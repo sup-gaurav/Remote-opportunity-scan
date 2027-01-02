@@ -53,13 +53,27 @@ const ash = (board: string): AtsConfig => ({
   verified: true,
 });
 
+const ef = (host: string, domain: string, api_mode: 'pcsx' | 'v2' = 'pcsx'): AtsConfig => ({
+  type: 'eightfold',
+  host,
+  domain,
+  api_mode,
+  verified: true,
+});
+
+const wk = (slug: string): AtsConfig => ({
+  type: 'workable',
+  slug,
+  verified: true,
+});
+
 const EMPLOYER_SEEDS: Seed[] = [
   // =========================================================================
   // CATEGORY A — Global Investment Bank GCCs & Bulge Brackets (26)
   // =========================================================================
   { id: 'jpmorgan-chase', name: 'JPMorgan Chase', cat: 'A', tier: 'A1', focus: 'Retail Cards, Wholesale Credit, IFRS 9, Model Risk', url: 'https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/jobs', ats: ora('https://jpmc.fa.oraclecloud.com', 'CX_1001'), remote: true, q: 'JPMorgan', aliases: ['JPMorgan Chase', 'JPMorgan', 'J.P. Morgan', 'JP Morgan', 'JPMorgan Chase & Co'], note: 'Large SAS/SQL/Python credit risk analytics hubs with remote-eligible US/Global/India roles' },
-  { id: 'morgan-stanley', name: 'Morgan Stanley', cat: 'A', tier: 'A1', focus: 'Institutional Securities Credit & Model Risk', url: 'https://ms.wd5.myworkdayjobs.com/External', ats: wd('ms.wd5.myworkdayjobs.com', 'External'), remote: false, aliases: ['Morgan Stanley', 'Morgan Stanley Advantage Services'] },
-  { id: 'citi', name: 'Citi', cat: 'A', tier: 'A1', focus: 'Retail Cards, Portfolio Policy, CECL / IFRS 9 Analytics', url: 'https://jobs.citi.com/', ats: wd('citi.wd5.myworkdayjobs.com', '2'), remote: true, aliases: ['Citi', 'Citigroup', 'Citibank', 'Citicorp'], note: 'Heavy SAS + SQL credit risk policy & cards analytics teams' },
+  { id: 'morgan-stanley', name: 'Morgan Stanley', cat: 'A', tier: 'A1', focus: 'Institutional Securities Credit & Model Risk', url: 'https://morganstanley.eightfold.ai/careers', ats: ef('morganstanley.eightfold.ai', 'morganstanley.com', 'pcsx'), remote: false, aliases: ['Morgan Stanley', 'Morgan Stanley Advantage Services'] },
+  { id: 'citi', name: 'Citi', cat: 'A', tier: 'A1', focus: 'Retail Cards, Portfolio Policy, CECL / IFRS 9 Analytics', url: 'https://citi.eightfold.ai/careers', ats: ef('citi.eightfold.ai', 'citi.com', 'pcsx'), remote: true, aliases: ['Citi', 'Citigroup', 'Citibank', 'Citicorp'], note: 'Heavy SAS + SQL credit risk policy & cards analytics teams' },
   { id: 'bank-of-america', name: 'Bank of America', cat: 'A', tier: 'A1', focus: 'Consumer Credit, Commercial Credit, Model Validation', url: 'https://careers.bankofamerica.com/', ats: wd('ghr.wd1.myworkdayjobs.com', 'Lateral-US'), remote: true, aliases: ['Bank of America', 'BofA', 'BA Continuum'] },
   { id: 'goldman-sachs', name: 'Goldman Sachs', cat: 'A', tier: 'A1', focus: 'Consumer/Marcus Credit, Wholesale Risk & MRM', url: 'https://higher.gs.com/', remote: true, aliases: ['Goldman Sachs', 'GS'] },
   { id: 'barclays', name: 'Barclays', cat: 'A', tier: 'A2', focus: 'Barclaycard Risk Analytics, IFRS 9, Wholesale Credit', url: 'https://search.jobs.barclays/', ats: wd('barclays.wd3.myworkdayjobs.com', 'External_Career_Site_Barclays'), remote: true, aliases: ['Barclays', 'Barclays Bank', 'Barclays Global Service Centre'] },
@@ -67,7 +81,7 @@ const EMPLOYER_SEEDS: Seed[] = [
   { id: 'ubs', name: 'UBS', cat: 'A', tier: 'A2', focus: 'Credit Risk Control, Counterparty Risk & Model Validation', url: 'https://jobs.ubs.com/', remote: true, aliases: ['UBS', 'UBS Group', 'Credit Suisse'] },
   { id: 'bnp-paribas', name: 'BNP Paribas', cat: 'A', tier: 'A2', focus: 'Corporate & Retail Credit Risk Analytics, Basel IRB', url: 'https://group.bnpparibas/en/careers', remote: true, aliases: ['BNP Paribas', 'BNPP'] },
   { id: 'societe-generale', name: 'Societe Generale', cat: 'A', tier: 'A2', focus: 'Wholesale Credit Risk, Counterparty Exposure & IFRS 9', url: 'https://careers.societegenerale.com/', remote: true, aliases: ['Societe Generale', 'SG GSC', 'SocGen'] },
-  { id: 'hsbc', name: 'HSBC', cat: 'A', tier: 'A3', focus: 'Global Retail & Wholesale Risk Analytics (SAS/Python)', url: 'https://mycareer.hsbc.com/', remote: true, aliases: ['HSBC', 'HSBC Global Capability Centres', 'HSBC Bank'] },
+  { id: 'hsbc', name: 'HSBC', cat: 'A', tier: 'A3', focus: 'Global Retail & Wholesale Risk Analytics (SAS/Python)', url: 'https://hsbc.eightfold.ai/careers', ats: ef('hsbc.eightfold.ai', 'hsbc.com', 'v2'), remote: true, aliases: ['HSBC', 'HSBC Global Capability Centres', 'HSBC Bank'] },
   { id: 'standard-chartered', name: 'Standard Chartered', cat: 'A', tier: 'A3', focus: 'Wholesale Credit Analytics, IFRS 9, Portfolio Strategy', url: 'https://www.sc.com/en/careers/', remote: true, aliases: ['Standard Chartered', 'Standard Chartered Bank', 'Standard Chartered GBS'] },
   { id: 'nomura', name: 'Nomura', cat: 'A', tier: 'A3', focus: 'Counterparty Credit Risk, Model Risk & Quant Analytics', url: 'https://careers.nomura.com/', remote: true, aliases: ['Nomura', 'Nomura Services India'] },
   { id: 'mufg', name: 'MUFG', cat: 'A', tier: 'A3', focus: 'Wholesale Credit Risk, Stress Testing & Regulatory Capital', url: 'https://mufgub.wd3.myworkdayjobs.com/MUFG-Careers', ats: wd('mufgub.wd3.myworkdayjobs.com', 'MUFG-Careers'), remote: true, aliases: ['MUFG', 'MUFG Bank', 'Mitsubishi UFJ'] },
@@ -145,7 +159,7 @@ const EMPLOYER_SEEDS: Seed[] = [
   { id: 'anz-bank', name: 'ANZ Bank', cat: 'B', tier: 'B4', focus: 'Wholesale/Retail Credit Risk & Model Validation', url: 'https://careers.anz.com/', remote: true, q: 'ANZ', aliases: ['ANZ', 'ANZ Bank'] },
   { id: 'westpac', name: 'Westpac', cat: 'B', tier: 'B4', focus: 'Consumer Credit Policy, Mortgage Risk & SAS/SQL', url: 'https://www.westpac.com.au/about-westpac/careers/', remote: true },
   { id: 'resona-bank', name: 'Resona Bank', cat: 'B', tier: 'B4', focus: 'Corporate & Retail Credit Risk Analytics', url: 'https://www.resona-gr.co.jp/english/recruit/', remote: false },
-  { id: 'fab-bank', name: 'First Abu Dhabi Bank', cat: 'B', tier: 'B4', focus: 'Wholesale Credit Risk, IFRS 9 & Basel III', url: 'https://www.bankfab.com/en-ae/careers', remote: true },
+  { id: 'fab-bank', name: 'First Abu Dhabi Bank', cat: 'B', tier: 'B4', focus: 'Wholesale Credit Risk, IFRS 9 & Basel III', url: 'https://fa-ewlq-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/jobs', ats: ora('https://fa-ewlq-saasfaprod1.fa.ocs.oraclecloud.com', 'CX_1'), remote: true, aliases: ['First Abu Dhabi Bank', 'FAB'] },
   { id: 'adcb', name: 'Abu Dhabi Commercial Bank', cat: 'B', tier: 'B4', focus: 'Retail/Corporate Credit Risk & Policy Analytics', url: 'https://www.adcb.com/en/about-us/careers/', remote: true },
 
   // =========================================================================
@@ -218,7 +232,7 @@ const EMPLOYER_SEEDS: Seed[] = [
   { id: 'genpact', name: 'Genpact', cat: 'E', tier: 'E1', focus: 'Remote SAS/SQL Credit Risk Analytics & Regulatory Reporting', url: 'https://genpact.wd108.myworkdayjobs.com/External_Careers', ats: wd('genpact.wd108.myworkdayjobs.com', 'External_Careers'), remote: true },
   { id: 'exl-service', name: 'EXL Service', cat: 'E', tier: 'E1', focus: 'Banking Credit Risk Analytics, SAS/SQL/Python Strategy & MRM', url: 'https://www.exlservice.com/careers', remote: true, aliases: ['EXL Service', 'EXL', 'EXLService'] },
   { id: 'fractal-analytics', name: 'Fractal Analytics', cat: 'E', tier: 'E1', focus: 'BFSI Credit Decision Science & Portfolio Analytics', url: 'https://fractal.wd1.myworkdayjobs.com/Careers', ats: wd('fractal.wd1.myworkdayjobs.com', 'Careers'), remote: true, aliases: ['Fractal Analytics', 'Fractal'] },
-  { id: 'tiger-analytics', name: 'Tiger Analytics', cat: 'E', tier: 'E1', focus: 'Remote BFSI Credit Risk & ML Scorecard Analytics', url: 'https://careers.tigeranalytics.com/', remote: true },
+  { id: 'tiger-analytics', name: 'Tiger Analytics', cat: 'E', tier: 'E1', focus: 'Remote BFSI Credit Risk & ML Scorecard Analytics', url: 'https://apply.workable.com/tiger-analytics/', ats: wk('tiger-analytics'), remote: true },
   { id: 'evalueserve', name: 'Evalueserve', cat: 'E', tier: 'E1', focus: 'Credit Risk Analytics, Model Validation & Wholesale Research', url: 'https://www.evalueserve.com/jobs/', remote: true },
   { id: 'acuity-knowledge', name: 'Acuity Knowledge Partners', cat: 'E', tier: 'E1', focus: 'Wholesale Credit Research, Rating & Portfolio Analytics', url: 'https://www.acuitykp.com/careers/', remote: true, aliases: ['Acuity Knowledge Partners', 'Acuity'] },
   { id: 'mu-sigma', name: 'Mu Sigma', cat: 'E', tier: 'E1', focus: 'BFSI Decision Science & Credit Risk Analytics', url: 'https://www.mu-sigma.com/careers', remote: true },
@@ -352,7 +366,7 @@ const EMPLOYER_SEEDS: Seed[] = [
   { id: 'discover-financial', name: 'Discover Financial', cat: 'G', tier: 'G1', focus: 'Credit Risk Analytics, CECL, Loss Forecasting (SAS/SQL)', url: 'https://jobs.discover.com/', remote: true, aliases: ['Discover', 'Discover Financial Services', 'Discover Financial'] },
   { id: 'mastercard', name: 'Mastercard', cat: 'G', tier: 'G1', focus: 'Global Payments Credit Risk, Advisors & Portfolio Analytics', url: 'https://mastercard.wd1.myworkdayjobs.com/CorporateCareers', ats: wd('mastercard.wd1.myworkdayjobs.com', 'CorporateCareers'), remote: true },
   { id: 'visa', name: 'Visa', cat: 'G', tier: 'G1', focus: 'Payment & Issuer Credit Risk Analytics', url: 'https://www.visa.co.in/careers.html', remote: true, aliases: ['Visa', 'Visa Inc'] },
-  { id: 'paypal', name: 'PayPal', cat: 'G', tier: 'G1', focus: 'Global Credit Risk Analytics, BNPL & Working Capital (SAS/SQL/Python)', url: 'https://paypal.wd1.myworkdayjobs.com/jobs', ats: wd('paypal.wd1.myworkdayjobs.com', 'jobs'), remote: true, aliases: ['PayPal', 'PayPal India'] },
+  { id: 'paypal', name: 'PayPal', cat: 'G', tier: 'G1', focus: 'Global Credit Risk Analytics, BNPL & Working Capital (SAS/SQL/Python)', url: 'https://paypal.eightfold.ai/careers', ats: ef('paypal.eightfold.ai', 'paypal.com', 'pcsx'), remote: true, aliases: ['PayPal', 'PayPal India'] },
   { id: 'block', name: 'Block / Cash App', cat: 'G', tier: 'G1', focus: 'Remote Credit Risk, Afterpay BNPL & Cash App Lending', url: 'https://block.xyz/careers', ats: gh('block'), remote: true, q: 'Block', aliases: ['Block', 'Square', 'Cash App', 'Afterpay'] },
   { id: 'intuit-credit-karma', name: 'Intuit / Credit Karma', cat: 'G', tier: 'G1', focus: 'Consumer Credit Scoring, SQL/Python Risk & Lending', url: 'https://jobs.intuit.com/', remote: true, q: 'Credit Karma', aliases: ['Intuit', 'Credit Karma'] },
   { id: 'affirm', name: 'Affirm', cat: 'G', tier: 'G2', focus: 'Remote-First BNPL Credit Policy, Loss Forecasting & SQL/Python', url: 'https://www.affirm.com/careers', ats: gh('affirm'), remote: true, aliases: ['Affirm', 'Affirm Inc'] },
@@ -378,7 +392,7 @@ const EMPLOYER_SEEDS: Seed[] = [
   { id: 'form3', name: 'Form3', cat: 'G', tier: 'G2', focus: 'Remote-First Payments Infrastructure & Risk Analytics', url: 'https://www.form3.tech/careers', ats: gh('form3'), remote: true },
   { id: 'revolut', name: 'Revolut', cat: 'G', tier: 'G3', focus: 'Remote-Friendly Global Credit Risk & Modeling', url: 'https://www.revolut.com/careers/', remote: true },
   { id: 'starling-bank', name: 'Starling Bank', cat: 'G', tier: 'G3', focus: 'SME & Retail Credit Risk Analytics', url: 'https://www.starlingbank.com/careers/', remote: true },
-  { id: 'oaknorth', name: 'OakNorth', cat: 'G', tier: 'G2', focus: 'Commercial Credit Risk Intelligence & Lending Analytics', url: 'https://oaknorth.com/careers/', remote: true },
+  { id: 'oaknorth', name: 'OakNorth', cat: 'G', tier: 'G2', focus: 'Commercial Credit Risk Intelligence & Lending Analytics', url: 'https://jobs.ashbyhq.com/oaknorth', ats: ash('oaknorth'), remote: true },
   { id: 'funding-circle', name: 'Funding Circle', cat: 'G', tier: 'G2', focus: 'SME Lending Credit Risk, Scorecards & Loss Forecasting', url: 'https://www.fundingcircle.com/careers/', remote: true },
   { id: 'iwoca', name: 'iwoca', cat: 'G', tier: 'G2', focus: 'SME Credit Risk Science & Automated Underwriting', url: 'https://www.iwoca.co.uk/careers/', remote: true },
   { id: 'mercury', name: 'Mercury', cat: 'G', tier: 'G3', focus: 'Remote-First Commercial Credit Card & Risk Analytics', url: 'https://mercury.com/careers', ats: gh('mercury'), remote: true },
@@ -612,8 +626,13 @@ const EMPLOYER_SEEDS: Seed[] = [
   { id: 'zeta-tech', name: 'Zeta', cat: 'G', tier: 'G2', focus: 'India & Global Banking Tech, Credit Card Risk & Data Engineering', url: 'https://careers.zeta.tech/', ats: lv('zeta'), remote: true, aliases: ['Zeta', 'Zeta Tech'] },
   // Source of most credit roles shortlisted on 27 Dec 2026
   { id: 'mashreq', name: 'Mashreq', cat: 'B', tier: 'B4', focus: 'Retail & Wholesale Credit Risk Models, IFRS 9, Risk Analytics (Bengaluru GCC)', url: 'https://hcld.fa.em2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/jobs', ats: ora('https://hcld.fa.em2.oraclecloud.com', 'CX_1'), remote: true, aliases: ['Mashreq', 'Mashreq Bank', 'Mashreq Global Services', 'Mashreq Corporate & Investment Banking Group'] },
-  { id: 'fairmoney', name: 'FairMoney', cat: 'G', tier: 'G2', focus: 'Digital Lending, Credit Risk & Collections Analytics (India & Nigeria)', url: 'https://apply.workable.com/fairmoney/', remote: true, aliases: ['FairMoney', 'Fair Money'], note: 'Collected by a company search on the Workable job board' },
+  { id: 'fairmoney', name: 'FairMoney', cat: 'G', tier: 'G2', focus: 'Digital Lending, Credit Risk & Collections Analytics (India & Nigeria)', url: 'https://apply.workable.com/fairmoney/', ats: wk('fairmoney'), remote: true, aliases: ['FairMoney', 'Fair Money'], note: 'Direct Workable ATS feed + Workable job board search' },
   { id: 'banco-plata', name: 'Banco Plata', cat: 'G', tier: 'G3', focus: 'Digital Bank Credit Risk, Portfolio & Integrated Risk Analytics', url: 'https://job-boards.greenhouse.io/platacard', ats: gh('platacard'), remote: true, aliases: ['Banco Plata', 'Plata Card', 'Banco Plata, S.A., Institución de Banca Múltiple'] },
+  // v9.3 Live-verified HTTP 200 India-Remote & Global-Remote Fintech / Analytics ATS boards
+  { id: 'bureau', name: 'Bureau', cat: 'G', tier: 'G3', focus: 'India & Global Risk Intelligence, Fraud & Credit Identity Analytics', url: 'https://jobs.ashbyhq.com/bureau', ats: ash('bureau'), remote: true, aliases: ['Bureau', 'Bureau.id'] },
+  { id: 'coalesce', name: 'Coalesce', cat: 'E', tier: 'E1', focus: 'Data Transformation, Snowflake SQL & Analytics Engineering', url: 'https://jobs.ashbyhq.com/coalesce', ats: ash('coalesce'), remote: true },
+  { id: 'sumup', name: 'SumUp', cat: 'G', tier: 'G1', focus: 'Global Merchant Lending, Credit Risk & Data Analytics', url: 'https://job-boards.greenhouse.io/sumup', ats: gh('sumup'), remote: true },
+  { id: 'upwork', name: 'Upwork', cat: 'H', tier: 'H', focus: 'Remote-First Marketplace Risk, BI & Data Engineering', url: 'https://job-boards.greenhouse.io/upwork', ats: gh('upwork'), remote: true },
 ];
 
 function buildEmployersCatalog(seeds: Seed[]): EmployerRecord[] {

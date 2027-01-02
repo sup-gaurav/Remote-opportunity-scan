@@ -188,6 +188,7 @@ const JOB_ID_QUERY_PARAMS = [
   'vacancyId',
   'postingId',
   'pid',
+  'jk',
 ];
 
 const GENERIC_PORTAL_PATHS = new Set([
@@ -308,6 +309,26 @@ export function isDirectJobUrl(rawUrl: string | null | undefined): boolean {
 
   // Accept Workable public job posting view paths (jobs.workable.com/view/<token>/<slug>)
   if (host === 'jobs.workable.com' && /^\/view\/[^/]+/i.test(pathname)) {
+    return true;
+  }
+
+  // Accept Workable Direct company board posting paths (apply.workable.com/<slug>/j/<shortcode>/)
+  if (host === 'apply.workable.com' && /^\/[^/]+\/j\/[a-z0-9]{4,}\/?$/i.test(pathname)) {
+    return true;
+  }
+
+  // Accept BambooHR direct posting paths (<slug>.bamboohr.com/careers/<id>)
+  if (host.endsWith('.bamboohr.com') && /^\/careers\/\d+\/?$/i.test(pathname)) {
+    return true;
+  }
+
+  // Accept Instahyre direct posting paths (www.instahyre.com/job-<id>-<slug>/)
+  if ((host === 'www.instahyre.com' || host === 'instahyre.com') && /^\/job-\d+-[\w-]+\/?$/i.test(pathname)) {
+    return true;
+  }
+
+  // Accept eFinancialCareers direct posting paths (www.efinancialcareers.com/jobs-<slug>.id<id>)
+  if ((host === 'www.efinancialcareers.com' || host === 'efinancialcareers.com') && /^\/jobs-[\w-]+\.id\d{5,}\/?$/i.test(pathname)) {
     return true;
   }
 
@@ -903,7 +924,7 @@ const INDIA_LOC_RE =
   /\bindia\b|pan[- ]?india|mumbai|bengaluru|bangalore|pune|gurugram|gurgaon|hyderabad|chennai|noida|delhi|kolkata|ahmedabad|ist\s+timezone/i;
 
 const GLOBAL_LOC_RE =
-  /\bworldwide\b|\bglobal\b|\banywhere\b|\bwork(?:ing)?\s+from\s+anywhere\b|\binternational\b|\bapac\b/i;
+  /\bworldwide\b|\bglobal\b|\banywhere\b|\bwork(?:ing)?\s+from\s+anywhere\b|\binternational\b|\bapac\b|asia[- ]?pacific/i;
 
 const FOREIGN_LOC_RE =
   /\bunited\s+states\b|\busa\b|\bu\.s\.a?\b|(?:,\s*|\(\s*|\bremote[ ,·/|-]+)us\b|\bunited\s+kingdom\b|\buk\b|\bu\.k\.|\bcanada\b|\baustralia\b|\bnew\s+zealand\b|\bgermany\b|\bfrance\b|\bnetherlands\b|\bspain\b|\bitaly\b|\bpoland\b|\bbulgaria\b|\bromania\b|\bserbia\b|\bhungary\b|\bczech(?:ia)?\b|\bslovakia\b|\bslovenia\b|\bcroatia\b|\bturkey\b|türkiye|\bvietnam\b|\bthailand\b|\bmalaysia\b|\btaiwan\b|\bkorea\b|\bchina\b|\bhong\s+kong\b|\bisrael\b|\begypt\b|\bnigeria\b|\bkenya\b|\bmorocco\b|\btunisia\b|\bpakistan\b|\bkar[aā]chi\b|\blahore\b|\bislamabad\b|\bbangladesh\b|\bsri\s+lanka\b|\bnepal\b|\bbrazil\b|\bmexico\b|\bargentina\b|\bcolombia\b|\bperu\b|\bchile\b|\buruguay\b|\becuador\b|\bcosta\s+rica\b|\bpanama\b|\bpuerto\s+rico\b|\blatam\b|\beurope\b|\beu\b|\bemea\b|\bphilippines\b|\bsingapore\b|\bindonesia\b|\bjapan\b|\bireland\b|\bswitzerland\b|\bportugal\b|\bsweden\b|\bnorway\b|\bdenmark\b|\bbelgium\b|\baustria\b|\blatvia\b|\blithuania\b|\bestonia\b|\bgreece\b|\balbania\b|\bukraine\b|\bsouth\s+africa\b|\buae\b|\bdubai\b|\bscotland\b|\bwales\b|\bengland\b|\bmanchester\b|\bdublin\b|\bmadrid\b|\bbarcelona\b|\blisbon\b|\bmilan\b|\brome\b|\bvienna\b|\bzurich\b|\bstockholm\b|\boslo\b|\bcopenhagen\b|\bhelsinki\b|\bwarsaw\b|\bprague\b|\bbudapest\b|\bbucharest\b|\bsofia\b|\bbelgrade\b|\bistanbul\b|\btel\s+aviv\b|\btokyo\b|\bseoul\b|\bmanila\b|\bjakarta\b|\bbangkok\b|\bkuala\s+lumpur\b|\bho\s+chi\s+minh\b|\bhanoi\b|\bnorth\s+america\b|\bbay\s+area\b|\berie[- ]meadville\b|\blondon\b|\bnew\s+york\b|\bsydney\b|\bvancouver\b|\btoronto\b|\bdallas\b|\baustin\b|\bchicago\b|\bboston\b|\bseattle\b|\batlanta\b|\bdenver\b|\bmiami\b|\bsan\s+francisco\b|\blos\s+angeles\b|\bcharlotte\b|\bphiladelphia\b|\bphoenix\b|\bhouston\b|\bdetroit\b|\bminneapolis\b|\bsan\s+diego\b|\bsan\s+jose\b|\b(?:pennsylvania|texas|florida|california|virginia|ohio|massachusetts|colorado|georgia|michigan|illinois|arizona|maryland|new\s+jersey|washington|oregon|utah|minnesota|tennessee|indiana|missouri|wisconsin|alabama|connecticut|iowa|kentucky|louisiana|nevada|oklahoma|south\s+carolina|north\s+carolina)\b|,\s*(?:AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC)\b/i;
@@ -1352,7 +1373,7 @@ export class RemoteCreditRiskScorer {
     const extracted = this.extractToolsAndDomain(combinedText);
     const coreHits = extracted.matched.core.length;
     const lane = resolveLane(title, extracted.matched.credit?.length ?? 0, this.cfg);
-    const read = desc.length >= 120;
+    const read = job.has_full_jd === false ? false : desc.length >= 120;
 
     if (!cls) {
       return {

@@ -10,7 +10,7 @@ function getArg(name: string): string | undefined {
 
 async function main() {
   const modeArg = getArg('mode');
-  const mode = modeArg === 'ats' || modeArg === 'full' ? modeArg : 'quick';
+  const mode = modeArg === 'ats' || modeArg === 'fast' || modeArg === 'full' ? modeArg : 'quick';
   const trigger = process.env.SCAN_TRIGGER || 'cli';
   const batchArg = getArg('batch');
   const totalBatchesArg = Number(getArg('total-batches') || '3');

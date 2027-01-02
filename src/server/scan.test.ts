@@ -471,4 +471,115 @@ describe('Workday, Oracle and merge through ScannerRepository', () => {
     assert.deepEqual(Object.keys(ats), [a.id], 'only this run is reported');
     assert.equal(funnel.qualified_credit, 2);
   });
+
+  it('LinkedIn: parses JSON-LD TELECOMMUTE and reuses archive-cached JDs without refetching', async () => {
+    const detailHits: string[] = [];
+    const cardHtml = (id: string, title: string, loc: string) =>
+      `<li><div data-entity-urn="urn:li:jobPosting:${id}"><h3 class="base-search-card__title">${title}</h3><h4 class="base-search-card__subtitle">Acme</h4><span class="job-search-card__location">${loc}</span><time datetime="${iso(24).slice(0, 10)}">1 day ago</time></div></li>`;
+    handler = (url) => {
+      const id = url.pathname.match(/\/jobPosting\/(\d+)/)?.[1];
+      if (id) {
+        detailHits.push(id);
+        return new Response(
+          `<script type="application/ld+json">${JSON.stringify({
+            '@type': 'JobPosting',
+            jobLocationType: 'TELECOMMUTE',
+            applicantLocationRequirements: [{ name: 'India' }],
+            description: 'Own retail credit risk policy, IFRS 9 ECL, and scorecards using SAS and SQL.',
+          })}</script>`
+        );
+      }
+      if (url.searchParams.get('start') !== '0') return new Response('');
+      return new Response(
+        cardHtml('7001', 'Credit Risk Manager', 'India') +
+        cardHtml('7002', 'Credit Policy Lead', 'India')
+      );
+    };
+    const cachedDesc = 'Fully remote role in India. '.repeat(25) + 'Own credit scorecards and IFRS 9 using SAS and SQL.';
+    const res = await scanLinkedinBatch({
+      skillQueries: [{ id: 'CR-LD', vertical: 'retail_consumer', set: 's', label: 'ld', keywords: '"credit risk" remote', location: 'India', remote_filter: true, tool_focus: [] }],
+      mode: 'full',
+      cachedDetails: new Map([['7002', { description: cachedDesc }]]),
+    });
+    assert.deepEqual(detailHits, ['7001'], 'cached jobId 7002 must not be refetched');
+    assert.equal(res.detailsCached, 1);
+    const j1 = res.rows.find((r) => r.sources[0].job_id === '7001');
+    assert.ok(j1 && j1.is_remote_flag === true, 'JSON-LD TELECOMMUTE must confirm remote');
+  });
+
+  it('scoring: honors has_full_jd=false so short RSS snippets receive title_only scaling', () => {
+    const scorer = new RemoteCreditRiskScorer(DEFAULT_SCORING_CONFIG, EMPLOYERS, VERTICALS);
+    const snippet = 'A'.repeat(250) + ' remote role working on analytics and reporting.';
+    const shortRes = scorer.score(job({ title: 'Senior Analytics Manager', description: snippet, has_full_jd: false }));
+    const fullRes = scorer.score(job({ title: 'Senior Analytics Manager', description: snippet, has_full_jd: true }));
+    assert.equal(shortRes.score?.title_only, true);
+    assert.equal(fullRes.score?.title_only, false);
+  });
+
+  it('Eightfold PCSX/v2 & Workable Direct: accept remote, reject hybrid, and keep direct apply URLs', async () => {
+    handler = (url) => {
+      if (url.hostname === 'citi.eightfold.ai' && url.pathname === '/api/pcsx/search') {
+        return json({
+          data: {
+            positions: [
+              { id: '101', name: 'Credit Risk Manager', locations: ['India'], postedTs: Math.floor((Date.now() - 86_400_000) / 1000), workLocationOption: 'remote', positionUrl: '/careers/job/101' },
+              { id: '102', name: 'Credit Risk VP', locations: ['Mumbai, India'], postedTs: Math.floor((Date.now() - 86_400_000) / 1000), workLocationOption: 'hybrid', positionUrl: '/careers/job/102' },
+            ],
+          },
+        });
+      }
+      if (url.hostname === 'citi.eightfold.ai' && url.pathname === '/api/pcsx/position_details') {
+        return json({ data: { jobDescription: 'Fully remote India credit risk role using SAS and SQL.', workLocationOption: 'remote' } });
+      }
+      if (url.hostname === 'hsbc.eightfold.ai' && url.pathname === '/api/apply/v2/jobs') {
+        return json({
+          positions: [
+            { id: '201', name: 'Lead Credit Risk Analyst', location: 'India', t_update: Math.floor((Date.now() - 86_400_000) / 1000), work_location_option: 'remote', canonicalPositionUrl: '/careers?pid=201&domain=hsbc.com', job_description: 'Remote role in India building IFRS 9 models with SAS and Python.' },
+          ],
+        });
+      }
+      if (url.hostname === 'apply.workable.com' && url.pathname.includes('/api/v3/accounts/fairmoney/jobs')) {
+        return json({
+          results: [
+            { shortcode: 'ABC123', title: 'Credit Risk Lead', remote: true, location: { city: 'Bengaluru', country: 'India' }, published: iso(24) },
+          ],
+          nextPage: null,
+        });
+      }
+      if (url.hostname === 'apply.workable.com' && url.pathname.includes('/api/v2/accounts/fairmoney/jobs/ABC123')) {
+        return json({ description: 'Fully remote credit risk lead using SAS, SQL, and Python.', remote: true });
+      }
+      return null;
+    };
+
+    const pcsx = await repo.fetchEightfold({ id: 'citi', name: 'Citi', ats: { type: 'eightfold', host: 'citi.eightfold.ai', domain: 'citi.com', api_mode: 'pcsx' } });
+    assert.equal(pcsx.state, 'ok');
+    assert.equal(pcsx.rows.find((r: RawJobInput) => r.apply_url?.endsWith('/101'))?.is_remote_flag, true);
+    assert.equal(pcsx.rows.find((r: RawJobInput) => r.apply_url?.endsWith('/102'))?.is_remote_flag, false);
+
+    const v2 = await repo.fetchEightfold({ id: 'hsbc', name: 'HSBC', ats: { type: 'eightfold', host: 'hsbc.eightfold.ai', domain: 'hsbc.com', api_mode: 'v2' } });
+    assert.equal(v2.state, 'ok');
+    assert.equal(v2.rows.length, 1);
+    assert.equal(v2.rows[0].is_remote_flag, true);
+
+    const wk = await repo.fetchWorkableDirect({ id: 'fairmoney', name: 'FairMoney', ats: { type: 'workable', slug: 'fairmoney' } });
+    assert.equal(wk.state, 'ok');
+    assert.equal(wk.rows[0].is_remote_flag, true);
+    assert.equal(wk.rows[0].apply_url, 'https://apply.workable.com/fairmoney/j/ABC123/');
+  });
+
+  it('merge: fast mode preserves prior LinkedIn/Workday archive entries and in_latest_scan', () => {
+    const liJob = job({ id: 'li-keep', in_latest_scan: true, platforms: ['linkedin'] });
+    repo.store.jobs = { 'li-keep': liJob };
+    repo.store.status.ats = { wd1: { name: 'WD1', type: 'workday', state: 'ok' } };
+    repo.store.status.queries = [{ id: 'CR-01', kind: 'skill', label: 'c', vertical: 'retail_consumer', set: 's', keywords: 'k', location: 'India', window_hours: 1080, state: 'ok', returned: 5, pages: 1, capped: false, remote_filter: true }];
+    repo.mergeBatchResults(
+      [{ batch: { batch: 1, total_batches: 4, state: 'ok', started: iso(0.1), finished: iso(0), duration_seconds: 5, employers_assigned: 1, ats_attempted: 0, ats_ok: 0, remote_boards_attempted: 0, remote_boards_ok: 0, linkedin_queries_attempted: 0, linkedin_queries_ok: 0, observations: 0 }, observations: [], queries: [], ats: {}, remote_boards: {} }],
+      'fast',
+      'schedule_2h_fast'
+    );
+    assert.equal(repo.store.jobs['li-keep'].in_latest_scan, true);
+    assert.ok(repo.store.status.ats.wd1);
+    assert.equal(repo.store.status.queries.length, 1);
+  });
 });

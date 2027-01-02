@@ -46,17 +46,24 @@ jobs:
               process.exit(0);
             }
 
+            const dispatchScan = () =>
+              execFileSync(
+                "gh",
+                ["workflow", "run", "scan.yml", "--repo", repo, "--ref", "main", "-f", "mode=full", "-f", "trigger_source=schedule_4h"],
+                { stdio: "inherit" }
+              );
+
             const lastRun = runs.find((r) => r.conclusion !== "cancelled");
             if (!lastRun) {
               console.log("::notice title=Watchdog Dispatch::No prior non-cancelled scan.yml run found; dispatching full scan.");
-              execFileSync("gh", ["workflow", "run", "scan.yml", "--ref", "main", "-f", "mode=full", "-f", "trigger_source=schedule_4h"], { stdio: "inherit" });
+              dispatchScan();
               process.exit(0);
             }
 
             const lastTs = Date.parse(lastRun.created_at || lastRun.run_started_at || "");
             if (Number.isNaN(lastTs)) {
               console.log("::notice title=Watchdog Dispatch::Could not parse last run timestamp; dispatching full scan.");
-              execFileSync("gh", ["workflow", "run", "scan.yml", "--ref", "main", "-f", "mode=full", "-f", "trigger_source=schedule_4h"], { stdio: "inherit" });
+              dispatchScan();
               process.exit(0);
             }
 
@@ -66,7 +73,7 @@ jobs:
 
             if (elapsedMs >= MAX_GAP_MS) {
               console.log(`::notice title=Watchdog Dispatch::Last scan was ${elapsedMins}m ago (>= 225m); dispatching scan.yml to maintain 4h cadence.`);
-              execFileSync("gh", ["workflow", "run", "scan.yml", "--ref", "main", "-f", "mode=full", "-f", "trigger_source=schedule_4h"], { stdio: "inherit" });
+              dispatchScan();
             } else {
               console.log(`Within 4h window (${elapsedMins}m < 225m); skipping dispatch.`);
             }

@@ -31,11 +31,24 @@ export interface PriorityToolConfig {
 }
 
 export interface AtsConfig {
-  type: 'workday' | 'oracle' | 'greenhouse' | 'lever' | 'smartrecruiters' | 'ashby';
+  type:
+    | 'workday'
+    | 'oracle'
+    | 'greenhouse'
+    | 'lever'
+    | 'smartrecruiters'
+    | 'ashby'
+    | 'eightfold'
+    | 'workable'
+    | 'bamboohr'
+    | 'recruitee';
   host?: string;
   site?: string;
   board?: string;
   company?: string;
+  domain?: string;
+  api_mode?: 'pcsx' | 'v2';
+  slug?: string;
   location_id?: string;
   verified?: boolean;
 }
@@ -115,7 +128,10 @@ export type RemoteBoardKind =
   | 'fourdayweek'
   | 'workable_india'
   | 'workable_global'
-  | 'workable_analytics';
+  | 'workable_analytics'
+  | 'serper_jobs'
+  | 'adzuna'
+  | 'jooble';
 
 export interface RemoteBoardSourceDef {
   id: string;
@@ -336,6 +352,8 @@ export interface RawJobInput {
   original_posted_at?: string | null;
   skill_hits?: string[];
   is_remote_flag?: boolean;
+  /** False when only a short RSS/search snippet was available (enables title_only scaling). */
+  has_full_jd?: boolean;
   description?: string;
   excerpt?: string;
   desc_chars?: number;

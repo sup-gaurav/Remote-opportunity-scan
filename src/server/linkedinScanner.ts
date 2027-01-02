@@ -82,8 +82,8 @@ async function pause(ms: number): Promise<void> {
   for (let left = ms; left > 0; left -= 5000) await sleep(Math.min(left, 5000));
 }
 
-const MIN_SEARCH_GAP_MS = 400;
-const MAX_SEARCH_GAP_MS = 3000;
+const MIN_SEARCH_GAP_MS = 900;
+const MAX_SEARCH_GAP_MS = 4500;
 
 /** Gap between search pages: doubles each time LinkedIn says "too many requests", then eases back. */
 class SearchPacer {
@@ -142,6 +142,16 @@ interface LinkedinCard {
   windowHours: number;
 }
 
+export interface CachedLinkedinDetail {
+  description: string;
+  posted_at?: string | null;
+  applicants_text?: string | null;
+  applicants_n?: number | null;
+  seniority_level?: string | null;
+  employment_type?: string | null;
+  industries?: string | null;
+}
+
 interface LinkedinDetail {
   description?: string;
   seniority_level?: string;
@@ -150,9 +160,13 @@ interface LinkedinDetail {
   applicants_text?: string;
   applicants_n?: number | null;
   posted_text?: string;
+  posted_date?: string;
+  telecommute?: boolean;
+  applicant_locations?: string;
   reposted?: boolean;
   apply_url?: string;
   closed?: boolean;
+  fromCache?: boolean;
   ok: boolean;
   throttled?: boolean;
 }
@@ -204,9 +218,87 @@ function unwrapLinkedinApplyUrl(rawHtml: string): string | undefined {
   return isDirectJobUrl(cleaned) ? cleaned : undefined;
 }
 
+function extractJobPostingJsonLd($: cheerio.CheerioAPI): {
+  telecommute?: boolean;
+  applicant_locations?: string;
+  posted_date?: string;
+  description?: string;
+} {
+  const result: {
+    telecommute?: boolean;
+    applicant_locations?: string;
+    posted_date?: string;
+    description?: string;
+  } = {};
+
+  const walk = (node: unknown): void => {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) {
+      for (const item of node) walk(item);
+      return;
+    }
+    const obj = node as Record<string, unknown>;
+    if (Array.isArray(obj['@graph'])) walk(obj['@graph']);
+    const typeVal = obj['@type'];
+    const isJobPosting =
+      typeVal === 'JobPosting' || (Array.isArray(typeVal) && typeVal.includes('JobPosting'));
+    if (!isJobPosting) return;
+
+    const jlt = obj.jobLocationType;
+    if (
+      (typeof jlt === 'string' && /telecommute/i.test(jlt)) ||
+      (Array.isArray(jlt) && jlt.some((v) => typeof v === 'string' && /telecommute/i.test(v)))
+    ) {
+      result.telecommute = true;
+    }
+
+    const req = obj.applicantLocationRequirements;
+    if (req) {
+      const items = Array.isArray(req) ? req : [req];
+      const names = items
+        .map((it) => {
+          if (typeof it === 'string') return it.trim();
+          if (it && typeof it === 'object') {
+            const name = (it as Record<string, unknown>).name;
+            return typeof name === 'string' ? name.trim() : '';
+          }
+          return '';
+        })
+        .filter(Boolean);
+      if (names.length > 0) {
+        result.applicant_locations = Array.from(new Set(names)).join(', ');
+      }
+    }
+
+    if (typeof obj.datePosted === 'string' && obj.datePosted.trim()) {
+      result.posted_date = obj.datePosted.trim();
+    }
+    if (typeof obj.description === 'string' && obj.description.trim()) {
+      const cleaned = cleanText(obj.description);
+      if (cleaned) result.description = cleaned;
+    }
+  };
+
+  $('script[type="application/ld+json"]').each((_, el) => {
+    const raw = $(el).contents().text().trim();
+    if (!raw) return;
+    try {
+      walk(JSON.parse(raw));
+    } catch {
+      // Malformed JSON-LD block; ignore safely
+    }
+  });
+  return result;
+}
+
 function parseDetailHtml(markup: string): LinkedinDetail {
   const $ = cheerio.load(markup || '');
   const out: LinkedinDetail = { ok: true };
+
+  const jsonLd = extractJobPostingJsonLd($);
+  if (jsonLd.telecommute) out.telecommute = true;
+  if (jsonLd.applicant_locations) out.applicant_locations = jsonLd.applicant_locations;
+  if (jsonLd.posted_date) out.posted_date = jsonLd.posted_date;
 
   const body = $('.show-more-less-html__markup').first().length
     ? $('.show-more-less-html__markup').first()
@@ -215,6 +307,9 @@ function parseDetailHtml(markup: string): LinkedinDetail {
     const html = body.html() || '';
     const txt = cleanText(html);
     if (txt) out.description = txt;
+  }
+  if (!out.description && jsonLd.description) {
+    out.description = jsonLd.description;
   }
 
   $('.description__job-criteria-item').each((_, item) => {
@@ -436,7 +531,9 @@ export interface LinkedinBatchScanResult {
   attempted: number;
   ok: number;
   detailsRead: number;
+  detailsCached: number;
   detailsFailed: number;
+  failedJobIds: string[];
   throttleEvents: number;
   /** Credit JDs that failed to load and were asked for again, and how many of those then loaded. */
   retried: number;
@@ -456,18 +553,22 @@ export interface LinkedinBatchScanResult {
 
 export async function scanLinkedinBatch(options: {
   skillQueries: SkillQueryDef[];
-  mode: 'quick' | 'ats' | 'full';
+  mode: 'quick' | 'ats' | 'fast' | 'full';
+  cachedDetails?: Map<string, CachedLinkedinDetail>;
+  priorityJobIds?: string[];
 }): Promise<LinkedinBatchScanResult> {
-  const { mode } = options;
+  const { mode, cachedDetails, priorityJobIds } = options;
   const skillQueries = orderCreditFirst(options.skillQueries);
-  if (mode === 'ats') {
+  if (mode === 'ats' || mode === 'fast') {
     return {
       rows: [],
       queries: [],
       attempted: 0,
       ok: 0,
       detailsRead: 0,
+      detailsCached: 0,
       detailsFailed: 0,
+      failedJobIds: [],
       throttleEvents: 0,
       retried: 0,
       recovered: 0,
@@ -481,7 +582,7 @@ export async function scanLinkedinBatch(options: {
   const quickMode = mode === 'quick';
   const windowFor = (sq: SkillQueryDef) =>
     quickMode ? 24 : isCreditQuery(sq) ? CREDIT_MAX_AGE_HOURS : DATA_MAX_AGE_HOURS;
-  const maxPagesPerQuery = quickMode ? 2 : 8;
+  const maxPagesPerQuery = quickMode ? 2 : 5;
 
   const queries: QueryStatusRecord[] = [];
   const cardByJobId = new Map<string, LinkedinCard>();
@@ -493,7 +594,27 @@ export async function scanLinkedinBatch(options: {
   let cooldownResets = 0;
   let searchAborted = false;
   let detailsRead = 0;
+  let detailsCached = 0;
   let detailCooldownsLeft = DETAIL_COOLDOWNS;
+
+  // Front-of-queue hydration: hydrate a small batch of previously-unread LinkedIn job IDs
+  // before search bursts consume LinkedIn's per-IP rate limit.
+  const hydratedDetails: Record<string, LinkedinDetail> = {};
+  if (!quickMode && priorityJobIds && priorityJobIds.length > 0) {
+    for (const jid of priorityJobIds.slice(0, 12)) {
+      if (!/^\d+$/.test(jid) || cachedDetails?.has(jid)) continue;
+      const d = await fetchLinkedinJobDetail(jid);
+      detailByJobId.set(jid, d);
+      if (d.ok) {
+        if (d.description) detailsRead += 1;
+        hydratedDetails[jid] = d;
+      } else if (d.throttled) {
+        throttleEvents += 1;
+        break;
+      }
+      await sleep(750 + Math.floor(Math.random() * 450));
+    }
+  }
 
   const registerCards = (incoming: LinkedinCard[]) => {
     for (const c of incoming) {
@@ -537,44 +658,46 @@ export async function scanLinkedinBatch(options: {
     if (targets.length === 0) return;
     let detailConsecutiveThrottles = 0;
     let detailAborted = false;
-    let coolingDown: Promise<void> | null = null;
-    let nextIdx = 0;
-    const workerCount = Math.min(3, targets.length);
-    await Promise.all(
-      Array.from({ length: workerCount }, async () => {
-        while (!detailAborted) {
-          if (coolingDown) await coolingDown;
-          const idx = nextIdx;
-          nextIdx += 1;
-          if (idx >= targets.length) return;
-          const card = targets[idx];
-          if (detailByJobId.get(card.jobId)?.ok) continue;
-          const detail = await fetchLinkedinJobDetail(card.jobId);
-          detailByJobId.set(card.jobId, detail);
-          if (detail.ok) {
-            if (detail.description) detailsRead += 1;
-            detailConsecutiveThrottles = 0;
-          } else {
-            if (detail.throttled) {
-              throttleEvents += 1;
-              detailConsecutiveThrottles += 1;
-              if (detailConsecutiveThrottles >= 6) {
-                if (detailCooldownsLeft === 0) {
-                  detailAborted = true;
-                  return;
-                }
-                detailCooldownsLeft -= 1;
-                detailConsecutiveThrottles = 0;
-                coolingDown = pause(DETAIL_COOLDOWN_MS).then(() => {
-                  coolingDown = null;
-                });
-              }
-            }
+    for (const card of targets) {
+      if (detailAborted) return;
+      if (detailByJobId.get(card.jobId)?.ok) continue;
+      // Reuse full archived JD when available instead of burning a detail HTTP request
+      const cached = cachedDetails?.get(card.jobId);
+      if (cached && cached.description && cached.description.length >= 450) {
+        detailByJobId.set(card.jobId, {
+          ok: true,
+          fromCache: true,
+          description: cached.description,
+          posted_date: cached.posted_at ?? undefined,
+          applicants_text: cached.applicants_text ?? undefined,
+          applicants_n: cached.applicants_n ?? null,
+          seniority_level: cached.seniority_level ?? undefined,
+          employment_type: cached.employment_type ?? undefined,
+          industries: cached.industries ?? undefined,
+        });
+        detailsCached += 1;
+        continue;
+      }
+      const detail = await fetchLinkedinJobDetail(card.jobId);
+      detailByJobId.set(card.jobId, detail);
+      if (detail.ok) {
+        if (detail.description) detailsRead += 1;
+        detailConsecutiveThrottles = 0;
+      } else if (detail.throttled) {
+        throttleEvents += 1;
+        detailConsecutiveThrottles += 1;
+        if (detailConsecutiveThrottles >= 6) {
+          if (detailCooldownsLeft === 0) {
+            detailAborted = true;
+            return;
           }
-          await sleep(420);
+          detailCooldownsLeft -= 1;
+          detailConsecutiveThrottles = 0;
+          await pause(DETAIL_COOLDOWN_MS);
         }
-      })
-    );
+      }
+      await sleep(750 + Math.floor(Math.random() * 450));
+    }
   };
 
   // Phase A: every query, credit first so a later rate limit costs data/BI coverage, not credit.
@@ -743,7 +866,8 @@ export async function scanLinkedinBatch(options: {
   }
 
   // One posting counts once, however often it was asked for.
-  const detailsFailed = [...detailByJobId.values()].filter((d) => !d.ok).length;
+  const failedJobIds = [...detailByJobId.entries()].filter(([, d]) => !d.ok).map(([id]) => id);
+  const detailsFailed = failedJobIds.length;
 
   const nowMs = Date.now();
   const nowIso = new Date(nowMs).toISOString();
@@ -762,20 +886,26 @@ export async function scanLinkedinBatch(options: {
     }
 
     const rawDesc = detail?.description || '';
+    const effectiveLoc = detail?.applicant_locations && !card.location.toLowerCase().includes(detail.applicant_locations.toLowerCase())
+      ? `${card.location || 'Unspecified'}`
+      : card.location;
     // Strictly reject any LinkedIn posting with hybrid/onsite/in-office evidence
-    if (hasHybridOrOnsiteSignal(card.title, card.location, rawDesc)) {
+    if (hasHybridOrOnsiteSignal(card.title, effectiveLoc, rawDesc)) {
       dropped.hybrid += 1;
       continue;
     }
     // Strictly reject any non-India country-restricted remote posting (US/UK/CA/EU-only)
-    if (hasNonIndiaGeoRestriction(card.title, card.location, rawDesc)) {
+    const geoCheckLoc = detail?.applicant_locations
+      ? `${effectiveLoc} (${detail.applicant_locations})`
+      : effectiveLoc;
+    if (hasNonIndiaGeoRestriction(card.title, geoCheckLoc, rawDesc)) {
       dropped.geo += 1;
       continue;
     }
-    // Strictly require positive remote-work proof (title, raw location, or full JD).
-    // NEVER forge "Remote · " or hardcode is_remote_flag: true on LinkedIn cards.
-    // Credit titles are saved, unproven, for a manual check if the JD never loaded or no city is named.
-    const unproven = !hasPositiveRemoteSignal(card.title, card.location, rawDesc);
+    // Strictly require positive remote-work proof (title, raw location, full JD, or Schema.org TELECOMMUTE).
+    // NEVER forge "Remote · " on LinkedIn cards.
+    const telecommuteConfirmed = detail?.telecommute === true;
+    const unproven = !telecommuteConfirmed && !hasPositiveRemoteSignal(card.title, card.location, rawDesc);
     if (unproven) {
       const kind = creditTitleKind(card.title);
       const worthChecking = rawDesc
@@ -791,9 +921,11 @@ export async function scanLinkedinBatch(options: {
     const rel = parseRelativeBounds(postedText);
     const postedIso = rel
       ? new Date(nowMs - ((rel.low + rel.high) / 2) * 3_600_000).toISOString()
-      : card.postedDate && !Number.isNaN(Date.parse(card.postedDate))
-        ? new Date(card.postedDate).toISOString()
-        : nowIso;
+      : detail?.posted_date && !Number.isNaN(Date.parse(detail.posted_date))
+        ? new Date(detail.posted_date).toISOString()
+        : card.postedDate && !Number.isNaN(Date.parse(card.postedDate))
+          ? new Date(card.postedDate).toISOString()
+          : nowIso;
 
     if (isTooOldToCollect((nowMs - Date.parse(postedIso)) / 3_600_000, card.title)) continue;
 
@@ -812,7 +944,8 @@ export async function scanLinkedinBatch(options: {
       location: decodeHtmlEntities(card.location || 'Unspecified'),
       locations: card.location ? [decodeHtmlEntities(card.location)] : [],
       alt_ids: [],
-      is_remote_flag: false,
+      is_remote_flag: telecommuteConfirmed,
+      has_full_jd: Boolean(rawDesc && rawDesc.length >= 120),
       description: fullDesc.slice(0, 16000),
       excerpt: fullDesc.slice(0, 680),
       desc_chars: fullDesc.length,
@@ -856,7 +989,9 @@ export async function scanLinkedinBatch(options: {
     attempted,
     ok,
     detailsRead,
+    detailsCached,
     detailsFailed,
+    failedJobIds,
     throttleEvents,
     retried,
     recovered,

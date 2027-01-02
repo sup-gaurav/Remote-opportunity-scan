@@ -7,7 +7,7 @@
   "trigger": "schedule_4h_full_16batch",
   "secondary_window_used": false,
   "auto_schedule_enabled": true,
-  "next_auto_run": "2027-01-02T09:17:00.000Z",
+  "next_auto_run": "2027-01-02T13:17:00.000Z",
   "phases": [
     {
       "id": 1,
@@ -103,15 +103,15 @@
   },
   "funnel": {
     "observations": 96109,
-    "roles_in_archive": 2121,
-    "published": 2121,
-    "dropped_low_relevance": 144,
-    "excluded_non_remote": 903,
+    "roles_in_archive": 2058,
+    "published": 2058,
+    "dropped_low_relevance": 142,
+    "excluded_non_remote": 847,
     "qualified_total": 106,
     "qualified_credit": 17,
     "verify_remote": 18,
     "qualified_primary": 10,
-    "qualified_secondary": 42,
+    "qualified_secondary": 38,
     "tier1_primary": 0,
     "tier2_primary": 4,
     "tier3_primary": 6,
@@ -8908,5 +8908,6 @@
       "linkedin_queries_ok": 11,
       "observations": 54
     }
-  ]
+  ],
+  "rescored_at": "2027-01-02T11:21:02.623Z"
 }

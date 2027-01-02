@@ -1,0 +1,152 @@
+name: Fast Freshness Scan (2h · 4 Batches)
+
+# Fast freshness lane: runs every 2 hours for all Remote Boards, Fast ATS (Greenhouse, Lever,
+# Ashby, SmartRecruiters, Oracle, Eightfold, Workable Direct, BambooHR, Recruitee), Email Alerts,
+# and optional free-tier aggregator APIs. Skips LinkedIn & Workday so it finishes in ~2 minutes
+# with zero rate-limit contention while preserving prior LinkedIn/Workday archive entries.
+on:
+  schedule:
+    - cron: "43 */2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: remote-credit-analytics-scan
+  cancel-in-progress: false
+
+jobs:
+  fast-batch:
+    name: Fast Batch ${{ matrix.batch }} / 4
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        batch: [1, 2, 3, 4]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Run Fast Batch ${{ matrix.batch }}/4
+        env:
+          REMOTE_ONLY: "true"
+          GMAIL_ALERTS_USER: ${{ matrix.batch == 1 && secrets.GMAIL_ALERTS_USER || '' }}
+          GMAIL_ALERTS_APP_PASSWORD: ${{ matrix.batch == 1 && secrets.GMAIL_ALERTS_APP_PASSWORD || '' }}
+          SERPER_API_KEY: ${{ matrix.batch == 1 && secrets.SERPER_API_KEY || '' }}
+          ADZUNA_APP_ID: ${{ matrix.batch == 1 && secrets.ADZUNA_APP_ID || '' }}
+          ADZUNA_APP_KEY: ${{ matrix.batch == 1 && secrets.ADZUNA_APP_KEY || '' }}
+          JOOBLE_API_KEY: ${{ matrix.batch == 1 && secrets.JOOBLE_API_KEY || '' }}
+          SCAN_TRIGGER: ${{ github.event_name == 'schedule' && 'schedule_2h_fast' || 'manual_fast' }}
+        run: npx tsx src/server/cliScan.ts --mode=fast --batch=${{ matrix.batch }} --total-batches=4 --output=batch-results/batch-${{ matrix.batch }}.json
+
+      - name: Upload fast batch ${{ matrix.batch }} results
+        uses: actions/upload-artifact@v7
+        with:
+          name: fast-batch-${{ matrix.batch }}
+          path: batch-results/batch-${{ matrix.batch }}.json
+          retention-days: 1
+          if-no-files-found: warn
+
+  merge-and-publish:
+    name: Merge 4 Fast Batches & Publish Dashboard
+    needs: fast-batch
+    if: always() && (needs.fast-batch.result == 'success' || needs.fast-batch.result == 'failure')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      pages_ready: ${{ steps.pages.outcome == 'success' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Download fast batch 1–4 artifacts
+        uses: actions/download-artifact@v8
+        with:
+          pattern: fast-batch-*
+          merge-multiple: true
+          path: batch-results
+
+      - name: Merge, score & commit fast batches
+        env:
+          REMOTE_ONLY: "true"
+          SCAN_TRIGGER: ${{ github.event_name == 'schedule' && 'schedule_2h_fast' || 'manual_fast' }}
+        run: |
+          BRANCH="${GITHUB_REF_NAME:-main}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            npx tsx src/server/cliScan.ts --merge-dir=batch-results --mode=fast
+            git add data state public/data
+            if git diff --cached --quiet; then
+              echo "No fast scan data changes to commit."
+              exit 0
+            fi
+            git commit -q -m "Fast freshness 4-batch scan $(date -u +%Y-%m-%dT%H:%MZ)"
+            if git push origin "HEAD:$BRANCH"; then
+              exit 0
+            fi
+            echo "::warning::Push attempt $attempt rejected; re-merging on latest $BRANCH."
+            git fetch origin "$BRANCH"
+            git reset --hard FETCH_HEAD
+          done
+          echo "::error::Fast scan data could not be saved after 3 attempts."
+          exit 1
+
+      - name: Build static dashboard
+        run: npm run build
+
+      - name: Check dashboard data before publishing
+        run: |
+          node -e '
+            const { jobs, status } = JSON.parse(require("fs").readFileSync("dist/data/bootstrap.json", "utf8"));
+            if (!Array.isArray(jobs) || !jobs.length || !status) throw new Error("bootstrap.json has no jobs or status");
+            console.log(jobs.length + " jobs, scan finished " + status.finished);
+          '
+
+      - name: Configure GitHub Pages
+        id: pages
+        continue-on-error: true
+        uses: actions/configure-pages@v6
+
+      - name: Upload dashboard artifact
+        if: steps.pages.outcome == 'success'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: merge-and-publish
+    if: always() && needs.merge-and-publish.result == 'success' && needs.merge-and-publish.outputs.pages_ready == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy dashboard to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
